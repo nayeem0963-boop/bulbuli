@@ -29,7 +29,7 @@ export const withQuizTile = (counts) =>
   Object.fromEntries(Object.entries(counts).map(([filter, n]) => [filter, n + (showQuizTile(filter) ? 1 : 0)]))
 
 /** Tile art: a quiz card with a code question, four answers (one ticked) and a timer. Plain SVG. */
-function QuizArt() {
+export function QuizArt() {
   const answers = [
     { y: 52, letter: 'A', fill: '#ffffff' },
     { y: 66, letter: 'B', fill: '#7cc957' },
