@@ -1,0 +1,1 @@
+import{i as e,t}from"./react-DB-4Zxce.js";import{t as n}from"./jsx-runtime-BtH0gOTJ.js";import{o as r}from"./arcade-entry-LPkCMtsT.js";var i=e(t(),1),a=n();function o({children:e,label:t,tone:n=`light`,frameClassName:o}){let s=(0,a.jsx)(r,{label:t,tone:n,fill:!0});return(0,a.jsx)(i.Suspense,{fallback:o?(0,a.jsx)(`div`,{className:o,children:s}):s,children:e})}export{o as t};

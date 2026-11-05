@@ -1,0 +1,1511 @@
+diff --git a/my-react-app/src/games/world-explorer/rendering/SundarbansScenery.jsx b/my-react-app/src/games/world-explorer/rendering/SundarbansScenery.jsx
+index 0d1bb4a..f4ffd00 100755
+--- a/my-react-app/src/games/world-explorer/rendering/SundarbansScenery.jsx
++++ b/my-react-app/src/games/world-explorer/rendering/SundarbansScenery.jsx
+@@ -16,12 +16,17 @@ import {
+   MeshStandardMaterial, Object3D, SphereGeometry, Vector2,
+ } from 'three'
+ import { createSundarbansModels } from './mangroveModels.js'
++import { MANGROVE_FORMS } from './mangroveForms.js'
+ import { scatterBiomeAssets } from './scattering.js'
+ import { createWetlandField, fbm, smoothstep } from './wetland.js'
+ import { createMudTextures, createReflectionTexture, createRippleNormalMap } from './wetlandTextures.js'
+ 
+ const EMPTY = Object.freeze([])
+ const SPECIES = ['sundari', 'gewa', 'keora', 'garjan', 'goran']
++/** Every (family, form) pair for a level of detail: one InstancedMesh each. */
++const FORM_KEYS = (lod) => SPECIES.flatMap((name) => Array.from({ length: MANGROVE_FORMS[lod][name] }, (_, form) => [name, form]))
++const NEAR_KEYS = FORM_KEYS('near')
++const MID_KEYS = FORM_KEYS('mid')
+ 
+ /** Deterministic 0..1 from a position, for per-instance variation. */
+ function jitter(x, z, salt = 0) {
+@@ -378,13 +383,19 @@ export default function SundarbansScenery({ biome, dark }) {
+     const seat = (prop) => ({ ...prop, y: field.heightAt(prop.x, prop.z) })
+     const props = biome.props
+     const propsOf = (type) => props.filter((prop) => prop.type === type).map(seat)
+-    const bySpecies = (items) => Object.fromEntries(SPECIES.map((name) => [name, items.filter((item) => item.variant === name)]))
++    // trees are grouped per family AND seeded form, so neighbours rarely share a silhouette
++    const byForm = (items, lod) => {
++      const count = (name) => MANGROVE_FORMS[lod][name] ?? 1
++      return Object.fromEntries(SPECIES.map((name) => [name, Array.from({ length: count(name) }, (_, form) => (
++        items.filter((item) => item.variant === name && ((item.form ?? 0) % count(name)) === form)
++      ))]))
++    }
+     const understory = byKind.understory ?? EMPTY
+     return {
+-      trees: bySpecies(byKind.mangrove ?? EMPTY),
+-      saplings: bySpecies(byKind.sapling ?? EMPTY),
+-      mid: bySpecies(byKind['bg-mid'] ?? EMPTY),
+-      far: byKind['bg-far'] ?? EMPTY,
++      trees: byForm(byKind.mangrove ?? EMPTY, 'near'),
++      saplings: byForm(byKind.sapling ?? EMPTY, 'mid'),
++      mid: byForm(byKind['bg-mid'] ?? EMPTY, 'mid'),
++      far: Array.from({ length: MANGROVE_FORMS.far }, (_, form) => (byKind['bg-far'] ?? EMPTY).filter((item) => (item.form ?? 0) % MANGROVE_FORMS.far === form)),
+       fern: [...understory.filter((item) => item.variant === 'fern'), ...propsOf('fern').map((prop) => ({ ...prop, scale: prop.scale * 1.35 }))],
+       reed: [...understory.filter((item) => item.variant === 'reed'), ...(byKind.shoreReeds ?? EMPTY)],
+       broadleaf: understory.filter((item) => item.variant === 'broadleaf'),
+@@ -406,9 +417,10 @@ export default function SundarbansScenery({ biome, dark }) {
+     const ripples = createRippleNormalMap()
+     ripples.repeat.set(1, 1)
+     const surfaces = createGroundAndWater(biome, field, groups.allTrees)
+-    const vegetation = fade(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.84, metalness: 0 }), 'near')
++    // double-sided: leaf blades are single sheets (flat shading keeps both faces correctly lit)
++    const vegetation = fade(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.84, metalness: 0, side: DoubleSide }), 'near')
+     const plants = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, metalness: 0, side: DoubleSide })
+-    const distant = fade(new MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'distant')
++    const distant = fade(new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide }), 'distant')
+     const distantPlants = new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide })
+     const wood = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0 })
+     const groundMaterial = new MeshStandardMaterial({
+@@ -473,14 +485,19 @@ export default function SundarbansScenery({ biome, dark }) {
+       <mesh geometry={resources.surfaces.ground} material={resources.groundMaterial} receiveShadow />
+       <mesh ref={waterMesh} geometry={resources.surfaces.water} material={look.waterMaterial} receiveShadow renderOrder={-1} />
+ 
+-      {SPECIES.map((name) => (
+-        <group key={name}>
+-          <Instances items={groups.trees[name]} geometry={models.tree[name]} material={resources.vegetation} castShadow tint={treeTint} />
+-          <Instances items={groups.saplings[name]} geometry={models.treeMid[name]} material={resources.vegetation} castShadow tint={treeTint} />
+-          <Instances items={groups.mid[name]} geometry={models.treeMid[name]} material={resources.distant} receiveShadow={false} tint={treeTint} />
++      {NEAR_KEYS.map(([name, form]) => (
++        <Instances key={`near-${name}-${form}`} items={groups.trees[name][form]} geometry={models.tree[name][form]} material={resources.vegetation} castShadow tint={treeTint} />
++      ))}
++      {MID_KEYS.map(([name, form]) => (
++        <group key={`mid-${name}-${form}`}>
++          {/* knee-high saplings: no shadow pass (their shadows are barely visible) */}
++          <Instances items={groups.saplings[name][form]} geometry={models.treeMid[name][form]} material={resources.vegetation} tint={treeTint} />
++          <Instances items={groups.mid[name][form]} geometry={models.treeMid[name][form]} material={resources.distant} receiveShadow={false} tint={treeTint} />
+         </group>
+       ))}
+-      <Instances items={groups.far} geometry={models.treeFar} material={resources.distant} receiveShadow={false} tint={farTint} />
++      {groups.far.map((items, form) => (
++        <Instances key={`far-${form}`} items={items} geometry={models.treeFar[form]} material={resources.distant} receiveShadow={false} tint={farTint} />
++      ))}
+ 
+       <Instances items={groups.fern} geometry={models.plant.fern} material={resources.plants} />
+       <Instances items={groups.reed} geometry={models.plant.reed} material={resources.plants} />
+diff --git a/my-react-app/src/games/world-explorer/rendering/mangroveForms.js b/my-react-app/src/games/world-explorer/rendering/mangroveForms.js
+new file mode 100644
+index 0000000..b75346a
+--- /dev/null
++++ b/my-react-app/src/games/world-explorer/rendering/mangroveForms.js
+@@ -0,0 +1,15 @@
++/**
++ * Mangrove family / form tables shared by the layout (sundarbansScatter.js, pure data) and the
++ * procedural models (mangroveTrees.js). No three.js imports here.
++ */
++export const MANGROVE_SPECIES = Object.freeze(['sundari', 'gewa', 'keora', 'garjan', 'goran'])
++
++/** Number of seeded silhouettes ("forms") per family for each level of detail. */
++export const MANGROVE_FORMS = Object.freeze({
++  near: Object.freeze({ sundari: 3, gewa: 3, goran: 3, garjan: 2, keora: 2 }),
++  mid: Object.freeze({ sundari: 2, gewa: 2, goran: 2, garjan: 2, keora: 2 }),
++  far: 3,
++})
++
++/** Far-forest silhouette per family: 0 broad tiered, 1 rounded multi-lobed, 2 tall narrow. */
++export const FAR_FORM_OF = Object.freeze({ sundari: 0, gewa: 1, garjan: 1, goran: 1, keora: 2 })
+diff --git a/my-react-app/src/games/world-explorer/rendering/mangroveGeometry.js b/my-react-app/src/games/world-explorer/rendering/mangroveGeometry.js
+new file mode 100644
+index 0000000..7b8ea92
+--- /dev/null
++++ b/my-react-app/src/games/world-explorer/rendering/mangroveGeometry.js
+@@ -0,0 +1,208 @@
++/**
++ * Low-level, asset-free mesh building blocks shared by the Sundarbans models (mangroveTrees.js,
++ * mangroveModels.js). Everything is emitted into ONE non-indexed BufferGeometry with per-vertex
++ * colours, so a whole tree (bark, roots and leaves) draws as a single instanced call.
++ * All randomness comes from a caller-supplied seeded generator: output is deterministic.
++ */
++import { BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
++
++export const linear = (hex) => new Color(hex) // Color(hex) converts sRGB → linear working space
++export const v = (x, y, z) => new Vector3(x, y, z)
++const UP = Object.freeze(new Vector3(0, 1, 0))
++
++export function createBuilder() {
++  const positions = []
++  const colors = []
++  const triangle = (a, b, c, ca, cb = ca, cc = ca) => {
++    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)
++    colors.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b)
++  }
++  return {
++    triangle,
++    get triangles() { return positions.length / 9 },
++    build() {
++      const geometry = new BufferGeometry()
++      geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
++      geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
++      geometry.computeVertexNormals()
++      geometry.computeBoundingSphere()
++      geometry.computeBoundingBox()
++      return geometry
++    },
++  }
++}
++
++/** Points along a quadratic Bézier curve. */
++export function bezier(a, control, b, steps) {
++  return Array.from({ length: steps + 1 }, (_, i) => {
++    const t = i / steps
++    const u = 1 - t
++    return new Vector3(
++      u * u * a.x + 2 * u * t * control.x + t * t * b.x,
++      u * u * a.y + 2 * u * t * control.y + t * t * b.y,
++      u * u * a.z + 2 * u * t * control.z + t * t * b.z,
++    )
++  })
++}
++
++/** Points along a cubic Bézier curve. */
++export function cubic(a, c1, c2, b, steps) {
++  return Array.from({ length: steps + 1 }, (_, i) => {
++    const t = i / steps
++    const u = 1 - t
++    const w0 = u * u * u
++    const w1 = 3 * u * u * t
++    const w2 = 3 * u * t * t
++    const w3 = t * t * t
++    return new Vector3(
++      w0 * a.x + w1 * c1.x + w2 * c2.x + w3 * b.x,
++      w0 * a.y + w1 * c1.y + w2 * c2.y + w3 * b.y,
++      w0 * a.z + w1 * c1.z + w2 * c2.z + w3 * b.z,
++    )
++  })
++}
++
++/**
++ * Rotation-minimising frames along a path (parallel transport), so tubes that bend from
++ * horizontal to vertical (prop roots) never twist or pinch.
++ */
++function frames(path) {
++  const tangents = path.map((point, i) => {
++    const prev = path[Math.max(0, i - 1)]
++    const next = path[Math.min(path.length - 1, i + 1)]
++    const t = next.clone().sub(prev)
++    return t.lengthSq() > 1e-12 ? t.normalize() : v(0, 1, 0)
++  })
++  const first = tangents[0]
++  const helper = Math.abs(first.y) > 0.9 ? v(1, 0, 0) : v(0, 1, 0)
++  let side = new Vector3().crossVectors(first, helper).normalize()
++  return tangents.map((tangent) => {
++    side = side.clone().addScaledVector(tangent, -side.dot(tangent))
++    if (side.lengthSq() < 1e-10) side = new Vector3().crossVectors(tangent, helper)
++    side.normalize()
++    const up = new Vector3().crossVectors(side, tangent).normalize()
++    return { side, up }
++  })
++}
++
++/**
++ * A tapered tube along `path` with one radius per point.
++ * Bark options (need `random`): `noise` jitters each ring vertex radius (low-poly bark facets),
++ * `mottle` jitters vertex brightness, `lichen` blends occasional vertices to a grey tone,
++ * `twist` rotates successive rings so facets spiral irregularly.
++ */
++export function tube(builder, path, radii, {
++  segments = 6, base, tip = base, cap = true, random = null, noise = 0, mottle = 0, lichen = null, twist = 0,
++}) {
++  const fr = frames(path)
++  const last = path.length - 1
++  const rings = path.map((point, i) => {
++    const { side, up } = fr[i]
++    const ringColor = base.clone().lerp(tip, i / Math.max(1, last))
++    return Array.from({ length: segments }, (_, s) => {
++      const angle = (s / segments) * Math.PI * 2 + i * twist
++      const r = radii[i] * (random && noise ? 1 + (random() - 0.5) * noise : 1)
++      const position = point.clone().addScaledVector(side, Math.cos(angle) * r).addScaledVector(up, Math.sin(angle) * r)
++      const color = ringColor.clone()
++      if (random && mottle) color.multiplyScalar(1 + (random() - 0.5) * mottle)
++      if (random && lichen && random() < 0.16) color.lerp(lichen, 0.4)
++      return { position, color }
++    })
++  })
++  for (let i = 1; i < rings.length; i += 1) {
++    for (let s = 0; s < segments; s += 1) {
++      const n = (s + 1) % segments
++      const a = rings[i - 1][s]
++      const b = rings[i - 1][n]
++      const c = rings[i][n]
++      const d = rings[i][s]
++      builder.triangle(a.position, b.position, c.position, a.color, b.color, c.color)
++      builder.triangle(a.position, c.position, d.position, a.color, c.color, d.color)
++    }
++  }
++  if (cap) {
++    const ring = rings[last]
++    const end = path[last]
++    for (let s = 0; s < segments; s += 1) {
++      const a = ring[s]
++      const b = ring[(s + 1) % segments]
++      builder.triangle(a.position, b.position, end, a.color, b.color, a.color)
++    }
++  }
++}
++
++const BLOB_CACHE = new Map()
++function blobBase(detail) {
++  if (!BLOB_CACHE.has(detail)) BLOB_CACHE.set(detail, new IcosahedronGeometry(1, detail).getAttribute('position'))
++  return BLOB_CACHE.get(detail)
++}
++
++/** A lumpy foliage mass: darker underneath, lighter on top. */
++export function blob(builder, center, radius, scale, { detail = 1, random, light, dark, lumpy = 0.16 }) {
++  const position = blobBase(detail)
++  const phase = random() * 10
++  const verts = []
++  for (let i = 0; i < position.count; i += 1) {
++    const x = position.getX(i)
++    const y = position.getY(i)
++    const z = position.getZ(i)
++    const bump = 1
++      + Math.sin(x * 4.1 + phase) * Math.cos(z * 3.7 - phase) * lumpy
++      + Math.sin(y * 5.3 + phase * 0.7) * lumpy * 0.5
++    const flatBottom = y < -0.35 ? 0.78 : 1
++    verts.push(new Vector3(
++      center.x + x * radius * scale[0] * bump,
++      center.y + y * radius * scale[1] * bump * flatBottom,
++      center.z + z * radius * scale[2] * bump,
++    ))
++  }
++  const shade = (p) => {
++    const t = Math.max(0, Math.min(1, (p.y - center.y) / (radius * scale[1]) * 0.5 + 0.5))
++    return dark.clone().lerp(light, t * t)
++  }
++  for (let i = 0; i < verts.length; i += 3) builder.triangle(verts[i], verts[i + 1], verts[i + 2], shade(verts[i]), shade(verts[i + 1]), shade(verts[i + 2]))
++}
++
++/**
++ * One low-poly leaf blade: two triangles folded along the midrib (a shallow "V"), so it catches
++ * light differently on each half. Drawn double-sided by the material.
++ */
++export function leaf(builder, base, direction, length, width, baseColor, tipColor, { droop = 0.2, fold = 0.35 } = {}) {
++  const dir = direction.clone().normalize()
++  let side = new Vector3().crossVectors(dir, UP)
++  if (side.lengthSq() < 1e-6) side = v(1, 0, 0)
++  side.normalize()
++  const normal = new Vector3().crossVectors(side, dir).normalize()
++  const mid = base.clone().addScaledVector(dir, length * 0.45).addScaledVector(normal, width * fold)
++  const left = mid.clone().addScaledVector(side, width)
++  const right = mid.clone().addScaledVector(side, -width)
++  const tip = base.clone().addScaledVector(dir, length).add(v(0, -droop * length, 0))
++  const edge = baseColor.clone().lerp(tipColor, 0.55)
++  builder.triangle(base, left, tip, baseColor, edge, tipColor)
++  builder.triangle(base, tip, right, baseColor, tipColor, edge)
++}
++
++/** A flat, slightly cupped leaf / frond strip along a curve. widths: half-width per point. */
++export function strip(builder, path, widths, { base, tip = base, normalHint = new Vector3(0, 1, 0), zigzag = 0 }) {
++  const color = (i) => base.clone().lerp(tip, i / Math.max(1, path.length - 1))
++  const edges = path.map((point, i) => {
++    const prev = path[Math.max(0, i - 1)]
++    const next = path[Math.min(path.length - 1, i + 1)]
++    const dir = next.clone().sub(prev).normalize()
++    const side = new Vector3().crossVectors(dir, normalHint).normalize()
++    if (side.lengthSq() < 1e-6) side.set(1, 0, 0)
++    const w = widths[i] * (zigzag && i % 2 ? 1 - zigzag : 1)
++    const droop = new Vector3(0, -w * 0.25, 0)
++    return [point.clone().addScaledVector(side, -w).add(droop), point.clone(), point.clone().addScaledVector(side, w).add(droop)]
++  })
++  for (let i = 1; i < edges.length; i += 1) {
++    const [l0, m0, r0] = edges[i - 1]
++    const [l1, m1, r1] = edges[i]
++    const c0 = color(i - 1)
++    const c1 = color(i)
++    builder.triangle(l0, m0, m1, c0, c0, c1)
++    builder.triangle(l0, m1, l1, c0, c1, c1)
++    builder.triangle(m0, r0, r1, c0, c0, c1)
++    builder.triangle(m0, r1, m1, c0, c1, c1)
++  }
++}
+diff --git a/my-react-app/src/games/world-explorer/rendering/mangroveModels.js b/my-react-app/src/games/world-explorer/rendering/mangroveModels.js
+index 15a2997..0f6a800 100755
+--- a/my-react-app/src/games/world-explorer/rendering/mangroveModels.js
++++ b/my-react-app/src/games/world-explorer/rendering/mangroveModels.js
+@@ -1,282 +1,15 @@
+ /**
+  * Procedural low-poly Sundarbans models. Every model is ONE merged, non-indexed BufferGeometry
+- * with per-vertex colours (bark and leaves in the same mesh), so each species draws with a single
+- * instanced call. Shapes are generated from a fixed seed: deterministic and asset-free.
++ * with per-vertex colours (bark, roots and leaves in the same mesh), so each (family, form) draws
++ * with a single instanced call. Shapes are generated from fixed seeds: deterministic, asset-free.
+  *
+- *   sundari  Heritiera fomes: straight trunk, flared base, dense rounded dark crown
+- *   gewa     Excoecaria agallocha: leaning, forked trunk, open yellow-green crown
+- *   keora    Sonneratia apetala: tall, pale and slender with a drooping grey-green crown
+- *   garjan   Rhizophora: arching stilt (prop) roots and a glossy, deep green crown
+- *   goran    Ceriops decandra: multi-stemmed shrub on short stilt roots
++ * The mangrove trees themselves (five families, several seeded forms each, near / mid / far
++ * detail) are built by mangroveTrees.js; this module adds the ground plants, breathing-root
++ * fields, driftwood, leaf litter and boardwalk boards, and owns disposal.
+  */
+-import { BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, Vector3 } from 'three'
+ import { mulberry32 } from '../../../core/rng.js'
+-
+-const linear = (hex) => new Color(hex) // Color(hex) converts sRGB → linear working space
+-
+-/* ---------------------------------------------------------------- geometry builder */
+-
+-function createBuilder() {
+-  const positions = []
+-  const colors = []
+-  const triangle = (a, b, c, ca, cb = ca, cc = ca) => {
+-    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)
+-    colors.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b)
+-  }
+-  return {
+-    triangle,
+-    build() {
+-      const geometry = new BufferGeometry()
+-      geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+-      geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
+-      geometry.computeVertexNormals()
+-      geometry.computeBoundingSphere()
+-      geometry.computeBoundingBox()
+-      return geometry
+-    },
+-  }
+-}
+-
+-/** A tapered tube along `path` (Vector3[]), radius per point, colour fading base → tip. */
+-function tube(builder, path, radii, { segments = 6, base, tip = base, cap = true }) {
+-  const rings = path.map((point, index) => {
+-    const prev = path[Math.max(0, index - 1)]
+-    const next = path[Math.min(path.length - 1, index + 1)]
+-    const dir = next.clone().sub(prev).normalize()
+-    const helper = Math.abs(dir.y) > 0.92 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0)
+-    const side = new Vector3().crossVectors(dir, helper).normalize()
+-    const up = new Vector3().crossVectors(side, dir).normalize()
+-    return Array.from({ length: segments }, (_, s) => {
+-      const angle = (s / segments) * Math.PI * 2
+-      return point.clone()
+-        .addScaledVector(side, Math.cos(angle) * radii[index])
+-        .addScaledVector(up, Math.sin(angle) * radii[index])
+-    })
+-  })
+-  const color = (index) => base.clone().lerp(tip, index / Math.max(1, path.length - 1))
+-  for (let i = 1; i < rings.length; i += 1) {
+-    const c0 = color(i - 1)
+-    const c1 = color(i)
+-    for (let s = 0; s < segments; s += 1) {
+-      const n = (s + 1) % segments
+-      builder.triangle(rings[i - 1][s], rings[i - 1][n], rings[i][n], c0, c0, c1)
+-      builder.triangle(rings[i - 1][s], rings[i][n], rings[i][s], c0, c1, c1)
+-    }
+-  }
+-  if (cap) {
+-    const last = rings[rings.length - 1]
+-    const end = path[path.length - 1]
+-    const c = color(path.length - 1)
+-    for (let s = 0; s < segments; s += 1) builder.triangle(last[s], last[(s + 1) % segments], end, c)
+-  }
+-}
+-
+-/** Points along a quadratic Bézier curve. */
+-function bezier(a, control, b, steps) {
+-  return Array.from({ length: steps + 1 }, (_, i) => {
+-    const t = i / steps
+-    const u = 1 - t
+-    return new Vector3(
+-      u * u * a.x + 2 * u * t * control.x + t * t * b.x,
+-      u * u * a.y + 2 * u * t * control.y + t * t * b.y,
+-      u * u * a.z + 2 * u * t * control.z + t * t * b.z,
+-    )
+-  })
+-}
+-
+-const BLOB_CACHE = new Map()
+-function blobBase(detail) {
+-  if (!BLOB_CACHE.has(detail)) BLOB_CACHE.set(detail, new IcosahedronGeometry(1, detail).getAttribute('position'))
+-  return BLOB_CACHE.get(detail)
+-}
+-
+-/** A lumpy foliage clump: darker underneath, sunlit on top. */
+-function blob(builder, center, radius, scale, { detail = 1, random, light, dark, lumpy = 0.16 }) {
+-  const position = blobBase(detail)
+-  const phase = random() * 10
+-  const verts = []
+-  for (let i = 0; i < position.count; i += 1) {
+-    const x = position.getX(i)
+-    const y = position.getY(i)
+-    const z = position.getZ(i)
+-    const bump = 1
+-      + Math.sin(x * 4.1 + phase) * Math.cos(z * 3.7 - phase) * lumpy
+-      + Math.sin(y * 5.3 + phase * 0.7) * lumpy * 0.5
+-    const flatBottom = y < -0.35 ? 0.78 : 1
+-    verts.push(new Vector3(
+-      center.x + x * radius * scale[0] * bump,
+-      center.y + y * radius * scale[1] * bump * flatBottom,
+-      center.z + z * radius * scale[2] * bump,
+-    ))
+-  }
+-  const shade = (v) => {
+-    const t = Math.max(0, Math.min(1, (v.y - center.y) / (radius * scale[1]) * 0.5 + 0.5))
+-    return dark.clone().lerp(light, t * t)
+-  }
+-  for (let i = 0; i < verts.length; i += 3) builder.triangle(verts[i], verts[i + 1], verts[i + 2], shade(verts[i]), shade(verts[i + 1]), shade(verts[i + 2]))
+-}
+-
+-/** A flat, slightly cupped leaf / frond strip along a curve. widths: half-width per point. */
+-function strip(builder, path, widths, { base, tip = base, normalHint = new Vector3(0, 1, 0), zigzag = 0 }) {
+-  const color = (i) => base.clone().lerp(tip, i / Math.max(1, path.length - 1))
+-  const edges = path.map((point, i) => {
+-    const prev = path[Math.max(0, i - 1)]
+-    const next = path[Math.min(path.length - 1, i + 1)]
+-    const dir = next.clone().sub(prev).normalize()
+-    const side = new Vector3().crossVectors(dir, normalHint).normalize()
+-    if (side.lengthSq() < 1e-6) side.set(1, 0, 0)
+-    const w = widths[i] * (zigzag && i % 2 ? 1 - zigzag : 1)
+-    const droop = new Vector3(0, -w * 0.25, 0)
+-    return [point.clone().addScaledVector(side, -w).add(droop), point.clone(), point.clone().addScaledVector(side, w).add(droop)]
+-  })
+-  for (let i = 1; i < edges.length; i += 1) {
+-    const [l0, m0, r0] = edges[i - 1]
+-    const [l1, m1, r1] = edges[i]
+-    const c0 = color(i - 1)
+-    const c1 = color(i)
+-    builder.triangle(l0, m0, m1, c0, c0, c1)
+-    builder.triangle(l0, m1, l1, c0, c1, c1)
+-    builder.triangle(m0, r0, r1, c0, c0, c1)
+-    builder.triangle(m0, r1, m1, c0, c1, c1)
+-  }
+-}
+-
+-/* ---------------------------------------------------------------- palettes */
+-
+-const BARK = {
+-  sundari: [linear('#4a3a2c'), linear('#6b5643')],
+-  gewa: [linear('#5a4a3a'), linear('#7a6650')],
+-  keora: [linear('#6e675c'), linear('#9a9283')],
+-  garjan: [linear('#4b3b2d'), linear('#6f5b45')],
+-  goran: [linear('#57483a'), linear('#7a6852')],
+-}
+-const LEAF = {
+-  sundari: [[linear('#2f5a2f'), linear('#4f8240')], [linear('#2c5530'), linear('#46793d')]],
+-  gewa: [[linear('#4f6e2c'), linear('#86a64a')], [linear('#56712e'), linear('#9aa94e')], [linear('#5f652c'), linear('#9a9a4c')]],
+-  keora: [[linear('#4f6a4a'), linear('#8caa7c')], [linear('#56704f'), linear('#9ab489')]],
+-  garjan: [[linear('#21482a'), linear('#3f7a3c')], [linear('#25502c'), linear('#4b8642')]],
+-  goran: [[linear('#3f5a28'), linear('#72913f')], [linear('#465f2a'), linear('#7f9a46')]],
+-}
+-
+-const v = (x, y, z) => new Vector3(x, y, z)
+-
+-/* ---------------------------------------------------------------- trees */
+-
+-function trunkPath(random, height, steps, lean = 0, leanAngle = 0) {
+-  return Array.from({ length: steps + 1 }, (_, i) => {
+-    const t = i / steps
+-    const wobble = (random() - 0.5) * 0.12 * t
+-    return v(Math.cos(leanAngle) * lean * t * t + wobble, height * t, Math.sin(leanAngle) * lean * t * t + (random() - 0.5) * 0.12 * t)
+-  })
+-}
+-
+-function branch(builder, random, from, angle, rise, length, radius, colors, segments) {
+-  const dir = v(Math.cos(angle), rise, Math.sin(angle)).normalize()
+-  const mid = from.clone().addScaledVector(dir, length * 0.5).add(v(0, length * 0.12, 0))
+-  const end = from.clone().addScaledVector(dir, length).add(v((random() - 0.5) * 0.2, length * 0.18, (random() - 0.5) * 0.2))
+-  tube(builder, bezier(from, mid, end, 3), [radius, radius * 0.78, radius * 0.6, radius * 0.4], { segments, base: colors[0], tip: colors[1] })
+-  return end
+-}
+-
+-/** Arching prop roots from `count` points on the trunk down into the mud. */
+-function propRoots(builder, random, { count, minH, maxH, reach, radius, colors, segments, steps }) {
+-  for (let i = 0; i < count; i += 1) {
+-    const angle = (i / count) * Math.PI * 2 + (random() - 0.5) * 0.5
+-    const h = minH + random() * (maxH - minH)
+-    const r = reach * (0.75 + random() * 0.45)
+-    const start = v(Math.cos(angle) * 0.08, h, Math.sin(angle) * 0.08)
+-    const control = v(Math.cos(angle) * r * 0.7, h + 0.1 + random() * 0.2, Math.sin(angle) * r * 0.7)
+-    const end = v(Math.cos(angle) * r, -0.12, Math.sin(angle) * r)
+-    const path = bezier(start, control, end, steps)
+-    tube(builder, path, path.map((_, k) => radius * (1 - k / path.length * 0.35)), { segments, base: colors[1], tip: colors[0], cap: false })
+-  }
+-}
+-
+-function buildTree(species, lod = 'near') {
+-  const random = mulberry32(species.length * 7349 + (lod === 'near' ? 1 : 2))
+-  const builder = createBuilder()
+-  const seg = lod === 'near' ? 6 : 4
+-  const detail = lod === 'near' ? 1 : 0
+-  const bark = BARK[species]
+-  const leafSet = LEAF[species]
+-  const leaf = () => leafSet[Math.floor(random() * leafSet.length)]
+-  const crown = (center, radius, scale) => {
+-    const [dark, light] = leaf()
+-    blob(builder, center, radius, scale, { detail, random, light, dark })
+-  }
+-
+-  if (species === 'sundari') {
+-    const path = trunkPath(random, 4.3, 5)
+-    tube(builder, path, [0.34, 0.24, 0.2, 0.18, 0.16, 0.13], { segments: seg, base: bark[0], tip: bark[1] })
+-    const tips = [0, 1, 2, 3].map((i) => branch(builder, random, path[3].clone().add(v(0, i * 0.25, 0)), i * 1.62 + random() * 0.4, 0.9 + random() * 0.5, 1.7 + random() * 0.6, 0.1, bark, Math.max(4, seg - 1)))
+-    tips.forEach((tip) => crown(tip.clone().add(v(0, 0.35, 0)), 1.05 + random() * 0.3, [1.25, 0.82, 1.2]))
+-    crown(v(0, 5.4, 0), 1.45, [1.3, 0.85, 1.25])
+-    crown(v(0.4, 4.7, -0.5), 1.1, [1.2, 0.8, 1.1])
+-    if (lod === 'near') crown(v(-0.5, 4.8, 0.6), 1.05, [1.15, 0.8, 1.15])
+-  } else if (species === 'gewa') {
+-    const lean = 0.55
+-    const path = trunkPath(random, 2, 3, lean, 0)
+-    tube(builder, path, [0.22, 0.18, 0.15, 0.13], { segments: seg, base: bark[0], tip: bark[1] })
+-    const fork = path[path.length - 1]
+-    const tips = [
+-      branch(builder, random, fork, 0.2, 1.4, 1.9, 0.11, bark, Math.max(4, seg - 1)),
+-      branch(builder, random, fork, 2.6, 1.2, 1.7, 0.1, bark, Math.max(4, seg - 1)),
+-      branch(builder, random, fork.clone().add(v(0, -0.4, 0)), 4.3, 0.7, 1.5, 0.08, bark, Math.max(4, seg - 1)),
+-    ]
+-    tips.forEach((tip, i) => crown(tip.clone().add(v(0, 0.3, 0)), 0.95 + random() * 0.35, [1.3, 0.72, 1.15 - i * 0.05]))
+-    crown(v(0.9, 3.9, 0.2), 1.2, [1.35, 0.75, 1.2])
+-    crown(v(-0.2, 3.5, -0.9), 0.85, [1.2, 0.7, 1.1])
+-  } else if (species === 'keora') {
+-    const path = trunkPath(random, 5.6, 6, 0.25, 1.2)
+-    tube(builder, path, [0.22, 0.17, 0.15, 0.13, 0.11, 0.09, 0.07], { segments: seg, base: bark[0], tip: bark[1] })
+-    const tips = [0, 1, 2, 3, 4].map((i) => branch(builder, random, path[3 + (i % 3)], i * 1.26 + random() * 0.3, 0.35 + random() * 0.3, 1.4 + random() * 0.6, 0.07, bark, 4))
+-    tips.forEach((tip) => crown(tip.clone().add(v(0, -0.15, 0)), 0.8 + random() * 0.25, [1.0, 1.35, 1.0]))
+-    crown(v(0, 6.2, 0), 1.1, [1.05, 1.3, 1.05])
+-    crown(v(0.3, 5.2, 0.3), 0.95, [1.1, 1.2, 1.1])
+-  } else if (species === 'garjan') {
+-    propRoots(builder, random, { count: lod === 'near' ? 10 : 6, minH: 0.9, maxH: 1.7, reach: 1.55, radius: 0.055, colors: bark, segments: lod === 'near' ? 5 : 3, steps: lod === 'near' ? 6 : 4 })
+-    const path = trunkPath(random, 3.4, 4).map((p) => p.add(v(0, 0.9, 0)))
+-    tube(builder, path, [0.15, 0.15, 0.13, 0.11, 0.09], { segments: seg, base: bark[0], tip: bark[1] })
+-    // aerial roots dropping from the lower branches
+-    if (lod === 'near') {
+-      for (let i = 0; i < 3; i += 1) {
+-        const a = i * 2.1 + 0.4
+-        const top = v(Math.cos(a) * 0.9, 2.9, Math.sin(a) * 0.9)
+-        tube(builder, bezier(top, v(Math.cos(a) * 1.3, 1.6, Math.sin(a) * 1.3), v(Math.cos(a) * 1.6, -0.1, Math.sin(a) * 1.6), 4), [0.035, 0.035, 0.04, 0.045, 0.05], { segments: 4, base: bark[1], tip: bark[0], cap: false })
+-      }
+-    }
+-    const tips = [0, 1, 2, 3].map((i) => branch(builder, random, path[2], i * 1.57 + random() * 0.5, 0.55, 1.3 + random() * 0.4, 0.08, bark, 4))
+-    tips.forEach((tip) => crown(tip.clone().add(v(0, 0.35, 0)), 1.0 + random() * 0.25, [1.2, 0.85, 1.2]))
+-    crown(v(0, 4.6, 0), 1.3, [1.25, 0.9, 1.25])
+-  } else {
+-    // goran: several thin stems on short stilt roots
+-    propRoots(builder, random, { count: lod === 'near' ? 6 : 4, minH: 0.25, maxH: 0.5, reach: 0.6, radius: 0.03, colors: bark, segments: 3, steps: 3 })
+-    const stems = lod === 'near' ? 5 : 3
+-    for (let i = 0; i < stems; i += 1) {
+-      const a = (i / stems) * Math.PI * 2 + random() * 0.5
+-      const lean = 0.25 + random() * 0.35
+-      const h = 1.5 + random() * 0.8
+-      const end = v(Math.cos(a) * lean, h, Math.sin(a) * lean)
+-      tube(builder, bezier(v(0, 0.3, 0), v(Math.cos(a) * lean * 0.3, h * 0.5, Math.sin(a) * lean * 0.3), end, 3), [0.06, 0.05, 0.04, 0.03], { segments: 4, base: bark[0], tip: bark[1] })
+-      crown(end.clone().add(v(0, 0.15, 0)), 0.55 + random() * 0.2, [1.2, 0.85, 1.2])
+-    }
+-    crown(v(0, 1.9, 0), 0.75, [1.3, 0.8, 1.3])
+-  }
+-  return builder.build()
+-}
+-
+-/** Very cheap distant tree: a short trunk under three overlapping canopy lumps. */
+-function buildFarTree() {
+-  const random = mulberry32(90211)
+-  const builder = createBuilder()
+-  tube(builder, [v(0, -0.2, 0), v(0.05, 1.6, 0), v(0, 3.1, 0.05)], [0.2, 0.15, 0.1], { segments: 4, base: linear('#4a3c2f'), tip: linear('#5f4e3c') })
+-  const dark = linear('#2d5230')
+-  const light = linear('#5c8a46')
+-  blob(builder, v(0, 3.9, 0), 1.6, [1.25, 0.9, 1.2], { detail: 0, random, light, dark, lumpy: 0.1 })
+-  blob(builder, v(1.1, 3.4, 0.4), 1.15, [1.1, 0.85, 1.1], { detail: 0, random, light, dark, lumpy: 0.1 })
+-  blob(builder, v(-0.8, 3.5, -0.7), 1.2, [1.1, 0.85, 1.1], { detail: 0, random, light, dark, lumpy: 0.1 })
+-  return builder.build()
+-}
++import { bezier, createBuilder, linear, strip, tube, v } from './mangroveGeometry.js'
++import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES, buildFarMangrove, buildMangrove } from './mangroveTrees.js'
+ 
+ /* ---------------------------------------------------------------- ground plants */
+ 
+@@ -407,11 +140,14 @@ function buildBoard() {
+ /* ---------------------------------------------------------------- the model set */
+ 
+ export function createSundarbansModels() {
+-  const species = ['sundari', 'gewa', 'keora', 'garjan', 'goran']
++  const forms = (lod) => Object.fromEntries(MANGROVE_SPECIES.map((name) => [
++    name, Array.from({ length: MANGROVE_FORMS[lod][name] }, (_, form) => buildMangrove(name, form, lod)),
++  ]))
+   const models = {
+-    tree: Object.fromEntries(species.map((name) => [name, buildTree(name, 'near')])),
+-    treeMid: Object.fromEntries(species.map((name) => [name, buildTree(name, 'mid')])),
+-    treeFar: buildFarTree(),
++    tree: forms('near'),
++    treeMid: forms('mid'),
++    treeFar: Array.from({ length: MANGROVE_FORMS.far }, (_, form) => buildFarMangrove(form)),
++    farFormOf: FAR_FORM_OF,
+     plant: Object.fromEntries(['fern', 'reed', 'broadleaf', 'hantal', 'nipa'].map((name) => [name, buildPlant(name)])),
+     roots: buildPneumatophoreField('near'),
+     rootsFar: buildPneumatophoreField('far'),
+@@ -420,14 +156,15 @@ export function createSundarbansModels() {
+     board: buildBoard(),
+   }
+   const all = [
+-    ...Object.values(models.tree), ...Object.values(models.treeMid), models.treeFar,
++    ...Object.values(models.tree).flat(), ...Object.values(models.treeMid).flat(), ...models.treeFar,
+     ...Object.values(models.plant), models.roots, models.rootsFar, models.log, models.debris, models.board,
+   ]
++  const triangles = (geometry) => geometry.getAttribute('position').count / 3
+   models.dispose = () => all.forEach((geometry) => geometry.dispose())
+   models.triangleCounts = Object.fromEntries([
+-    ...species.map((name) => [`tree:${name}`, models.tree[name].getAttribute('position').count / 3]),
+-    ...species.map((name) => [`treeMid:${name}`, models.treeMid[name].getAttribute('position').count / 3]),
+-    ['treeFar', models.treeFar.getAttribute('position').count / 3],
++    ...MANGROVE_SPECIES.flatMap((name) => models.tree[name].map((g, i) => [`tree:${name}:${i}`, triangles(g)])),
++    ...MANGROVE_SPECIES.flatMap((name) => models.treeMid[name].map((g, i) => [`treeMid:${name}:${i}`, triangles(g)])),
++    ...models.treeFar.map((g, i) => [`treeFar:${i}`, triangles(g)]),
+   ])
+   return models
+ }
+diff --git a/my-react-app/src/games/world-explorer/rendering/mangroveTrees.js b/my-react-app/src/games/world-explorer/rendering/mangroveTrees.js
+new file mode 100644
+index 0000000..95c860d
+--- /dev/null
++++ b/my-react-app/src/games/world-explorer/rendering/mangroveTrees.js
+@@ -0,0 +1,511 @@
++/**
++ * Procedural Sundarbans mangrove trees: stylised low-poly, asset-free, deterministic.
++ *
++ * Every tree is built from five layers, all merged into ONE vertex-coloured geometry:
++ *   1. trunk     irregular, curved, faceted bark tube with a flared base and mottled colour
++ *   2. roots     the mangrove signature: arching (often branching) prop/stilt roots, buttress
++ *                flares, snaking surface roots and aerial drop roots, each sunk into a small mud
++ *                collar so it visibly enters the ground
++ *   3. limbs     branches grown from the trunk, splitting into twigs
++ *   4. foliage   leaf clusters at branch and twig tips: a small dark inner mass covered by
++ *                individual folded leaf blades (darker inside, lighter olive/fresh outside, rare
++ *                yellow-green highlights)
++ *   5. variation several seeded "forms" per family (height, lean, limb layout, root spread)
++ *
++ * Families (stylised interpretations, not botanical reconstructions):
++ *   sundari  Heritiera fomes: tall mature tree, buttressed base, broad layered (tiered) crown
++ *   gewa     Excoecaria agallocha: low fork into 2–3 leaning stems, dense rounded yellow-green crown
++ *   goran    Ceriops decandra: short multi-stemmed shrub on many thin stilt roots, small dense leaves
++ *   garjan   Rhizophora: trunk raised on tiers of branching arched prop roots, glossy broad leaves
++ *   keora    Sonneratia apetala: tall pale slender trunk, drooping grey-green leaf clusters
++ *
++ * Levels of detail: 'near' (full), 'mid' (fewer leaves/roots, coarser tubes) and a separate,
++ * very cheap far-forest canopy (buildFarMangrove).
++ */
++import { mulberry32 } from '../../../core/rng.js'
++import { blob, createBuilder, cubic, leaf, linear, tube, v } from './mangroveGeometry.js'
++import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES } from './mangroveForms.js'
++
++export { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES }
++
++const TAU = Math.PI * 2
++const GOLDEN = 2.39996
++
++/* ---------------------------------------------------------------- palettes */
++
++const bark = (base, tip, lichen) => ({ base: linear(base), tip: linear(tip), lichen: linear(lichen) })
++const BARK = {
++  sundari: bark('#3e3128', '#5f4d3d', '#7f786a'),
++  gewa: bark('#4d3e31', '#76634e', '#8c8471'),
++  goran: bark('#4b3c30', '#705d48', '#857b69'),
++  garjan: bark('#4a3a2d', '#6d5944', '#80766a'),
++  keora: bark('#615a50', '#8f887b', '#a49d8e'),
++}
++/** Roots: weathered grey-brown above, mud-stained where they enter the ground (never black). */
++const ROOT = { top: linear('#77664f'), bottom: linear('#5b4c3c'), mud: linear('#4c3f31'), wet: linear('#5d5040') }
++
++const leaves = (inner, main, outer, hi) => ({ inner: linear(inner), main: linear(main), outer: linear(outer), hi: linear(hi) })
++const LEAF = {
++  sundari: leaves('#294a30', '#3e6a3c', '#62884b', '#93a862'),
++  gewa: leaves('#34512b', '#557a37', '#80a043', '#b2b858'),
++  goran: leaves('#304f2a', '#4d7634', '#739a43', '#a3b754'),
++  garjan: leaves('#26482d', '#3a6d3e', '#56904a', '#86ad57'),
++  keora: leaves('#3c5940', '#5c7c5d', '#83a07b', '#a7b98e'),
++}
++
++/* ---------------------------------------------------------------- levels of detail */
++
++const LOD = {
++  near: { seg: 6, small: 4, steps: 6, leaves: 1, leafSize: 1, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
++  // mid: no twigs (their foliage merges into larger limb clusters), fewer, larger leaves
++  mid: { seg: 4, small: 3, steps: 3, leaves: 0.4, leafSize: 1.5, crown: 1.22, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
++}
++
++/* ---------------------------------------------------------------- trunk */
++
++/**
++ * A curved, leaning trunk with a flared base. Rings crowd towards the base so the flare and
++ * root junction stay smooth. Returns the path, radii and a lookup of point + radius at height y.
++ */
++function makeTrunk(rng, { height, steps, r0, rTop, lean, leanAngle, wobble, flare = 0, startY = -0.12 }) {
++  const path = []
++  const radii = []
++  let wx = 0
++  let wz = 0
++  for (let i = 0; i <= steps; i += 1) {
++    const t = (i / steps) ** 1.25
++    if (i > 0) {
++      wx += (rng() - 0.5) * wobble
++      wz += (rng() - 0.5) * wobble
++    }
++    const l = lean * t ** 1.5
++    path.push(v(Math.cos(leanAngle) * l + wx * t, startY + (height - startY) * t, Math.sin(leanAngle) * l + wz * t))
++    radii.push(r0 + (rTop - r0) * t ** 0.85 + flare * r0 * Math.exp(-t * 9))
++  }
++  const at = (y) => {
++    for (let i = 1; i < path.length; i += 1) {
++      if (y <= path[i].y || i === path.length - 1) {
++        const span = path[i].y - path[i - 1].y || 1
++        const f = Math.max(0, Math.min(1, (y - path[i - 1].y) / span))
++        return { point: path[i - 1].clone().lerp(path[i], f), radius: radii[i - 1] + (radii[i] - radii[i - 1]) * f }
++      }
++    }
++    return { point: path[path.length - 1].clone(), radius: radii[radii.length - 1] }
++  }
++  return { path, radii, at, top: path[path.length - 1] }
++}
++
++function drawBark(builder, rng, path, radii, colors, L, segments, twist = 0.16) {
++  tube(builder, path, radii, { segments, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist })
++}
++
++/* ---------------------------------------------------------------- roots */
++
++/** Root directions around the trunk: irregular spacing, and often an open sector. */
++function spreadAngles(rng, count) {
++  const base = rng() * TAU
++  const span = rng() < 0.5 ? TAU * (0.68 + rng() * 0.2) : TAU
++  return Array.from({ length: count }, (_, i) => base + (i + 0.5 + (rng() - 0.5) * 0.85) * (span / Math.max(1, count)))
++}
++
++/** A low mound of wet mud where a root enters the ground. */
++function mudCollar(builder, rng, at, radius) {
++  const n = 5
++  const peak = v(at.x, 0.05 + radius * 0.2, at.z)
++  const ring = Array.from({ length: n }, (_, i) => {
++    const a = (i / n) * TAU + rng() * 0.6
++    const r = radius * (0.8 + rng() * 0.5)
++    return v(at.x + Math.cos(a) * r, -0.03, at.z + Math.sin(a) * r)
++  })
++  for (let i = 0; i < n; i += 1) builder.triangle(ring[i], peak, ring[(i + 1) % n], ROOT.mud, ROOT.wet, ROOT.mud)
++}
++
++/**
++ * An arching prop (stilt) root: leaves the trunk at height h, bows outward and plunges into the mud
++ * at `reach`. Slightly thinner mid-span and thicker where it anchors. May fork into a sub-root.
++ */
++function propRoot(builder, rng, L, trunk, { h, angle, reach, radius, arch, branch = 0 }) {
++  const anchor = trunk.at(h)
++  const dir = v(Math.cos(angle), 0, Math.sin(angle))
++  const perp = v(-dir.z, 0, dir.x)
++  const start = anchor.point.clone().addScaledVector(dir, anchor.radius * 0.5)
++  const end = v(anchor.point.x + dir.x * reach, -0.16, anchor.point.z + dir.z * reach).addScaledVector(perp, (rng() - 0.5) * reach * 0.3)
++  const c1 = start.clone().addScaledVector(dir, reach * 0.34).add(v(0, arch, 0)).addScaledVector(perp, (rng() - 0.5) * reach * 0.25)
++  const c2 = v(start.x + dir.x * reach * 0.86, h * 0.5 + arch * 0.35, start.z + dir.z * reach * 0.86).addScaledVector(perp, (rng() - 0.5) * reach * 0.25)
++  const steps = L.steps
++  const path = cubic(start, c1, c2, end, steps)
++  const radii = path.map((_, k) => {
++    const t = k / steps
++    return radius * (1 - 0.32 * t + 0.4 * t ** 4)
++  })
++  tube(builder, path, radii, { segments: L.small + (radius > 0.05 ? 1 : 0), base: ROOT.top, tip: ROOT.bottom, cap: false, random: rng, noise: L.noise, mottle: 0.14 })
++  if (L.collar) mudCollar(builder, rng, end, radius * 2.4)
++  if (branch && L.subRoots) {
++    const from = path[Math.max(1, Math.round(steps * (0.42 + rng() * 0.2)))]
++    const a2 = angle + (rng() < 0.5 ? -1 : 1) * (0.4 + rng() * 0.5)
++    const d2 = v(Math.cos(a2), 0, Math.sin(a2))
++    const r2 = reach * (0.35 + rng() * 0.35)
++    const end2 = v(from.x + d2.x * r2, -0.16, from.z + d2.z * r2)
++    const sub = cubic(
++      from,
++      from.clone().addScaledVector(d2, r2 * 0.35).add(v(0, arch * 0.3, 0)),
++      v(from.x + d2.x * r2 * 0.9, from.y * 0.45, from.z + d2.z * r2 * 0.9),
++      end2,
++      Math.max(3, steps - 2),
++    )
++    tube(builder, sub, sub.map((_, k) => radius * 0.68 * (1 - 0.25 * k / sub.length)), { segments: L.small, base: ROOT.top, tip: ROOT.bottom, cap: false, random: rng, noise: L.noise, mottle: 0.14 })
++    if (L.collar) mudCollar(builder, rng, end2, radius * 1.8)
++  }
++}
++
++/** A buttress flare: thick at the trunk, sweeping down and out to a thin tip in the mud. */
++function buttress(builder, rng, L, trunk, { h, angle, reach, thickness }) {
++  const anchor = trunk.at(h)
++  const dir = v(Math.cos(angle), 0, Math.sin(angle))
++  const start = anchor.point.clone().addScaledVector(dir, anchor.radius * 0.3)
++  const end = v(anchor.point.x + dir.x * reach, -0.1, anchor.point.z + dir.z * reach)
++  const path = cubic(start, start.clone().addScaledVector(dir, reach * 0.18).add(v(0, -h * 0.45, 0)), v(start.x + dir.x * reach * 0.6, 0.08, start.z + dir.z * reach * 0.6), end, Math.max(3, L.steps - 2))
++  tube(builder, path, path.map((_, k) => thickness * (1 - 0.72 * k / (path.length - 1))), { segments: L.small, base: ROOT.top, tip: ROOT.bottom, cap: false, random: rng, noise: L.noise, mottle: 0.14 })
++}
++
++/** A snaking root lying along (and partly sunk into) the mud surface. */
++function surfaceRoot(builder, rng, L, trunk, { angle, length, radius }) {
++  const base = trunk.at(0.12)
++  const steps = 4
++  const wiggle = (rng() - 0.5) * 0.9
++  const path = Array.from({ length: steps + 1 }, (_, i) => {
++    const t = i / steps
++    const a = angle + Math.sin(t * 3.1 + wiggle * 3) * 0.28 * t
++    const r = base.radius * 0.6 + length * t
++    return v(base.point.x + Math.cos(a) * r, 0.1 - t * 0.17, base.point.z + Math.sin(a) * r)
++  })
++  tube(builder, path, path.map((_, k) => radius * (1 - 0.6 * k / steps)), { segments: L.small, base: ROOT.top, tip: ROOT.bottom, cap: false, random: rng, noise: L.noise, mottle: 0.14 })
++}
++
++/** An aerial root dropping from a branch straight-ish into the mud. */
++function dropRoot(builder, rng, L, from, outward, radius) {
++  const ground = from.clone().addScaledVector(outward, 0.35 + rng() * 0.35)
++  ground.y = -0.16
++  const path = cubic(from, from.clone().addScaledVector(outward, 0.15).add(v(0, -from.y * 0.25, 0)), v(ground.x, from.y * 0.35, ground.z), ground, L.steps)
++  tube(builder, path, path.map((_, k) => radius * (0.8 + 0.35 * k / L.steps)), { segments: Math.max(3, L.small - 1), base: ROOT.top, tip: ROOT.bottom, cap: false, random: rng, noise: 0.1 })
++  if (L.collar) mudCollar(builder, rng, ground, radius * 2.6)
++}
++
++/* ---------------------------------------------------------------- limbs and leaves */
++
++/** A branch from `from` heading out at (azimuth, elevation), curving up (rise > 0) or drooping. */
++function limb(builder, rng, L, colors, from, { azimuth, elevation, length, radius, rise = 0.15, segments }) {
++  const dir = v(Math.cos(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.sin(azimuth) * Math.cos(elevation))
++  const jitter = () => v((rng() - 0.5), (rng() - 0.5) * 0.6, (rng() - 0.5)).multiplyScalar(length * 0.16)
++  const end = from.clone().addScaledVector(dir, length).add(v(0, length * rise, 0)).add(jitter())
++  const c1 = from.clone().addScaledVector(dir, length * 0.38).add(jitter())
++  const c2 = from.clone().addScaledVector(dir, length * 0.72).add(v(0, length * rise * 0.55, 0)).add(jitter())
++  const steps = Math.max(2, Math.round(L.steps * 0.6))
++  const path = cubic(from, c1, c2, end, steps)
++  tube(builder, path, path.map((_, k) => radius * (1 - 0.58 * k / steps)), { segments: segments ?? L.small, base: colors.base.clone().lerp(colors.tip, 0.4), tip: colors.tip, random: rng, noise: L.noise * 0.7, mottle: 0.16 })
++  return { path, end, at: (f) => path[Math.round(f * steps)], azimuth }
++}
++
++/**
++ * A foliage cluster built only from leaf blades, in two layers:
++ *   inner  larger, darker, randomly oriented leaves filling the core (the shaded depth of the crown)
++ *   outer  lighter leaves laid shingle-like over the surface, tipped outward and up; sunlit
++ *          top/outside leaves are lightest, with occasional yellow-green highlights
++ * An optional small dark core (`mass`) can back very dense clusters.
++ */
++function cluster(builder, rng, L, pal, center, radius, { squash = 0.8, count = 20, leafLength = 0.3, leafWidth = 0.1, droop = 0.15, lift = 0.35, highlight = 0.12, mass = 0, inner = 0.55 }) {
++  if (mass > 0) {
++    blob(builder, center.clone().add(v(0, -radius * 0.08 * squash, 0)), radius * mass, [1, squash, 1], { detail: 0, random: rng, light: pal.inner.clone().lerp(pal.main, 0.4), dark: pal.inner.clone().multiplyScalar(0.85), lumpy: 0.3 })
++  }
++  const size = L.leafSize
++  radius *= L.crown
++  const at = (d, depth) => v(center.x + d.x * radius * depth, center.y + d.y * radius * depth * squash, center.z + d.z * radius * depth)
++
++  // inner layer: shaded core leaves
++  const nInner = Math.max(2, Math.round(count * inner * 0.85 * L.leaves))
++  for (let k = 0; k < nInner; k += 1) {
++    const d = v(rng() - 0.5, (rng() - 0.35) * 0.9, rng() - 0.5).normalize()
++    const p = at(d, 0.12 + rng() * 0.42)
++    const dir = d.clone().add(v(rng() - 0.5, rng() * 0.6 - 0.1 + lift * 0.3, rng() - 0.5)).normalize()
++    const baseColor = pal.inner.clone().multiplyScalar(0.9)
++    const tipColor = pal.inner.clone().lerp(pal.main, 0.35 + rng() * 0.35)
++    leaf(builder, p, dir, leafLength * size * (1.15 + rng() * 0.45), leafWidth * size * (1.1 + rng() * 0.4), baseColor, tipColor, { droop })
++  }
++
++  // outer layer: lit shingles
++  const n = Math.max(4, Math.round(count * 1.08 * L.leaves))
++  for (let k = 0; k < n; k += 1) {
++    const y = 1 - (1.78 * (k + 0.5)) / n // upper hemisphere dense, a few underneath
++    const ring = Math.sqrt(Math.max(0, 1 - y * y))
++    const phi = k * GOLDEN + rng() * 0.8
++    const d = v(Math.cos(phi) * ring, y, Math.sin(phi) * ring)
++    const depth = 0.55 + rng() * 0.38
++    const p = at(d, depth)
++    const wander = v(rng() - 0.5, rng() - 0.5, rng() - 0.5)
++    wander.addScaledVector(d, -wander.dot(d)).normalize()
++    const out = d.clone().multiplyScalar(0.6).addScaledVector(wander, 0.7).add(v(0, lift * 0.5, 0)).normalize()
++    const light = Math.max(0, Math.min(1, 0.45 + y * 0.42 + (depth - 0.7) * 1.1))
++    const baseColor = pal.inner.clone().lerp(pal.main, 0.35 + light * 0.45)
++    const tipColor = rng() < highlight ? pal.outer.clone().lerp(pal.hi, 0.75) : pal.main.clone().lerp(pal.outer, light)
++    tipColor.multiplyScalar(0.92 + rng() * 0.16)
++    leaf(builder, p, out, leafLength * size * (0.8 + rng() * 0.5), leafWidth * size * (0.85 + rng() * 0.4), baseColor, tipColor, { droop })
++  }
++}
++
++/* ---------------------------------------------------------------- families */
++
++function sundari(b, rng, L, form) {
++  const colors = BARK.sundari
++  const pal = LEAF.sundari
++  const rootiness = [1, 0.55, 0.8][form]
++  const H = 5.3 + rng() * 1.1
++  const trunk = makeTrunk(rng, { height: H, steps: L.steps + 1, r0: 0.24 + rng() * 0.05, rTop: 0.09, lean: 0.15 + rng() * 0.35, leanAngle: rng() * TAU, wobble: 0.16, flare: 0.8 })
++  drawBark(b, rng, trunk.path, trunk.radii, colors, L, L.seg + 1)
++
++  // spreading buttress roots, a few short stilts on the "prominent" forms, surface roots
++  const buttresses = Math.max(3, Math.round((5 + rng() * 2) * (0.6 + 0.4 * rootiness) * (L.roots > 0.9 ? 1 : 0.7)))
++  for (const angle of spreadAngles(rng, buttresses)) {
++    buttress(b, rng, L, trunk, { h: 0.45 + rng() * 0.45, angle, reach: (0.8 + rng() * 0.6) * (0.75 + 0.45 * rootiness), thickness: 0.09 + rng() * 0.04 })
++  }
++  const stilts = Math.round(rootiness * 4 * L.roots) - 1
++  for (const angle of spreadAngles(rng, Math.max(0, stilts))) {
++    propRoot(b, rng, L, trunk, { h: 0.9 + rng() * 0.6, angle, reach: 1.1 + rng() * 0.6, radius: 0.042, arch: 0.2 + rng() * 0.15, branch: rng() < 0.4 })
++  }
++  if (L.surface) for (const angle of spreadAngles(rng, 3 + Math.round(rng() * 2))) surfaceRoot(b, rng, L, trunk, { angle, length: (1.2 + rng() * 1.1) * (0.6 + 0.4 * rootiness), radius: 0.06 })
++
++  // tiered, spreading limbs → a broad, layered crown
++  const K = 5 + (rng() < 0.5 ? 1 : 0)
++  const az0 = rng() * TAU
++  const leafSpec = { squash: 0.6, count: 26, leafLength: 0.42, leafWidth: 0.16, droop: 0.12, lift: 0.5 }
++  for (let k = 0; k < K; k += 1) {
++    const f = k / (K - 1)
++    const h = H * (0.5 + 0.4 * f) + (rng() - 0.5) * 0.3
++    const branch = limb(b, rng, L, colors, trunk.at(h).point, {
++      azimuth: az0 + k * GOLDEN + (rng() - 0.5) * 0.5,
++      elevation: 0.16 + rng() * 0.3 + f * 0.25,
++      length: (2.5 - 0.9 * f) * (0.85 + rng() * 0.3),
++      radius: 0.1 - 0.03 * f,
++      rise: 0.12,
++    })
++    cluster(b, rng, L, pal, branch.end.clone().add(v(0, 0.15, 0)), 1.12 + rng() * 0.25, leafSpec)
++    if (!L.twigs) continue
++    for (const at of [0.48, 0.8]) {
++      const twig = limb(b, rng, L, colors, branch.at(at), { azimuth: branch.azimuth + (rng() < 0.5 ? -1 : 1) * (0.5 + rng() * 0.5), elevation: 0.35 + rng() * 0.3, length: 0.7 + rng() * 0.4, radius: 0.035, segments: 3 })
++      cluster(b, rng, L, pal, twig.end.clone().add(v(0, 0.1, 0)), 0.9 + rng() * 0.18, { ...leafSpec, squash: 0.62, count: 18 })
++    }
++  }
++  cluster(b, rng, L, pal, trunk.top.clone().add(v(0, 0.35, 0)), 1.35, { ...leafSpec, squash: 0.62, count: 30 })
++}
++
++function gewa(b, rng, L, form) {
++  const colors = BARK.gewa
++  const pal = LEAF.gewa
++  const rootiness = [0.75, 1, 0.5][form]
++  const forkY = 0.7 + rng() * 0.45
++  const trunk = makeTrunk(rng, { height: forkY + 0.15, steps: 3, r0: 0.2 + rng() * 0.03, rTop: 0.15, lean: 0.1, leanAngle: rng() * TAU, wobble: 0.06, flare: 0.55 })
++  drawBark(b, rng, trunk.path, trunk.radii, colors, L, L.seg)
++
++  const roots = Math.round((4 + rng() * 3) * rootiness * L.roots + 1)
++  for (const angle of spreadAngles(rng, roots)) {
++    propRoot(b, rng, L, trunk, { h: 0.3 + rng() * 0.4, angle, reach: 0.75 + rng() * 0.6, radius: 0.045 + rng() * 0.015, arch: 0.1 + rng() * 0.15, branch: rng() < 0.2 })
++  }
++  if (L.surface) for (const angle of spreadAngles(rng, 2 + Math.round(rng() * 2))) surfaceRoot(b, rng, L, trunk, { angle, length: 0.9 + rng() * 0.8, radius: 0.05 })
++
++  // 2–3 leaning stems, each branching into limbs: a dense, rounded but irregular crown
++  const stems = 2 + (form === 1 ? 1 : rng() < 0.5 ? 1 : 0)
++  const az0 = rng() * TAU
++  const fork = trunk.top
++  const leafSpec = { squash: 0.85, count: 24, leafLength: 0.34, leafWidth: 0.14, droop: 0.15, highlight: 0.16 }
++  for (let s = 0; s < stems; s += 1) {
++    const az = az0 + (s / stems) * TAU + (rng() - 0.5) * 0.6
++    const lean = 0.3 + rng() * 0.32
++    const len = 2.5 + rng() * 0.9
++    const out = v(Math.cos(az), 0, Math.sin(az))
++    const end = fork.clone().addScaledVector(out, Math.sin(lean) * len).add(v(0, Math.cos(lean) * len, 0))
++    const path = cubic(fork, fork.clone().addScaledVector(out, 0.45 * Math.sin(lean) * len).add(v(0, 0.3 * len, 0)), end.clone().add(v(rng() - 0.5, -0.35 * len, rng() - 0.5).multiplyScalar(0.6)), end, L.steps - 1)
++    tube(b, path, path.map((_, k) => 0.12 * (1 - 0.6 * k / (path.length - 1))), { segments: L.small + 1, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist: 0.2 })
++    cluster(b, rng, L, pal, end.clone().add(v(0, 0.2, 0)), 1.02 + rng() * 0.18, leafSpec)
++    for (const at of [0.5 + rng() * 0.1, 0.72 + rng() * 0.12]) {
++      const branch = limb(b, rng, L, colors, path[Math.round(at * (path.length - 1))], { azimuth: az + (rng() < 0.5 ? -1 : 1) * (0.8 + rng() * 0.7), elevation: 0.45 + rng() * 0.35, length: 0.9 + rng() * 0.5, radius: 0.05 })
++      cluster(b, rng, L, pal, branch.end.clone().add(v(0, 0.12, 0)), 0.88 + rng() * 0.16, leafSpec)
++      if (L.twigs && rng() < 0.6) {
++        const twig = limb(b, rng, L, colors, branch.at(0.5), { azimuth: branch.azimuth + (rng() - 0.5) * 2, elevation: 0.5, length: 0.55 + rng() * 0.3, radius: 0.028, segments: 3 })
++        cluster(b, rng, L, pal, twig.end, 0.7, { ...leafSpec, count: 16 })
++      }
++    }
++  }
++}
++
++function goran(b, rng, L, form) {
++  const colors = BARK.goran
++  const pal = LEAF.goran
++  const rootiness = [1, 0.55, 0.8][form]
++  // a short hub perched on many thin stilt roots
++  const hub = makeTrunk(rng, { height: 0.5, steps: 2, r0: 0.075, rTop: 0.065, lean: 0, leanAngle: 0, wobble: 0.02, flare: 0, startY: 0.12 })
++  drawBark(b, rng, hub.path, hub.radii, colors, L, L.small)
++  const roots = Math.round((7 + rng() * 4) * rootiness * L.roots)
++  for (const angle of spreadAngles(rng, roots)) {
++    propRoot(b, rng, L, hub, { h: 0.22 + rng() * 0.3, angle, reach: (0.45 + rng() * 0.4) * (0.7 + 0.35 * rootiness), radius: 0.026 + rng() * 0.01, arch: 0.08 + rng() * 0.1, branch: rng() < 0.25 })
++  }
++
++  const stems = 5 + Math.round(rng() * 2)
++  const az0 = rng() * TAU
++  const leafSpec = { squash: 0.85, count: 20, leafLength: 0.21, leafWidth: 0.085, droop: 0.12, lift: 0.4, highlight: 0.14 }
++  for (let s = 0; s < stems; s += 1) {
++    const az = az0 + s * GOLDEN + (rng() - 0.5) * 0.4
++    const lean = 0.2 + rng() * 0.45
++    const len = 0.85 + rng() * 0.6
++    const out = v(Math.cos(az), 0, Math.sin(az))
++    const from = hub.top.clone().addScaledVector(out, 0.05)
++    const end = from.clone().addScaledVector(out, Math.sin(lean) * len).add(v(0, Math.cos(lean) * len, 0))
++    const path = cubic(from, from.clone().addScaledVector(out, 0.15 * len).add(v(0, 0.3 * len, 0)), end.clone().add(v(0, -0.3 * len, 0)), end, 3)
++    tube(b, path, path.map((_, k) => 0.042 * (1 - 0.5 * k / 3)), { segments: L.small, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.18 })
++    cluster(b, rng, L, pal, end.clone().add(v(0, 0.08, 0)), 0.54 + rng() * 0.12, leafSpec)
++    if (L.twigs || s % 2 === 0) {
++      const side = out.clone().multiplyScalar(0.28).add(v(-out.z, 0, out.x).multiplyScalar((rng() - 0.5) * 0.5))
++      cluster(b, rng, L, pal, path[2].clone().add(side), 0.46 + rng() * 0.1, leafSpec)
++    }
++  }
++  cluster(b, rng, L, pal, v(0, 1.05 + rng() * 0.25, 0), 0.6, leafSpec)
++}
++
++function garjan(b, rng, L, form) {
++  const colors = BARK.garjan
++  const pal = LEAF.garjan
++  const rootiness = [1, 0.72][form]
++  const H = 3.9 + rng() * 0.7
++  // the trunk stands on its roots: it ends just above the mud, where the root cage takes over
++  const trunk = makeTrunk(rng, { height: H, steps: L.steps, r0: 0.15, rTop: 0.08, lean: 0.2 + rng() * 0.25, leanAngle: rng() * TAU, wobble: 0.12, flare: 0.15, startY: 0.45 })
++  tube(b, [trunk.path[0].clone().add(v(0, -0.18, 0)), ...trunk.path], [0.06, ...trunk.radii], { segments: L.seg, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist: 0.16 })
++
++  const lower = Math.round((7 + rng() * 3) * rootiness * L.roots)
++  for (const angle of spreadAngles(rng, lower)) {
++    propRoot(b, rng, L, trunk, { h: 0.7 + rng() * 0.6, angle, reach: (1.2 + rng() * 0.7) * (0.7 + 0.3 * rootiness), radius: 0.05 + rng() * 0.015, arch: 0.25 + rng() * 0.2, branch: rng() < 0.45 })
++  }
++  const upper = Math.round(4 * rootiness * L.roots)
++  for (const angle of spreadAngles(rng, upper)) {
++    propRoot(b, rng, L, trunk, { h: 1.4 + rng() * 0.7, angle, reach: (1.7 + rng() * 0.7) * (0.7 + 0.3 * rootiness), radius: 0.04, arch: 0.3 + rng() * 0.2, branch: rng() < 0.3 })
++  }
++
++  const K = 4 + (rng() < 0.5 ? 1 : 0)
++  const az0 = rng() * TAU
++  const leafSpec = { squash: 0.72, count: 20, leafLength: 0.42, leafWidth: 0.17, droop: 0.1, lift: 0.55, highlight: 0.08 }
++  let drops = L.subRoots ? 2 + Math.round(rng() * 1.4 * rootiness) : 1
++  for (let k = 0; k < K; k += 1) {
++    const f = k / (K - 1)
++    const branch = limb(b, rng, L, colors, trunk.at(H * (0.55 + 0.35 * f)).point, {
++      azimuth: az0 + k * GOLDEN + (rng() - 0.5) * 0.4,
++      elevation: 0.5 + rng() * 0.4,
++      length: 1.2 + rng() * 0.6,
++      radius: 0.075,
++      rise: 0.1,
++    })
++    cluster(b, rng, L, pal, branch.end.clone().add(v(0, 0.15, 0)), 1.0 + rng() * 0.18, leafSpec)
++    if (L.twigs) {
++      const twig = limb(b, rng, L, colors, branch.at(0.6), { azimuth: branch.azimuth + (rng() < 0.5 ? -1 : 1) * 0.9, elevation: 0.4, length: 0.6 + rng() * 0.3, radius: 0.03, segments: 3 })
++      cluster(b, rng, L, pal, twig.end.clone().add(v(0, 0.08, 0)), 0.74, { ...leafSpec, count: 14 })
++    }
++    if (drops > 0 && f < 0.75) {
++      dropRoot(b, rng, L, branch.at(0.6), v(Math.cos(branch.azimuth), 0, Math.sin(branch.azimuth)), 0.028)
++      drops -= 1
++    }
++  }
++  cluster(b, rng, L, pal, trunk.top.clone().add(v(0, 0.3, 0)), 1.2, { ...leafSpec, count: 26 })
++}
++
++function keora(b, rng, L, form) {
++  const colors = BARK.keora
++  const pal = LEAF.keora
++  const rootiness = [1, 0.62][form]
++  const H = 6 + rng() * 0.8
++  const trunk = makeTrunk(rng, { height: H, steps: L.steps + 1, r0: 0.19 + rng() * 0.03, rTop: 0.06, lean: 0.2 + rng() * 0.3, leanAngle: rng() * TAU, wobble: 0.12, flare: 0.6 })
++  drawBark(b, rng, trunk.path, trunk.radii, colors, L, L.seg)
++  for (const angle of spreadAngles(rng, Math.round((4 + rng()) * (L.roots > 0.9 ? 1 : 0.75)))) {
++    buttress(b, rng, L, trunk, { h: 0.35 + rng() * 0.3, angle, reach: (0.6 + rng() * 0.45) * (0.6 + 0.5 * rootiness), thickness: 0.07 })
++  }
++  if (L.surface) for (const angle of spreadAngles(rng, 3 + form)) surfaceRoot(b, rng, L, trunk, { angle, length: (1 + rng()) * (0.55 + 0.45 * rootiness), radius: 0.045 })
++
++  // drooping limbs with hanging, narrow-leaved clusters
++  const K = 7
++  const az0 = rng() * TAU
++  const leafSpec = { squash: 1.05, count: 22, leafLength: 0.44, leafWidth: 0.08, droop: 0.55, lift: -0.25, highlight: 0.1 }
++  for (let k = 0; k < K; k += 1) {
++    const f = k / (K - 1)
++    const branch = limb(b, rng, L, colors, trunk.at(H * (0.42 + 0.46 * f)).point, {
++      azimuth: az0 + k * GOLDEN + (rng() - 0.5) * 0.4,
++      elevation: 0.15 + rng() * 0.25,
++      length: (2 - 0.6 * f) * (0.85 + rng() * 0.3),
++      radius: 0.07 - 0.02 * f,
++      rise: -0.22,
++    })
++    cluster(b, rng, L, pal, branch.end.clone().add(v(0, -0.35, 0)), 0.85 + rng() * 0.18, leafSpec)
++    if (L.twigs && k % 2 === 0) cluster(b, rng, L, pal, branch.at(0.55).clone().add(v(0, -0.35, 0)), 0.66, { ...leafSpec, count: 14 })
++  }
++  cluster(b, rng, L, pal, trunk.top.clone().add(v(0, 0.1, 0)), 1.0, { ...leafSpec, squash: 1.15, count: 26, lift: 0.05 })
++}
++
++const FAMILIES = { sundari, gewa, goran, garjan, keora }
++
++/** One mangrove geometry for a family, seeded silhouette `form` and level of detail. */
++export function buildMangrove(species, form = 0, lod = 'near') {
++  const family = FAMILIES[species]
++  if (!family) throw new Error(`Unknown mangrove family: ${species}`)
++  const seed = 7349 * (MANGROVE_SPECIES.indexOf(species) + 1) + 977 * (form + 1) + (lod === 'near' ? 1 : 2)
++  const builder = createBuilder()
++  family(builder, mulberry32(seed), LOD[lod] ?? LOD.near, form)
++  return builder.build()
++}
++
++/* ---------------------------------------------------------------- far forest */
++
++const FAR_PALETTES = [
++  [linear('#2a4a2f'), linear('#5b8547'), linear('#76984f')],
++  [linear('#304c29'), linear('#668a45'), linear('#86a24d')],
++  [linear('#37523d'), linear('#6c8c69'), linear('#8ba680')],
++]
++
++/**
++ * Very cheap far-forest silhouettes (≈120 triangles): 0 broad tiered (sundari), 1 rounded
++ * multi-lobed (gewa / garjan / goran), 2 tall and narrow (keora). Three dark low-poly lobes, each
++ * ringed by large leaf tufts, so even at a distance the outline is leafy rather than faceted, and
++ * wide, low crowns hide most of the trunk so neighbouring trees merge into one canopy.
++ */
++export function buildFarMangrove(form = 0) {
++  const random = mulberry32(90211 + form * 101)
++  const builder = createBuilder()
++  const [dark, light, tuft] = FAR_PALETTES[form] ?? FAR_PALETTES[0]
++  const lobes = []
++  const lobe = (c, r, s) => {
++    blob(builder, c, r * 0.72, s, { detail: 0, random, light: dark.clone().lerp(light, 0.6), dark: dark.clone().multiplyScalar(0.85), lumpy: 0.26 })
++    lobes.push([c, r, s])
++  }
++  if (form === 0) {
++    tube(builder, [v(0, -0.2, 0), v(0.08, 1.6, 0), v(0, 3, 0.05)], [0.22, 0.15, 0.1], { segments: 4, base: linear('#4a3c2f'), tip: linear('#5f4e3c') })
++    lobe(v(0, 3.9, 0), 1.7, [1.45, 0.6, 1.35])
++    lobe(v(1.4, 3, 0.4), 1.3, [1.3, 0.6, 1.2])
++    lobe(v(-1.3, 3.1, -0.6), 1.3, [1.3, 0.6, 1.2])
++  } else if (form === 1) {
++    tube(builder, [v(0, -0.2, 0), v(0.05, 1, 0), v(0.3, 2.2, 0.1)], [0.2, 0.15, 0.09], { segments: 4, base: linear('#4a3c2f'), tip: linear('#5f4e3c') })
++    lobe(v(0.6, 2.7, 0.1), 1.35, [1.15, 0.85, 1.1])
++    lobe(v(-0.7, 2.4, -0.3), 1.2, [1.15, 0.85, 1.1])
++    lobe(v(0, 3.5, -0.1), 1.05, [1.1, 0.8, 1.05])
++  } else {
++    tube(builder, [v(0, -0.2, 0), v(0.1, 2.2, 0), v(0, 4.2, 0.05)], [0.18, 0.12, 0.07], { segments: 4, base: linear('#5e574d'), tip: linear('#857e72') })
++    lobe(v(0, 4.8, 0), 1.05, [1.05, 1.2, 1.05])
++    lobe(v(0.6, 3.7, 0.3), 1, [1.05, 1.15, 1])
++    lobe(v(-0.55, 3.5, -0.35), 0.95, [1, 1.2, 1])
++  }
++  // large leaf tufts around each lobe's upper silhouette (drooping for keora)
++  for (const [c, r, s] of lobes) {
++    for (let i = 0; i < 6; i += 1) {
++      const a = (i / 6) * TAU + random() * 0.8
++      const up = 0.05 + random() * 0.55
++      const ring = Math.sqrt(1 - up * up)
++      const p = v(c.x + Math.cos(a) * ring * r * s[0] * 0.7, c.y + up * r * s[1] * 0.7, c.z + Math.sin(a) * ring * r * s[2] * 0.7)
++      const dir = v(Math.cos(a), form === 2 ? -0.5 : 0.35 + up, Math.sin(a))
++      const tip = random() < 0.3 ? tuft : light
++      leaf(builder, p, dir, r * (0.6 + random() * 0.25), r * 0.32, dark.clone().lerp(light, 0.4), tip, { droop: form === 2 ? 0.4 : 0.15 })
++    }
++  }
++  return builder.build()
++}
+diff --git a/my-react-app/src/games/world-explorer/rendering/mangroveTrees.test.js b/my-react-app/src/games/world-explorer/rendering/mangroveTrees.test.js
+new file mode 100644
+index 0000000..3383087
+--- /dev/null
++++ b/my-react-app/src/games/world-explorer/rendering/mangroveTrees.test.js
+@@ -0,0 +1,140 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { BIOMES } from '../biomes/index.js'
++import { scatterBiomeAssets } from './scattering.js'
++import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES, buildFarMangrove, buildMangrove } from './mangroveTrees.js'
++
++const positions = (geometry) => geometry.getAttribute('position').array
++const bounds = (geometry) => {
++  geometry.computeBoundingBox()
++  const { min, max } = geometry.boundingBox
++  return { height: max.y, width: Math.max(max.x - min.x, max.z - min.z), bottom: min.y }
++}
++/** Ground-contact points (vertices at or below the mud) outside the trunk, as angular sectors. */
++function groundContacts(geometry, minRadius = 0.35) {
++  const p = geometry.getAttribute('position')
++  const sectors = new Set()
++  let reach = 0
++  let contacts = 0
++  for (let i = 0; i < p.count; i += 1) {
++    if (p.getY(i) > -0.08) continue
++    const r = Math.hypot(p.getX(i), p.getZ(i))
++    if (r < minRadius) continue
++    contacts += 1
++    reach = Math.max(reach, r)
++    sectors.add(Math.floor(((Math.atan2(p.getZ(i), p.getX(i)) + Math.PI) / (Math.PI * 2)) * 12) % 12)
++  }
++  return { sectors, reach, contacts }
++}
++
++test('mangroves: generation is deterministic (same family, form and detail → identical mesh)', () => {
++  for (const species of MANGROVE_SPECIES) {
++    const a = buildMangrove(species, 1, 'near')
++    const b = buildMangrove(species, 1, 'near')
++    assert.deepEqual(positions(a), positions(b), `${species} is reproducible`)
++    assert.deepEqual(a.getAttribute('color').array, b.getAttribute('color').array)
++  }
++  assert.deepEqual(positions(buildFarMangrove(2)), positions(buildFarMangrove(2)))
++})
++
++test('mangroves: every family offers distinct seeded forms at each level of detail', () => {
++  for (const lod of ['near', 'mid']) {
++    for (const species of MANGROVE_SPECIES) {
++      const forms = Array.from({ length: MANGROVE_FORMS[lod][species] }, (_, form) => buildMangrove(species, form, lod))
++      assert.ok(forms.length >= 2)
++      for (let i = 1; i < forms.length; i += 1) {
++        const same = forms[i].getAttribute('position').count === forms[0].getAttribute('position').count
++          && positions(forms[i]).every((value, k) => value === positions(forms[0])[k])
++        assert.ok(!same, `${lod} ${species} form ${i} differs from form 0`)
++      }
++    }
++  }
++  for (const species of MANGROVE_SPECIES) assert.ok(FAR_FORM_OF[species] < MANGROVE_FORMS.far)
++})
++
++test('mangroves: families have distinguishable proportions (sundari tall and broad, goran a low shrub)', () => {
++  const avg = (species, key) => {
++    const forms = Array.from({ length: MANGROVE_FORMS.near[species] }, (_, form) => bounds(buildMangrove(species, form, 'near')))
++    return forms.reduce((sum, b) => sum + b[key], 0) / forms.length
++  }
++  const h = Object.fromEntries(MANGROVE_SPECIES.map((s) => [s, avg(s, 'height')]))
++  const w = Object.fromEntries(MANGROVE_SPECIES.map((s) => [s, avg(s, 'width')]))
++  assert.ok(h.sundari > h.gewa + 1 && h.sundari > h.garjan, `sundari is a tall mature tree (${h.sundari.toFixed(2)} m)`)
++  assert.ok(h.gewa > h.goran + 1.2, `gewa is a medium crown above the goran shrubs (${h.gewa.toFixed(2)} vs ${h.goran.toFixed(2)})`)
++  assert.ok(h.goran < 2.6, `goran is short, bushy undergrowth (${h.goran.toFixed(2)} m)`)
++  assert.ok(w.sundari > w.goran * 2, 'sundari crowns are much broader than goran')
++  assert.ok(h.keora / w.keora > h.sundari / w.sundari, 'keora is the slender family')
++})
++
++test('mangroves: roots visibly reach the mud around (but not symmetrically around) every tree', () => {
++  const reachOf = {}
++  for (const species of MANGROVE_SPECIES) {
++    const reaches = []
++    for (let form = 0; form < MANGROVE_FORMS.near[species]; form += 1) {
++      const geometry = buildMangrove(species, form, 'near')
++      assert.ok(bounds(geometry).bottom <= -0.1, `${species}:${form} is sunk into the ground`)
++      const { sectors, reach, contacts } = groundContacts(geometry, species === 'goran' ? 0.2 : 0.35)
++      assert.ok(contacts > 0 && sectors.size >= 3, `${species}:${form} roots anchor on several sides (${sectors.size}/12 sectors)`)
++      reaches.push(reach)
++    }
++    reachOf[species] = reaches
++    // root spread differs between forms of the same family (prominent vs modest root systems)
++    assert.ok(Math.max(...reaches) - Math.min(...reaches) > 0.05, `${species} forms vary their root spread`)
++  }
++  // Rhizophora-style garjan has the most prominent prop-root cage; goran's stilts stay short
++  assert.ok(Math.max(...reachOf.garjan) > Math.max(...reachOf.goran) + 0.6)
++  assert.ok(Math.min(...reachOf.garjan) > 1.3)
++})
++
++test('mangroves: foliage is made of many leaf blades in varied greens, not a few flat-coloured blobs', () => {
++  const geometry = buildMangrove('sundari', 0, 'near')
++  const color = geometry.getAttribute('color')
++  const greens = new Set()
++  let leafy = 0
++  for (let i = 0; i < color.count; i += 1) {
++    const r = color.getX(i)
++    const g = color.getY(i)
++    const b = color.getZ(i)
++    if (g > r * 1.15 && g > b) {
++      leafy += 1
++      greens.add(`${Math.round(r * 400)},${Math.round(g * 400)},${Math.round(b * 400)}`)
++    }
++  }
++  assert.ok(leafy / 3 > 800, `sundari carries a dense canopy of leaf triangles (${Math.round(leafy / 3)})`)
++  assert.ok(greens.size > 40, `foliage uses many shades of green (${greens.size})`)
++  // no excessively bright or saturated green anywhere in the palette
++  for (let i = 0; i < color.count; i += 1) assert.ok(color.getY(i) < 0.6, 'greens stay natural, not neon')
++})
++
++test('sundarbans: tree layout assigns valid forms and avoids identical neighbours', () => {
++  const placements = scatterBiomeAssets(BIOMES.sundarbans)
++  const trees = placements.filter((item) => item.kind === 'mangrove')
++  const saplings = placements.filter((item) => item.kind === 'sapling')
++  const background = placements.filter((item) => item.kind === 'backgroundMangrove')
++  for (const item of trees) assert.ok(Number.isInteger(item.form) && item.form >= 0 && item.form < MANGROVE_FORMS.near[item.variant])
++  for (const item of saplings) assert.ok(item.form >= 0 && item.form < MANGROVE_FORMS.mid[item.variant])
++  for (const item of background) {
++    const limit = item.lod === 'far' ? MANGROVE_FORMS.far : MANGROVE_FORMS.mid[item.variant]
++    assert.ok(item.form >= 0 && item.form < limit)
++  }
++  // each tree's nearest same-family neighbour (within 12 m) almost always has another silhouette
++  let pairs = 0
++  let twins = 0
++  for (const a of trees) {
++    let nearest = null
++    for (const b of trees) {
++      if (a === b || a.variant !== b.variant) continue
++      const d = Math.hypot(a.x - b.x, a.z - b.z)
++      if (d < 12 && (!nearest || d < nearest.d)) nearest = { d, b }
++    }
++    if (!nearest) continue
++    pairs += 1
++    if (nearest.b.form === a.form) twins += 1
++  }
++  assert.ok(pairs > 5 && twins / pairs <= 0.15, `neighbouring trees use different silhouettes (${twins}/${pairs} twins)`)
++  const count = (variant) => trees.filter((t) => t.variant === variant).length
++  assert.ok(count('sundari') >= count('goran') * 0.7, 'mature sundari trees anchor the forest structure')
++  assert.ok(new Set(trees.map((t) => t.variant)).size === 5, 'all five families grow on the islands')
++  assert.ok(new Set(saplings.map((t) => t.variant)).size >= 3, 'young growth mixes several families')
++  assert.ok(new Set(background.filter((t) => t.lod === 'far').map((t) => t.form)).size === MANGROVE_FORMS.far, 'the far forest mixes silhouettes')
++})
+diff --git a/my-react-app/src/games/world-explorer/rendering/rendering.test.js b/my-react-app/src/games/world-explorer/rendering/rendering.test.js
+index 931b513..f590a51 100755
+--- a/my-react-app/src/games/world-explorer/rendering/rendering.test.js
++++ b/my-react-app/src/games/world-explorer/rendering/rendering.test.js
+@@ -265,22 +265,28 @@ test('sundarbans: the land meets one continuous wetland (no floating platform ed
+ 
+ test('sundarbans: procedural mangrove models are valid and within their triangle budgets', () => {
+   const models = createSundarbansModels()
+-  for (const [name, budget] of [['tree', 1500], ['treeMid', 450]]) {
+-    for (const [species, geometry] of Object.entries(models[name])) {
+-      const position = geometry.getAttribute('position')
+-      const color = geometry.getAttribute('color')
+-      assert.equal(position.count, color.count)
+-      assert.ok(position.count / 3 <= budget, `${name}:${species} has ${position.count / 3} triangles`)
+-      for (let i = 0; i < position.array.length; i += 1) assert.ok(Number.isFinite(position.array[i]))
++  for (const [name, budget] of [['tree', 3200], ['treeMid', 600]]) {
++    for (const [species, forms] of Object.entries(models[name])) {
++      assert.ok(Array.isArray(forms) && forms.length >= 2, `${name}:${species} offers several seeded forms`)
++      for (const [form, geometry] of forms.entries()) {
++        const position = geometry.getAttribute('position')
++        const color = geometry.getAttribute('color')
++        assert.equal(position.count, color.count)
++        assert.ok(position.count / 3 <= budget, `${name}:${species}:${form} has ${position.count / 3} triangles`)
++        for (let i = 0; i < position.array.length; i += 1) assert.ok(Number.isFinite(position.array[i]))
++      }
+     }
+   }
+-  assert.ok(models.treeFar.getAttribute('position').count / 3 <= 120)
++  assert.ok(models.treeFar.length >= 3)
++  for (const geometry of models.treeFar) assert.ok(geometry.getAttribute('position').count / 3 <= 160)
+   // stilt-rooted species reach the mud well away from the trunk
+-  const garjan = models.tree.garjan.getAttribute('position')
+-  let rootReach = 0
+-  for (let i = 0; i < garjan.count; i += 1) {
+-    if (garjan.getY(i) < 0.05) rootReach = Math.max(rootReach, Math.hypot(garjan.getX(i), garjan.getZ(i)))
++  for (const geometry of models.tree.garjan) {
++    const garjan = geometry.getAttribute('position')
++    let rootReach = 0
++    for (let i = 0; i < garjan.count; i += 1) {
++      if (garjan.getY(i) < 0.05) rootReach = Math.max(rootReach, Math.hypot(garjan.getX(i), garjan.getZ(i)))
++    }
++    assert.ok(rootReach > 1.1, 'garjan prop roots arch out into the mud')
+   }
+-  assert.ok(rootReach > 1.1, 'garjan prop roots arch out into the mud')
+   models.dispose()
+ })
+diff --git a/my-react-app/src/games/world-explorer/rendering/sundarbansScatter.js b/my-react-app/src/games/world-explorer/rendering/sundarbansScatter.js
+index c8e8e9f..c3881f0 100755
+--- a/my-react-app/src/games/world-explorer/rendering/sundarbansScatter.js
++++ b/my-react-app/src/games/world-explorer/rendering/sundarbansScatter.js
+@@ -10,7 +10,8 @@
+  *   pneumatophoreField  breathing-root fields around the trees and on the shore
+  *   debris              twigs and fallen leaves
+  * Off the walkable land (background: true, never on ground the player can reach):
+- *   backgroundMangrove  fringe trees on mud bars ('mid' detail) and the far forest ('far' detail)
++ *   backgroundMangrove  fringe trees on mud bars and the inner far-forest band ('mid' detail), the
++ *                       rest of the far forest ('far' detail)
+  *   shoreNipa           golpata (nipa palm) clumps at the waterline
+  *   shoreRoots          pneumatophore fields on exposed mud
+  *   shoreReeds          reeds and sedges in the shallows
+@@ -18,10 +19,47 @@
+ import { mulberry32 } from '../../../core/rng.js'
+ import { createWetlandField, fbm } from './wetland.js'
+ import { TERRAIN_FOOTPRINT_SCALE, hasExpandedTerrainFootprint, terrainHeightAt, terrainSeed } from './terrain.js'
++import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES } from './mangroveForms.js'
+ 
+-export const TREE_SPECIES = Object.freeze(['sundari', 'gewa', 'keora', 'garjan', 'goran'])
++export const TREE_SPECIES = MANGROVE_SPECIES
+ /** Crown radius (metres, at scale 1) used for spacing. */
+-const CROWN = { sundari: 2.4, gewa: 2.1, keora: 2.2, garjan: 2, goran: 1.3 }
++const CROWN = { sundari: 2.6, gewa: 2.1, keora: 2.2, garjan: 2.1, goran: 1.3 }
++/** Mature-size range per family at grove level: sundari sets the forest structure. */
++const GROVE_SCALE = { sundari: [0.88, 0.36], keora: [0.84, 0.34], garjan: [0.8, 0.38], gewa: [0.78, 0.34], goran: [0.8, 0.45] }
++
++/** Deterministic 0..1 from a position (does not touch the layout's random streams). */
++function hash01(x, z, salt = 0) {
++  const s = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453
++  return s - Math.floor(s)
++}
++
++/**
++ * Picks a seeded silhouette for each tree: the form whose nearest same-family twin is farthest
++ * away, so neighbouring trees of one family rarely share a mesh.
++ */
++function assignForms(items, lod) {
++  const placed = []
++  for (const item of items) {
++    const count = MANGROVE_FORMS[lod][item.variant] ?? 1
++    const start = Math.floor(hash01(item.x, item.z, 1) * count)
++    let best = start
++    let bestDistance = -1
++    for (let i = 0; i < count; i += 1) {
++      const form = (start + i) % count
++      let nearest = Infinity
++      for (const other of placed) {
++        if (other.variant === item.variant && other.form === form) nearest = Math.min(nearest, Math.hypot(other.x - item.x, other.z - item.z))
++      }
++      if (nearest > bestDistance + 1e-9) {
++        best = form
++        bestDistance = nearest
++      }
++      if (nearest === Infinity) break
++    }
++    item.form = best
++    placed.push(item)
++  }
++}
+ 
+ function segmentDistance(x, z, a, b) {
+   const dx = b.x - a.x
+@@ -128,12 +166,14 @@ export function scatterSundarbans(biome) {
+       const home = landDisc(x, z)
+       if (!home) continue
+       const shore = field.walkSD(x, z) > -5
++      // mature sundari and garjan set the structure; gewa fills; goran shrubs stay a minority
++      // here (saplings add the bushy forest-edge growth)
+       const variant = pick(random, shore
+-        ? { garjan: 3, sundari: 2.4, keora: 2, goran: 1.8, gewa: 1.4 }
+-        : { sundari: 4.5, gewa: 3, goran: 1.2, keora: 1, garjan: 0.6 })
++        ? { sundari: 4.2, garjan: 3, gewa: 1.4, keora: 1.4, goran: 1.2 }
++        : { sundari: 5.5, gewa: 2.4, goran: 1, keora: 1, garjan: 0.6 })
+       const big = variant !== 'goran'
+-      if (!big && trees.filter((t) => t.variant === 'goran').length >= 14) continue
+-      const scale = (variant === 'goran' ? 0.8 : 0.78) + random() * (variant === 'goran' ? 0.45 : 0.42)
++      if (!big && trees.filter((t) => t.variant === 'goran').length >= 9) continue
++      const scale = GROVE_SCALE[variant][0] + random() * GROVE_SCALE[variant][1]
+       // big crowns keep a wide clearing round each station so the follow camera can frame it
+       if (!landClear(x, z, { station: big ? 9 : 5.5, spawn: 9.5, camera: 5.2, corridor: big ? 5 : 4.6, path: big ? 4.4 : 4 })) continue
+       const spacing = CROWN[variant] * scale
+@@ -155,11 +195,13 @@ export function scatterSundarbans(biome) {
+     }
+     if (planted) groves += 1
+   }
++  assignForms(trees, 'near')
+   placements.push(...trees)
+ 
+   /* ---------------------------------------------------------------- saplings */
+   const smallGrid = createGrid(3)
+   const saplingRandom = mulberry32(0x27d4eb2f)
++  const saplingItems = []
+   let saplings = 0
+   for (let attempt = 0; attempt < 2400 && saplings < 42; attempt += 1) {
+     const anchor = saplingRandom() < 0.6 && trees.length ? trees[Math.floor(saplingRandom() * trees.length)] : null
+@@ -183,9 +225,11 @@ export function scatterSundarbans(biome) {
+     if (!landClear(x, z, { station: 3.9, spawn: 4.8, camera: 3.6, corridor: 3.9, path: 2.4 })) continue
+     if (treeGrid.near(x, z, 4, (t) => Math.hypot(x - t.x, z - t.z) < 1.9)) continue
+     if (smallGrid.near(x, z, 3, (t) => Math.hypot(x - t.x, z - t.z) < 1.5)) continue
++    // young growth at grove edges: mostly bushy goran, some garjan and gewa
++    const kind = saplingRandom()
+     const item = {
+       kind: 'sapling',
+-      variant: saplingRandom() < 0.55 ? 'goran' : 'garjan',
++      variant: kind < 0.5 ? 'goran' : kind < 0.78 ? 'garjan' : 'gewa',
+       x,
+       z,
+       y: groundY(home, x, z),
+@@ -195,9 +239,11 @@ export function scatterSundarbans(biome) {
+       clearance: 1.5,
+     }
+     placements.push(item)
++    saplingItems.push(item)
+     smallGrid.add(item)
+     saplings += 1
+   }
++  assignForms(saplingItems, 'mid')
+ 
+   /* ---------------------------------------------------------------- understory clumps */
+   const plantRandom = mulberry32(0x165667b1)
+@@ -340,7 +386,7 @@ export function scatterSundarbans(biome) {
+     const scale = 0.75 + wetRandom() * 0.55
+     const spacing = CROWN[variant] * scale * 1.15
+     if (bgGrid.near(x, z, 7, (t) => Math.hypot(x - t.x, z - t.z) < spacing + (t.lod === 'far' ? 2 : CROWN[t.variant] * t.scale) * 0.6)) continue
+-    addBackground({ kind: 'backgroundMangrove', lod: 'mid', variant, x, z, y: h, scale, stretch: 0.88 + wetRandom() * 0.3, rot: wetRandom() * Math.PI * 2 })
++    addBackground({ kind: 'backgroundMangrove', lod: 'mid', variant, form: Math.floor(hash01(x, z, 2) * MANGROVE_FORMS.mid[variant]), x, z, y: h, scale, stretch: 0.88 + wetRandom() * 0.3, rot: wetRandom() * Math.PI * 2 })
+     fringe += 1
+   }
+ 
+@@ -354,10 +400,14 @@ export function scatterSundarbans(biome) {
+     const spacing = 2.3 + dc * 0.022
+     if (bgGrid.near(x, z, 8, (t) => Math.hypot(x - t.x, z - t.z) < spacing)) continue
+     const tall = fbm(x * 0.05, z * 0.05, 131, 2)
++    const farVariant = TREE_SPECIES[Math.floor(wetRandom() * 4)]
++    // the inner band of the far forest is seen from the island edges: it uses the leafy mid model
++    const nearBand = dc < 70
+     addBackground({
+       kind: 'backgroundMangrove',
+-      lod: 'far',
+-      variant: TREE_SPECIES[Math.floor(wetRandom() * 4)],
++      lod: nearBand ? 'mid' : 'far',
++      variant: farVariant,
++      form: nearBand ? Math.floor(hash01(x, z, 3) * MANGROVE_FORMS.mid[farVariant]) : FAR_FORM_OF[farVariant],
+       x,
+       z,
+       y: h,

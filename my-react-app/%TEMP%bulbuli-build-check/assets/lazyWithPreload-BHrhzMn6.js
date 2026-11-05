@@ -1,0 +1,1 @@
+import{i as e,t}from"./react-DB-4Zxce.js";var n=e(t(),1);function r(e,{retryDelayMs:t=800}={}){let r=null,i=()=>(r??=e().catch(()=>new Promise(e=>setTimeout(e,t)).then(e)).catch(e=>{throw r=null,e}),r);return Object.assign((0,n.lazy)(i),{preload:i})}export{r as t};

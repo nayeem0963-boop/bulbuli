@@ -159,18 +159,34 @@ export function stepPlayer(p, input, dt, colliders) {
 
   // stay on the ground we stood on while it is still under our feet
   let ground = null
+  let groundTop = -Infinity
+  const hasCoreSupport = colliders.some((c) => {
+    if (!c.walkable || c.surfaceOnly || c.supportOnly) return false
+    const d = Math.hypot(x - c.x, z - c.z)
+    return d <= (c.supportRadius ?? c.r) && (c.innerRadius == null || d >= c.innerRadius)
+  })
   for (const c of colliders) {
     if (!c.walkable) continue
+    if (c.surfaceOnly && hasCoreSupport) continue
     const d = Math.hypot(x - c.x, z - c.z)
-    if (d > c.r) continue
-    const standing = wasGrounded && p.groundId === c.id && p.vel[1] <= 0
-    const landing = p.vel[1] <= 0 && prevY >= c.top - 0.05 && y <= c.top
-    if ((standing || landing) && (!ground || c.top > ground.top)) ground = c
+    if (d > (c.supportRadius ?? c.r)) continue
+    if (c.innerRadius != null && d < c.innerRadius) continue
+    const surfaceTop = c.heightAt ? c.heightAt(x, z) : c.top
+    const standing = wasGrounded && p.groundId === (c.groundId ?? c.id) && p.vel[1] <= 0
+    const landing = p.vel[1] <= 0 && prevY >= surfaceTop - 0.05 && y <= surfaceTop
+    const sameLevel = Math.abs(surfaceTop - groundTop) <= 0.15
+    const replacesGround = !ground
+      || surfaceTop > groundTop + 0.15
+      || (sameLevel && ground.surfaceOnly && !c.surfaceOnly)
+    if ((standing || landing) && replacesGround) {
+      ground = c
+      groundTop = surfaceTop
+    }
   }
 
   // walls and ceilings
   for (const c of colliders) {
-    if (c === ground) continue
+    if (c === ground || c.surfaceOnly || c.supportOnly) continue
     const d = Math.hypot(x - c.x, z - c.z)
     const reach = c.r + PHYS.radius
     if (d >= reach) continue
@@ -199,16 +215,16 @@ export function stepPlayer(p, input, dt, colliders) {
       events.landed = true
       events.impact = Math.max(0, -p.vel[1])
     }
-    y = ground.top
+    y = groundTop
     p.vel[1] = 0
     p.grounded = true
-    p.groundId = ground.id
+    p.groundId = ground.groundId ?? ground.id
     p.gliding = false
     if (ground.kind === 'land') {
       // a safe spot to come back to: this platform's middle, or here on the big island
       p.checkpoint = ground.id === 'island'
         ? clampToRadius(x, z, ground.r * 0.7, ground.top)
-        : [ground.x, ground.top, ground.z]
+        : [ground.x, ground.heightAt ? ground.heightAt(ground.x, ground.z) : groundTop, ground.z]
     }
   } else {
     p.grounded = false

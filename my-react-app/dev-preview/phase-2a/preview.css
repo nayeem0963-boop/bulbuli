@@ -1,0 +1,12 @@
+/* Dev preview chrome only. */
+.pv { min-height: 100vh; background: var(--page-bg); color: var(--text); font-family: var(--font-body); }
+.pv-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.6rem 1rem; background: var(--ink); color: #fff; }
+.pv-bar button, .pv-tabs button { border: 2px solid currentColor; border-radius: 999px; padding: 0.3rem 0.8rem; background: transparent; color: inherit; cursor: pointer; font-weight: 700; }
+.pv-warn { background: var(--sun); color: #1b2a49; padding: 0.15rem 0.6rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; }
+.pv-spacer { flex: 1; }
+.pv-tabs { display: flex; gap: 0.5rem; padding: 0.75rem 1rem 0; flex-wrap: wrap; }
+.pv-tabs button[aria-pressed='true'] { background: var(--sky); color: #fff; border-color: var(--sky); }
+.pv-main { padding: 0 0 1rem; }
+.pv-side { max-width: 980px; margin: 0 auto 2rem; padding: 0 1rem; color: var(--text-muted); font-size: 0.9rem; }
+.pv-side h2 { font-size: 1rem; margin: 1rem 0 0.25rem; color: var(--text); }
+.pv-note { color: var(--text-muted); }
