@@ -383,19 +383,22 @@ function JournalScreen({ text, language, expedition, record, content, onBack }) 
 
 /* ------------------------------------------------------------------ expedition */
 
-/** The shared input object is written outside React (the 3D loop reads it every frame). */
-function setTouch(input, axis, value) { input[axis] = value }
-function pressJump(input, down) {
-  if (down) input.jumpPresses += 1
-  input.touchJump = down
+/**
+ * The shared input object lives in `inputRef.current` (skyward-explorer/input.js useInputState) and is
+ * written outside React: only from these event handlers and the keyboard hook; the 3D loop reads it.
+ */
+function setTouch(inputRef, axis, value) { inputRef.current[axis] = value }
+function pressJump(inputRef, down) {
+  if (down) inputRef.current.jumpPresses += 1
+  inputRef.current.touchJump = down
 }
 
-function TouchPad({ input, text }) {
+function TouchPad({ inputRef, text }) {
   const hold = (axis, value) => ({
-    onPointerDown: (e) => { e.preventDefault(); setTouch(input, axis, value) },
-    onPointerUp: () => setTouch(input, axis, 0),
-    onPointerLeave: () => setTouch(input, axis, 0),
-    onPointerCancel: () => setTouch(input, axis, 0),
+    onPointerDown: (e) => { e.preventDefault(); setTouch(inputRef, axis, value) },
+    onPointerUp: () => setTouch(inputRef, axis, 0),
+    onPointerLeave: () => setTouch(inputRef, axis, 0),
+    onPointerCancel: () => setTouch(inputRef, axis, 0),
   })
   return (
     <div className="wx-touch" aria-hidden="false">
@@ -409,9 +412,9 @@ function TouchPad({ input, text }) {
         type="button"
         className="wx-jump"
         aria-label={text.move.jump}
-        onPointerDown={(e) => { e.preventDefault(); pressJump(input, true) }}
-        onPointerUp={() => pressJump(input, false)}
-        onPointerLeave={() => pressJump(input, false)}
+        onPointerDown={(e) => { e.preventDefault(); pressJump(inputRef, true) }}
+        onPointerUp={() => pressJump(inputRef, false)}
+        onPointerLeave={() => pressJump(inputRef, false)}
       >⤒</button>
     </div>
   )
@@ -443,7 +446,7 @@ function KeyHints({ text }) {
 function ExpeditionScreen({ text, language, expedition, content, record, dark, isReviewed, run, onLeave, onReport, onJournal, practice, paused, onQa }) {
   const biome = BIOMES[expedition.id]
   const reducedMotion = useReducedMotion()
-  const input = useInputState()
+  const inputRef = useInputState()
   const [open, setOpen] = useState(null) // station number with its panel open
   const [near, setNear] = useState(null)
   const [logOpen, setLogOpen] = useState(false)
@@ -453,7 +456,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, i
   const logButtonRef = useRef(null)
   const { isFullscreen, isFilled, toggle: toggleFullscreen } = useFullscreen(frameRef, { escapeExitsFallback: false })
   useEffect(() => { activeRef.current = open === null && !logOpen && !paused }, [open, logOpen, paused])
-  useKeyboardInput(input, activeRef)
+  useKeyboardInput(inputRef, activeRef)
   const n = (v) => formatDigits(v, language)
   const L = (v) => v?.[language] ?? v?.en
   const completed = biome.stations.map((s) => s.n).filter((k) => stationRecord(record, expedition.id, k).complete)
@@ -495,7 +498,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, i
           <ExpeditionCanvas
             biome={biome}
             dark={dark}
-            input={input}
+            inputRef={inputRef}
             activeRef={activeRef}
             teleportRef={teleportRef}
             onNear={setNear}
@@ -553,7 +556,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, i
             ) : null}
           </div>
         ) : null}
-        {open === null && !logOpen ? <TouchPad input={input} text={text} /> : null}
+        {open === null && !logOpen ? <TouchPad inputRef={inputRef} text={text} /> : null}
 
         {/* Mission Log drawer */}
         <div className={`wx-scrim${logOpen ? ' is-open' : ''}`} onClick={() => setLogOpen(false)} aria-hidden="true" />

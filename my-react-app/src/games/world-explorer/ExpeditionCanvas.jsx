@@ -386,7 +386,7 @@ function hasWebGL() {
   }
 }
 
-function ExpeditionCanvas({ biome, dark, input, activeRef, teleportRef, onNear, near, completed, reducedMotion, label, noWebglMessage, stationLabel, paused }) {
+function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNear, near, completed, reducedMotion, label, noWebglMessage, stationLabel, paused }) {
   const supported = useMemo(() => hasWebGL(), [])
   const discTops = useMemo(() => Object.fromEntries(biome.discs.map((d) => [d.id, d.top])), [biome])
   if (!supported) return <p className="wx-no3d" role="status">{noWebglMessage}</p>
@@ -434,7 +434,7 @@ function ExpeditionCanvas({ biome, dark, input, activeRef, teleportRef, onNear, 
             label={stationLabel(s.n)}
           />
         ))}
-        <ExplorerController key={biome.id} biome={biome} input={input} activeRef={activeRef} teleportRef={teleportRef} onNear={onNear} reducedMotion={reducedMotion} />
+        <ExplorerController key={biome.id} biome={biome} inputRef={inputRef} activeRef={activeRef} teleportRef={teleportRef} onNear={onNear} reducedMotion={reducedMotion} />
       </Canvas>
     </CanvasBoundary>
   )

@@ -180,13 +180,17 @@ test('Amazon tree trunks block walking and upward flight with clearance for the 
   const tree = colliders.find((collider) => collider.id === 'prop-0')
   const floor = colliders.find((collider) => collider.id === 'floor')
   assert.equal(tree.collisionKind, 'tree-trunk')
-  const safeDistance = tree.r + PHYS.radius + PHYS.treeCollisionPadding
+  const safeDistance = tree.collisionRadius + PHYS.radius + PHYS.treeCollisionPadding
 
   const walker = createPlayer({ position: [tree.x - 4, 0, tree.z], facing: Math.PI / 2 })
   for (let frame = 0; frame < 120; frame += 1) {
-    stepPlayer(walker, idle, 1 / 60, [floor, tree])
+    stepPlayer(walker, { ...idle, moveX: 1 }, 1 / 60, [floor, tree])
   }
   assert.ok(Math.hypot(walker.pos[0] - tree.x, walker.pos[2] - tree.z) >= safeDistance - 1e-6)
+
+  const embedded = createPlayer({ position: [tree.x + 0.1, 0, tree.z], facing: Math.PI / 2 })
+  stepPlayer(embedded, idle, 1 / 60, [floor, tree])
+  assert.ok(Math.hypot(embedded.pos[0] - tree.x, embedded.pos[2] - tree.z) >= safeDistance - 1e-6)
 
   const flyer = createPlayer({ position: [tree.x - 4, 1, tree.z], facing: Math.PI / 2 })
   flyer.grounded = false
@@ -197,4 +201,11 @@ test('Amazon tree trunks block walking and upward flight with clearance for the 
       assert.ok(Math.hypot(flyer.pos[0] - tree.x, flyer.pos[2] - tree.z) >= safeDistance - 1e-6)
     }
   }
+
+  const amazonTrunk = colliders.find((collider) => collider.id.startsWith('amazon-emergent-trunk-'))
+  assert.ok(amazonTrunk.rootRadius > amazonTrunk.collisionRadius, 'emergent trunks account for their flared root span')
+  const rootPlayer = createPlayer({ position: [amazonTrunk.x + 0.1, 0, amazonTrunk.z], facing: Math.PI / 2 })
+  stepPlayer(rootPlayer, idle, 1 / 60, [floor, amazonTrunk])
+  const rootClearance = amazonTrunk.rootRadius + PHYS.radius + PHYS.treeCollisionPadding
+  assert.ok(Math.hypot(rootPlayer.pos[0] - amazonTrunk.x, rootPlayer.pos[2] - amazonTrunk.z) >= rootClearance - 1e-6)
 })

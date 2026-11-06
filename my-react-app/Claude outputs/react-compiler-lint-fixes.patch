@@ -1,0 +1,773 @@
+diff --git a/my-react-app/src/features/voxelcraft/play/PlayHud.jsx b/my-react-app/src/features/voxelcraft/play/PlayHud.jsx
+index 3db29b6..1d9a335 100755
+--- a/my-react-app/src/features/voxelcraft/play/PlayHud.jsx
++++ b/my-react-app/src/features/voxelcraft/play/PlayHud.jsx
+@@ -1,5 +1,6 @@
+ import { CornerDownLeft, Flag, LogOut, RotateCcw, Timer, Trophy } from 'lucide-react'
+ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
++import { mulberry32 } from '../../../core/rng.js'
+ import { formatStopwatch } from './playStore.js'
+ 
+ const CONFETTI_COLORS = ['#818cf8', '#a855f7', '#34d399', '#fbbf24', '#f472b6', '#22d3ee']
+@@ -34,19 +35,19 @@ function DeathFlash({ flash }) {
+ }
+ 
+ function DomConfetti() {
+-  // Fixed random layout per mount (pure CSS animation afterwards).
+-  const pieces = useMemo(
+-    () => Array.from({ length: 70 }, (_, i) => ({
+-      left: Math.random() * 100,
+-      delay: Math.random() * 0.6,
+-      dur: 2.2 + Math.random() * 1.6,
+-      drift: (Math.random() - 0.5) * 160,
+-      spin: (Math.random() - 0.5) * 1080,
++  // Fixed, seeded layout (pure render: no Math.random), then pure CSS animation.
++  const pieces = useMemo(() => {
++    const random = mulberry32(0xc0ffee)
++    return Array.from({ length: 70 }, (_, i) => ({
++      left: random() * 100,
++      delay: random() * 0.6,
++      dur: 2.2 + random() * 1.6,
++      drift: (random() - 0.5) * 160,
++      spin: (random() - 0.5) * 1080,
+       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+-      w: 6 + Math.random() * 6,
+-    })),
+-    [],
+-  )
++      w: 6 + random() * 6,
++    }))
++  }, [])
+   return (
+     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+       {pieces.map((p, i) => (
+diff --git a/my-react-app/src/features/voxelcraft/play/PlayerAvatar.jsx b/my-react-app/src/features/voxelcraft/play/PlayerAvatar.jsx
+index 2dedfa3..d3f1e12 100755
+--- a/my-react-app/src/features/voxelcraft/play/PlayerAvatar.jsx
++++ b/my-react-app/src/features/voxelcraft/play/PlayerAvatar.jsx
+@@ -1,5 +1,5 @@
+ import { useFrame } from '@react-three/fiber'
+-import { useEffect, useLayoutEffect, useMemo } from 'react'
++import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+ import * as THREE from 'three'
+ import { DEFAULT_LOOK } from '../profile/cosmetics.js'
+ import { PHYSICS } from './physics.js'
+@@ -68,15 +68,18 @@ export default function PlayerAvatar({ ref, bodyRef, look = DEFAULT_LOOK }) {
+   useLayoutEffect(() => paintSkin(parts.bodyMat, skin), [parts, skin])
+   useLayoutEffect(() => paintShirt(parts.shirtMat, shirt), [parts, shirt])
+ 
+-  // Animated finishes: one uniform update per frame, only when equipped.
++  // Animated finishes: one uniform update per frame, only when equipped. The live materials are
++  // reached through the meshes (refs), so render-time `parts` stays immutable.
++  const bodyMesh = useRef(null)
++  const shirtMesh = useRef(null)
+   const animated = skin.item === 'skin_lava' || shirt.item === 'shirt_holo'
+   useFrame(({ clock }) => {
+     if (!animated) return
+     const t = clock.elapsedTime
+-    if (skin.item === 'skin_lava') parts.bodyMat.emissiveIntensity = 0.55 + Math.sin(t * 3) * 0.25
+-    if (shirt.item === 'shirt_holo') {
+-      parts.shirtMat.color.setHSL((t * 0.15) % 1, 0.8, 0.55)
+-      parts.shirtMat.emissive.setHSL((t * 0.15 + 0.1) % 1, 0.9, 0.45)
++    if (skin.item === 'skin_lava' && bodyMesh.current) bodyMesh.current.material.emissiveIntensity = 0.55 + Math.sin(t * 3) * 0.25
++    if (shirt.item === 'shirt_holo' && shirtMesh.current) {
++      shirtMesh.current.material.color.setHSL((t * 0.15) % 1, 0.8, 0.55)
++      shirtMesh.current.material.emissive.setHSL((t * 0.15 + 0.1) % 1, 0.9, 0.45)
+     }
+   })
+ 
+@@ -84,8 +87,8 @@ export default function PlayerAvatar({ ref, bodyRef, look = DEFAULT_LOOK }) {
+     <group ref={ref}>
+       {/* squash/stretch pivots at the feet so the avatar stays planted */}
+       <group ref={bodyRef}>
+-        <mesh geometry={parts.body} material={parts.bodyMat} position-y={height / 2} castShadow raycast={noRaycast} />
+-        <mesh geometry={parts.shirt} material={parts.shirtMat} position-y={height * 0.47} raycast={noRaycast} />
++        <mesh ref={bodyMesh} geometry={parts.body} material={parts.bodyMat} position-y={height / 2} castShadow raycast={noRaycast} />
++        <mesh ref={shirtMesh} geometry={parts.shirt} material={parts.shirtMat} position-y={height * 0.47} raycast={noRaycast} />
+         <mesh geometry={parts.visor} material={parts.visorMat} position={[0, height - 0.38, radius - 0.03]} raycast={noRaycast} />
+         <mesh geometry={parts.antenna} material={parts.bodyMat} position-y={height + 0.08} raycast={noRaycast} />
+         <mesh geometry={parts.tip} material={parts.tipMat} position-y={height + 0.2} raycast={noRaycast} />
+diff --git a/my-react-app/src/games/bouncy-hop/BouncyHopScene.jsx b/my-react-app/src/games/bouncy-hop/BouncyHopScene.jsx
+index 26d40eb..a10df54 100755
+--- a/my-react-app/src/games/bouncy-hop/BouncyHopScene.jsx
++++ b/my-react-app/src/games/bouncy-hop/BouncyHopScene.jsx
+@@ -185,13 +185,18 @@ function makeCloudParts(rng) {
+   return parts
+ }
+ 
++/** Park–Miller LCG: the same deterministic sequence the clouds and sparkles always used. */
++function lcg(seed) {
++  let s = seed
++  return () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
++}
++
+ function Clouds({ reducedMotion }) {
+-  const { camera } = useThree()
+   const geo = useMemo(() => new IcosahedronGeometry(1, 1), [])
+   const mat = useMemo(() => new MeshStandardMaterial({ color: '#ffffff', emissive: '#f4f0ff', emissiveIntensity: 0.35, roughness: 1, flatShading: true, transparent: true, opacity: 0.95 }), [])
++  // the layout is fixed after render; the drifting positions live in a ref owned by useFrame
+   const clouds = useMemo(() => {
+-    let seed = 7
+-    const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
++    const rng = lcg(7)
+     return Array.from({ length: CLOUDS }, (_, i) => {
+       const below = i % 3 === 0
+       const side = i % 2 === 0 ? -1 : 1
+@@ -206,15 +211,18 @@ function Clouds({ reducedMotion }) {
+     })
+   }, [])
+   const refs = useRef([])
+-  useFrame((_, delta) => {
++  const drift = useRef(null)
++  useFrame(({ camera }, delta) => {
+     const camZ = camera.position.z
++    if (!drift.current || drift.current.length !== clouds.length) drift.current = clouds.map((c) => ({ x: c.x, z: c.z }))
+     clouds.forEach((c, i) => {
+       const g = refs.current[i]
+       if (!g) return
+-      if (!reducedMotion) c.x += c.drift * delta
+-      if (c.z > camZ + 12) c.z -= CLOUD_SPAN
+-      if (c.z < camZ - CLOUD_SPAN + 12) c.z += CLOUD_SPAN
+-      g.position.set(c.x, c.y, c.z)
++      const d = drift.current[i]
++      if (!reducedMotion) d.x += c.drift * delta
++      if (d.z > camZ + 12) d.z -= CLOUD_SPAN
++      if (d.z < camZ - CLOUD_SPAN + 12) d.z += CLOUD_SPAN
++      g.position.set(d.x, c.y, d.z)
+     })
+   })
+   return clouds.map((c, i) => (
+@@ -229,19 +237,16 @@ function Clouds({ reducedMotion }) {
+ /* ------------------------------------------------------------------ star sparkles */
+ 
+ function Sparkles() {
+-  const { camera } = useThree()
+-  const { geometry, material, data } = useMemo(() => {
++  const points = useRef(null)
++  const { geometry, material } = useMemo(() => {
+     const pos = new Float32Array(SPARKLES * 3)
+     const phase = new Float32Array(SPARKLES)
+     const size = new Float32Array(SPARKLES)
+-    const data = []
+-    let seed = 99
+-    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
++    const rand = lcg(99)
+     for (let i = 0; i < SPARKLES; i += 1) {
+       const x = (rand() - 0.5) * 60
+       const y = -12 + rand() * 26
+       const z = -rand() * 120 + 10
+-      data.push([x, y, z])
+       pos.set([x, y, z], i * 3)
+       phase[i] = rand() * Math.PI * 2
+       size[i] = 0.5 + rand() * 1.1
+@@ -277,21 +282,25 @@ function Sparkles() {
+           gl_FragColor = vec4(vec3(1.0, 0.97, 0.85) * a, a);
+         }`,
+     })
+-    return { geometry, material, data }
++    return { geometry, material }
+   }, [])
++  useEffect(() => () => { geometry.dispose(); material.dispose() }, [geometry, material])
++  // per-frame updates go through the live object (ref), never the render-time values
+   useFrame((state) => {
+-    material.uniforms.time.value = state.clock.elapsedTime
+-    material.uniforms.scale.value = state.size.height * 0.45
+-    const camZ = camera.position.z
+-    const pos = geometry.attributes.position
++    const p = points.current
++    if (!p) return
++    p.material.uniforms.time.value = state.clock.elapsedTime
++    p.material.uniforms.scale.value = state.size.height * 0.45
++    const camZ = state.camera.position.z
++    const pos = p.geometry.attributes.position
+     let changed = false
+     for (let i = 0; i < SPARKLES; i += 1) {
+-      const d = data[i]
+-      if (d[2] > camZ + 8) { d[2] -= 120; changed = true; pos.setZ(i, d[2]) }
++      const z = pos.getZ(i)
++      if (z > camZ + 8) { pos.setZ(i, z - 120); changed = true }
+     }
+     if (changed) pos.needsUpdate = true
+   })
+-  return <points geometry={geometry} material={material} frustumCulled={false} />
++  return <points ref={points} geometry={geometry} material={material} frustumCulled={false} />
+ }
+ 
+ /* ------------------------------------------------------------------ tiles */
+@@ -306,8 +315,6 @@ function useTileAssets() {
+       glow: new MeshBasicMaterial({ map: glowTex, color: NEON[0], transparent: true, opacity: 0.6, blending: AdditiveBlending, depthWrite: false, toneMapped: false }),
+       label: new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }),
+       ring: new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+-      key: '', // which tile is drawn in this slot (row:index), to know when to repaint
+-      text: '',
+     }))
+     return {
+       body,
+@@ -325,12 +332,19 @@ function Tiles({ runRef, assets, formatLabel, reducedMotion }) {
+   const labels = useRef([])
+   const glows = useRef([])
+   const rings = useRef([])
++  const outlines = useRef([])
++  // per-slot repaint bookkeeping: which tile (row:index) and label text each slot shows
++  const painted = useRef(null)
+   const formatRef = useRef(formatLabel)
+-  useEffect(() => { formatRef.current = formatLabel; for (const s of assets.slots) s.text = '' }, [formatLabel, assets])
++  useEffect(() => {
++    formatRef.current = formatLabel
++    if (painted.current) for (const p of painted.current) p.text = ''
++  }, [formatLabel])
+ 
+   useFrame(() => {
+     const run = runRef.current
+     if (!run) return
++    if (!painted.current) painted.current = Array.from({ length: POOL }, () => ({ key: '', text: '' }))
+     const t = run.t
+     const now = performance.now() / 1000
+     let used = 0
+@@ -347,9 +361,17 @@ function Tiles({ runRef, assets, formatLabel, reducedMotion }) {
+       if (leftAge > 1.6) continue
+       for (let i = 0; i < row.tiles.length && used < POOL; i += 1) {
+         const tile = row.tiles[i]
+-        const slot = assets.slots[used]
+         const g = groups.current[used]
+         if (!g) { used += 1; continue }
++        // the slot's live materials, reached through its meshes (render-time assets stay immutable)
++        const paint = painted.current[used]
++        const slot = {
++          body: bodies.current[used].material,
++          outline: outlines.current[used].material,
++          glow: glows.current[used].material,
++          label: labels.current[used].material,
++          ring: rings.current[used]?.material,
++        }
+         g.visible = true
+         const key = `${k}:${i}`
+         // the tiles not chosen sink and fade once the row is cleared
+@@ -372,9 +394,9 @@ function Tiles({ runRef, assets, formatLabel, reducedMotion }) {
+         body.position.y = -TILE_H / 2 - spring * 0.06
+ 
+         // colours: pastel body + neon edge; green / red once landed on; a pulse to hint the answer
+-        if (slot.key !== key) {
+-          slot.key = key
+-          slot.text = ''
++        if (paint.key !== key) {
++          paint.key = key
++          paint.text = ''
+           slot.body.color.set(tile.pad ? PAD_BODY : BODY[tile.color])
+         }
+         const neon = tile.pad ? PAD_NEON : NEON[tile.color]
+@@ -414,8 +436,8 @@ function Tiles({ runRef, assets, formatLabel, reducedMotion }) {
+ 
+         // the label
+         const text = formatRef.current ? formatRef.current(tile.label) : tile.label
+-        if (slot.text !== text) {
+-          slot.text = text
++        if (paint.text !== text) {
++          paint.text = text
+           slot.label.map = labelTexture(text)
+           slot.label.needsUpdate = true
+         }
+@@ -433,7 +455,7 @@ function Tiles({ runRef, assets, formatLabel, reducedMotion }) {
+   return assets.slots.map((slot, i) => (
+     <group key={i} ref={(el) => { groups.current[i] = el }} visible={false}>
+       <mesh ref={(el) => { bodies.current[i] = el }} geometry={assets.body} material={slot.body}>
+-        <mesh geometry={assets.body} material={slot.outline} scale={[1.06, 1.14, 1.06]} />
++        <mesh ref={(el) => { outlines.current[i] = el }} geometry={assets.body} material={slot.outline} scale={[1.06, 1.14, 1.06]} />
+       </mesh>
+       <mesh ref={(el) => { labels.current[i] = el }} geometry={assets.label} material={slot.label} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2} />
+       <mesh ref={(el) => { rings.current[i] = el }} geometry={assets.ring} material={slot.ring} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3} visible={false} />
+@@ -580,12 +602,12 @@ function LandingShadow({ runRef, reducedMotion }) {
+     blob.current.visible = airborne && Boolean(over)
+     blob.current.position.set(run.x, y, row.z)
+     blob.current.scale.set(size * 1.4, size * 1.4, 1)
+-    mats.blob.opacity = 0.35 + p * 0.55
++    blob.current.material.opacity = 0.35 + p * 0.55
+     ring.current.position.set(run.x, y + 0.005, row.z)
+     const pulse = reducedMotion ? 1 : 1 + Math.sin(state.clock.elapsedTime * 10) * (over ? 0.06 : 0.12)
+     ring.current.scale.set(pulse * (1.2 - p * 0.3), pulse * (1.2 - p * 0.3), 1)
+-    mats.ring.color.set(!over ? '#ff4d6a' : over.correct && row.hint ? '#25e07a' : '#ffffff')
+-    mats.ring.opacity = airborne ? 0.45 + p * 0.5 : 0.3
++    ring.current.material.color.set(!over ? '#ff4d6a' : over.correct && row.hint ? '#25e07a' : '#ffffff')
++    ring.current.material.opacity = airborne ? 0.45 + p * 0.5 : 0.3
+   })
+   return (
+     <>
+@@ -605,7 +627,9 @@ const BURST_COLORS = {
+ 
+ function Particles({ apiRef, reducedMotion }) {
+   const mesh = useRef(null)
+-  const parts = useMemo(() => Array.from({ length: PARTICLES }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 1, spin: 0 })), [])
++  // the particle pool is simulation state: a ref (lazy init is the one allowed ref write in render)
++  const pool = useRef(null)
++  if (pool.current === null) pool.current = Array.from({ length: PARTICLES }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 1, spin: 0 }))
+   const geo = useMemo(() => new OctahedronGeometry(0.1, 0), [])
+   const mat = useMemo(() => new MeshBasicMaterial({ toneMapped: false }), [])
+   const cursor = useRef(0)
+@@ -613,6 +637,7 @@ function Particles({ apiRef, reducedMotion }) {
+     apiRef.current = (x, y, z, kind = 'good', count = 22, speed = 4) => {
+       const colors = BURST_COLORS[kind] ?? BURST_COLORS.good
+       const n = reducedMotion ? Math.ceil(count / 3) : count
++      const parts = pool.current
+       for (let i = 0; i < n; i += 1) {
+         const p = parts[cursor.current]
+         const idx = cursor.current
+@@ -630,11 +655,12 @@ function Particles({ apiRef, reducedMotion }) {
+       if (mesh.current?.instanceColor) mesh.current.instanceColor.needsUpdate = true
+     }
+     return () => { apiRef.current = null }
+-  }, [apiRef, parts, reducedMotion])
++  }, [apiRef, reducedMotion])
+   useFrame((_, delta) => {
+     const m = mesh.current
+     if (!m) return
+     const dt = Math.min(delta, 0.05)
++    const parts = pool.current
+     for (let i = 0; i < PARTICLES; i += 1) {
+       const p = parts[i]
+       if (p.life >= p.max) { dummy.scale.setScalar(0); dummy.position.set(0, -999, 0) } else {
+@@ -702,10 +728,10 @@ function Trail({ runRef, ballRef, reducedMotion }) {
+ /* ------------------------------------------------------------------ camera + engine step */
+ 
+ function Rig({ runRef, running, paused, onEvents, reducedMotion, burstRef, ballRef }) {
+-  const { camera, size } = useThree()
+   const cam = useRef({ x: 0, y: 0, z: 0, ready: false })
+   const shake = useRef({ amp: 0 })
+-  useFrame((_, delta) => {
++  // the camera comes from the frame state: it is three.js-owned, not a render-time hook value
++  useFrame(({ camera, size }, delta) => {
+     const run = runRef.current
+     if (!run) return
+     if (running && !paused) stepRun(run, delta)
+diff --git a/my-react-app/src/games/neon-velocity/components/vfx/NeonRibbon.jsx b/my-react-app/src/games/neon-velocity/components/vfx/NeonRibbon.jsx
+index 0a08d05..3fc856b 100755
+--- a/my-react-app/src/games/neon-velocity/components/vfx/NeonRibbon.jsx
++++ b/my-react-app/src/games/neon-velocity/components/vfx/NeonRibbon.jsx
+@@ -60,6 +60,8 @@ const fragmentShader = /* glsl */ `
+ 
+ const SAMPLE_DT = 1 / 60
+ const TELEPORT = 8
++// scratch vectors for the per-frame ribbon build (useFrame runs synchronously, so sharing is safe)
++const scratch = { tan: new Vector3(), toCam: new Vector3(), side: new Vector3() }
+ 
+ export function NeonRibbon({
+   getAnchor,
+@@ -76,7 +78,7 @@ export function NeonRibbon({
+   const points = useRef(Array.from({ length: segments }, () => new Vector3()))
+   const acc = useRef(0)
+   const primed = useRef(false)
+-  const scratch = useMemo(() => ({ tan: new Vector3(), toCam: new Vector3(), side: new Vector3() }), [])
++  const mesh = useRef(null)
+ 
+   const geometry = useMemo(() => {
+     const g = new BufferGeometry()
+@@ -126,11 +128,14 @@ export function NeonRibbon({
+   useEffect(() => () => geometry.dispose(), [geometry])
+   useEffect(() => () => material.dispose(), [material])
+ 
++  // per-frame writes go through the live mesh (ref), never the render-time geometry / material
+   useFrame(({ camera }, delta) => {
++    const m = mesh.current
++    if (!m) return
+     const pts = points.current
+     const visible = getAnchor(head.current)
+     const opacity = visible ? getOpacity() : 0
+-    material.uniforms.uOpacity.value = opacity
++    m.material.uniforms.uOpacity.value = opacity
+ 
+     // (Re)prime the history after a teleport (restart) or while hidden
+     if (!visible || !primed.current || head.current.distanceTo(pts[0]) > TELEPORT) {
+@@ -147,7 +152,8 @@ export function NeonRibbon({
+     pts[0].copy(head.current)
+     if (opacity <= 0.001) return
+ 
+-    const arr = geometry.attributes.position.array
++    const position = m.geometry.attributes.position
++    const arr = position.array
+     const { tan, toCam, side } = scratch
+     for (let i = 0; i < pts.length; i++) {
+       const prev = pts[Math.max(0, i - 1)]
+@@ -162,8 +168,8 @@ export function NeonRibbon({
+       arr[o] = pts[i].x - side.x; arr[o + 1] = pts[i].y - side.y; arr[o + 2] = pts[i].z - side.z
+       arr[o + 3] = pts[i].x + side.x; arr[o + 4] = pts[i].y + side.y; arr[o + 5] = pts[i].z + side.z
+     }
+-    geometry.attributes.position.needsUpdate = true
++    position.needsUpdate = true
+   })
+ 
+-  return <mesh geometry={geometry} material={material} frustumCulled={false} />
++  return <mesh ref={mesh} geometry={geometry} material={material} frustumCulled={false} />
+ }
+diff --git a/my-react-app/src/games/sky-runner/RunnerCanvas.jsx b/my-react-app/src/games/sky-runner/RunnerCanvas.jsx
+index c5e8657..58939e7 100755
+--- a/my-react-app/src/games/sky-runner/RunnerCanvas.jsx
++++ b/my-react-app/src/games/sky-runner/RunnerCanvas.jsx
+@@ -292,29 +292,35 @@ class BirdBoundary extends Component {
+ 
+ /* ------------------------------------------------------------------ world: stars, clouds, bird */
+ 
+-const World = memo(function World({ world, running, paused, difficulty, reducedMotion, onStar, onBump, statsRef }) {
++// Scratch object for building instance matrices. useFrame and the effects below use it synchronously,
++// so one shared instance is safe (and keeps render-time values immutable for the React Compiler).
++const dummy = new Object3D()
++
++const World = memo(function World({ worldRef, running, paused, difficulty, reducedMotion, onStar, onBump, statsRef }) {
+   const bird = useRef()
+   const stars = useRef()
+   const puffs = useRef()
+   const eyes = useRef()
+   const starGeometry = useStarGeometry()
+-  const dummy = useMemo(() => new Object3D(), [])
+ 
+-  const props = useRef(null)
+-  props.current = { running, paused, difficulty, onStar, onBump }
++  // latest props for the frame loop, refreshed after each commit (never written during render)
++  const props = useRef({ running, paused, difficulty, onStar, onBump })
++  useLayoutEffect(() => {
++    props.current = { running, paused, difficulty, onStar, onBump }
++  }, [running, paused, difficulty, onStar, onBump])
+ 
+   useEffect(() => {
+-    if (statsRef) statsRef.current = world.stats
+-  }, [statsRef, world])
++    if (statsRef) statsRef.current = worldRef.current.stats
++  }, [statsRef, worldRef])
+ 
+   useLayoutEffect(() => {
+     hideAll(stars.current, STAR_POOL, dummy)
+     hideAll(puffs.current, CLOUD_POOL * PUFFS.length, dummy)
+     hideAll(eyes.current, CLOUD_POOL * 2, dummy)
+-  }, [dummy])
++  }, [])
+ 
+   useFrame((state, delta) => {
+-    const w = world
++    const w = worldRef.current
+     const p = props.current
+     const dt = Math.min(delta, MAX_DT)
+     const time = state.clock.elapsedTime
+@@ -477,23 +483,23 @@ const World = memo(function World({ world, running, paused, difficulty, reducedM
+         <meshBasicMaterial color="#1b2a49" />
+       </instancedMesh>
+ 
+-      <Sparkles world={world} reducedMotion={reducedMotion} />
++      <Sparkles worldRef={worldRef} reducedMotion={reducedMotion} />
+     </>
+   )
+ })
+ 
+ /** Little gold burst when a star is collected. */
+-function Sparkles({ world, reducedMotion }) {
++function Sparkles({ worldRef, reducedMotion }) {
+   const mesh = useRef()
+-  const dummy = useMemo(() => new Object3D(), [])
+-  const parts = useMemo(
+-    () => Array.from({ length: SPARKLE_COUNT }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 })),
+-    [],
+-  )
++  // particle pool: simulation state in a ref (lazy init is the one allowed ref write during render)
++  const pool = useRef(null)
++  if (pool.current === null) pool.current = Array.from({ length: SPARKLE_COUNT }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 }))
+   const active = useRef(false)
+ 
+   useLayoutEffect(() => {
+     hideAll(mesh.current, SPARKLE_COUNT, dummy)
++    const world = worldRef.current
++    const parts = pool.current
+     let next = 0
+     world.burst = (x, y, z) => {
+       // Re-use the oldest sparkles so overlapping bursts never run out.
+@@ -507,13 +513,13 @@ function Sparkles({ world, reducedMotion }) {
+       active.current = true
+     }
+     return () => { world.burst = () => {} }
+-  }, [world, parts, dummy, reducedMotion])
++  }, [worldRef, reducedMotion])
+ 
+   useFrame((_, delta) => {
+     if (!active.current) return
+     const dt = Math.min(delta, MAX_DT)
+     let alive = false
+-    parts.forEach((part, i) => {
++    pool.current.forEach((part, i) => {
+       if (part.life > 0) {
+         part.life -= dt
+         part.x += part.vx * dt
+@@ -543,31 +549,35 @@ function Sparkles({ world, reducedMotion }) {
+ 
+ /* ------------------------------------------------------------------ scenery: parallax clouds + lane dashes */
+ 
++/** The parallax cloud layout (fixed seed: the same sky every time). */
++function makeSceneryClouds() {
++  const rng = createRng(42)
++  return Array.from({ length: SCENERY_COUNT }, (_, i) => {
++    const side = i % 2 === 0 ? -1 : 1
++    return {
++      x: side * (7 + rng() * 8), // well clear of the outer lanes
++      y: -4.5 + rng() * 7,
++      z: SPAWN_Z + rng() * (DESPAWN_Z - SPAWN_Z),
++      size: 1.2 + rng() * 1.4,
++    }
++  })
++}
++
+ /** Big white clouds on both sides and below, drifting past slower than the lanes (parallax). */
+-function Scenery({ world, running, paused }) {
++function Scenery({ worldRef, running, paused }) {
+   const mesh = useRef()
+-  const dummy = useMemo(() => new Object3D(), [])
+-  const props = useRef(null)
+-  props.current = { running, paused }
+-  const clouds = useMemo(() => {
+-    const rng = createRng(42)
+-    return Array.from({ length: SCENERY_COUNT }, (_, i) => {
+-      const side = i % 2 === 0 ? -1 : 1
+-      return {
+-        x: side * (7 + rng() * 8), // well clear of the outer lanes
+-        y: -4.5 + rng() * 7,
+-        z: SPAWN_Z + rng() * (DESPAWN_Z - SPAWN_Z),
+-        size: 1.2 + rng() * 1.4,
+-      }
+-    })
+-  }, [])
++  const props = useRef({ running, paused })
++  useLayoutEffect(() => { props.current = { running, paused } }, [running, paused])
++  // drifting cloud positions are frame-loop state: a lazily initialised ref
++  const cloudsRef = useRef(null)
++  if (cloudsRef.current === null) cloudsRef.current = makeSceneryClouds()
+ 
+   useFrame((_, delta) => {
+     const dt = Math.min(delta, MAX_DT)
+     const { running: r, paused: pz } = props.current
+     // Gentle drift even before the run starts, so the sky feels alive.
+-    const step = pz ? 0 : (r ? world.speed * 0.55 : 0.6) * dt
+-    clouds.forEach((cloud, i) => {
++    const step = pz ? 0 : (r ? worldRef.current.speed * 0.55 : 0.6) * dt
++    cloudsRef.current.forEach((cloud, i) => {
+       cloud.z += step
+       if (cloud.z > DESPAWN_Z + 6) cloud.z = SPAWN_Z - 6
+       SCENERY_PUFFS.forEach(([dx, dy, dz, r2], k) => {
+@@ -589,19 +599,18 @@ function Scenery({ world, running, paused }) {
+ }
+ 
+ /** Soft dashed "air streams" between the lanes, scrolling at belt speed so motion reads clearly. */
+-function LaneDashes({ world, running, paused }) {
++function LaneDashes({ worldRef, running, paused }) {
+   const mesh = useRef()
+-  const dummy = useMemo(() => new Object3D(), [])
+   const offset = useRef(0)
+   const perLine = Math.ceil((DESPAWN_Z - SPAWN_Z) / DASH_SPACING)
+   const boundaries = [(LANES[0] + LANES[1]) / 2, (LANES[1] + LANES[2]) / 2]
+-  const props = useRef(null)
+-  props.current = { running, paused }
++  const props = useRef({ running, paused })
++  useLayoutEffect(() => { props.current = { running, paused } }, [running, paused])
+ 
+   useFrame((_, delta) => {
+     const dt = Math.min(delta, MAX_DT)
+     if (props.current.running && !props.current.paused) {
+-      offset.current = (offset.current + world.speed * dt) % DASH_SPACING
++      offset.current = (offset.current + worldRef.current.speed * dt) % DASH_SPACING
+     }
+     boundaries.forEach((x, b) => {
+       for (let i = 0; i < perLine; i += 1) {
+@@ -625,7 +634,7 @@ function LaneDashes({ world, running, paused }) {
+ /* ------------------------------------------------------------------ camera */
+ 
+ /** Keeps all three lanes in view on any screen, a little behind and above Bulbuli. Adds bump shake. */
+-function CameraRig({ world }) {
++function CameraRig({ worldRef }) {
+   const camera = useThree((state) => state.camera)
+   const size = useThree((state) => state.size)
+   const base = useRef({ y: 2.4, z: 7 })
+@@ -641,14 +650,15 @@ function CameraRig({ world }) {
+     camera.updateProjectionMatrix()
+   }, [camera, size])
+ 
+-  useFrame((state) => {
+-    const s = world.shake
++  // the shake reads the camera from the frame state (three.js-owned), not the render-time hook value
++  useFrame(({ camera, clock }) => {
++    const s = worldRef.current.shake
+     if (s <= 0) {
+       camera.position.x = 0
+       camera.position.y = base.current.y
+       return
+     }
+-    const t = state.clock.elapsedTime
++    const t = clock.elapsedTime
+     camera.position.x = Math.sin(t * 47) * s * 0.18
+     camera.position.y = base.current.y + Math.cos(t * 39) * s * 0.12
+   })
+@@ -657,19 +667,19 @@ function CameraRig({ world }) {
+ 
+ /* ------------------------------------------------------------------ scene + canvas */
+ 
+-function Scene({ world, running, paused, difficulty, reducedMotion, onStar, onBump, statsRef }) {
++function Scene({ worldRef, running, paused, difficulty, reducedMotion, onStar, onBump, statsRef }) {
+   return (
+     <>
+-      <CameraRig world={world} />
++      <CameraRig worldRef={worldRef} />
+       <fog attach="fog" args={['#dff1ff', 22, 62]} />
+       <hemisphereLight args={['#ffffff', '#9fd2ff', 1.1]} />
+       <directionalLight position={[3, 6, 5]} intensity={1.6} color="#fff1d6" />
+       <ambientLight intensity={0.25} />
+ 
+-      <Scenery world={world} running={running} paused={paused} />
+-      <LaneDashes world={world} running={running} paused={paused} />
++      <Scenery worldRef={worldRef} running={running} paused={paused} />
++      <LaneDashes worldRef={worldRef} running={running} paused={paused} />
+       <World
+-        world={world}
++        worldRef={worldRef}
+         running={running}
+         paused={paused}
+         difficulty={difficulty}
+@@ -732,24 +742,29 @@ function RunnerCanvas({
+   seed,
+ }) {
+   const [reducedMotion] = useState(prefersReducedMotion)
+-  const [world] = useState(() => createWorld(seed))
++  // all per-frame state lives in one plain object, held in a ref (created once per mount / run key)
++  const worldRef = useRef(null)
++  if (worldRef.current === null) worldRef.current = createWorld(seed)
+   const overlay = useRef(null) // drei <Html> renders here (a fixed target avoids remounting on the first frame)
+   const gesture = useRef(null)
+ 
+   const active = running && !paused
+   const activeRef = useRef(active)
+-  activeRef.current = active
+   const onMoveRef = useRef(onMove)
+-  onMoveRef.current = onMove
++  useLayoutEffect(() => {
++    activeRef.current = active
++    onMoveRef.current = onMove
++  }, [active, onMove])
+ 
+   const goTo = useCallback((lane) => {
+     if (!activeRef.current) return
++    const world = worldRef.current
+     const next = MathUtils.clamp(lane, 0, LANES.length - 1)
+     if (next === world.targetLane) return
+     world.targetLane = next
+     onMoveRef.current?.(next)
+-  }, [world])
+-  const move = useCallback((dir) => goTo(world.targetLane + dir), [goTo, world])
++  }, [])
++  const move = useCallback((dir) => goTo(worldRef.current.targetLane + dir), [goTo])
+ 
+   useEffect(() => {
+     if (!controlsRef) return undefined
+@@ -825,7 +840,7 @@ function RunnerCanvas({
+             )}
+           >
+             <Scene
+-              world={world}
++              worldRef={worldRef}
+               running={running}
+               paused={paused}
+               difficulty={difficulty}
+diff --git a/my-react-app/src/games/skyward-explorer/CollectBurst.jsx b/my-react-app/src/games/skyward-explorer/CollectBurst.jsx
+index 77a534a..a2db665 100755
+--- a/my-react-app/src/games/skyward-explorer/CollectBurst.jsx
++++ b/my-react-app/src/games/skyward-explorer/CollectBurst.jsx
+@@ -2,47 +2,62 @@
+  * A burst of glowing sparks where a crystal was collected. ~28 points flying out, rising,
+  * and fading over `life` seconds, then `onDone(id)` so the parent can drop it.
+  * One Points draw call per burst.
++ *
++ * React Compiler rules: the spray is seeded from `id` (pure render, and each crystal keeps its own
++ * pattern), and per-frame updates go through the `points` ref, never through render-time values.
+  */
+ import { memo, useEffect, useMemo, useRef } from 'react'
+ import { useFrame } from '@react-three/fiber'
+ import { AdditiveBlending, BufferAttribute, BufferGeometry } from 'three'
++import { mulberry32 } from '../../core/rng.js'
+ 
+ const COUNT = 28
+ 
++/** Stable 32-bit seed from a burst id (FNV-1a). */
++function seedFrom(id) {
++  const text = String(id)
++  let h = 2166136261
++  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
++  return h >>> 0
++}
++
+ function CollectBurst({ id, position, color, life = 0.9, onDone }) {
+   const points = useRef()
+   const age = useRef(0)
+   const done = useRef(false)
+ 
+   const { geometry, velocities } = useMemo(() => {
++    const random = mulberry32(seedFrom(id))
+     const g = new BufferGeometry()
+     g.setAttribute('position', new BufferAttribute(new Float32Array(COUNT * 3), 3))
+     const v = new Float32Array(COUNT * 3)
+     for (let i = 0; i < COUNT; i++) {
+       // even spread over a sphere, biased upwards
+-      const u = Math.random() * 2 - 1
+-      const a = Math.random() * Math.PI * 2
++      const u = random() * 2 - 1
++      const a = random() * Math.PI * 2
+       const s = Math.sqrt(1 - u * u)
+-      const speed = 2.5 + Math.random() * 2.5
++      const speed = 2.5 + random() * 2.5
+       v[i * 3] = Math.cos(a) * s * speed
+       v[i * 3 + 1] = (Math.abs(u) + 0.6) * speed
+       v[i * 3 + 2] = Math.sin(a) * s * speed
+     }
+     return { geometry: g, velocities: v }
+-  }, [])
++  }, [id])
+   useEffect(() => () => geometry.dispose(), [geometry])
+ 
+   useFrame((_, delta) => {
+     if (done.current || !points.current) return
+     age.current += Math.min(delta, 0.1)
+     const t = age.current
+-    const pos = geometry.attributes.position.array
++    // mutate the live object owned by three.js (via the ref), not the render-time value
++    const attribute = points.current.geometry.attributes.position
++    const pos = attribute.array
+     for (let i = 0; i < COUNT; i++) {
+       pos[i * 3] = velocities[i * 3] * t
+       pos[i * 3 + 1] = velocities[i * 3 + 1] * t - 4.5 * t * t // a little gravity
+       pos[i * 3 + 2] = velocities[i * 3 + 2] * t
+     }
+-    geometry.attributes.position.needsUpdate = true
++    attribute.needsUpdate = true
+     const k = t / life
+     points.current.material.opacity = Math.max(0, 1 - k * k)
+     points.current.material.size = 0.22 * (1 - k * 0.6)
+diff --git a/my-react-app/src/games/skyward-explorer/CrystalField.jsx b/my-react-app/src/games/skyward-explorer/CrystalField.jsx
+index 9637149..bc03220 100755
+--- a/my-react-app/src/games/skyward-explorer/CrystalField.jsx
++++ b/my-react-app/src/games/skyward-explorer/CrystalField.jsx
+@@ -7,7 +7,7 @@
+  * seconds from performance.now()), it spins up, rises and shrinks away.
+  * All of it runs in one useFrame: React never re-renders for crystals.
+  */
+-import { memo, useMemo, useRef } from 'react'
++import { memo, useEffect, useMemo, useRef } from 'react'
+ import { useFrame } from '@react-three/fiber'
+ import { AdditiveBlending, MathUtils, MeshBasicMaterial, MeshStandardMaterial, Object3D, OctahedronGeometry, SphereGeometry } from 'three'
+ 
+@@ -31,6 +31,7 @@ function CrystalColor({ color, crystals, collectedRef }) {
+     shard: new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.3, flatShading: true }),
+     halo: new MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false, fog: false }),
+   }), [color])
++  useEffect(() => () => Object.values(materials).forEach((m) => m.dispose()), [materials])
+ 
+   useFrame(({ clock }) => {
+     if (!gems.current) return
+@@ -72,7 +73,8 @@ function CrystalColor({ color, crystals, collectedRef }) {
+     gems.current.instanceMatrix.needsUpdate = true
+     shards.current.instanceMatrix.needsUpdate = true
+     halos.current.instanceMatrix.needsUpdate = true
+-    materials.halo.opacity = 0.22 + Math.sin(t * 2.4) * 0.06
++    // animate the live material through the mesh ref (render-time values stay immutable)
++    halos.current.material.opacity = 0.22 + Math.sin(t * 2.4) * 0.06
+   })
+ 
+   // they move every frame, so bounds would be stale: skip culling (only a few dozen triangles each)

@@ -3,7 +3,7 @@
  * (skyward-explorer/physics.js and input.js), follows it with the camera,
  * and reports which station Bulbuli is standing next to.
  *
- *   input       shared input object (keyboard + on-screen buttons)
+ *   inputRef    ref to the shared input object (keyboard + on-screen buttons), read each frame
  *   activeRef   false while a station panel or dialog is open: Bulbuli stands still
  *   teleportRef parent sets { x, y, z } to move Bulbuli (station list "Travel here")
  *   onNear(n)   called when the nearest station within reach changes (n or null)
@@ -11,19 +11,18 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
-import { cameraRelative, createPlayer, stepPlayer } from '../skyward-explorer/physics.js'
-import { cameraTurn, isFlightHeld, isJumpHeld, readStick } from '../skyward-explorer/input.js'
+import { createPlayer, stepPlayer } from '../skyward-explorer/physics.js'
 import { sfx } from '../skyward-explorer/sfx.js'
 import BulbuliAvatar from '../skyward-explorer/BulbuliAvatar.jsx'
 import { collidersFor } from './biomes/index.js'
 import { nearestStation } from './proximity.js'
+import { readExplorerControls, rescueFromWater } from './drive.js'
 
 const CAM_DIST = 3.2
 const CAM_HEIGHT = 1.8
 const BIRD_SCALE = 0.3
-const TURN_SPEED = 1.8
 
-export default function ExplorerController({ biome, input, activeRef, teleportRef, onNear, reducedMotion }) {
+export default function ExplorerController({ biome, inputRef, activeRef, teleportRef, onNear, reducedMotion }) {
   const colliders = useMemo(() => collidersFor(biome), [biome])
   const discTops = useMemo(() => Object.fromEntries(biome.discs.map((d) => [d.id, d.top])), [biome])
   // one player per mounted map (remounted per expedition); BulbuliAvatar reads player.current
@@ -31,7 +30,7 @@ export default function ExplorerController({ biome, input, activeRef, teleportRe
   const avatar = useRef()
   const yaw = useRef(biome.spawn.facing + Math.PI)
   const near = useRef(null)
-  const lastJumps = useRef(input.jumpPresses)
+  const lastJumps = useRef(null) // jump-press count already handled (set on the first frame)
   const camTarget = useMemo(() => new Vector3(), [])
   const { camera } = useThree()
 
@@ -47,27 +46,11 @@ export default function ExplorerController({ biome, input, activeRef, teleportRe
       p.groundId = null
       p.checkpoint = [t.x, t.y, t.z]
     }
-    const active = activeRef.current
-    const stick = active ? readStick(input) : { right: 0, forward: 0 }
-    yaw.current += (active ? cameraTurn(input) : 0) * TURN_SPEED * dt
-    const move = cameraRelative(stick.right, stick.forward, yaw.current)
-    const jumpPressed = active && input.jumpPresses !== lastJumps.current
-    const flightHeld = active && isFlightHeld(input)
-    lastJumps.current = input.jumpPresses
-    const events = stepPlayer(p, {
-      ...move,
-      jumpHeld: active && isJumpHeld(input),
-      flightHeld,
-      avatarHeightOffset: 0.06,
-      jumpPressed,
-    }, dt, colliders)
-    // falling into the water (Sundarbans) carries Bulbuli back to the last safe spot quickly
-    if (biome.water && p.pos[1] < biome.water.y - 0.7) {
-      p.pos = [...p.checkpoint]
-      p.vel = [0, 0, 0]
-      p.groundId = null
-      events.fell = true
-    }
+    const controls = readExplorerControls(inputRef.current, { active: activeRef.current, yaw: yaw.current, lastJumps: lastJumps.current, dt })
+    yaw.current = controls.yaw
+    lastJumps.current = controls.lastJumps
+    const events = stepPlayer(p, controls.step, dt, colliders)
+    rescueFromWater(p, biome, events)
     if (events.jumped) sfx.jump()
     if (events.landed) sfx.land(events.impact)
     if (events.fell) sfx.fall()
