@@ -132,7 +132,7 @@ function ExpeditionMenu({ text, language, contentById, record, unfinished, pract
 
 /* ------------------------------------------------------------------ station panel */
 
-function StationPanel({ text, language, item, record, expedition, isReviewed, run, onClose, practice, onQa }) {
+function StationPanel({ text, language, item, record, expedition, isReviewed, run, onClose, practice, preview, onQa }) {
   const s = stationRecord(record, expedition, item.station.n)
   const phase = stationPhase(s)
   const [replaying, setReplaying] = useState(false)
@@ -260,6 +260,7 @@ function StationPanel({ text, language, item, record, expedition, isReviewed, ru
           <h3>{text.recorded} ✓</h3>
           <blockquote className="wx-record">{L(item.station.record)}</blockquote>
           {xpResult !== null ? <p className="wx-xp" data-testid="wx-station-xp">{practice ? text.xpPractice : text.xpEarned(formatDigits(xpResult, language))}</p> : null}
+          {xpResult !== null && preview && !practice ? <p className="wx-muted">{text.xpPreview}</p> : null}
           <button type="button" className="wx-link" onClick={() => { setReplaying(true); setFeedback(null); setXpResult(null) }}>{text.replay}</button>
         </div>
       ) : null}
@@ -269,7 +270,7 @@ function StationPanel({ text, language, item, record, expedition, isReviewed, ru
 
 /* ------------------------------------------------------------------ report */
 
-function ReportScreen({ text, language, items, set, onFile, onDone, onRetry, canRetry, practice, isReviewed, onQa }) {
+function ReportScreen({ text, language, items, set, onFile, onDone, onRetry, canRetry, practice, preview, isReviewed, onQa }) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState([]) // { itemId, key, correct }
   const [result, setResult] = useState(null)
@@ -301,6 +302,7 @@ function ReportScreen({ text, language, items, set, onFile, onDone, onRetry, can
         <p className="wx-score">{text.reportResult(n(result.correct))} <Stars count={stars} label={text.stars(n(stars))} /></p>
         <p className="wx-muted">{text.starsRule}</p>
         <p className="wx-xp" data-testid="wx-report-xp">{practice ? text.xpPractice : text.xpEarned(n(result.xp ?? 0))}</p>
+        {preview && !practice ? <p className="wx-muted">{text.xpPreview}</p> : null}
         <h3>{text.review}</h3>
         <ol className="wx-review">
           {items.map((it, i) => {
@@ -443,7 +445,7 @@ function KeyHints({ text }) {
  *   station      the Observe → Investigate → Explain → Record panel opens as a sheet over the scene
  * Behaviour, saving and the data-* hooks used by the tests are unchanged.
  */
-function ExpeditionScreen({ text, language, expedition, content, record, dark, isReviewed, run, onLeave, onReport, onJournal, practice, paused, onQa }) {
+function ExpeditionScreen({ text, language, expedition, content, record, dark, isReviewed, run, onLeave, onReport, onJournal, practice, preview, paused, onQa }) {
   const biome = BIOMES[expedition.id]
   const reducedMotion = useReducedMotion()
   const inputRef = useInputState()
@@ -601,6 +603,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, i
                 isReviewed={isReviewed}
                 run={run}
                 practice={practice}
+                preview={preview}
                 onClose={() => setOpen(null)}
                 onQa={onQa}
               />
@@ -612,7 +615,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, i
   )
 }
 
-export default function WorldExplorerGame({ language = 'en', items, isReviewed = () => false, dark = false, onQa }) {
+export default function WorldExplorerGame({ language = 'en', items, isReviewed = () => false, dark = false, preview = false, onQa }) {
   const adapter = useLearningAdapter()
   const snapshot = useLearningSnapshot(adapter.store)
   const { api, record, unfinished, practice } = useWorldSession(adapter, snapshot)
@@ -736,6 +739,7 @@ export default function WorldExplorerGame({ language = 'en', items, isReviewed =
           isReviewed={isReviewed}
           run={run}
           practice={practice}
+          preview={preview}
           paused={hidden || stale}
           onLeave={leave}
           onJournal={() => setScreen('journal')}
@@ -767,6 +771,7 @@ export default function WorldExplorerGame({ language = 'en', items, isReviewed =
           onRetry={retry}
           canRetry={reportSet === 'A' && reportStatus(record, expId).nextSet === 'B'}
           practice={practice}
+          preview={preview}
           isReviewed={isReviewed}
           onQa={onQa}
         />

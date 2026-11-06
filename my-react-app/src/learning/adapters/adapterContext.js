@@ -15,13 +15,16 @@ LearningAdapterContext.displayName = 'LearningAdapterContext'
 
 export class MissingAdapterError extends Error {
   constructor() {
-    super('No learning adapter provided. Wrap the game in <AdapterProvider adapter={…}> (preview or live).')
+    super('No learning adapter provided. Wrap the game in <AdapterProvider adapter={…}> (preview, review or live).')
     this.name = 'MissingAdapterError'
   }
 }
 
+/** The three adapters (design 1.6): dev preview, the controlled review build, and live (release). */
+const ADAPTER_KINDS = new Set(['preview', 'review', 'live'])
+
 export function AdapterProvider({ adapter, children }) {
-  if (!adapter || (adapter.kind !== 'preview' && adapter.kind !== 'live')) throw new MissingAdapterError()
+  if (!adapter || !ADAPTER_KINDS.has(adapter.kind)) throw new MissingAdapterError()
   return createElement(LearningAdapterContext.Provider, { value: adapter }, children)
 }
 

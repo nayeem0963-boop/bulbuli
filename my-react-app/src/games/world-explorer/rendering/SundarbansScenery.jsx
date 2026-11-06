@@ -200,19 +200,27 @@ function createGroundAndWater(biome, field, trees) {
     const e = field.walkSD(x, z)
     const dw = h - field.waterY
     const wetShore = (1 - smoothstep(0.08, 0.72, Math.abs(dw))) * smoothstep(-1.5, 1.8, e)
-    const dry = fbm(x * 0.07, z * 0.07, 201, 3)
-    const patch = fbm(x * 0.028 + 3.3, z * 0.028, 211, 2)
-    const silt = fbm(x * 0.045 - 7.1, z * 0.045 + 2.3, 223, 3)
-    const moss = fbm(x * 0.11 + 1.7, z * 0.11, 227, 2)
-    c.copy(GROUND_COLORS.mud).lerp(GROUND_COLORS.grey, smoothstep(0.45, 0.7, silt) * 0.55)
-    c.lerp(GROUND_COLORS.dry, smoothstep(0.44, 0.74, dry) * 0.85)
-    c.lerp(GROUND_COLORS.clearing, smoothstep(0.58, 0.78, patch) * 0.5)
-    c.lerp(GROUND_COLORS.moss, smoothstep(0.6, 0.78, moss) * 0.35)
-    const damp = fbm(x * 0.09 - 3.7, z * 0.09 + 8.1, 233, 3)
-    c.lerp(GROUND_COLORS.wet, smoothstep(0.56, 0.74, damp) * 0.55)
+    // colour patches sample the noise in rotated, offset coordinates: value noise is laid on a
+    // world-aligned grid, and thresholding it unrotated left square, axis-aligned blotches
+    const px = x * 0.79 - z * 0.61 + 17.3
+    const pz = x * 0.61 + z * 0.79 - 9.1
+    const dry = fbm(px * 0.07, pz * 0.07, 201, 3)
+    const patch = fbm(px * 0.028 + 3.3, pz * 0.028, 211, 2)
+    const silt = fbm(px * 0.045 - 7.1, pz * 0.045 + 2.3, 223, 3)
+    const moss = fbm(px * 0.11 + 1.7, pz * 0.11, 227, 2)
+    c.copy(GROUND_COLORS.mud).lerp(GROUND_COLORS.grey, smoothstep(0.42, 0.74, silt) * 0.5)
+    c.lerp(GROUND_COLORS.dry, smoothstep(0.4, 0.78, dry) * 0.7)
+    c.lerp(GROUND_COLORS.clearing, smoothstep(0.55, 0.82, patch) * 0.42)
+    c.lerp(GROUND_COLORS.moss, smoothstep(0.58, 0.8, moss) * 0.35)
+    // damp hollows: broad, soft-edged and partial, so open mud never shows hard-edged dark sheets
+    const damp = fbm(px * 0.09 - 3.7, pz * 0.09 + 8.1, 233, 3)
+    c.lerp(GROUND_COLORS.wet, smoothstep(0.5, 0.82, damp) * 0.32)
     const trodden = flatSpots.reduce((best, s) => Math.max(best, 1 - smoothstep(1.5, 4.5, Math.hypot(x - s.x, z - s.z))), 0)
     c.lerp(GROUND_COLORS.clearing, trodden * 0.3)
-    c.lerp(GROUND_COLORS.wet, smoothstep(-3, 1.2, e) * 0.85)
+    // wet margin towards the tide line: soft, partial and with a noisy edge, so the boundary of
+    // the walkable mud never shows as a straight dark band
+    const edge = e + (fbm(px * 0.19 + 4.1, pz * 0.19 - 2.6, 241, 2) - 0.5) * 2.4
+    c.lerp(GROUND_COLORS.wet, smoothstep(-4.5, 1.6, edge) * 0.55)
     if (e > 0) {
       c.lerp(GROUND_COLORS.algae, (1 - smoothstep(0.02, 0.2, Math.abs(dw - 0.05))) * 0.55)
       if (dw > 0.12 && e > 4) c.lerp(GROUND_COLORS.bank, 0.55)
@@ -263,10 +271,11 @@ function createGroundAndWater(biome, field, trees) {
   const waterPositions = []
   const waterColors = []
   const waterUvs = []
-  const deep = new Color('#34503d')
-  const mid = new Color('#4c6346')
-  const shallow = new Color('#6f6a49')
-  const sheen = new Color('#857f5f')
+  // brackish, silt-laden tidal water: olive-brown shallows to a dark grey-green channel (never turquoise)
+  const deep = new Color('#33402f')
+  const mid = new Color('#48523b')
+  const shallow = new Color('#665d42')
+  const sheen = new Color('#7a6f52')
   const wy = field.waterY + 0.012
   const waterIndex = new Map()
   const addWater = (i) => {
@@ -433,10 +442,12 @@ export default function SundarbansScenery({ biome, dark }) {
     const ripples = createRippleNormalMap()
     ripples.repeat.set(1, 1)
     const surfaces = createGroundAndWater(biome, field, groups.allTrees)
-    // double-sided: leaf blades are single sheets (flat shading keeps both faces correctly lit)
-    const vegetation = fade(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.84, metalness: 0, side: DoubleSide }), 'near')
+    // double-sided: leaf blades are single sheets. Trees are welded with smooth normals
+    // (mangroveTrees.js smoothShaded), so crowns and trunks read rounded rather than faceted.
+    const vegetation = fade(new MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: 0.84, metalness: 0, side: DoubleSide }), 'near')
     const plants = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, metalness: 0, side: DoubleSide })
-    const distant = fade(new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide }), 'distant')
+    // smooth shading: the far forest's welded lobes read as soft crowns (mid trees keep their own face normals)
+    const distant = fade(new MeshLambertMaterial({ vertexColors: true, flatShading: false, side: DoubleSide }), 'distant')
     const distantPlants = new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide })
     const wood = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0 })
     const rootCarpet = new MeshStandardMaterial({ color: '#5c5243', flatShading: true, roughness: 0.94, metalness: 0 })
@@ -454,24 +465,45 @@ export default function SundarbansScenery({ biome, dark }) {
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShoreWetness = shoreWetness;')
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vShoreWetness;')
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, vShoreWetness);')
+        // The mud's fine detail (6.5 m tile) belongs near Bulbuli. Further away it is faded out
+        // and blended with a second, offset scale, so the tile never lines up into the parallel
+        // "terraces" that showed from the air; the large-scale colour still comes from the mesh.
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat wxDetailFade = smoothstep(14.0, 40.0, length(vViewPosition));')
+        .replace('#include <map_fragment>', `#ifdef USE_MAP
+          vec4 wxNear = texture2D( map, vMapUv );
+          vec4 wxWide = texture2D( map, vMapUv * 0.37 + vec2( 0.31, 0.17 ) );
+          vec4 sampledDiffuseColor = mix( wxNear, mix( wxNear, wxWide, 0.5 ), smoothstep( 6.0, 18.0, length( vViewPosition ) ) );
+          sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, vec3( 0.9 ), wxDetailFade * 0.85 );
+          diffuseColor *= sampledDiffuseColor;
+        #endif`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.93, wxDetailFade);\nroughnessFactor = mix(roughnessFactor, 0.35, vShoreWetness);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.1, vShoreWetness);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, nonPerturbedNormal, wxDetailFade ) );')
     }
-    groundMaterial.customProgramCacheKey = () => 'sundarbans-shore-wetness'
+    groundMaterial.customProgramCacheKey = () => 'sundarbans-shore-wetness-detail-fade'
     groundMaterial.normalScale.set(0.55, 0.55)
     return { models, mud, ripples, surfaces, vegetation, plants, distant, distantPlants, wood, rootCarpet, groundMaterial }
   }, [biome, field, groups.allTrees, viewport])
 
   const sky = dark ? biome.sky.dark : biome.sky
   const look = useMemo(() => {
+    // reflections take the hazy grey-green sky and the dark forest line, not a cyan sky
     const reflection = createReflectionTexture(dark
-      ? { top: '#1c3047', horizon: '#2c4644', forest: '#101e18' }
-      : { top: '#7da59d', horizon: '#a3b8a6', forest: '#2f4a2e' })
+      ? { top: '#1c2c3a', horizon: '#2b3d38', forest: '#101b15' }
+      : { top: '#98a99a', horizon: '#b3bba8', forest: '#33452f' })
     const waterMaterial = new MeshStandardMaterial({
-      vertexColors: true, transparent: true, depthWrite: false, roughness: dark ? 0.62 : 0.22, metalness: 0,
-      normalMap: resources.ripples, envMap: reflection, envMapIntensity: dark ? 0.3 : 0.42,
+      vertexColors: true, transparent: true, depthWrite: false, roughness: dark ? 0.62 : 0.3, metalness: 0,
+      normalMap: resources.ripples, envMap: reflection, envMapIntensity: dark ? 0.28 : 0.34,
     })
-    waterMaterial.normalScale.set(dark ? 0.2 : 0.32, dark ? 0.2 : 0.32)
+    waterMaterial.normalScale.set(dark ? 0.2 : 0.3, dark ? 0.2 : 0.3)
+    // the 9 m ripple tile fades out with distance, so far channels don't show repeating lines
+    waterMaterial.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>',
+        '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, nonPerturbedNormal, smoothstep( 10.0, 32.0, length( vViewPosition ) ) ) );',
+      )
+    }
+    waterMaterial.customProgramCacheKey = () => 'sundarbans-water-ripple-fade'
     const skyGeometry = createSkyDome(sky)
     const skyMaterial = new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false, depthWrite: false })
     return { reflection, waterMaterial, skyGeometry, skyMaterial }

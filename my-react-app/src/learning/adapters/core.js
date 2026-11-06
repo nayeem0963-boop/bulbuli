@@ -21,7 +21,7 @@ export async function withOptionalLock(name, fn, nav = globalThis.navigator) {
 
 /**
  * @param {object} cfg
- * @param {'preview'|'live'} cfg.kind
+ * @param {'preview'|'review'|'live'} cfg.kind
  * @param {IDBFactory} cfg.factory
  * @param {string} cfg.dbName
  * @param {object} cfg.policy                 resolved XP policy

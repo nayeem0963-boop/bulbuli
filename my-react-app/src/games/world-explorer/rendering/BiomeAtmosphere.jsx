@@ -12,9 +12,12 @@ const ENVIRONMENT_PROFILES = Object.freeze({
     shadow: { mapSize: 2048, radius: 3.2, intensity: 0.68 },
     night: { sunFloor: 0.78, sunElevation: 16, fill: 1.08, ambient: 0.52 },
   },
+  // under a closed canopy: softer, partial shadows and a slightly warmer ground bounce, so the
+  // forest floor stays dim and dappled but Bulbuli (dark brown) still reads clearly against it
   amazon: {
     fogDensity: 0.019, fogHeight: 16, particles: 'leaves', particleCount: 72,
-    dayColor: '#fff1c9', nightColor: '#7389b1', nightGround: '#4f5b5c', skyFill: '#b2d8bc', groundFill: '#324b34',
+    dayColor: '#fff1c9', nightColor: '#7389b1', nightGround: '#4f5b5c', skyFill: '#b2d8bc', groundFill: '#4a5c3c',
+    shadow: { mapSize: 2048, radius: 3, intensity: 0.62 },
   },
   sahara: {
     fogDensity: 0.021, fogHeight: 22, particles: 'sand', particleCount: 180,
@@ -42,6 +45,13 @@ function HeightFog({ biome, dark }) {
   return <fogExp2 ref={fog} attach="fog" args={[fogColor, profile.fogDensity]} />
 }
 
+/**
+ * Length of one full day-night cycle. Each expedition starts at midday (or night in dark mode),
+ * so 20 minutes gives about five minutes of high daylight before the long low-sun shadows and
+ * dusk (3 minutes made the sun set ~45 s into an expedition, darkening the whole map).
+ */
+const DAY_CYCLE_SECONDS = 1200
+
 function SunCycle({ biome, dark }) {
   const profile = ENVIRONMENT_PROFILES[biome.id]
   const sun = useRef()
@@ -60,7 +70,7 @@ function SunCycle({ biome, dark }) {
   }, [dark])
 
   useFrame((_, delta) => {
-    phase.current = (phase.current + delta / 180) % 1
+    phase.current = (phase.current + delta / DAY_CYCLE_SECONDS) % 1
     const angle = phase.current * Math.PI * 2
     const elevation = Math.sin(angle)
     const daylight = Math.max(0, Math.min(1, (elevation + 0.12) / 0.62))

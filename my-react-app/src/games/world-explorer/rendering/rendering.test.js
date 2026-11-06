@@ -271,6 +271,9 @@ test('sundarbans: the land meets one continuous wetland (no floating platform ed
   assert.equal(octantsWithForestBank.size, 8, 'forested mud banks surround the islands in every direction')
 })
 
+/** Triangles drawn by a geometry, indexed (welded, smooth-shaded trees) or not. */
+const triangleCount = (geometry) => (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3
+
 test('sundarbans: procedural mangrove models are valid and within their triangle budgets', () => {
   const models = createSundarbansModels()
   for (const [name, budget] of [['tree', 3200], ['treeMid', 720]]) {
@@ -280,13 +283,13 @@ test('sundarbans: procedural mangrove models are valid and within their triangle
         const position = geometry.getAttribute('position')
         const color = geometry.getAttribute('color')
         assert.equal(position.count, color.count)
-        assert.ok(position.count / 3 <= budget, `${name}:${species}:${form} has ${position.count / 3} triangles`)
+        assert.ok(triangleCount(geometry) <= budget, `${name}:${species}:${form} has ${triangleCount(geometry)} triangles`)
         for (let i = 0; i < position.array.length; i += 1) assert.ok(Number.isFinite(position.array[i]))
       }
     }
   }
   assert.ok(models.treeFar.length >= 3)
-  for (const geometry of models.treeFar) assert.ok(geometry.getAttribute('position').count / 3 <= 160)
+  for (const geometry of models.treeFar) assert.ok(triangleCount(geometry) <= 160)
   models.rootsCarpet.computeBoundingBox()
   assert.equal(models.rootsCarpet.boundingBox.min.y, 0)
   assert.equal(models.rootsCarpet.boundingBox.max.y, 1)

@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:review": "vite build --config vite.review.config.js",
     "lint": "oxlint",
     "preview": "vite preview",
+    "preview:review": "vite preview --config vite.review.config.js --port 4174",
     "test": "node --test \"src/**/*.test.js\"",
     "build:voxelcraft-css": "node scripts/build-voxelcraft-css.mjs",
     "build:math-hero-pro-css": "node scripts/build-math-hero-pro-css.mjs",

@@ -22,6 +22,7 @@
  * Levels of detail: 'near' (full), 'mid' (fewer leaves/roots, coarser tubes) and a separate,
  * very cheap far-forest canopy (buildFarMangrove).
  */
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mulberry32 } from '../../../core/rng.js'
 import { blob, createBuilder, cubic, leaf, linear, tube, v } from './mangroveGeometry.js'
 import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES } from './mangroveForms.js'
@@ -70,10 +71,16 @@ function varyFoliageColor(color, rng) {
 
 /* ---------------------------------------------------------------- levels of detail */
 
+/*
+ * Foliage reads at gameplay distance (3–30 m from the follow camera), not at arm's length: each
+ * cluster has a soft leafy core (`mass`, a lumpy volume in the cluster's shaded
+ * colours) so crowns look full and connected instead of a speckle on bare limbs, and fewer,
+ * larger leaf blades break up its outline. The triangle count stays inside the same budgets.
+ */
 const LOD = {
-  near: { seg: 6, small: 4, steps: 6, leaves: 1, leafSize: 0.88, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
-  // Mid LOD uses fewer clusters, but keeps individual leaves at the same natural scale.
-  mid: { seg: 4, small: 3, steps: 3, leaves: 0.3, leafSize: 1, crown: 1.4, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
+  near: { seg: 6, small: 4, steps: 6, leaves: 0.5, leafSize: 1.5, mass: 0.76, massDetailFrom: 0.9, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
+  // Mid LOD uses fewer clusters, larger blades and a fuller core (seen from further away).
+  mid: { seg: 4, small: 3, steps: 3, leaves: 0.09, leafSize: 1.9, mass: 0.88, crown: 1.4, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
 }
 
 /* ---------------------------------------------------------------- trunk */
@@ -230,8 +237,18 @@ function limb(builder, rng, L, colors, from, { azimuth, elevation, length, radiu
  * An optional small dark core (`mass`) can back very dense clusters.
  */
 function cluster(builder, rng, L, pal, center, radius, { squash = 0.8, count = 20, leafLength = 0.3, leafWidth = 0.1, droop = 0.15, lift = 0.35, highlight = 0.12, mass = 0, inner = 0.55, shade = 0 }) {
-  if (mass > 0) {
-    blob(builder, center.clone().add(v(0, -radius * 0.08 * squash, 0)), radius * mass, [1, squash, 1], { detail: 0, random: rng, light: pal.inner.clone().lerp(pal.main, 0.4), dark: pal.inner.clone().multiplyScalar(0.85), lumpy: 0.3 })
+  const core = Math.max(mass, L.mass ?? 0)
+  if (core > 0) {
+    // the leafy core takes the cluster's own light: darker underneath and deep in the crown
+    const lit = Math.max(0, Math.min(1, 0.5 + shade))
+    blob(builder, center.clone().add(v(0, -radius * 0.08 * squash, 0)), radius * L.crown * core, [1, squash, 1], {
+      // the rounder core only where a cluster is big enough for its outline to show
+      detail: radius * L.crown * core > (L.massDetailFrom ?? Infinity) ? 1 : 0,
+      random: rng,
+      light: pal.inner.clone().lerp(pal.main, 0.3 + lit * 0.4).lerp(FOLIAGE_SUNLIT, 0.08),
+      dark: pal.inner.clone().multiplyScalar(0.8).lerp(FOLIAGE_DEEP, 0.2),
+      lumpy: 0.34,
+    })
   }
   const size = L.leafSize
   radius *= L.crown
@@ -576,7 +593,7 @@ export function buildMangrove(species, form = 0, lod = 'near') {
   const seed = 7349 * (MANGROVE_SPECIES.indexOf(species) + 1) + 977 * (form + 1) + (lod === 'near' ? 1 : 2)
   const builder = createBuilder()
   family(builder, mulberry32(seed), LOD[lod] ?? LOD.near, form)
-  return builder.build()
+  return smoothShaded(builder.build())
 }
 
 /* ---------------------------------------------------------------- far forest */
@@ -643,5 +660,20 @@ export function buildFarMangrove(form = 0) {
       leaf(builder, p, dir, r * (0.6 + random() * 0.25), r * 0.32, dark.clone().lerp(light, 0.4), tip, { droop: form === 2 ? 0.4 : 0.15 })
     }
   }
-  return builder.build()
+  return smoothShaded(builder.build())
+}
+
+/**
+ * Welds a geometry's shared corners and gives it smooth normals, so the far forest's low-poly
+ * lobes read as soft rounded crowns in the haze instead of faceted gems (same triangles).
+ * The colours are per-corner and depend only on position, so welding never mixes them.
+ */
+function smoothShaded(geometry) {
+  geometry.deleteAttribute('normal')
+  const welded = mergeVertices(geometry, 1e-4)
+  welded.computeVertexNormals()
+  welded.computeBoundingSphere()
+  welded.computeBoundingBox()
+  geometry.dispose()
+  return welded
 }

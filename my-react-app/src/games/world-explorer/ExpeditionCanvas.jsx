@@ -5,7 +5,7 @@
  */
 import { Component, memo, useEffect, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { BufferGeometry, CanvasTexture, Float32BufferAttribute, PCFShadowMap, SRGBColorSpace } from 'three'
+import { BufferGeometry, CanvasTexture, Float32BufferAttribute, MeshStandardMaterial, PCFShadowMap, SRGBColorSpace } from 'three'
 import ExplorerController from './ExplorerController.jsx'
 import AmazonAtmosphere from './rendering/AmazonAtmosphere.jsx'
 import AmazonScenery from './rendering/AmazonScenery.jsx'
@@ -14,6 +14,7 @@ import BiomeScatter from './rendering/BiomeScatter.jsx'
 import SundarbansScenery from './rendering/SundarbansScenery.jsx'
 import { SURFACE_PROFILES, createBiomeSurfaceTextures } from './rendering/biomeMaterials.js'
 import { createTerrainGeometry } from './rendering/terrain.js'
+import { createGiantTreeGeometry } from './rendering/giantTree.js'
 
 /* ------------------------------------------------------------------ scenery pieces */
 
@@ -59,11 +60,10 @@ function Pneumatophores({ scale = 1, rot = 0 }) {
   )
 }
 
-function RainTree({ scale = 1, rot = 0, giant = false }) {
-  const h = giant ? 12 : 7
-  const crowns = giant
-    ? [[0, 0, 0, 1.25, 0.78, 1.2], [-2.4, -0.4, 0.4, 0.75, 0.72, 0.82], [2.1, -0.3, -0.2, 0.78, 0.76, 0.8], [-0.3, -0.15, 2.0, 0.8, 0.7, 0.82], [0.6, -0.5, -2.0, 0.74, 0.72, 0.78]]
-    : [[0, 0, 0, 1.1, 0.68, 1], [-1.0, -0.18, 0.2, 0.72, 0.66, 0.76], [0.9, -0.12, -0.12, 0.76, 0.68, 0.74]]
+function RainTree({ scale = 1, rot = 0 }) {
+  const giant = false // the giant tree has its own model (GiantTree below)
+  const h = 7
+  const crowns = [[0, 0, 0, 1.1, 0.68, 1], [-1.0, -0.18, 0.2, 0.72, 0.66, 0.76], [0.9, -0.12, -0.12, 0.76, 0.68, 0.74]]
   return (
     <group scale={scale} rotation-y={rot}>
       <mesh position={[0, h / 2, 0]} castShadow>
@@ -74,6 +74,82 @@ function RainTree({ scale = 1, rot = 0, giant = false }) {
         <mesh key={i} position={[x, h + 0.6 + y, z]} scale={[sx, sy, sz]} castShadow>
           <sphereGeometry args={[giant ? 3.2 : 2.2, 20, 14]} />
           <meshStandardMaterial color={giant ? (i % 2 ? '#347b3b' : '#2f7a3a') : (i % 2 ? '#43864a' : '#3c8b45')} roughness={0.84} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** The Amazon station's giant tree: one smooth-shaded, vertex-coloured mesh (rendering/giantTree.js). */
+function GiantTree() {
+  const geometry = useMemo(() => createGiantTreeGeometry(), [])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return (
+    <mesh geometry={geometry} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.86} metalness={0} side={2} />
+    </mesh>
+  )
+}
+
+/**
+ * Canopy mist: a few soft, overlapping puffs whose edges fade to nothing (alpha falls off where
+ * the surface turns away from the camera), so it reads as haze rather than a solid low-poly shell.
+ * Same footprint as before (≈12 m across, 2.4 m deep). No depth writes; never a collider.
+ */
+const MIST_PUFFS = [
+  [0, 0, 0, 3.1, 1.0, 2.9], [-2.6, 0.25, 1.1, 2.2, 0.8, 2.0], [2.4, -0.15, -0.9, 2.3, 0.85, 2.1],
+  [0.8, 0.35, 2.6, 2.0, 0.7, 1.8], [-1.2, -0.2, -2.5, 2.1, 0.75, 1.9], [3.1, 0.3, 1.9, 1.5, 0.6, 1.4], [-3.2, 0.1, -1.6, 1.5, 0.6, 1.4],
+]
+function MistCloud() {
+  const material = useMemo(() => {
+    const m = new MeshStandardMaterial({ color: '#f1f5ef', roughness: 1, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false })
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        '#include <dithering_fragment>\ngl_FragColor.a *= pow( clamp( abs( dot( normalize( vNormal ), normalize( -vViewPosition ) ) ), 0.0, 1.0 ), 1.8 );',
+      )
+    }
+    m.customProgramCacheKey = () => 'wx-soft-mist'
+    return m
+  }, [])
+  useEffect(() => () => material.dispose(), [material])
+  return (
+    <group>
+      {MIST_PUFFS.map(([x, y, z, sx, sy, sz], i) => (
+        <mesh key={i} position={[x, y, z]} scale={[sx, sy, sz]} material={material} renderOrder={2}>
+          <sphereGeometry args={[1, 28, 18]} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Station wave tank: a framed glass tank holding silty water (the 2 × 0.7 × 0.8 m box is its collider). */
+function WaveTank() {
+  return (
+    <group>
+      <mesh position={[0, 0.35, 0]} userData={{ isCollider: true, collisionKind: 'box' }} renderOrder={1}>
+        <boxGeometry args={[2, 0.7, 0.8]} />
+        <meshStandardMaterial color="#dbe9ea" transparent opacity={0.22} roughness={0.08} metalness={0} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.23, 0]}>
+        <boxGeometry args={[1.94, 0.42, 0.74]} />
+        <meshStandardMaterial color="#56705f" transparent opacity={0.78} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 0.03, 0]}>
+        <boxGeometry args={[2.08, 0.06, 0.88]} />
+        <meshStandardMaterial color="#6d5137" roughness={0.85} />
+      </mesh>
+      {[[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]].map(([x, z]) => (
+        <mesh key={`${x},${z}`} position={[x, 0.37, z]}>
+          <boxGeometry args={[0.05, 0.68, 0.05]} />
+          <meshStandardMaterial color="#6d5137" roughness={0.85} />
+        </mesh>
+      ))}
+      {[-0.4, 0.4].map((z) => (
+        <mesh key={z} position={[0, 0.71, z]}>
+          <boxGeometry args={[2.05, 0.04, 0.05]} />
+          <meshStandardMaterial color="#6d5137" roughness={0.85} />
         </mesh>
       ))}
     </group>
@@ -237,7 +313,7 @@ function PropView({ prop }) {
     case 'mangrove': body = <Mangrove scale={scale} rot={rot} />; break
     case 'pneumatophores': body = <Pneumatophores scale={scale} rot={rot} />; break
     case 'rainTree': body = <RainTree scale={scale} rot={rot} />; break
-    case 'giantTree': body = <RainTree giant />; break
+    case 'giantTree': body = <GiantTree />; break
     case 'fern': body = <Fern scale={scale} rot={rot} />; break
     case 'stump': body = <Stump scale={scale} />; break
     case 'rock': body = <Rock scale={scale} rot={rot} />; break
@@ -257,9 +333,9 @@ function PropView({ prop }) {
     case 'dryRiver': body = <group rotation-y={rot}><Flat color="#8d7150" w={1.6} d={9} /></group>; break
     case 'saltMeter': case 'lightMeter': case 'surveyMap': case 'timeline': body = <Board color={type === 'surveyMap' ? '#ffe4a3' : '#f4efe6'} />; break
     case 'leafBag': body = <mesh position={[0, 0.5, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[0.35, 0.5, 0.2]} /><meshStandardMaterial color="#dff3ff" transparent opacity={0.6} /></mesh>; break
-    case 'waveTank': body = <mesh position={[0, 0.35, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[2, 0.7, 0.8]} /><meshStandardMaterial color="#9fd6ef" transparent opacity={0.55} /></mesh>; break
+    case 'waveTank': body = <WaveTank />; break
     case 'crate': case 'woodenCrate': body = <mesh position={[0, 0.3, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[0.7, 0.6, 0.6]} /><meshStandardMaterial color="#805b38" /></mesh>; break
-    case 'mist': body = <mesh scale={[6, 1.2, 6]}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.25} depthWrite={false} /></mesh>; break
+    case 'mist': body = <MistCloud />; break
     case 'village': body = (
       <group>
         {[0, 1, 2].map((i) => (

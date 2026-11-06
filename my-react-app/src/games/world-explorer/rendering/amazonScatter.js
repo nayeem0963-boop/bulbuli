@@ -35,17 +35,24 @@ function distribute({ random, disc, reserved, links, count, spacing, kind, scale
   return items
 }
 
+/**
+ * The forest beyond the playable floor, in six depth bands. Each tree is jittered within its band
+ * (angle and radius) and its type is drawn at random, so from the air the background reads as one
+ * irregular canopy rather than concentric rows of evenly spaced trees.
+ */
 function distantForest(random, floor, counts = [168, 208, 256, 312, 376, 440]) {
   const rings = [40, 49, 60, 73, 88, 106]
   const trees = []
   for (let ring = 0; ring < rings.length; ring += 1) {
     const count = counts[ring]
     const offset = random() * Math.PI * 2
+    const inner = ring === 0 ? 1.5 : (rings[ring] - rings[ring - 1]) * 0.48
+    const outer = ring === rings.length - 1 ? 7 : (rings[ring + 1] - rings[ring]) * 0.48
     for (let index = 0; index < count; index += 1) {
-      const angle = offset + (index / count) * Math.PI * 2
-      const radius = rings[ring] + (random() - 0.5) * 2.4
-      const variant = (index + ring) % 5
-      const kind = variant === 0 ? 'distantEmergent' : variant === 1 ? 'distantSubcanopy' : 'distantCanopy'
+      const angle = offset + ((index + (random() - 0.5) * 0.95) / count) * Math.PI * 2
+      const radius = rings[ring] - inner + random() * (inner + outer)
+      const pick = random()
+      const kind = pick < 0.2 ? 'distantEmergent' : pick < 0.4 ? 'distantSubcanopy' : 'distantCanopy'
       trees.push({
         kind,
         x: floor.x + Math.cos(angle) * radius,

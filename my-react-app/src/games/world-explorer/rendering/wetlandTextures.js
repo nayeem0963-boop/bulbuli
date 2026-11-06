@@ -57,6 +57,9 @@ function canvasTexture(size, fill, colorSpace) {
 export function createMudTextures() {
   const size = 256
   const relief = new Float32Array(size * size)
+  // brightness uses only the fine grain: the coarse 5-cell layer repeats every tile (6.5 m) and
+  // showed as blocky dark patches across open mud; large-scale colour comes from the ground mesh
+  const grain = new Float32Array(size * size)
   const burrows = new Float32Array(size * size)
   const puddles = new Float32Array(size * size)
   // crab burrows: a few small, dark round holes with a raised rim
@@ -65,7 +68,9 @@ export function createMudTextures() {
     for (let x = 0; x < size; x += 1) {
       const u = x / size
       const v = y / size
-      let h = tileNoise(u, v, 5, 11) * 0.42 + tileNoise(u, v, 13, 29) * 0.3 + tileNoise(u, v, 31, 47) * 0.18 + tileNoise(u, v, 64, 71) * 0.1
+      const fine = tileNoise(u, v, 13, 29) * 0.3 + tileNoise(u, v, 31, 47) * 0.18 + tileNoise(u, v, 64, 71) * 0.1
+      let h = tileNoise(u, v, 5, 11) * 0.42 + fine
+      grain[y * size + x] = fine / 0.58
       let hole = 0
       for (const [hx, hy, r] of holes) {
         let dx = Math.abs(x - hx)
@@ -88,9 +93,8 @@ export function createMudTextures() {
     for (let i = 0; i < size * size; i += 1) {
       const x = i % size
       const y = Math.floor(i / size)
-      const h = relief[i]
       const speck = hash(x, y, 913) > 0.9975 ? 0.12 : 0
-      const shade = 0.9 + (h - 0.5) * 0.22 - burrows[i] * 0.28 - puddles[i] * 0.1 + speck
+      const shade = 0.9 + (grain[i] - 0.5) * 0.2 - burrows[i] * 0.28 - puddles[i] * 0.035 + speck
       data[i * 4] = Math.max(0, Math.min(255, shade * 255))
       data[i * 4 + 1] = Math.max(0, Math.min(255, shade * 0.985 * 255))
       data[i * 4 + 2] = Math.max(0, Math.min(255, shade * 0.95 * 255))

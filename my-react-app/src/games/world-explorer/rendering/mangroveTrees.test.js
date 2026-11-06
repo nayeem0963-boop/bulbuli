@@ -103,8 +103,10 @@ test('mangroves: foliage is made of many leaf blades in varied greens, not a few
   const geometry = buildMangrove('sundari', 0, 'near')
   const color = geometry.getAttribute('color')
   const greens = new Set()
+  // count triangle corners (trees are welded/indexed for smooth shading)
+  const corners = geometry.index ? Array.from(geometry.index.array) : Array.from({ length: color.count }, (_, i) => i)
   let leafy = 0
-  for (let i = 0; i < color.count; i += 1) {
+  for (const i of corners) {
     const r = color.getX(i)
     const g = color.getY(i)
     const b = color.getZ(i)
