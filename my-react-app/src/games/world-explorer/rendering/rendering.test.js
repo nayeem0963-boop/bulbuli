@@ -7,6 +7,14 @@ import { scatterBiomeAssets } from './scattering.js'
 import { createTerrainGeometry, hasExpandedTerrainFootprint, terrainFootprintRadius, terrainHeightAt, TERRAIN_FOOTPRINT_SCALE } from './terrain.js'
 import { createWetlandField } from './wetland.js'
 import { createSundarbansModels } from './mangroveModels.js'
+import { scatterAmazon } from './amazonScatter.js'
+import {
+  createAmazonDistantTree,
+  createAmazonLog,
+  createAmazonRootCluster,
+  createAmazonTree,
+  createAmazonUnderstory,
+} from './amazonTrees.js'
 
 for (const biome of Object.values(BIOMES)) {
   test(`${biome.id}: procedural placements are deterministic and use biome-specific assets`, () => {
@@ -279,6 +287,11 @@ test('sundarbans: procedural mangrove models are valid and within their triangle
   }
   assert.ok(models.treeFar.length >= 3)
   for (const geometry of models.treeFar) assert.ok(geometry.getAttribute('position').count / 3 <= 160)
+  models.rootsCarpet.computeBoundingBox()
+  assert.equal(models.rootsCarpet.boundingBox.min.y, 0)
+  assert.equal(models.rootsCarpet.boundingBox.max.y, 1)
+  assert.ok(models.rootsCarpet.getAttribute('position').count <= 36)
+  assert.ok(models.plant.nipa.getAttribute('position').count > 300, 'golpatta fronds are built into one low-poly asset')
   // stilt-rooted species reach the mud well away from the trunk
   for (const geometry of models.tree.garjan) {
     const garjan = geometry.getAttribute('position')
@@ -289,4 +302,105 @@ test('sundarbans: procedural mangrove models are valid and within their triangle
     assert.ok(rootReach > 1.1, 'garjan prop roots arch out into the mud')
   }
   models.dispose()
+})
+
+test('amazon: dense layered scatter is deterministic and attaches bromeliads to emergent trunks', () => {
+  const biome = BIOMES.amazon
+  const first = scatterAmazon(biome)
+  assert.deepEqual(first, scatterAmazon(biome))
+  for (const kind of ['emergent', 'canopy', 'subcanopy', 'understory', 'fern', 'heliconia', 'roots', 'bromeliad', 'log', 'trail', 'distantEmergent', 'distantCanopy', 'distantSubcanopy']) {
+    assert.ok(first.some((item) => item.kind === kind), `Amazon scatter includes ${kind}`)
+  }
+  assert.ok(first.filter((item) => item.kind === 'emergent').length >= 198)
+  assert.ok(first.filter((item) => item.kind === 'canopy').length >= 300)
+  assert.ok(first.filter((item) => item.kind === 'subcanopy').length >= 350)
+  assert.ok(first.filter((item) => item.kind === 'understory').length >= 240)
+  assert.ok(first.filter((item) => item.kind === 'fern').length >= 220)
+  assert.ok(first.filter((item) => item.kind === 'heliconia').length >= 110)
+  assert.ok(first.filter((item) => item.kind === 'roots').length >= 65)
+  assert.ok(first.filter((item) => item.kind.startsWith('distant')).length >= 1700)
+  assert.ok(first.filter((item) => item.kind.startsWith('distant')).some((item) => Math.hypot(item.x, item.z) > 100))
+  const trees = first.filter((item) => item.kind === 'emergent')
+  const bromeliads = first.filter((item) => item.kind === 'bromeliad')
+  assert.ok(bromeliads.length >= trees.length)
+  for (const bromeliad of bromeliads) {
+    assert.ok(trees.some((tree) => Math.hypot(tree.x - bromeliad.x, tree.z - bromeliad.z) < 0.4))
+    assert.ok(bromeliad.y > 0.7 && bromeliad.y < 2)
+  }
+  const links = biome.links
+  for (const item of first.filter((placement) => ['emergent', 'canopy', 'understory', 'fern'].includes(placement.kind))) {
+    for (const [start, end] of links) {
+      const dx = end.x - start.x
+      const dz = end.z - start.z
+      const t = Math.max(0, Math.min(1, ((item.x - start.x) * dx + (item.z - start.z) * dz) / (dx * dx + dz * dz || 1)))
+      assert.ok(Math.hypot(item.x - start.x - dx * t, item.z - start.z - dz * t) >= 2.1)
+    }
+  }
+})
+
+test('amazon: low-poly tree, understory and log geometries have valid normals and bounded size', () => {
+  const geometries = [
+    createAmazonTree(11, 'emergent'),
+    createAmazonTree(23, 'canopy'),
+    createAmazonTree(37, 'subcanopy'),
+    createAmazonDistantTree(61, 'emergent'),
+    createAmazonDistantTree(67, 'canopy'),
+    createAmazonDistantTree(71, 'subcanopy'),
+    createAmazonUnderstory(31, 'broadleaf'),
+    createAmazonUnderstory(41, 'fern'),
+    createAmazonUnderstory(43, 'heliconia'),
+    createAmazonUnderstory(47, 'bromeliad'),
+    createAmazonRootCluster(53),
+    createAmazonLog(),
+  ]
+  for (const [geometryIndex, geometry] of geometries.entries()) {
+    const position = geometry.getAttribute('position')
+    const color = geometry.getAttribute('color')
+    const normal = geometry.getAttribute('normal')
+    assert.ok(position.count > 0 && position.count <= 60000)
+    if (geometryIndex === 0) assert.ok(position.count > 54000, 'emergent canopy has dense overlapping foliage')
+    if (geometryIndex === 1) assert.ok(position.count > 32000, 'canopy layer carries increased leaf-card coverage')
+    if (geometryIndex === 2) assert.ok(position.count > 21000, 'subcanopy has fuller layered crowns')
+    if (geometryIndex === 3) assert.ok(position.count > 4500, 'distant emergent silhouettes use layered leaf cards')
+    if (geometryIndex === 5) assert.ok(position.count > 3000, 'distant subcanopy silhouettes use dense leaf cards')
+    assert.equal(position.count, color.count)
+    assert.equal(position.count, normal.count)
+    if (geometryIndex < 7) {
+      let minimumGreen = Infinity
+      let maximumGreen = -Infinity
+      for (let index = 1; index < color.array.length; index += 3) {
+        minimumGreen = Math.min(minimumGreen, color.array[index])
+        maximumGreen = Math.max(maximumGreen, color.array[index])
+      }
+      assert.ok(maximumGreen - minimumGreen > 0.08, 'foliage colors span dark and bright canopy greens')
+    }
+    for (let index = 0; index < position.count; index += 1) {
+      assert.ok(Number.isFinite(position.getX(index)) && Number.isFinite(position.getY(index)) && Number.isFinite(position.getZ(index)))
+      assert.ok(Number.isFinite(normal.getX(index)) && Number.isFinite(normal.getY(index)) && Number.isFinite(normal.getZ(index)))
+    }
+    geometry.dispose()
+  }
+
+  const smoothTree = createAmazonTree(11, 'emergent')
+  const positions = smoothTree.getAttribute('position')
+  const normals = smoothTree.getAttribute('normal')
+  const sharedNormals = new Map()
+  let compared = 0
+  for (let index = 0; index < positions.count; index += 1) {
+    const key = [
+      Math.round(positions.getX(index) * 10000),
+      Math.round(positions.getY(index) * 10000),
+      Math.round(positions.getZ(index) * 10000),
+    ].join(',')
+    const current = [normals.getX(index), normals.getY(index), normals.getZ(index)]
+    const previous = sharedNormals.get(key)
+    if (previous) {
+      assert.ok(current.every((value, axis) => Math.abs(value - previous[axis]) < 1e-6))
+      compared += 1
+    } else {
+      sharedNormals.set(key, current)
+    }
+  }
+  assert.ok(compared > 100, 'coincident foliage vertices share smoothed normals')
+  smoothTree.dispose()
 })

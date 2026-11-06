@@ -20,11 +20,30 @@ export function createBuilder() {
   return {
     triangle,
     get triangles() { return positions.length / 9 },
-    build() {
+    build({ smoothNormals = false } = {}) {
       const geometry = new BufferGeometry()
       geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
       geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
       geometry.computeVertexNormals()
+      if (smoothNormals) {
+        const normals = geometry.getAttribute('normal')
+        const merged = new Map()
+        for (let index = 0; index < positions.length; index += 3) {
+          const key = `${Math.round(positions[index] * 10000)},${Math.round(positions[index + 1] * 10000)},${Math.round(positions[index + 2] * 10000)}`
+          const normal = merged.get(key) ?? [0, 0, 0]
+          normal[0] += normals.getX(index / 3)
+          normal[1] += normals.getY(index / 3)
+          normal[2] += normals.getZ(index / 3)
+          merged.set(key, normal)
+        }
+        for (let index = 0; index < positions.length; index += 3) {
+          const key = `${Math.round(positions[index] * 10000)},${Math.round(positions[index + 1] * 10000)},${Math.round(positions[index + 2] * 10000)}`
+          const normal = merged.get(key)
+          const length = Math.hypot(normal[0], normal[1], normal[2]) || 1
+          normals.setXYZ(index / 3, normal[0] / length, normal[1] / length, normal[2] / length)
+        }
+        normals.needsUpdate = true
+      }
       geometry.computeBoundingSphere()
       geometry.computeBoundingBox()
       return geometry
@@ -164,22 +183,64 @@ export function blob(builder, center, radius, scale, { detail = 1, random, light
 }
 
 /**
- * One low-poly leaf blade: two triangles folded along the midrib (a shallow "V"), so it catches
- * light differently on each half. Drawn double-sided by the material.
+ * A subtly cupped leaf tessellated along its length so vertex normals follow the bend.
  */
-export function leaf(builder, base, direction, length, width, baseColor, tipColor, { droop = 0.2, fold = 0.35 } = {}) {
+export function leaf(builder, base, direction, length, width, baseColor, tipColor, {
+  droop = 0.2,
+  fold = 0.35,
+  curl = 0.18,
+  segments = 1,
+  roll = 0,
+} = {}) {
   const dir = direction.clone().normalize()
   let side = new Vector3().crossVectors(dir, UP)
   if (side.lengthSq() < 1e-6) side = v(1, 0, 0)
-  side.normalize()
+  side.normalize().applyAxisAngle(dir, roll)
   const normal = new Vector3().crossVectors(side, dir).normalize()
-  const mid = base.clone().addScaledVector(dir, length * 0.45).addScaledVector(normal, width * fold)
-  const left = mid.clone().addScaledVector(side, width)
-  const right = mid.clone().addScaledVector(side, -width)
-  const tip = base.clone().addScaledVector(dir, length).add(v(0, -droop * length, 0))
-  const edge = baseColor.clone().lerp(tipColor, 0.55)
-  builder.triangle(base, left, tip, baseColor, edge, tipColor)
-  builder.triangle(base, tip, right, baseColor, tipColor, edge)
+  if (segments === 1) {
+    const midpoint = base.clone()
+      .addScaledVector(dir, length * 0.45)
+      .addScaledVector(normal, width * (fold + curl))
+      .add(v(0, -droop * length * 0.2, 0))
+    const left = midpoint.clone().addScaledVector(side, width)
+    const right = midpoint.clone().addScaledVector(side, -width)
+    const tip = base.clone().addScaledVector(dir, length).add(v(0, -droop * length, 0))
+    const edge = baseColor.clone().lerp(tipColor, 0.55)
+    builder.triangle(base, left, tip, baseColor, edge, tipColor)
+    builder.triangle(base, tip, right, baseColor, tipColor, edge)
+    return
+  }
+  const across = [-1, 0, 1]
+  const pointAt = (t, lateral) => {
+    const longitudinal = Math.sin(t * Math.PI)
+    const bend = width * fold * longitudinal
+    const cup = width * curl * longitudinal * (1 - lateral * lateral)
+    const wave = width * 0.055 * Math.sin(t * Math.PI * 2) * longitudinal * lateral
+    return base.clone()
+      .addScaledVector(dir, length * t)
+      .add(v(0, -droop * length * t * t, 0))
+      .addScaledVector(normal, bend + cup)
+      .addScaledVector(side, width * longitudinal * lateral + wave)
+  }
+  const colorAt = (t, lateral) => {
+    const edgeShade = 1 - Math.abs(lateral) * 0.12
+    return baseColor.clone().lerp(tipColor, t * 0.82).multiplyScalar(edgeShade)
+  }
+
+  for (let segment = 0; segment < segments; segment += 1) {
+    const t0 = segment / segments
+    const t1 = (segment + 1) / segments
+    for (let acrossIndex = 0; acrossIndex < across.length - 1; acrossIndex += 1) {
+      const a0 = across[acrossIndex]
+      const a1 = across[acrossIndex + 1]
+      const p00 = pointAt(t0, a0)
+      const p01 = pointAt(t0, a1)
+      const p10 = pointAt(t1, a0)
+      const p11 = pointAt(t1, a1)
+      builder.triangle(p00, p01, p11, colorAt(t0, a0), colorAt(t0, a1), colorAt(t1, a1))
+      builder.triangle(p00, p11, p10, colorAt(t0, a0), colorAt(t1, a1), colorAt(t1, a0))
+    }
+  }
 }
 
 /** A flat, slightly cupped leaf / frond strip along a curve. widths: half-width per point. */

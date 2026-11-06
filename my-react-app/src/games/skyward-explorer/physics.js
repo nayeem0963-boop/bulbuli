@@ -25,13 +25,57 @@ export const PHYS = {
   coyoteTime: 0.12,        // a jump still works this long after running off an edge
   jumpBuffer: 0.14,        // Space pressed this long before landing still jumps
   radius: 0.35,
+  boxPlayerRadius: 0.2,
+  treeCollisionPadding: 0.2,
   height: 1.05,
+  avatarHeightOffset: 0.5,
+  landingRayOriginOffset: 0.5,
+  landingRayLength: 1.4,
+  flightThrust: 22,
+  maxFlightHeight: 24,
   fallLimit: -22,          // below this, Bulbuli is carried back to safety
 }
 
 // Walkable share of each chunk's radius: the rim is low-poly and jagged, so stay inside it.
 const ISLAND_WALK = 0.93
 const PLATFORM_WALK = 0.88
+
+function isAabbCollider(collider) {
+  return collider.shape === 'aabb'
+}
+
+function containsSupportPoint(collider, x, z) {
+  if (isAabbCollider(collider)) {
+    return x >= collider.minX && x <= collider.maxX && z >= collider.minZ && z <= collider.maxZ
+  }
+  const distance = Math.hypot(x - collider.x, z - collider.z)
+  return distance <= (collider.supportRadius ?? collider.r)
+    && (collider.innerRadius == null || distance >= collider.innerRadius)
+}
+
+function pushOutOfAabb(x, z, collider, radius) {
+  const nearestX = Math.max(collider.minX, Math.min(collider.maxX, x))
+  const nearestZ = Math.max(collider.minZ, Math.min(collider.maxZ, z))
+  let dx = x - nearestX
+  let dz = z - nearestZ
+  let distance = Math.hypot(dx, dz)
+
+  if (distance > 1e-8) {
+    if (distance >= radius) return null
+    dx /= distance
+    dz /= distance
+    return { x: nearestX + dx * radius, z: nearestZ + dz * radius, nx: dx, nz: dz }
+  }
+
+  const sides = [
+    { distance: x - collider.minX, nx: -1, nz: 0, x: collider.minX - radius, z },
+    { distance: collider.maxX - x, nx: 1, nz: 0, x: collider.maxX + radius, z },
+    { distance: z - collider.minZ, nx: 0, nz: -1, x, z: collider.minZ - radius },
+    { distance: collider.maxZ - z, nx: 0, nz: 1, x, z: collider.maxZ + radius },
+  ]
+  const side = sides.reduce((nearest, current) => current.distance < nearest.distance ? current : nearest)
+  return { ...side, x: side.x, z: side.z }
+}
 
 /**
  * Upright cylinders: { id, kind, x, z, r, top, bottom, walkable }.
@@ -83,18 +127,21 @@ export function createPlayer(spawn) {
     buffer: 0,
     stamina: 1,
     gliding: false,
+    isPerched: false,
     checkpoint: [...spawn.position],
   }
 }
 
 /**
  * Advance the player by dt seconds.
- * @param input { moveX, moveZ, jumpHeld, jumpPressed }  move is a world-space direction, length ≤ 1
+ * @param input { moveX, moveZ, jumpHeld, jumpPressed, flightHeld }  flightHeld is opt-in per controller
  * @returns events { jumped, landed, glideStart, fell, impact } for sound and animation
  */
 export function stepPlayer(p, input, dt, colliders) {
   const events = { jumped: false, landed: false, glideStart: false, fell: false, impact: 0 }
-  const wasGrounded = p.grounded
+  const flightHeld = Boolean(input.flightHeld)
+  const avatarHeightOffset = input.avatarHeightOffset ?? PHYS.avatarHeightOffset
+  const wasGrounded = p.grounded && !flightHeld
   const wasGliding = p.gliding
 
   // --- timers that make jumping forgiving
@@ -102,17 +149,26 @@ export function stepPlayer(p, input, dt, colliders) {
   p.buffer = input.jumpPressed ? PHYS.jumpBuffer : Math.max(0, p.buffer - dt)
 
   // --- jump
-  if (p.buffer > 0 && (p.grounded || p.coyote > 0)) {
+  if (!flightHeld && p.buffer > 0 && (p.grounded || p.coyote > 0)) {
     p.vel[1] = PHYS.jumpSpeed
     p.grounded = false
     p.groundId = null
+    p.isPerched = false
     p.coyote = 0
     p.buffer = 0
     events.jumped = true
   }
 
+  if (flightHeld) {
+    p.grounded = false
+    p.groundId = null
+    p.isPerched = false
+    p.coyote = 0
+    p.gliding = false
+  }
+
   // --- glide: hold Space while falling, if there is stamina left
-  p.gliding = !p.grounded && input.jumpHeld && p.vel[1] <= 0.5 && p.stamina > 0
+  p.gliding = !flightHeld && !p.grounded && input.jumpHeld && p.vel[1] <= 0.5 && p.stamina > 0
   if (p.gliding && !wasGliding) events.glideStart = true
   if (p.gliding) p.stamina = Math.max(0, p.stamina - PHYS.staminaDrain * dt)
   else if (p.grounded) p.stamina = Math.min(1, p.stamina + PHYS.staminaRegen * dt)
@@ -143,7 +199,13 @@ export function stepPlayer(p, input, dt, colliders) {
   }
 
   // --- gravity
-  if (!p.grounded) {
+  if (flightHeld) {
+    if (p.pos[1] < PHYS.maxFlightHeight) {
+      p.vel[1] += PHYS.flightThrust * dt
+    } else {
+      p.vel[1] = Math.max(0, p.vel[1])
+    }
+  } else if (!p.grounded) {
     let g = PHYS.gravity
     if (p.gliding) g *= PHYS.glideGravityScale
     else if (p.vel[1] > 0 && !input.jumpHeld) g *= PHYS.lowJumpGravity
@@ -160,40 +222,61 @@ export function stepPlayer(p, input, dt, colliders) {
   // stay on the ground we stood on while it is still under our feet
   let ground = null
   let groundTop = -Infinity
+  const rayOriginY = prevY + PHYS.landingRayOriginOffset
   const hasCoreSupport = colliders.some((c) => {
     if (!c.walkable || c.surfaceOnly || c.supportOnly) return false
-    const d = Math.hypot(x - c.x, z - c.z)
-    return d <= (c.supportRadius ?? c.r) && (c.innerRadius == null || d >= c.innerRadius)
+    return containsSupportPoint(c, x, z)
   })
   for (const c of colliders) {
     if (!c.walkable) continue
     if (c.surfaceOnly && hasCoreSupport) continue
-    const d = Math.hypot(x - c.x, z - c.z)
-    if (d > (c.supportRadius ?? c.r)) continue
-    if (c.innerRadius != null && d < c.innerRadius) continue
+    if (!containsSupportPoint(c, x, z)) continue
     const surfaceTop = c.heightAt ? c.heightAt(x, z) : c.top
+    const perchOffset = c.surfaceType ? avatarHeightOffset : 0
+    const standingTop = surfaceTop + perchOffset
     const standing = wasGrounded && p.groundId === (c.groundId ?? c.id) && p.vel[1] <= 0
-    const landing = p.vel[1] <= 0 && prevY >= surfaceTop - 0.05 && y <= surfaceTop
-    const sameLevel = Math.abs(surfaceTop - groundTop) <= 0.15
+    const rayHit = rayOriginY >= surfaceTop && rayOriginY - surfaceTop <= PHYS.landingRayLength
+    const landing = p.vel[1] <= 0 && rayHit && y <= standingTop + 0.02
+    const sameLevel = Math.abs(standingTop - groundTop) <= 0.15
     const replacesGround = !ground
-      || surfaceTop > groundTop + 0.15
+      || standingTop > groundTop + 0.15
       || (sameLevel && ground.surfaceOnly && !c.surfaceOnly)
     if ((standing || landing) && replacesGround) {
       ground = c
-      groundTop = surfaceTop
+      groundTop = standingTop
     }
   }
 
   // walls and ceilings
   for (const c of colliders) {
     if (c === ground || c.surfaceOnly || c.supportOnly) continue
+    if (isAabbCollider(c)) {
+      if (y >= c.top - 0.05 || y + PHYS.height <= c.bottom) continue
+      if (prevY + PHYS.height <= c.bottom + 0.05 && p.vel[1] > 0) {
+        y = c.bottom - PHYS.height
+        p.vel[1] = 0
+        continue
+      }
+      const pushed = pushOutOfAabb(x, z, c, PHYS.boxPlayerRadius)
+      if (!pushed) continue
+      x = pushed.x
+      z = pushed.z
+      const inward = p.vel[0] * pushed.nx + p.vel[2] * pushed.nz
+      if (inward < 0) {
+        p.vel[0] -= inward * pushed.nx
+        p.vel[2] -= inward * pushed.nz
+      }
+      continue
+    }
     const d = Math.hypot(x - c.x, z - c.z)
-    const reach = c.r + PHYS.radius
+    const trunkPadding = c.collisionKind === 'tree-trunk' ? PHYS.treeCollisionPadding : 0
+    const reach = c.r + PHYS.radius + trunkPadding
     if (d >= reach) continue
     const feetBelowTop = y < c.top - 0.05
     const headAboveBottom = y + PHYS.height > c.bottom
     if (!feetBelowTop || !headAboveBottom) continue
     if (prevY + PHYS.height <= c.bottom + 0.05 && p.vel[1] > 0) {
+      if (flightHeld && c.surfaceType !== 'roof') continue
       // bumped a head on the underside
       y = c.bottom - PHYS.height
       p.vel[1] = 0
@@ -219,16 +302,26 @@ export function stepPlayer(p, input, dt, colliders) {
     p.vel[1] = 0
     p.grounded = true
     p.groundId = ground.groundId ?? ground.id
+    p.isPerched = Boolean(ground.surfaceType || ground.kind === 'prop')
     p.gliding = false
     if (ground.kind === 'land') {
       // a safe spot to come back to: this platform's middle, or here on the big island
+      const checkpointHeight = ground.heightAt
+        ? ground.heightAt(ground.x, ground.z) + (ground.surfaceType ? avatarHeightOffset : 0)
+        : groundTop
       p.checkpoint = ground.id === 'island'
         ? clampToRadius(x, z, ground.r * 0.7, ground.top)
-        : [ground.x, ground.heightAt ? ground.heightAt(ground.x, ground.z) : groundTop, ground.z]
+        : [ground.x, checkpointHeight, ground.z]
     }
   } else {
     p.grounded = false
     p.groundId = null
+    p.isPerched = false
+  }
+
+  if (flightHeld && y >= PHYS.maxFlightHeight) {
+    y = PHYS.maxFlightHeight
+    p.vel[1] = 0
   }
 
   p.pos[0] = x

@@ -39,19 +39,9 @@ const stations = [
 ]
 
 const spawn = { position: [0, 0, -9], facing: 0 }
-const keepClear = [...stations, { x: spawn.position[0], z: spawn.position[2], r: 2.5 }, { x: TRUNK.x, z: TRUNK.z, r: 5.5 }]
-const floorOnly = discs.filter((d) => d.id === 'floor')
 
 const props = [
   { type: 'giantTree', x: TRUNK.x, y: 0, z: TRUNK.z, scale: 1, block: 1.0 },
-  ...scatter({
-    seed: 2026, discs: floorOnly, count: 16, type: 'rainTree', links, keepClear, minSpacing: 3,
-    make: (r) => ({ scale: 0.8 + r() * 0.5, rot: r() * Math.PI * 2, block: 0.5 }),
-  }),
-  ...scatter({
-    seed: 99, discs: floorOnly, count: 24, type: 'fern', links, keepClear, minSpacing: 1.2,
-    make: (r) => ({ scale: 0.6 + r() * 0.6, rot: r() * Math.PI * 2 }),
-  }),
   ...scatter({
     seed: 7, discs: discs.filter((d) => d.id === 's5'), count: 7, type: 'stump', links, keepClear: [stations[4]],
     make: (r) => ({ scale: 0.8 + r() * 0.4, rot: r() * Math.PI * 2 }),

@@ -55,13 +55,25 @@ const LEAF = {
   garjan: leaves('#26482d', '#3a6d3e', '#56904a', '#86ad57'),
   keora: leaves('#3c5940', '#5c7c5d', '#83a07b', '#a7b98e'),
 }
+const FOLIAGE_DEEP = linear('#2e522b')
+const FOLIAGE_SUNLIT = linear('#7ca942')
+
+function varyFoliageColor(color, rng) {
+  const hsl = {}
+  color.getHSL(hsl)
+  return color.clone().setHSL(
+    (hsl.h + (rng() - 0.5) * 0.06 + 1) % 1,
+    Math.max(0, Math.min(1, hsl.s + (rng() - 0.5) * 0.2)),
+    Math.max(0, Math.min(1, hsl.l + (rng() - 0.5) * 0.16)),
+  )
+}
 
 /* ---------------------------------------------------------------- levels of detail */
 
 const LOD = {
-  near: { seg: 6, small: 4, steps: 6, leaves: 1, leafSize: 1, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
-  // mid: no twigs (their foliage merges into larger limb clusters), fewer, larger leaves
-  mid: { seg: 4, small: 3, steps: 3, leaves: 0.6, leafSize: 1.6, crown: 1.4, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
+  near: { seg: 6, small: 4, steps: 6, leaves: 1, leafSize: 0.88, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
+  // Mid LOD uses fewer clusters, but keeps individual leaves at the same natural scale.
+  mid: { seg: 4, small: 3, steps: 3, leaves: 0.3, leafSize: 1, crown: 1.4, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
 }
 
 /* ---------------------------------------------------------------- trunk */
@@ -226,18 +238,32 @@ function cluster(builder, rng, L, pal, center, radius, { squash = 0.8, count = 2
   const at = (d, depth) => v(center.x + d.x * radius * depth, center.y + d.y * radius * depth * squash, center.z + d.z * radius * depth)
 
   // inner layer: shaded core leaves
-  const nInner = Math.max(2, Math.round(count * inner * 0.85 * L.leaves))
+  const nInner = Math.max(2, Math.round(count * inner * 0.85 * L.leaves * 1.35))
   for (let k = 0; k < nInner; k += 1) {
     const d = v(rng() - 0.5, (rng() - 0.35) * 0.9, rng() - 0.5).normalize()
     const p = at(d, 0.12 + rng() * 0.42)
     const dir = d.clone().add(v(rng() - 0.5, rng() * 0.6 - 0.1 + lift * 0.3, rng() - 0.5)).normalize()
     const baseColor = pal.inner.clone().multiplyScalar(0.9 + Math.min(0, shade) * 0.4)
+      .lerp(FOLIAGE_DEEP, 0.18)
     const tipColor = pal.inner.clone().lerp(pal.main, Math.max(0.1, 0.35 + rng() * 0.3 + shade * 0.6))
-    leaf(builder, p, dir, leafLength * size * (1.15 + rng() * 0.3), leafWidth * size * (1.1 + rng() * 0.25), baseColor, tipColor, { droop })
+      .lerp(FOLIAGE_SUNLIT, 0.18)
+    const hueShift = (rng() - 0.5) * 0.06
+    const saturationShift = (rng() - 0.5) * 0.2
+    const lightnessShift = (rng() - 0.5) * 0.16
+    const vary = (color) => {
+      const hsl = {}
+      color.getHSL(hsl)
+      return color.clone().setHSL(
+        (hsl.h + hueShift + 1) % 1,
+        Math.max(0, Math.min(1, hsl.s + saturationShift)),
+        Math.max(0, Math.min(1, hsl.l + lightnessShift)),
+      )
+    }
+    leaf(builder, p, dir, leafLength * size * (1.15 + rng() * 0.3), leafWidth * size * (1.1 + rng() * 0.25), vary(baseColor), vary(tipColor), { droop })
   }
 
   // outer layer: lit shingles
-  const n = Math.max(4, Math.round(count * 1.08 * L.leaves))
+  const n = Math.max(4, Math.round(count * 1.08 * L.leaves * 1.45))
   for (let k = 0; k < n; k += 1) {
     const y = 1 - (1.78 * (k + 0.5)) / n // upper hemisphere dense, a few underneath
     const ring = Math.sqrt(Math.max(0, 1 - y * y))
@@ -250,11 +276,56 @@ function cluster(builder, rng, L, pal, center, radius, { squash = 0.8, count = 2
     const out = d.clone().multiplyScalar(0.6).addScaledVector(wander, 0.7).add(v(0, lift * 0.5, 0)).normalize()
     // local light (top / outside of the cluster) plus the crown-level shade of this cluster
     const light = Math.max(0, Math.min(1, 0.45 + y * 0.42 + (depth - 0.7) * 1.1 + shade))
-    const baseColor = pal.inner.clone().lerp(pal.main, 0.35 + light * 0.45)
-    const tipColor = rng() < highlight ? pal.outer.clone().lerp(pal.hi, 0.75) : pal.main.clone().lerp(pal.outer, light)
+    const targetGreen = FOLIAGE_DEEP.clone().lerp(FOLIAGE_SUNLIT, light)
+    const baseColor = pal.inner.clone().lerp(pal.main, 0.35 + light * 0.45).lerp(targetGreen, 0.18)
+    const tipColor = (rng() < highlight ? pal.outer.clone().lerp(pal.hi, 0.75) : pal.main.clone().lerp(pal.outer, light))
+      .lerp(targetGreen, 0.22)
     tipColor.multiplyScalar(0.92 + rng() * 0.16)
-    leaf(builder, p, out, leafLength * size * (0.86 + rng() * 0.32), leafWidth * size * (0.88 + rng() * 0.26), baseColor, tipColor, { droop })
+    leaf(builder, p, out, leafLength * size * (0.86 + rng() * 0.32), leafWidth * size * (0.88 + rng() * 0.26), varyFoliageColor(baseColor, rng), varyFoliageColor(tipColor, rng), { droop })
   }
+}
+
+/** Asset-free nipa palm with fronds rooted directly in the mud and no trunk. */
+export function createGolpattaPalm(seed = 1) {
+  const rng = mulberry32(0x6d2b79f5 + seed * 101)
+  const builder = createBuilder()
+  const frondCount = 5 + Math.floor(rng() * 3)
+  const rachisBase = linear('#476b32')
+  const rachisTip = linear('#718d3d')
+  const leafletBase = linear('#365c2d')
+  const leafletTip = linear('#7ca942')
+
+  for (let frond = 0; frond < frondCount; frond += 1) {
+    const angle = (frond / frondCount) * TAU + (rng() - 0.5) * 0.5
+    const dx = Math.cos(angle)
+    const dz = Math.sin(angle)
+    const length = 2.8 + rng() * 0.9
+    const height = 2.0 + rng() * 0.7
+    const start = v(dx * 0.08, 0.025, dz * 0.08)
+    const path = cubic(
+      start,
+      start.clone().add(v(dx * length * 0.22, height * 1.05, dz * length * 0.22)),
+      start.clone().add(v(dx * length * 0.68, height * 1.35, dz * length * 0.68)),
+      start.clone().add(v(dx * length, 0.65 + rng() * 0.35, dz * length)),
+      10,
+    )
+    const radii = path.map((_, i) => 0.025 * (1 - 0.72 * i / (path.length - 1)))
+    tube(builder, path, radii, { segments: 4, base: rachisBase, tip: rachisTip, cap: false })
+
+    for (let i = 1; i < path.length - 1; i += 1) {
+      const t = i / (path.length - 1)
+      const leafletLength = (0.075 + Math.sin(t * Math.PI) * 0.035) * (0.9 + rng() * 0.2)
+      const across = v(-dz, 0, dx)
+      for (const side of [-1, 1]) {
+        const base = path[i].clone().addScaledVector(across, side * 0.025)
+        const direction = v(dx * 0.58 - dz * side * 0.62, -0.22 - t * 0.14, dz * 0.58 + dx * side * 0.62)
+        const color = varyFoliageColor(leafletBase, rng)
+        const tip = varyFoliageColor(leafletTip, rng)
+        leaf(builder, base, direction, leafletLength, 0.018 + rng() * 0.01, color, tip, { droop: 0.2, fold: 0.22 })
+      }
+    }
+  }
+  return builder.build()
 }
 
 /**
@@ -307,7 +378,7 @@ function sundari(b, rng, L, form) {
   const reach = spec.len[0] + 1
   const crown = { radius: reach, mid: H * (spec.base + spec.span * 0.5) + 0.4, half: H * spec.span * 0.5 + 0.9 }
   const axis = trunk.at(crown.mid).point
-  const leafSpec = { squash: spec.squash, count: 18, leafLength: 0.5, leafWidth: 0.2, droop: 0.12, lift: 0.5 }
+  const leafSpec = { squash: spec.squash, count: 30, leafLength: 0.1, leafWidth: 0.042, droop: 0.12, lift: 0.5 }
   const foliage = (center, radius, extra = {}) => cluster(b, rng, L, pal, center, radius, { ...leafSpec, ...extra, shade: crownShade(center, axis, crown) + (extra.shade ?? 0) })
 
   const az0 = style === 'asymmetric' ? leanAngle : rng() * TAU
@@ -322,7 +393,7 @@ function sundari(b, rng, L, form) {
       azimuth,
       elevation: spec.elev[0] + rng() * 0.18 + f * spec.elev[1],
       length,
-      radius: 0.11 - 0.035 * f,
+      radius: 0.145 - 0.045 * f,
       rise: 0.12,
     })
     // foliage strung along the limb, overlapping, so leaves and branch read as one structure
@@ -360,7 +431,7 @@ function gewa(b, rng, L, form) {
   const stems = 2 + (form === 1 ? 1 : rng() < 0.5 ? 1 : 0)
   const az0 = rng() * TAU
   const fork = trunk.top
-  const leafSpec = { squash: 0.85, count: 24, leafLength: 0.34, leafWidth: 0.14, droop: 0.15, highlight: 0.16 }
+  const leafSpec = { squash: 0.85, count: 36, leafLength: 0.1, leafWidth: 0.04, droop: 0.15, highlight: 0.16 }
   const crown = { radius: 2.4, mid: 3.4, half: 1.6 }
   const shaded = (center, r, spec) => cluster(b, rng, L, pal, center, r, { ...spec, shade: crownShade(center, v(0, 0, 0), crown) })
   for (let s = 0; s < stems; s += 1) {
@@ -373,10 +444,10 @@ function gewa(b, rng, L, form) {
     tube(b, path, path.map((_, k) => 0.12 * (1 - 0.6 * k / (path.length - 1))), { segments: L.small + 1, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist: 0.2 })
     shaded(end.clone().add(v(0, 0.2, 0)), 1.02 + rng() * 0.18, leafSpec)
     for (const at of [0.5 + rng() * 0.1, 0.72 + rng() * 0.12]) {
-      const branch = limb(b, rng, L, colors, path[Math.round(at * (path.length - 1))], { azimuth: az + (rng() < 0.5 ? -1 : 1) * (0.8 + rng() * 0.7), elevation: 0.45 + rng() * 0.35, length: 0.9 + rng() * 0.5, radius: 0.05 })
+      const branch = limb(b, rng, L, colors, path[Math.round(at * (path.length - 1))], { azimuth: az + (rng() < 0.5 ? -1 : 1) * (0.8 + rng() * 0.7), elevation: 0.45 + rng() * 0.35, length: 0.9 + rng() * 0.5, radius: 0.065 })
       shaded(branch.end.clone().add(v(0, 0.12, 0)), 0.88 + rng() * 0.16, leafSpec)
       if (L.twigs && rng() < 0.6) {
-        const twig = limb(b, rng, L, colors, branch.at(0.5), { azimuth: branch.azimuth + (rng() - 0.5) * 2, elevation: 0.5, length: 0.55 + rng() * 0.3, radius: 0.028, segments: 3 })
+        const twig = limb(b, rng, L, colors, branch.at(0.5), { azimuth: branch.azimuth + (rng() - 0.5) * 2, elevation: 0.5, length: 0.55 + rng() * 0.3, radius: 0.035, segments: 3 })
         shaded(twig.end, 0.7, { ...leafSpec, count: 16 })
       }
     }
@@ -397,7 +468,7 @@ function goran(b, rng, L, form) {
 
   const stems = 5 + Math.round(rng() * 2)
   const az0 = rng() * TAU
-  const leafSpec = { squash: 0.85, count: 20, leafLength: 0.21, leafWidth: 0.085, droop: 0.12, lift: 0.4, highlight: 0.14 }
+  const leafSpec = { squash: 0.85, count: 30, leafLength: 0.085, leafWidth: 0.035, droop: 0.12, lift: 0.4, highlight: 0.14 }
   for (let s = 0; s < stems; s += 1) {
     const az = az0 + s * GOLDEN + (rng() - 0.5) * 0.4
     const lean = 0.2 + rng() * 0.45
@@ -406,7 +477,7 @@ function goran(b, rng, L, form) {
     const from = hub.top.clone().addScaledVector(out, 0.05)
     const end = from.clone().addScaledVector(out, Math.sin(lean) * len).add(v(0, Math.cos(lean) * len, 0))
     const path = cubic(from, from.clone().addScaledVector(out, 0.15 * len).add(v(0, 0.3 * len, 0)), end.clone().add(v(0, -0.3 * len, 0)), end, 3)
-    tube(b, path, path.map((_, k) => 0.042 * (1 - 0.5 * k / 3)), { segments: L.small, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.18 })
+    tube(b, path, path.map((_, k) => 0.055 * (1 - 0.5 * k / 3)), { segments: L.small, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.18 })
     cluster(b, rng, L, pal, end.clone().add(v(0, 0.08, 0)), 0.54 + rng() * 0.12, leafSpec)
     if (L.twigs || s % 2 === 0) {
       const side = out.clone().multiplyScalar(0.28).add(v(-out.z, 0, out.x).multiplyScalar((rng() - 0.5) * 0.5))
@@ -439,7 +510,7 @@ function garjan(b, rng, L, form) {
 
   const K = 4 + (rng() < 0.5 ? 1 : 0)
   const az0 = rng() * TAU
-  const leafSpec = { squash: 0.72, count: 20, leafLength: 0.42, leafWidth: 0.17, droop: 0.1, lift: 0.55, highlight: 0.08 }
+  const leafSpec = { squash: 0.72, count: 32, leafLength: 0.1, leafWidth: 0.04, droop: 0.1, lift: 0.55, highlight: 0.08 }
   const crown = { radius: 2.2, mid: H * 0.8, half: 1.4 }
   const shaded = (center, r, spec) => cluster(b, rng, L, pal, center, r, { ...spec, shade: crownShade(center, v(0, 0, 0), crown) })
   let drops = L.subRoots ? 2 + Math.round(rng() * 1.4 * rootiness) : 1
@@ -449,12 +520,12 @@ function garjan(b, rng, L, form) {
       azimuth: az0 + k * GOLDEN + (rng() - 0.5) * 0.4,
       elevation: 0.5 + rng() * 0.4,
       length: 1.2 + rng() * 0.6,
-      radius: 0.075,
+      radius: 0.1,
       rise: 0.1,
     })
     shaded(branch.end.clone().add(v(0, 0.15, 0)), 1.0 + rng() * 0.18, leafSpec)
     if (L.twigs) {
-      const twig = limb(b, rng, L, colors, branch.at(0.6), { azimuth: branch.azimuth + (rng() < 0.5 ? -1 : 1) * 0.9, elevation: 0.4, length: 0.6 + rng() * 0.3, radius: 0.03, segments: 3 })
+      const twig = limb(b, rng, L, colors, branch.at(0.6), { azimuth: branch.azimuth + (rng() < 0.5 ? -1 : 1) * 0.9, elevation: 0.4, length: 0.6 + rng() * 0.3, radius: 0.04, segments: 3 })
       shaded(twig.end.clone().add(v(0, 0.08, 0)), 0.74, { ...leafSpec, count: 14 })
     }
     if (drops > 0 && f < 0.75) {
@@ -480,14 +551,14 @@ function keora(b, rng, L, form) {
   // drooping limbs with hanging, narrow-leaved clusters
   const K = 7
   const az0 = rng() * TAU
-  const leafSpec = { squash: 1.05, count: 22, leafLength: 0.44, leafWidth: 0.08, droop: 0.55, lift: -0.25, highlight: 0.1 }
+  const leafSpec = { squash: 1.05, count: 34, leafLength: 0.1, leafWidth: 0.032, droop: 0.55, lift: -0.25, highlight: 0.1 }
   for (let k = 0; k < K; k += 1) {
     const f = k / (K - 1)
     const branch = limb(b, rng, L, colors, trunk.at(H * (0.42 + 0.46 * f)).point, {
       azimuth: az0 + k * GOLDEN + (rng() - 0.5) * 0.4,
       elevation: 0.15 + rng() * 0.25,
       length: (2 - 0.6 * f) * (0.85 + rng() * 0.3),
-      radius: 0.07 - 0.02 * f,
+      radius: 0.095 - 0.025 * f,
       rise: -0.22,
     })
     cluster(b, rng, L, pal, branch.end.clone().add(v(0, -0.35, 0)), 0.85 + rng() * 0.18, leafSpec)

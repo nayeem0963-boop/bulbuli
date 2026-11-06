@@ -7,13 +7,13 @@ const ENVIRONMENT_PROFILES = Object.freeze({
   // humid tropical haze: lighter fog so the layered forest reads at 30–140 m; soft, lighter
   // shadows; a readable blue-hour night instead of near-black mud
   sundarbans: {
-    fogDensity: 0.0105, fogHeight: 24, particles: 'motes', particleCount: 90,
+    fogDensity: 0.014, fogHeight: 24, particles: 'motes', particleCount: 90,
     dayColor: '#fff1d4', nightColor: '#a9b9d8', nightGround: '#5f6b63', skyFill: '#cde8dc', groundFill: '#6f7450',
     shadow: { mapSize: 2048, radius: 3.2, intensity: 0.68 },
     night: { sunFloor: 0.78, sunElevation: 16, fill: 1.08, ambient: 0.52 },
   },
   amazon: {
-    fogDensity: 0.029, fogHeight: 16, particles: 'leaves', particleCount: 72,
+    fogDensity: 0.019, fogHeight: 16, particles: 'leaves', particleCount: 72,
     dayColor: '#fff1c9', nightColor: '#7389b1', nightGround: '#4f5b5c', skyFill: '#b2d8bc', groundFill: '#324b34',
   },
   sahara: {
@@ -25,7 +25,11 @@ const ENVIRONMENT_PROFILES = Object.freeze({
 function HeightFog({ biome, dark }) {
   const { camera } = useThree()
   const profile = ENVIRONMENT_PROFILES[biome.id]
-  const fogColor = dark ? biome.sky.dark.fog : biome.sky.fog
+  const fogColor = biome.id === 'sundarbans'
+    ? '#b3c4b0'
+    : biome.id === 'amazon'
+      ? dark ? biome.sky.dark.fog : biome.sky.fog
+      : dark ? biome.sky.dark.fog : biome.sky.fog
   const fog = useRef()
 
   useFrame(() => {

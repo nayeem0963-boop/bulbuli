@@ -22,6 +22,7 @@ import { createWetlandField, fbm, smoothstep } from './wetland.js'
 import { createMudTextures, createReflectionTexture, createRippleNormalMap } from './wetlandTextures.js'
 
 const EMPTY = Object.freeze([])
+const MANGROVE_COLLIDER_TAG = Object.freeze({ isCollider: true, collisionKind: 'mangrove' })
 const SPECIES = ['sundari', 'gewa', 'keora', 'garjan', 'goran']
 /** Every (family, form) pair for a level of detail: one InstancedMesh each. */
 const FORM_KEYS = (lod) => SPECIES.flatMap((name) => Array.from({ length: MANGROVE_FORMS[lod][name] }, (_, form) => [name, form]))
@@ -47,7 +48,7 @@ const TINTS = {
  * unchanged) when it is very close to the follow camera, or when it sits between the camera and
  * Bulbuli near the centre of the screen, where the follow camera always frames the player.
  */
-const PLAYER_VIEW_DEPTH = 8.4 // the follow camera sits ~9.2 m from Bulbuli (ExplorerController)
+const PLAYER_VIEW_DEPTH = 5.4 // tuned for the closer, bird-scale follow camera (ExplorerController)
 function createFoliageFade(viewport) {
   return (material, key) => {
     material.onBeforeCompile = (shader) => {
@@ -85,7 +86,7 @@ const farTint = (item) => {
   return [t[0] * 0.95, t[1] * 0.97, t[2] * 0.95]
 }
 
-function Instances({ items, geometry, material, castShadow = false, receiveShadow = true, yOffset = 0, sizeOf = itemScale, tint }) {
+function Instances({ items, geometry, material, castShadow = false, receiveShadow = true, yOffset = 0, sizeOf = itemScale, tint, isCollider = false }) {
   const mesh = useRef()
   const helper = useMemo(() => new Object3D(), [])
   const color = useMemo(() => new Color(), [])
@@ -113,7 +114,15 @@ function Instances({ items, geometry, material, castShadow = false, receiveShado
   }, [items, helper, color, yOffset, sizeOf, tint])
 
   if (!items.length) return null
-  return <instancedMesh ref={mesh} args={[geometry, material, items.length]} castShadow={castShadow} receiveShadow={receiveShadow} />
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[geometry, material, items.length]}
+      castShadow={castShadow}
+      receiveShadow={receiveShadow}
+      userData={isCollider ? MANGROVE_COLLIDER_TAG : undefined}
+    />
+  )
 }
 
 /* ---------------------------------------------------------------- ground + water geometry */
@@ -125,6 +134,7 @@ const GROUND_COLORS = {
   grey: new Color('#857a69'),
   moss: new Color('#6f6d45'),
   wet: new Color('#584838'),
+  wetSilt: new Color('#3a3227'),
   algae: new Color('#5d6840'),
   silt: new Color('#4a4734'),
   bank: new Color('#5f503c'),
@@ -182,12 +192,14 @@ function createGroundAndWater(biome, field, trees) {
   const zs = []
   const positions = []
   const colors = []
+  const shoreWetness = []
   const uvs = []
   const c = new Color()
   const addVertex = (x, z) => {
     const h = field.heightAt(x, z)
     const e = field.walkSD(x, z)
     const dw = h - field.waterY
+    const wetShore = (1 - smoothstep(0.08, 0.72, Math.abs(dw))) * smoothstep(-1.5, 1.8, e)
     const dry = fbm(x * 0.07, z * 0.07, 201, 3)
     const patch = fbm(x * 0.028 + 3.3, z * 0.028, 211, 2)
     const silt = fbm(x * 0.045 - 7.1, z * 0.045 + 2.3, 223, 3)
@@ -206,10 +218,12 @@ function createGroundAndWater(biome, field, trees) {
       if (dw > 0.12 && e > 4) c.lerp(GROUND_COLORS.bank, 0.55)
       if (dw < 0) c.lerp(GROUND_COLORS.silt, smoothstep(0, -0.25, dw))
     }
+    c.lerp(GROUND_COLORS.wetSilt, wetShore * 0.82)
     const shade = shadeAt(x, z)
     c.lerp(GROUND_COLORS.litter, shade * 0.4).multiplyScalar(1 - shade * 0.22)
     positions.push(x, h, z)
     colors.push(c.r, c.g, c.b)
+    shoreWetness.push(wetShore)
     uvs.push(x / 6.5, z / 6.5)
     heights.push(h)
     xs.push(x)
@@ -239,6 +253,7 @@ function createGroundAndWater(biome, field, trees) {
   const ground = new BufferGeometry()
   ground.setAttribute('position', new Float32BufferAttribute(positions, 3))
   ground.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  ground.setAttribute('shoreWetness', new Float32BufferAttribute(shoreWetness, 1))
   ground.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
   ground.setIndex(indices)
   ground.computeVertexNormals()
@@ -403,6 +418,7 @@ export default function SundarbansScenery({ biome, dark }) {
       nipa: byKind.shoreNipa ?? EMPTY,
       roots: [...(byKind.pneumatophoreField ?? EMPTY), ...propsOf('pneumatophores')],
       shoreRoots: byKind.shoreRoots ?? EMPTY,
+      shorePneumatophores: byKind.shorePneumatophore ?? EMPTY,
       logs: propsOf('log').map((prop) => ({ ...prop, y: prop.y - 0.05 })),
       debris: byKind.debris ?? EMPTY,
       allTrees: placements.filter((item) => ['mangrove', 'sapling', 'backgroundMangrove'].includes(item.kind)),
@@ -423,6 +439,7 @@ export default function SundarbansScenery({ biome, dark }) {
     const distant = fade(new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide }), 'distant')
     const distantPlants = new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide })
     const wood = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0 })
+    const rootCarpet = new MeshStandardMaterial({ color: '#5c5243', flatShading: true, roughness: 0.94, metalness: 0 })
     const groundMaterial = new MeshStandardMaterial({
       vertexColors: true,
       map: mud.map,
@@ -431,8 +448,18 @@ export default function SundarbansScenery({ biome, dark }) {
       roughness: 0.96,
       metalness: 0,
     })
+    groundMaterial.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float shoreWetness;\nvarying float vShoreWetness;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShoreWetness = shoreWetness;')
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vShoreWetness;')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, vShoreWetness);')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.1, vShoreWetness);')
+    }
+    groundMaterial.customProgramCacheKey = () => 'sundarbans-shore-wetness'
     groundMaterial.normalScale.set(0.55, 0.55)
-    return { models, mud, ripples, surfaces, vegetation, plants, distant, distantPlants, wood, groundMaterial }
+    return { models, mud, ripples, surfaces, vegetation, plants, distant, distantPlants, wood, rootCarpet, groundMaterial }
   }, [biome, field, groups.allTrees, viewport])
 
   const sky = dark ? biome.sky.dark : biome.sky
@@ -458,7 +485,7 @@ export default function SundarbansScenery({ biome, dark }) {
     resources.ripples.dispose()
     resources.surfaces.ground.dispose()
     resources.surfaces.water.dispose()
-    ;[resources.vegetation, resources.plants, resources.distant, resources.distantPlants, resources.wood, resources.groundMaterial].forEach((m) => m.dispose())
+    ;[resources.vegetation, resources.plants, resources.distant, resources.distantPlants, resources.wood, resources.rootCarpet, resources.groundMaterial].forEach((m) => m.dispose())
   }, [resources])
   useEffect(() => () => {
     look.reflection.dispose()
@@ -486,7 +513,7 @@ export default function SundarbansScenery({ biome, dark }) {
       <mesh ref={waterMesh} geometry={resources.surfaces.water} material={look.waterMaterial} receiveShadow renderOrder={-1} />
 
       {NEAR_KEYS.map(([name, form]) => (
-        <Instances key={`near-${name}-${form}`} items={groups.trees[name][form]} geometry={models.tree[name][form]} material={resources.vegetation} castShadow tint={treeTint} />
+        <Instances key={`near-${name}-${form}`} items={groups.trees[name][form]} geometry={models.tree[name][form]} material={resources.vegetation} castShadow tint={treeTint} isCollider />
       ))}
       {MID_KEYS.map(([name, form]) => (
         <group key={`mid-${name}-${form}`}>
@@ -506,9 +533,10 @@ export default function SundarbansScenery({ biome, dark }) {
       <Instances items={groups.nipa} geometry={models.plant.nipa} material={resources.distantPlants} receiveShadow={false} />
       <Instances items={groups.roots} geometry={models.roots} material={resources.vegetation} />
       <Instances items={groups.shoreRoots} geometry={models.rootsFar} material={resources.distant} receiveShadow={false} />
+      <Instances items={groups.shorePneumatophores} geometry={models.rootsCarpet} material={resources.rootCarpet} receiveShadow={false} />
       <Instances items={groups.logs} geometry={models.log} material={resources.wood} castShadow />
       <Instances items={groups.debris} geometry={models.debris} material={resources.wood} />
-      <Instances items={boards} geometry={models.board} material={resources.wood} />
+      <Instances items={boards} geometry={models.board} material={resources.wood} isCollider />
     </group>
   )
 }

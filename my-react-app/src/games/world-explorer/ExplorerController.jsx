@@ -12,14 +12,15 @@ import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { cameraRelative, createPlayer, stepPlayer } from '../skyward-explorer/physics.js'
-import { cameraTurn, isJumpHeld, readStick } from '../skyward-explorer/input.js'
+import { cameraTurn, isFlightHeld, isJumpHeld, readStick } from '../skyward-explorer/input.js'
 import { sfx } from '../skyward-explorer/sfx.js'
 import BulbuliAvatar from '../skyward-explorer/BulbuliAvatar.jsx'
 import { collidersFor } from './biomes/index.js'
 import { nearestStation } from './proximity.js'
 
-const CAM_DIST = 8.2
-const CAM_HEIGHT = 5.2
+const CAM_DIST = 3.2
+const CAM_HEIGHT = 1.8
+const BIRD_SCALE = 0.3
 const TURN_SPEED = 1.8
 
 export default function ExplorerController({ biome, input, activeRef, teleportRef, onNear, reducedMotion }) {
@@ -51,8 +52,15 @@ export default function ExplorerController({ biome, input, activeRef, teleportRe
     yaw.current += (active ? cameraTurn(input) : 0) * TURN_SPEED * dt
     const move = cameraRelative(stick.right, stick.forward, yaw.current)
     const jumpPressed = active && input.jumpPresses !== lastJumps.current
+    const flightHeld = active && isFlightHeld(input)
     lastJumps.current = input.jumpPresses
-    const events = stepPlayer(p, { ...move, jumpHeld: active && isJumpHeld(input), jumpPressed }, dt, colliders)
+    const events = stepPlayer(p, {
+      ...move,
+      jumpHeld: active && isJumpHeld(input),
+      flightHeld,
+      avatarHeightOffset: 0.06,
+      jumpPressed,
+    }, dt, colliders)
     // falling into the water (Sundarbans) carries Bulbuli back to the last safe spot quickly
     if (biome.water && p.pos[1] < biome.water.y - 0.7) {
       p.pos = [...p.checkpoint]
@@ -72,7 +80,7 @@ export default function ExplorerController({ biome, input, activeRef, teleportRe
     camTarget.set(p.pos[0] + Math.sin(yaw.current) * CAM_DIST, p.pos[1] + CAM_HEIGHT, p.pos[2] + Math.cos(yaw.current) * CAM_DIST)
     if (reducedMotion) camera.position.copy(camTarget)
     else camera.position.lerp(camTarget, 1 - Math.exp(-dt * 6))
-    camera.lookAt(p.pos[0], p.pos[1] + 1, p.pos[2])
+    camera.lookAt(p.pos[0], p.pos[1] + 0.3, p.pos[2])
 
     const n = nearestStation(biome.stations, p.pos[0], p.pos[2], p.pos[1], discTops)
     if (n !== near.current) {
@@ -83,7 +91,7 @@ export default function ExplorerController({ biome, input, activeRef, teleportRe
 
   return (
     <group ref={avatar}>
-      <BulbuliAvatar motion={player} />
+      <BulbuliAvatar motion={player} scale={BIRD_SCALE} />
     </group>
   )
 }

@@ -451,5 +451,30 @@ export function scatterSundarbans(biome) {
   shoreItem('shoreRoots', 8000, 110, 14, 55, (e, h) => e > 0.6 && h > water - 0.06 && h < water + 0.4, () => 0.8 + wetRandom() * 0.7)
   shoreItem('shoreReeds', 8000, 70, 14, 50, (e, h) => e > 0.8 && h > water - 0.2 && h < water + 0.08, () => 0.7 + wetRandom() * 0.6)
 
+  // Individual breathing spikes form a dense bank carpet and share one instanced cone mesh.
+  const carpetRandom = mulberry32(0x51ed270b)
+  const carpetGrid = createGrid(0.65)
+  let carpetCount = 0
+  for (let attempt = 0; attempt < 18000 && carpetCount < 1400; attempt += 1) {
+    const [x, z] = sample(14, 58)
+    const e = field.walkSD(x, z)
+    const h = field.heightAt(x, z)
+    if (e < 0.45 || h < water - 0.12 || h > water + 0.46 || field.channelAt(x, z) > 0.3) continue
+    if (carpetGrid.near(x, z, 0.28, (t) => Math.hypot(x - t.x, z - t.z) < 0.24)) continue
+    const item = {
+      kind: 'shorePneumatophore',
+      x,
+      z,
+      y: h,
+      scale: 0.2 + carpetRandom() * 0.2,
+      rot: carpetRandom() * Math.PI * 2,
+      background: true,
+      clearance: 0,
+    }
+    placements.push(item)
+    carpetGrid.add(item)
+    carpetCount += 1
+  }
+
   return placements
 }

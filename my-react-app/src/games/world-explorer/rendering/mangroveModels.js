@@ -8,8 +8,9 @@
  * fields, driftwood, leaf litter and boardwalk boards, and owns disposal.
  */
 import { mulberry32 } from '../../../core/rng.js'
+import { ConeGeometry } from 'three'
 import { bezier, createBuilder, linear, strip, tube, v } from './mangroveGeometry.js'
-import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES, buildFarMangrove, buildMangrove } from './mangroveTrees.js'
+import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES, buildFarMangrove, buildMangrove, createGolpattaPalm } from './mangroveTrees.js'
 
 /* ---------------------------------------------------------------- ground plants */
 
@@ -143,21 +144,26 @@ export function createSundarbansModels() {
   const forms = (lod) => Object.fromEntries(MANGROVE_SPECIES.map((name) => [
     name, Array.from({ length: MANGROVE_FORMS[lod][name] }, (_, form) => buildMangrove(name, form, lod)),
   ]))
+  const rootsCarpet = new ConeGeometry(0.32, 1, 5, 1)
+  rootsCarpet.translate(0, 0.5, 0)
+  rootsCarpet.computeBoundingBox()
+  rootsCarpet.computeBoundingSphere()
   const models = {
     tree: forms('near'),
     treeMid: forms('mid'),
     treeFar: Array.from({ length: MANGROVE_FORMS.far }, (_, form) => buildFarMangrove(form)),
     farFormOf: FAR_FORM_OF,
-    plant: Object.fromEntries(['fern', 'reed', 'broadleaf', 'hantal', 'nipa'].map((name) => [name, buildPlant(name)])),
+    plant: Object.fromEntries(['fern', 'reed', 'broadleaf', 'hantal'].map((name) => [name, buildPlant(name)]).concat([['nipa', createGolpattaPalm(1)]])),
     roots: buildPneumatophoreField('near'),
     rootsFar: buildPneumatophoreField('far'),
+    rootsCarpet,
     log: buildLog(),
     debris: buildDebris(),
     board: buildBoard(),
   }
   const all = [
     ...Object.values(models.tree).flat(), ...Object.values(models.treeMid).flat(), ...models.treeFar,
-    ...Object.values(models.plant), models.roots, models.rootsFar, models.log, models.debris, models.board,
+    ...Object.values(models.plant), models.roots, models.rootsFar, models.rootsCarpet, models.log, models.debris, models.board,
   ]
   const triangles = (geometry) => geometry.getAttribute('position').count / 3
   models.dispose = () => all.forEach((geometry) => geometry.dispose())

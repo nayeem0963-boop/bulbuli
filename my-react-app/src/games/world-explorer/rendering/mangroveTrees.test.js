@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BIOMES } from '../biomes/index.js'
 import { scatterBiomeAssets } from './scattering.js'
-import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES, buildFarMangrove, buildMangrove } from './mangroveTrees.js'
+import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES, buildFarMangrove, buildMangrove, createGolpattaPalm } from './mangroveTrees.js'
+import { createWetlandField } from './wetland.js'
 
 const positions = (geometry) => geometry.getAttribute('position').array
 const bounds = (geometry) => {
@@ -35,6 +36,18 @@ test('mangroves: generation is deterministic (same family, form and detail → i
     assert.deepEqual(a.getAttribute('color').array, b.getAttribute('color').array)
   }
   assert.deepEqual(positions(buildFarMangrove(2)), positions(buildFarMangrove(2)))
+})
+
+test('golpatta: palm fronds grow from ground level without a trunk', () => {
+  const first = createGolpattaPalm(7)
+  const second = createGolpattaPalm(7)
+  assert.deepEqual(positions(first), positions(second))
+  assert.notDeepEqual(positions(first), positions(createGolpattaPalm(8)))
+  first.computeBoundingBox()
+  const { min, max } = first.boundingBox
+  assert.ok(min.y > -0.1 && min.y < 0.1, `fronds emerge at ground level (${min.y.toFixed(2)} m)`)
+  assert.ok(max.y > 2.2 && max.y < 4, `fronds arch above the mud (${max.y.toFixed(2)} m)`)
+  assert.ok(Math.max(max.x - min.x, max.z - min.z) > 4, 'long fronds spread broadly')
 })
 
 test('mangroves: every family offers distinct seeded forms at each level of detail', () => {
@@ -111,6 +124,13 @@ test('sundarbans: tree layout assigns valid forms and avoids identical neighbour
   const trees = placements.filter((item) => item.kind === 'mangrove')
   const saplings = placements.filter((item) => item.kind === 'sapling')
   const background = placements.filter((item) => item.kind === 'backgroundMangrove')
+  const rootCarpet = placements.filter((item) => item.kind === 'shorePneumatophore')
+  assert.ok(rootCarpet.length > 100, 'shore banks receive a dense pneumatophore carpet')
+  assert.ok(rootCarpet.every((item) => item.background && item.scale >= 0.2 && item.scale <= 0.4))
+  const shoreField = createWetlandField(BIOMES.sundarbans)
+  for (const root of rootCarpet.slice(0, 20)) {
+    assert.ok(root.y >= shoreField.waterY - 0.12 && root.y <= shoreField.waterY + 0.46)
+  }
   for (const item of trees) assert.ok(Number.isInteger(item.form) && item.form >= 0 && item.form < MANGROVE_FORMS.near[item.variant])
   for (const item of saplings) assert.ok(item.form >= 0 && item.form < MANGROVE_FORMS.mid[item.variant])
   for (const item of background) {

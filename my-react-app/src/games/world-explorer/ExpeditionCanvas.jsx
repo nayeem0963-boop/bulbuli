@@ -7,6 +7,8 @@ import { Component, memo, useEffect, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { BufferGeometry, CanvasTexture, Float32BufferAttribute, PCFShadowMap, SRGBColorSpace } from 'three'
 import ExplorerController from './ExplorerController.jsx'
+import AmazonAtmosphere from './rendering/AmazonAtmosphere.jsx'
+import AmazonScenery from './rendering/AmazonScenery.jsx'
 import BiomeAtmosphere from './rendering/BiomeAtmosphere.jsx'
 import BiomeScatter from './rendering/BiomeScatter.jsx'
 import SundarbansScenery from './rendering/SundarbansScenery.jsx'
@@ -254,8 +256,9 @@ function PropView({ prop }) {
     case 'pool': body = <Flat color="#3b86a8" w={3} d={2} />; break
     case 'dryRiver': body = <group rotation-y={rot}><Flat color="#8d7150" w={1.6} d={9} /></group>; break
     case 'saltMeter': case 'lightMeter': case 'surveyMap': case 'timeline': body = <Board color={type === 'surveyMap' ? '#ffe4a3' : '#f4efe6'} />; break
-    case 'leafBag': body = <mesh position={[0, 0.5, 0]}><boxGeometry args={[0.35, 0.5, 0.2]} /><meshStandardMaterial color="#dff3ff" transparent opacity={0.6} /></mesh>; break
-    case 'waveTank': body = <mesh position={[0, 0.35, 0]}><boxGeometry args={[2, 0.7, 0.8]} /><meshStandardMaterial color="#9fd6ef" transparent opacity={0.55} /></mesh>; break
+    case 'leafBag': body = <mesh position={[0, 0.5, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[0.35, 0.5, 0.2]} /><meshStandardMaterial color="#dff3ff" transparent opacity={0.6} /></mesh>; break
+    case 'waveTank': body = <mesh position={[0, 0.35, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[2, 0.7, 0.8]} /><meshStandardMaterial color="#9fd6ef" transparent opacity={0.55} /></mesh>; break
+    case 'crate': case 'woodenCrate': body = <mesh position={[0, 0.3, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[0.7, 0.6, 0.6]} /><meshStandardMaterial color="#805b38" /></mesh>; break
     case 'mist': body = <mesh scale={[6, 1.2, 6]}><sphereGeometry args={[1, 8, 6]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.25} depthWrite={false} /></mesh>; break
     case 'village': body = (
       <group>
@@ -338,8 +341,8 @@ function Label({ text, background }) {
   }, [text, background])
   useEffect(() => () => texture.dispose(), [texture])
   return (
-    <sprite position={[0, 2.8, 0]} scale={[2, 0.5, 1]}>
-      <spriteMaterial map={texture} depthWrite={false} />
+    <sprite position={[0, 2.8, 0]} scale={[2, 0.5, 1]} renderOrder={2}>
+      <spriteMaterial map={texture} depthTest depthWrite={false} />
     </sprite>
   )
 }
@@ -348,17 +351,17 @@ function StationMarker({ station, top, state, label }) {
   const color = state === 'complete' ? '#4fc58d' : state === 'near' ? '#ffc93c' : '#ff8a5c'
   return (
     <group position={[station.x, top, station.z]}>
-      <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2}>
+      <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2} renderOrder={1}>
         <ringGeometry args={[0.9, 1.15, 24]} />
-        <meshBasicMaterial color={color} />
+        <meshBasicMaterial color={color} depthTest depthWrite={false} />
       </mesh>
-      <mesh position={[0, 1.1, 0]}>
+      <mesh position={[0, 1.1, 0]} renderOrder={1}>
         <cylinderGeometry args={[0.08, 0.08, 2.2, 6]} />
-        <meshStandardMaterial color="#f4efe6" />
+        <meshStandardMaterial color="#f4efe6" depthTest depthWrite />
       </mesh>
-      <mesh position={[0.35, 1.9, 0]}>
+      <mesh position={[0.35, 1.9, 0]} renderOrder={1}>
         <boxGeometry args={[0.7, 0.45, 0.05]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.35} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.35} depthTest depthWrite />
       </mesh>
       <Label text={label} background={state === 'complete' ? '#c9f2dc' : state === 'near' ? '#ffe9a8' : '#ffffff'} />
     </group>
@@ -399,12 +402,21 @@ function ExpeditionCanvas({ biome, dark, input, activeRef, teleportRef, onNear, 
         frameloop={paused ? 'never' : 'always'}
         gl={{ antialias: true, powerPreference: 'low-power' }}
         onCreated={({ gl }) => { gl.shadowMap.type = PCFShadowMap }}
-        camera={{ position: [0, 5.8, 11], fov: 48, near: 0.1, far: 320 }}
+        camera={{ position: [0, 2.4, 4], fov: 50, near: 0.1, far: 320 }}
       >
         <color attach="background" args={[sky.top]} />
         <BiomeAtmosphere biome={biome} dark={dark} />
+        {biome.id === 'amazon' && <AmazonAtmosphere />}
         {biome.id === 'sundarbans'
           ? <SundarbansScenery biome={biome} dark={dark} />
+          : biome.id === 'amazon'
+            ? (
+              <>
+                <Water water={biome.water} dark={dark} />
+                <Ground biome={biome} dark={dark} />
+                <AmazonScenery biome={biome} />
+              </>
+            )
           : (
             <>
               <Water water={biome.water} dark={dark} />

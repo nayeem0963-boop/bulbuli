@@ -12,6 +12,7 @@ const ASSET_RULES = Object.freeze({
     { kind: 'rock', looks: ['gravel', 'sand', 'ridge', 'valley'], density: 0.018, max: 72, minSpacing: 2.3, scale: [0.55, 1.25] },
   ],
 })
+const sundarbansPlacementCache = new WeakMap()
 
 function hashSeed(value) {
   let seed = 0
@@ -39,7 +40,12 @@ function weightedDisc(discs, random) {
 
 export function scatterBiomeAssets(biome, { densityScale = 1 } = {}) {
   // The Sundarbans has its own layered wetland composition (sundarbansScatter.js).
-  if (biome.id === 'sundarbans') return scatterSundarbans(biome)
+  if (biome.id === 'sundarbans') {
+    if (!sundarbansPlacementCache.has(biome)) {
+      sundarbansPlacementCache.set(biome, scatterSundarbans(biome))
+    }
+    return sundarbansPlacementCache.get(biome)
+  }
   const rules = ASSET_RULES[biome.id]
   if (!rules) throw new Error(`No procedural asset rules for World Explorer biome: ${biome.id}`)
 

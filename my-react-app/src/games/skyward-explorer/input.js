@@ -2,7 +2,8 @@
  * Keyboard and touch input, kept in a ref (no re-renders). The 3D scene reads it every frame.
  *
  *   W A S D / arrows   move (relative to the camera)
- *   Space              jump; hold in the air to glide
+ *   Space / W / ↑      hold for continuous flight in World Explorer
+ *   Space              jump; hold in the air to glide in Skyward Explorer
  *   Q / E              turn the camera
  * Touch: the on-screen stick and jump button in HUD.jsx write into the same object.
  */
@@ -73,6 +74,7 @@ export function readStick(input) {
 }
 
 export const isJumpHeld = (input) => input.held.has('jump') || input.touchJump
+export const isFlightHeld = (input) => isJumpHeld(input) || input.held.has('forward')
 export const cameraTurn = (input) => (input.held.has('turnRight') ? 1 : 0) - (input.held.has('turnLeft') ? 1 : 0)
 
 /** One shared input object per screen. */
