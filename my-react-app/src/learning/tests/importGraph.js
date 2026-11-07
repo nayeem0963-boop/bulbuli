@@ -14,7 +14,8 @@ const IMPORT_RE = /(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|import\s*
 const EXTENSIONS = ['', '.js', '.jsx', '.mjs', '/index.js', '/index.jsx']
 
 function resolveLocal(fromFile, spec) {
-  const base = resolve(dirname(fromFile), spec)
+  // Vite asset queries (`./bird.glb?url`) name the file before the `?`
+  const base = resolve(dirname(fromFile), spec.replace(/\?[\w=&-]*$/, ''))
   for (const ext of EXTENSIONS) {
     const candidate = base + ext
     if (existsSync(candidate) && statSync(candidate).isFile()) return candidate

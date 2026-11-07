@@ -8,12 +8,13 @@
  *   teleportRef parent sets { x, y, z } to move Bulbuli (station list "Travel here")
  *   onNear(n)   called when the nearest station within reach changes (n or null)
  */
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { createPlayer, stepPlayer } from '../skyward-explorer/physics.js'
 import { sfx } from '../skyward-explorer/sfx.js'
 import BulbuliAvatar from '../skyward-explorer/BulbuliAvatar.jsx'
+import AmazonBirdAvatar from './AmazonBirdAvatar.jsx'
 import { collidersFor } from './biomes/index.js'
 import { nearestStation } from './proximity.js'
 import { readExplorerControls, rescueFromWater } from './drive.js'
@@ -72,9 +73,17 @@ export default function ExplorerController({ biome, inputRef, activeRef, telepor
     }
   })
 
+  // The Amazon Rainforest has its own bird (a loaded, animated model); every other biome keeps
+  // Bulbuli. Both read the same player object, so movement and the camera are identical.
   return (
     <group ref={avatar}>
-      <BulbuliAvatar motion={player} scale={BIRD_SCALE} />
+      {biome.id === 'amazon' ? (
+        <Suspense fallback={null}>
+          <AmazonBirdAvatar motion={player} />
+        </Suspense>
+      ) : (
+        <BulbuliAvatar motion={player} scale={BIRD_SCALE} />
+      )}
     </group>
   )
 }
