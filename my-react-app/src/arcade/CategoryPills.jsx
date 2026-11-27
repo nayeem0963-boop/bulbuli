@@ -5,7 +5,7 @@ import { playPath } from './zone.js'
 
 /**
  * The learning-category pills above the game grid: All · Maths & Numbers · Shapes & Space ·
- * Letters & Typing · Coding · Create & Design (src/catalog/learningCatalog.js). Each pill is a
+ * Science & Nature · Letters & Typing · Coding · Create & Design (src/catalog/learningCatalog.js). Each pill is a
  * real link to its address (/?category=math …), so it can be shared, opened in a new tab and read by search engines; switching plays a view
  * transition (cards glide to their new places) where the browser supports it.
  *

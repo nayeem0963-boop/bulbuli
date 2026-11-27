@@ -1,0 +1,6 @@
+.discovery-art { background: linear-gradient(150deg, #def6fb, #dff4e8); }
+.discovery-art-badge { position: absolute; top: 1rem; left: 1rem; border-radius: 999px; padding: 0.25rem 0.7rem; color: #167e83; background: #fff; font-size: 0.8rem; font-weight: 900; }
+.discovery-art-sun { position: absolute; top: 1.5rem; left: 32%; font-size: 2.6rem; }
+.discovery-art-cloud { position: absolute; top: 2.4rem; right: 24%; font-size: 3rem; }
+.discovery-art-earth { position: absolute; bottom: 1rem; font-size: 5rem; filter: drop-shadow(0 7px 4px rgb(34 98 105 / 18%)); }
+.discovery-art-star { position: absolute; right: 19%; bottom: 1.6rem; color: #e6a51a; font-size: 1.7rem; }

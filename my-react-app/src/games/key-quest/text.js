@@ -1,0 +1,36 @@
+export const KEY_QUEST_TEXT = {
+  en: {
+    title: 'Key Quest', intro: 'Little keys. Big adventures. Practice with an English keyboard.', choose: 'Choose your practice',
+    home: 'Home Row & Keys', homeHint: 'Meet ASDF and JKL; one key at a time.',
+    words: 'Sight Words & Spelling', wordsHint: 'Put letters together to make words.',
+    speed: 'Speed & Accuracy', speedHint: 'A gentle 60-second typing challenge.',
+    start: 'Start practice', typeHere: 'Tap here to open your keyboard', typeLabel: 'Type the highlighted characters here',
+    next: 'Next key', space: 'space', guide: 'Finger guide', accuracy: 'Accuracy', wpm: 'WPM', wordsTyped: 'Words typed',
+    streak: 'Streak', stars: 'Stars', xp: 'XP earned', starsSoFar: 'Stars so far', xpOnFinish: 'XP on completion', time: 'Time left', seconds: 'sec',
+    correct: 'Nice typing!', wrong: 'Try that key again!', finished: 'Great practice!', timeout: 'Time is up. Nice work!',
+    result: 'Every key helps you grow.', again: 'Play again', switch: 'Switch mode', back: 'Back to Play & Learn',
+    soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+    fingers: {
+      leftPinky: 'Left pinky', leftRing: 'Left ring finger', leftMiddle: 'Left middle finger', leftIndex: 'Left index finger',
+      rightIndex: 'Right index finger', rightMiddle: 'Right middle finger', rightRing: 'Right ring finger', rightPinky: 'Right pinky',
+      thumbs: 'Either thumb',
+    },
+  },
+  bn: {
+    title: 'কি কোয়েস্ট', intro: 'ছোট কি, বড় অভিযান! ইংরেজি কিবোর্ডে অনুশীলন করো।', choose: 'অনুশীলন বেছে নাও',
+    home: 'হোম রো ও কি', homeHint: 'ASDF আর JKL; কি এক এক করে চেনো।',
+    words: 'শব্দ ও বানান', wordsHint: 'অক্ষর জুড়ে শব্দ বানাও।',
+    speed: 'গতি ও নির্ভুলতা', speedHint: '৬০ সেকেন্ডের মজার টাইপিং চ্যালেঞ্জ।',
+    start: 'অনুশীলন শুরু', typeHere: 'কিবোর্ড খুলতে এখানে চাপো', typeLabel: 'চিহ্নিত অক্ষরগুলো এখানে টাইপ করো',
+    next: 'পরের কি', space: 'স্পেস', guide: 'আঙুলের নির্দেশনা', accuracy: 'নির্ভুলতা', wpm: 'শব্দ/মিনিট', wordsTyped: 'টাইপ করা শব্দ',
+    streak: 'ধারাবাহিকতা', stars: 'তারা', xp: 'অর্জিত XP', starsSoFar: 'এখন পর্যন্ত তারা', xpOnFinish: 'শেষ করলে XP', time: 'বাকি সময়', seconds: 'সেকেন্ড',
+    correct: 'দারুণ টাইপ করছ!', wrong: 'কিটি আবার চেষ্টা করো!', finished: 'দারুণ অনুশীলন!', timeout: 'সময় শেষ। খুব ভালো!',
+    result: 'প্রতিটি কি তোমাকে আরও এগিয়ে নেয়।', again: 'আবার খেলো', switch: 'মোড বদলাও', back: 'খেলো ও শেখোতে ফেরত',
+    soundOn: 'শব্দ চালু করো', soundOff: 'শব্দ বন্ধ করো',
+    fingers: {
+      leftPinky: 'বাঁ হাতের কনিষ্ঠা', leftRing: 'বাঁ হাতের অনামিকা', leftMiddle: 'বাঁ হাতের মধ্যমা', leftIndex: 'বাঁ হাতের তর্জনী',
+      rightIndex: 'ডান হাতের তর্জনী', rightMiddle: 'ডান হাতের মধ্যমা', rightRing: 'ডান হাতের অনামিকা', rightPinky: 'ডান হাতের কনিষ্ঠা',
+      thumbs: 'যেকোনো বুড়ো আঙুল',
+    },
+  },
+}

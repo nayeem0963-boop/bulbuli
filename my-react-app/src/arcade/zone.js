@@ -5,7 +5,7 @@ import { CATALOG_ALL, CATALOG_FILTERS, LEGACY_CATEGORY_MODES } from '../catalog/
 // Addresses on the Play home page. The learning-category pills above the grid pick a filter
 // (see src/catalog/learningCatalog.js), and dialogs open over the grid, all in the address:
 //   /                                   All
-//   /?category=math                     Maths & Numbers (also shapes | language | coding | create)
+//   /?category=math                     Maths & Numbers (also shapes | science | language | coding | create)
 //   /?category=math&learn=math-hero     that card's mode picker open over its filtered grid
 //   /?category=math&play=sky-typewriter that game open in the launcher over its filtered grid
 // so the Back button steps between them, and campaign links can land on any of them.

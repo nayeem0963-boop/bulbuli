@@ -6,6 +6,9 @@ import BallDashArt from './ball-dash/Art.jsx'
 import BouncyHopArt from './bouncy-hop/Art.jsx'
 import SkywardExplorerArt from './skyward-explorer/Art.jsx'
 import SkyTypewriterArt from './sky-typewriter/Art.jsx'
+import KeyQuestArt from './key-quest/Art.jsx'
+import DiscoveryArt from './discovery-labs/Art.jsx'
+import RoboForgeArt from './roboforge/Art.jsx'
 import NeonVelocityArt from './neon-velocity/Art.jsx'
 import HTMLArchitectArt from './html-architect/Art.jsx'
 import MathMasterArt from './math-master/Art.jsx'
@@ -207,10 +210,26 @@ export const GAMES = [
     load: () => import('./skyward-explorer/index.jsx'),
     fullscreen: true,
     launch: 'modal',
+    hidden: true,
     controls: {
       en: 'WASD or arrows to run · Space to jump, hold it in the air to glide · drag to look. On touch screens: stick to move, button to jump.',
       bn: 'WASD বা তীর চিহ্নে দৌড়াও · Space-এ লাফ, শূন্যে চেপে ধরলে গ্লাইড · টেনে চারপাশ দেখো। টাচ স্ক্রিনে: স্টিকে চলো, বোতামে লাফাও।',
     },
+    isNew: true,
+  },
+  {
+    id: 'roboforge-3d',
+    title: { en: 'RoboForge 3D', bn: 'রোবোফোর্জ ৩ডি' },
+    tagline: { en: 'Build floating paths and guide your robot to the energy cores.', bn: 'ভাসমান পথ বানিয়ে রোবটকে এনার্জি কোর পর্যন্ত নিয়ে যাও।' },
+    skill: { en: 'Spatial geometry, coordinates & level design', bn: 'স্থানিক জ্যামিতি, স্থানাঙ্ক ও লেভেল ডিজাইন' },
+    ages: '12+',
+    color: 'sky',
+    icon: '🤖',
+    category: 'arcade',
+    zone: 'build-create',
+    Art: RoboForgeArt,
+    load: () => import('./roboforge/index.jsx'),
+    fullscreen: true,
     isNew: true,
   },
   {
@@ -260,6 +279,36 @@ export const GAMES = [
       en: 'Type the letters of a flying word to zap it · Esc to pause. Needs a keyboard.',
       bn: 'উড়ন্ত শব্দের অক্ষর টাইপ করে সেটাকে ধরো · Esc চাপলে থামবে। কিবোর্ড লাগবে।',
     },
+    isNew: true,
+  },
+  {
+    id: 'key-quest',
+    title: { en: 'Key Quest', bn: 'কি কোয়েস্ট' },
+    tagline: { en: 'Find your keys and type your way to a new adventure.', bn: 'কিবোর্ড চিনে টাইপ করতে করতে নতুন অভিযানে চলো।' },
+    skill: { en: 'Keyboard skills, spelling & typing', bn: 'কিবোর্ড চেনা, বানান ও টাইপিং' },
+    ages: '6–12',
+    color: 'sky',
+    icon: '⌨️',
+    category: 'logic',
+    zone: 'play-learn',
+    Art: KeyQuestArt,
+    load: () => import('./key-quest/index.jsx'),
+    fullscreen: true,
+    isNew: true,
+  },
+  {
+    id: 'sky-science-explorer',
+    title: { en: 'Sky Science Explorer', bn: 'স্কাই সায়েন্স এক্সপ্লোরার' },
+    tagline: { en: 'Explore rain, planets and animal habitats!', bn: 'বৃষ্টি, গ্রহ আর প্রাণীর আবাস খুঁজে দেখো!' },
+    skill: { en: 'Weather, planets & habitats', bn: 'আবহাওয়া, গ্রহ ও প্রাণীর আবাস' },
+    ages: '6–12',
+    color: 'sky',
+    icon: '🔬',
+    category: 'logic',
+    zone: 'play-learn',
+    Art: DiscoveryArt,
+    load: () => import('./discovery-labs/index.jsx'),
+    fullscreen: true,
     isNew: true,
   },
   {

@@ -30,17 +30,18 @@
  */
 
 /** The pills above the grid. 'all' is the default and is not a category an entry can have. */
-export const LEARNING_CATEGORIES = ['math', 'shapes', 'language', 'coding', 'create']
+export const LEARNING_CATEGORIES = ['math', 'shapes', 'science', 'language', 'coding', 'create']
 export const CATALOG_ALL = 'all'
 export const CATALOG_FILTERS = [CATALOG_ALL, ...LEARNING_CATEGORIES]
 
-export const CATEGORY_ICONS = { all: '📚', math: '🔢', shapes: '🔷', language: '🔤', coding: '💻', create: '🛠️' }
+export const CATEGORY_ICONS = { all: '📚', math: '🔢', shapes: '🔷', science: '🔬', language: '🔤', coding: '💻', create: '🛠️' }
 
 export const CATEGORY_LABELS = {
   en: {
     all: 'All',
     math: 'Maths & Numbers',
     shapes: 'Shapes & Space',
+    science: 'Science & Nature',
     language: 'Letters & Typing',
     coding: 'Coding',
     create: 'Create & Design',
@@ -49,6 +50,7 @@ export const CATEGORY_LABELS = {
     all: 'সব',
     math: 'গণিত ও সংখ্যা',
     shapes: 'আকার ও স্থান',
+    science: 'বিজ্ঞান ও প্রকৃতি',
     language: 'অক্ষর ও টাইপিং',
     coding: 'কোডিং',
     create: 'সৃষ্টি ও ডিজাইন',
@@ -245,6 +247,36 @@ export const CATALOG = [
     modes: [{ id: 'play', gameId: 'sky-typewriter' }],
   },
   {
+    id: 'key-quest',
+    zone: PLAY_LEARN,
+    kind: 'game',
+    category: 'language',
+    title: { en: 'Key Quest', bn: 'কি কোয়েস্ট' },
+    tagline: { en: 'Find your keys and type your way to a new adventure.', bn: 'কিবোর্ড চিনে টাইপ করতে করতে নতুন অভিযানে চলো।' },
+    learn: { en: 'Home-row keys, spelling and typing accuracy', bn: 'হোম-রো কি, বানান ও নির্ভুল টাইপিং' },
+    ages: '6–12',
+    level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
+    color: 'sky',
+    art: { game: 'key-quest' },
+    favoriteIds: ['key-quest'],
+    modes: [{ id: 'play', gameId: 'key-quest' }],
+  },
+  {
+    id: 'sky-science-explorer',
+    zone: PLAY_LEARN,
+    kind: 'game',
+    category: 'science',
+    title: { en: 'Sky Science Explorer', bn: 'স্কাই সায়েন্স এক্সপ্লোরার' },
+    tagline: { en: 'Explore rain, planets and animal habitats!', bn: 'বৃষ্টি, গ্রহ আর প্রাণীর আবাস খুঁজে দেখো!' },
+    learn: { en: 'The water cycle, planets and habitats', bn: 'পানিচক্র, গ্রহ আর প্রাণীর আবাস' },
+    ages: '6–12',
+    level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
+    color: 'sky',
+    art: { game: 'sky-science-explorer' },
+    favoriteIds: ['sky-science-explorer'],
+    modes: [{ id: 'play', gameId: 'sky-science-explorer' }],
+  },
+  {
     id: 'html-architect',
     zone: PLAY_LEARN,
     kind: 'game',
@@ -317,20 +349,19 @@ export const CATALOG = [
     modes: [{ id: 'open', to: '/game' }],
   },
   {
-    // Keeps its name and gameplay until Phase 2 adds its exploration content.
-    id: 'skyward-explorer',
+    id: 'roboforge-3d',
     zone: BUILD_CREATE,
     kind: 'game',
     category: 'shapes',
-    title: { en: 'Bulbuli: Skyward Explorer 3D', bn: 'বুলবুলি: আকাশ অভিযাত্রী ৩ডি' },
-    tagline: { en: 'Climb floating islands and gather energy crystals.', bn: 'ভাসমান দ্বীপ বেয়ে ওঠো, শক্তি-স্ফটিক জমাও।' },
-    learn: { en: 'Moving and finding your way in 3D space', bn: '৩ডি জগতে চলা আর পথ খুঁজে নেওয়া' },
+    title: { en: 'RoboForge 3D', bn: 'রোবোফোর্জ ৩ডি' },
+    tagline: { en: 'Build floating paths and guide your robot to the energy cores.', bn: 'ভাসমান পথ বানিয়ে রোবটকে এনার্জি কোর পর্যন্ত নিয়ে যাও।' },
+    learn: { en: '3D spatial geometry, coordinates and level design', bn: '৩ডি স্থানিক জ্যামিতি, স্থানাঙ্ক ও লেভেল ডিজাইন' },
     ages: '12+',
     level: { en: 'Intermediate', bn: 'মাঝারি' },
     color: 'sky',
-    art: { game: 'skyward-explorer' },
-    favoriteIds: ['skyward-explorer'],
-    modes: [{ id: 'play', gameId: 'skyward-explorer' }],
+    art: { game: 'roboforge-3d' },
+    favoriteIds: ['roboforge-3d'],
+    modes: [{ id: 'play', gameId: 'roboforge-3d' }],
   },
 ]
 
@@ -338,7 +369,7 @@ export const CATALOG = [
  * Registry games kept out of the catalogue on purpose. They stay playable at their own address
  * (/games/<id>), keep their code, assets and saved data, and never show as cards, in counts or filters.
  */
-export const ARCHIVED_GAME_IDS = ['neon-velocity']
+export const ARCHIVED_GAME_IDS = ['neon-velocity', 'skyward-explorer']
 
 export const getCatalogEntry = (id) => CATALOG.find((entry) => entry.id === id) ?? null
 
@@ -356,7 +387,7 @@ export function entriesFor(zone, filter = CATALOG_ALL) {
   return CATALOG.filter((entry) => entry.zone === zone && (filter === CATALOG_ALL || entry.category === filter))
 }
 
-/** Pill counts for one zone: { all, math, shapes, language, coding, create }. */
+/** Pill counts for one zone, one per learning category. */
 export function catalogCounts(zone) {
   return Object.fromEntries(CATALOG_FILTERS.map((filter) => [filter, entriesFor(zone, filter).length]))
 }

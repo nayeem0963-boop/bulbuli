@@ -74,8 +74,11 @@ const EXPECTED_ZONES = {
   'ball-dash': 'play-learn',
   'bouncy-hop': 'play-learn',
   'skyward-explorer': 'build-create',
+  'roboforge-3d': 'build-create',
   'neon-velocity': 'build-create',
   'sky-typewriter': 'play-learn',
+  'key-quest': 'play-learn',
+  'sky-science-explorer': 'play-learn',
   'html-architect': 'play-learn',
   'math-master': 'build-create',
 }

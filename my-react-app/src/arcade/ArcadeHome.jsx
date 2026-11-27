@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import mascot from '../assets/mascot.webp'
+import { Dna, FlaskConical, Magnet } from 'lucide-react'
 import { getGame, ZONE_ICONS } from '../games/registry.js'
 import { useGameProgress } from '../hooks/useGameProgress.js'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -15,6 +15,8 @@ import {
 import CatalogTile from '../catalog/CatalogTile.jsx'
 import ArcadeHeader from './ArcadeHeader.jsx'
 import CategoryPills from './CategoryPills.jsx'
+import SubjectExplorer from './SubjectExplorer.jsx'
+import robotMascot from '../assets/learning-robot.svg'
 import { homeModePreference, useHomeMode, useLanguage } from './preferences.js'
 import { homeCounts, modeWithFilter } from './homeCatalog.js'
 import { ARCADE_TEXT } from './text.js'
@@ -23,6 +25,7 @@ import {
   useGameCategory,
 } from './zone.js'
 import './arcade.css'
+import './landing.css'
 
 // The game launcher (and the game inside it) load only when a launcher tile is opened.
 const GameModal = lazy(() => import('./GameModal.jsx'))
@@ -145,21 +148,41 @@ function PlayZone({ language, text, playerId, category, mode }) {
       <section className="arcade-hero" aria-labelledby="arcade-title">
         <div className="arcade-hero-copy">
           <p className="arcade-bubble">{text.greeting}</p>
-          <h1 id="arcade-title">{text.heroTitle}</h1>
+          <h1 id="arcade-title">{text.heroTitle} <span>{text.heroTitleAccent}</span></h1>
           <p className="arcade-hero-text">{text.heroText}</p>
           <div className="arcade-hero-actions">
             <a className="arcade-hero-cta" href="#games" onClick={goToGames} aria-label={text.heroCtaLabel}>
-              <span aria-hidden="true">▶</span> {mode === 'build-create' ? text.heroCtaBuild : text.heroCta}
+              {mode === 'build-create' ? text.heroCtaBuild : text.heroCta} <span aria-hidden="true">→</span>
             </a>
-            <p className="arcade-xp" aria-label={text.xpLabel(xp)}>
-              <span aria-hidden="true">⭐</span> {text.xp(xp)}
-            </p>
+            <a className="landing-secondary" href="#subjects">{text.exploreCta} <span aria-hidden="true">↗</span></a>
+          </div>
+          <div className="landing-hero-note">
+            <p className="arcade-xp" aria-label={text.xpLabel(xp)}><span aria-hidden="true">★</span> {text.xp(xp)}</p>
+            <span>{text.heroNote}</span>
           </div>
         </div>
-        <img className="arcade-hero-mascot" src={mascot} alt="" width="410" height="530" />
+        <div className="landing-hero-art" aria-hidden="true">
+          <div className="landing-art-orbit" />
+          <span className="landing-float is-pi">π</span>
+          <span className="landing-float is-sum">∑</span>
+          <span className="landing-float is-atom">⚛</span>
+          <span className="landing-float is-plus">+</span>
+          <span className="landing-float is-formula">E=mc²</span>
+          <span className="landing-float is-root">√</span>
+          <span className="landing-float is-times">×</span>
+          <span className="landing-float is-infinity">∞</span>
+          <span className="landing-float is-dna"><Dna size={24} /></span>
+          <span className="landing-float is-flask"><FlaskConical size={23} /></span>
+          <span className="landing-float is-magnet"><Magnet size={22} /></span>
+          <img className="landing-robot" src={robotMascot} alt="" width="400" height="480" />
+          <span className="landing-art-sparkle is-one">✦</span>
+          <span className="landing-art-sparkle is-two">✦</span>
+        </div>
       </section>
 
       <SaveProgressBanner language={language} localXp={gamification.totalXp} />
+
+      <SubjectExplorer text={text} search={search} />
 
       <div id="games" className="arcade-games" role="region" aria-label={text.gamesHeadingFor(filterName)} tabIndex={-1}>
         <CategoryPills category={filter} counts={counts} filters={pills} text={text} language={language} />
@@ -193,7 +216,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
 
 /**
  * The home page: the learning catalogue. The category pills above the grid pick a filter (in the
- * address, ?category=math|shapes|language|coding|create, see zone.js); a card with several modes opens
+ * address, ?category=math|shapes|science|language|coding|create, see zone.js); a card with several modes opens
  * the mode picker (?learn=<entry>) and a launcher game opens in a dialog (?play=<id>) over the grid.
  */
 export default function ArcadeHome({ playerId, theme, onToggleTheme }) {
@@ -233,7 +256,7 @@ export default function ArcadeHome({ playerId, theme, onToggleTheme }) {
   }, [search, navigate])
 
   return (
-    <div className="arcade" data-zone="play" data-mode={mode} data-category={category ?? undefined} lang={language}>
+    <div className="arcade landing-page" data-zone="play" data-mode={mode} data-category={category ?? undefined} lang={language}>
       <ArcadeHeader theme={theme} onToggleTheme={onToggleTheme} />
 
       {/* Not re-keyed per filter: only the grid animates when a pill is picked, the hero stays put. */}

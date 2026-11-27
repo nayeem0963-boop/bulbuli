@@ -1,0 +1,6 @@
+.key-quest-art { background: linear-gradient(145deg, #d8f3fb, #ebf8ee); }
+.key-quest-art-label { position: absolute; top: 1rem; left: 1rem; border-radius: 999px; padding: 0.25rem 0.65rem; color: #167e83; background: #fff; font-size: 0.8rem; font-weight: 900; }
+.key-quest-art-star { position: absolute; top: 2.7rem; right: 3.2rem; color: #f5b82e; font-size: 2rem; }
+.key-quest-art-keys { display: flex; gap: 0.35rem; transform: rotate(-8deg); }
+.key-quest-art-keys b { display: grid; width: 2.5rem; height: 2.8rem; place-items: center; border: 2px solid #65b5b4; border-radius: 10px; color: #197c84; background: #fff; box-shadow: 0 4px 0 #92c9c4; font: 800 1.25rem var(--font-display); }
+.key-quest-art-smile { position: absolute; right: 2.7rem; bottom: 1rem; color: #f2a132; font-size: 2.3rem; }

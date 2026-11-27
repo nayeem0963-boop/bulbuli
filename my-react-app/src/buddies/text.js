@@ -15,7 +15,7 @@ export const BUDDIES_TEXT = {
     options: {
       general: { label: 'Bulbuli', hint: 'Games, learning and making' },
       'play-learn': { label: 'Play & Learn', hint: 'Fun games for every age' },
-      'build-create': { label: 'Build & Create', hint: 'Coding and 3D building' },
+      'build-create': { label: 'Robo Studio', hint: 'Coding and 3D building' },
     },
     messageLabel: 'Message',
     linkLabel: 'Link',
@@ -50,7 +50,7 @@ export const BUDDIES_TEXT = {
     options: {
       general: { label: 'Bulbuli', hint: 'খেলা, শেখা আর বানানো' },
       'play-learn': { label: 'খেলো ও শেখো', hint: 'সব বয়সের মজার খেলা' },
-      'build-create': { label: 'বানাও ও সৃষ্টি করো', hint: 'কোডিং আর ৩ডি বানানো' },
+      'build-create': { label: 'রোবো স্টুডিও', hint: 'কোডিং আর ৩ডি বানানো' },
     },
     messageLabel: 'বার্তা',
     linkLabel: 'লিংক',

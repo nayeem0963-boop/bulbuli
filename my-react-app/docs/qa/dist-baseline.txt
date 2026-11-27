@@ -25,6 +25,7 @@
 ./assets/RoundedBoxGeometry-r7D8j9C5.js
 ./assets/RunnerCanvas-DGedDh8u.css
 ./assets/RunnerCanvas-NLKY7uHB.js
+./assets/Scene-CEDdIMsl.js
 ./assets/SceneReady-3O6KTeEF.js
 ./assets/ShapeScene-BnNux9Rw.js
 ./assets/SkyTypewriterScene-6qIj9fuu.css
@@ -50,7 +51,10 @@
 ./assets/categories-DofnFgO0.js
 ./assets/chunk-OB3PAWPO-CQI8_gM3.js
 ./assets/constants-RKoBFUfa.js
+./assets/createLucideIcon-CGDJWtKO.js
 ./assets/dashy-Jk-NXtY3.webp
+./assets/discovery-labs-LG33YmK_.css
+./assets/discovery-labs-CX0YHI8I.js
 ./assets/exporters-D8hB4jLP.js
 ./assets/extends-CvVTau-c.js
 ./assets/fawnley-BJVYGUmQ.webp
@@ -60,9 +64,11 @@
 ./assets/html-architect-BkP6ZVAb.css
 ./assets/html-architect-eBqE2bpc.js
 ./assets/jsx-runtime-BtH0gOTJ.js
+./assets/key-quest-DvGMUU2S.css
+./assets/key-quest-GKDsUsk8.js
+./assets/learning-robot-BIPysxzu.svg
 ./assets/leo-PK_CyRhF.webp
 ./assets/main-BsJfTZCY.js
-./assets/mascot-DGLCFFZl.webp
 ./assets/math-family-theme-B35outNA.css
 ./assets/math-family-theme-CPAfy_2j.js
 ./assets/math-hero-CfiC_3Xp.js
@@ -85,6 +91,8 @@
 ./assets/react-dom-6cEjSHVw.js
 ./assets/react-three-fiber.esm-Dv5AUgWX.js
 ./assets/rng-DJLhbngb.js
+./assets/roboforge-BPPdEqFI.css
+./assets/roboforge-DGY5iJo7.js
 ./assets/roary-B0eMczL5.webp
 ./assets/rotate-ccw-5e_AuWB_.js
 ./assets/scheduler-pDGbHDo7.js
@@ -110,6 +118,7 @@
 ./assets/three.module-YpfcwfJj.js
 ./assets/useCountUp-C8ULz4_z.js
 ./assets/useCursor-CSO3d9w4.js
+./assets/useGameChime-Y5oXOM9U.js
 ./assets/useScoreSync-DkIDUAy6.js
 ./assets/useStoredTheme-CszB3pym.js
 ./assets/vanilla-DZJGj1NY.js

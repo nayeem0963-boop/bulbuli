@@ -17,14 +17,14 @@ const REGISTRY = registrySource.split(/\n\s*\{\n\s*id: '/).slice(1).map((entry) 
 }))
 const REGISTRY_IDS = REGISTRY.map((game) => game.id)
 
-test('the catalogue has six Play & Learn and four Build & Create cards, in order', () => {
+test('the catalogue has eight Play & Learn and four Robo Studio cards, in order', () => {
   assert.deepEqual(entriesFor('play-learn').map((e) => e.id), [
-    'math-hero', 'shape-lab', 'adventure-run', 'sky-runner', 'sky-typewriter', 'html-architect',
+    'math-hero', 'shape-lab', 'adventure-run', 'sky-runner', 'sky-typewriter', 'key-quest', 'sky-science-explorer', 'html-architect',
   ])
   assert.deepEqual(entriesFor('build-create').map((e) => e.id), [
-    'math-master', 'pro-coder', 'game-studio', 'skyward-explorer',
+    'math-master', 'pro-coder', 'game-studio', 'roboforge-3d',
   ])
-  assert.equal(CATALOG.length, 10)
+  assert.equal(CATALOG.length, 12)
   assert.equal(new Set(CATALOG.map((e) => e.id)).size, CATALOG.length, 'entry ids are unique')
 })
 
@@ -45,7 +45,7 @@ test('every card says what is learnt, for which ages, in which category and at w
 
 test('there is no arcade / entertainment category', () => {
   assert.ok(!CATALOG_FILTERS.includes('arcade'))
-  assert.deepEqual(CATALOG_FILTERS, ['all', 'math', 'shapes', 'language', 'coding', 'create'])
+  assert.deepEqual(CATALOG_FILTERS, ['all', 'math', 'shapes', 'science', 'language', 'coding', 'create'])
 })
 
 test('every visible registry game is reachable from exactly one card; archived ones from none', () => {
@@ -64,11 +64,11 @@ test('every visible registry game is reachable from exactly one card; archived o
 })
 
 test('Neon Velocity is archived: kept in the registry (old URL still plays) but on no card, count or filter', () => {
-  assert.deepEqual(ARCHIVED_GAME_IDS, ['neon-velocity'])
+  assert.deepEqual(ARCHIVED_GAME_IDS, ['neon-velocity', 'skyward-explorer'])
   assert.ok(REGISTRY_IDS.includes('neon-velocity'))
   assert.equal(entryForGame('neon-velocity'), null)
   const total = GAME_ZONES.reduce((n, zone) => n + catalogCounts(zone).all, 0)
-  assert.equal(total, 10)
+  assert.equal(total, 12)
   const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8')
   assert.ok(!sitemap.includes('neon-velocity'))
 })
@@ -104,16 +104,28 @@ test('Adventure Run: three playable modes, two clearly "coming soon" with no gam
   }
 })
 
-test('Sky Runner and Skyward Explorer keep their names until Phase 2', () => {
+test('Sky Runner keeps its name and Skyward Explorer remains available outside the catalogue', () => {
   assert.equal(getCatalogEntry('sky-runner').title.en, "Bulbuli's Sky Runner")
-  assert.equal(getCatalogEntry('skyward-explorer').title.en, 'Bulbuli: Skyward Explorer 3D')
-  assert.equal(CATALOG.some((e) => /Sky Science|World Explorer/.test(e.title.en)), false)
+  assert.equal(getCatalogEntry('skyward-explorer'), null)
+  assert.ok(REGISTRY_IDS.includes('skyward-explorer'))
+  assert.equal(entryForGame('skyward-explorer'), null)
+  assert.equal(CATALOG.some((e) => /World Explorer/.test(e.title.en)), false)
+})
+
+test('RoboForge is a playable Shapes & Space activity for intermediate creators', () => {
+  const entry = getCatalogEntry('roboforge-3d')
+  assert.equal(entry.zone, 'build-create')
+  assert.equal(entry.category, 'shapes')
+  assert.equal(entry.level.en, 'Intermediate')
+  assert.equal(entry.ages, '12+')
+  assert.deepEqual(entry.favoriteIds, ['roboforge-3d'])
+  assert.equal(entry.modes[0].gameId, 'roboforge-3d')
 })
 
 test('single-mode cards open the same address as before; course and studio keep theirs', () => {
   assert.equal(getCatalogEntry('pro-coder').modes[0].href, '/quiz/?course=html')
   assert.equal(getCatalogEntry('game-studio').modes[0].to, '/game')
-  for (const id of ['sky-runner', 'sky-typewriter', 'html-architect', 'math-master', 'skyward-explorer']) {
+  for (const id of ['sky-runner', 'sky-typewriter', 'key-quest', 'sky-science-explorer', 'html-architect', 'math-master', 'roboforge-3d']) {
     const entry = getCatalogEntry(id)
     assert.equal(hasModePicker(entry), false)
     assert.equal(entry.modes[0].gameId, id)
@@ -137,8 +149,8 @@ test('XP, badges and certificates keep their game ids: every badge game is still
 })
 
 test('pill counts: one per card, and each zone adds up', () => {
-  assert.deepEqual(catalogCounts('play-learn'), { all: 6, math: 2, shapes: 2, language: 1, coding: 1, create: 0 })
-  assert.deepEqual(catalogCounts('build-create'), { all: 4, math: 1, shapes: 1, language: 0, coding: 1, create: 1 })
+  assert.deepEqual(catalogCounts('play-learn'), { all: 8, math: 2, shapes: 2, science: 1, language: 2, coding: 1, create: 0 })
+  assert.deepEqual(catalogCounts('build-create'), { all: 4, math: 1, shapes: 1, science: 0, language: 0, coding: 1, create: 1 })
   for (const zone of GAME_ZONES) {
     const counts = catalogCounts(zone)
     assert.equal(LEARNING_CATEGORIES.reduce((n, c) => n + counts[c], 0), counts.all)

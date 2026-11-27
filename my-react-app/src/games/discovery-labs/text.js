@@ -1,0 +1,26 @@
+export const DISCOVERY_TEXT = {
+  en: {
+    title: 'Sky Science Explorer', intro: 'Big discoveries start with a little curiosity.',
+    choose: 'Choose a discovery lab', start: 'Start exploring', step: (n, total) => `Discovery ${n} of ${total}`,
+    didYouKnow: 'Did you know?', correct: 'You found it!', tryAgain: 'Not quite. Try another idea!',
+    check: 'Try the experiment', next: 'Next Discovery', finish: 'See my stars', again: 'Play Again',
+    switch: 'Choose a lab', back: 'Back to Play & Learn', complete: 'Discovery complete!',
+    result: 'Wonderful exploring!', stars: 'Stars', xp: 'XP earned', best: 'Best stars',
+    soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+    weatherHint: 'This is a simple model of the water cycle. Switch the controls, then try the experiment.',
+    sun: 'Warm sun', cool: 'Cool air', drops: 'More cloud water', on: 'On', off: 'Off',
+    vapour: 'Water evaporates', cloud: 'Cloud forms', rain: 'Rain falls', water: 'Water',
+  },
+  bn: {
+    title: 'স্কাই সায়েন্স এক্সপ্লোরার', intro: 'একটু কৌতূহল থেকেই শুরু বড় আবিষ্কার।',
+    choose: 'একটি আবিষ্কার ল্যাব বেছে নাও', start: 'অভিযান শুরু', step: (n, total) => `আবিষ্কার ${n} / ${total}`,
+    didYouKnow: 'জানো কি?', correct: 'ঠিক ধরেছ!', tryAgain: 'এবার হলো না। অন্যভাবে চেষ্টা করো!',
+    check: 'পরীক্ষা করো', next: 'পরের আবিষ্কার', finish: 'আমার তারা দেখো', again: 'আবার খেলো',
+    switch: 'ল্যাব বেছে নাও', back: 'খেলো ও শেখোতে ফেরত', complete: 'আবিষ্কার শেষ!',
+    result: 'দারুণ অভিযান!', stars: 'তারা', xp: 'অর্জিত XP', best: 'সেরা তারা',
+    soundOn: 'শব্দ চালু করো', soundOff: 'শব্দ বন্ধ করো',
+    weatherHint: 'এটি পানিচক্রের একটি সহজ মডেল। নিয়ন্ত্রণ বদলে পরীক্ষা করো।',
+    sun: 'উষ্ণ সূর্য', cool: 'ঠান্ডা বাতাস', drops: 'মেঘে আরও পানি', on: 'চালু', off: 'বন্ধ',
+    vapour: 'পানি বাষ্প হয়', cloud: 'মেঘ তৈরি হয়', rain: 'বৃষ্টি নামে', water: 'পানি',
+  },
+}

@@ -45,6 +45,20 @@ from `src/lib/xp.js`, which does nothing for guests and, for signed-in players,
 batches the award and sends it to the `award_xp()` SQL function (retried safely,
 never counted twice). Games must never check whether someone is signed in.
 
+Key Quest (`key-quest/`) saves completed practice rounds and best stars per mode
+through this same API. Its prompts use an English keyboard; its controls are
+available in English and Bangla.
+
+Sky Science Explorer (`discovery-labs/`) saves each completed discovery lab and
+its best stars through the same API. Its weather controls are a simplified water
+cycle model; the separate Phase 2A review prototype remains isolated.
+
+RoboForge 3D (`roboforge/`) uses an editable 7×7 coordinate grid and a lazy 3D
+preview. Place a core before testing; ramps connect elevations, jumps cross one
+square, and bounce pads extend a jump to three squares. Collect all cores to
+save one completion, three stars, and 25 XP. The grid remains usable without
+WebGL. Skyward Explorer's existing URL and saved records remain available.
+
 For an activity that isn't a game (say, a daily challenge), call it directly:
 
 ```js

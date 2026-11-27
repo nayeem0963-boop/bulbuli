@@ -1,0 +1,5 @@
+.roboforge-art { background: linear-gradient(145deg, #d9f3fb, #ddf5eb); }
+.roboforge-art-badge { position: absolute; top: 1rem; left: 1rem; border-radius: 999px; padding: 0.25rem 0.7rem; color: #176f73; background: #fff; font-size: 0.75rem; font-weight: 900; }
+.roboforge-art-robot { position: absolute; top: 2rem; left: 38%; font-size: 4.5rem; }
+.roboforge-art-core { position: absolute; right: 23%; bottom: 3rem; font-size: 2.2rem; }
+.roboforge-art-platform { position: absolute; bottom: 0.7rem; color: #299ba0; font-size: 2.4rem; letter-spacing: 0.1rem; text-shadow: 0 4px #a4d6cf; }

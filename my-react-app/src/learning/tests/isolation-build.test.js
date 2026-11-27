@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path'
 import { REPO_ROOT } from './importGraph.js'
 
 const MARKERS = [
-  'dev-preview', 'phase2a-preview', 'bulbuli-learning-preview', 'createPreviewAdapter', 'sky-science', 'world-explorer', 'bulbuli-learning-v1',
+  'dev-preview', 'phase2a-preview', 'bulbuli-learning-preview', 'createPreviewAdapter', 'sky-watcher', 'weather-flyer', 'world-explorer', 'bulbuli-learning-v1',
   // the controlled review build (vite.review.config.js) must never reach the main site either
   'phase2a-review', 'bulbuli-learning-review', 'createReviewAdapter', 'VITE_BULBULI_REVIEW_BUILD', 'PENDING APPROVAL',
 ]
