@@ -35,7 +35,7 @@ function IconButton({ label, pressed, onClick, children, lang }) {
  * button replaces the navigation, and the in-game controls (sound, day/night) join the
  * language switch, a "share this game" button and the profile button. "All games" returns to the full grid.
  */
-export default function ArcadeHeader({ theme, onToggleTheme, game = null, back = null, showControls = true, onBack = null }) {
+export default function ArcadeHeader({ theme, onToggleTheme, game = null, back = null, showControls = true, onBack = null, xpBadge = null }) {
   const [language, , toggleLanguage] = useLanguage()
   const { muted, toggleMuted } = useMuted()
   const text = ARCADE_TEXT[language]
@@ -73,6 +73,7 @@ export default function ArcadeHeader({ theme, onToggleTheme, game = null, back =
 
       {showControls && (
         <div className="arcade-controls">
+          {xpBadge !== null && <span className="arcade-xp-pill" aria-label={text.xpLabel(xpBadge)}><span aria-hidden="true">★</span> {text.xp(xpBadge)}</span>}
           <button
             type="button"
             className="arcade-lang"

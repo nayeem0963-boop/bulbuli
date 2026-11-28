@@ -1,0 +1,115 @@
+.robo-studio-hub {
+  --v3-bg: #f2f9f6;
+  --v3-ink: #172336;
+  --v3-teal: #138a7e;
+  --v3-coral: #e86f38;
+  --v3-amber: #f59e0b;
+  --v3-line: 2.5px solid var(--v3-ink);
+  --v3-shadow: 0 5px 0 var(--v3-ink);
+  display: grid;
+  gap: 1.5rem;
+  margin: 1rem auto 2.5rem;
+  color: var(--v3-ink);
+  font-family: var(--font-body);
+}
+
+.robo-studio-hub button,
+.robo-studio-hub input,
+.robo-studio-hub select { font: inherit; }
+.robo-studio-hub button { cursor: pointer; }
+.robo-studio-hub button:disabled { cursor: not-allowed; opacity: .55; }
+.robo-studio-hub button:focus-visible,
+.robo-studio-hub input:focus-visible,
+.robo-studio-hub select:focus-visible { outline: 3px solid var(--v3-teal); outline-offset: 3px; }
+.robo-studio-hub h1,
+.robo-studio-hub h2,
+.robo-studio-hub h3 { color: var(--v3-ink); font-family: var(--font-display); font-weight: 700; }
+.robo-studio-hub h2 { margin: 0; font-size: clamp(1.45rem, 2.6vw, 2rem); }
+.robo-studio-hub h3 { margin: 0 0 .8rem; font-size: 1.24rem; }
+.robo-studio-hub p { color: #536477; }
+.robo-eyebrow { margin: 0 0 .4rem; color: var(--v3-teal) !important; font-size: .76rem; font-weight: 900; letter-spacing: .13em; }
+.robo-hub-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); align-items: center; gap: 1rem; min-height: 400px; padding: clamp(1.25rem, 4vw, 3rem); border: var(--v3-line); border-radius: 28px; background: #e4f4ed; box-shadow: 0 7px 0 var(--v3-ink); overflow: hidden; }
+.robo-hub-copy h1 { max-width: 18ch; margin: .2rem 0 .5rem; font-size: clamp(2.4rem, 5vw, 4.4rem); letter-spacing: -.045em; line-height: 1.02; }
+.robo-hub-copy > p:not(.robo-eyebrow) { max-width: 34rem; font-size: 1.1rem; line-height: 1.6; }
+.bibo-portal { position: relative; display: grid; min-height: 340px; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 53%, #fff 0 32%, #d0eee4 33% 52%, transparent 53%); }
+.bibo-figure { position: relative; z-index: 1; width: min(100%, 290px); overflow: visible; filter: drop-shadow(0 13px 8px rgb(23 35 54 / 13%)); animation: bibo-idle 3.3s ease-in-out infinite; }
+.robo-legacy-guide { position: absolute; z-index: 2; right: 4%; bottom: 9%; width: 74px; height: auto; filter: drop-shadow(0 4px 5px rgb(23 35 54 / 14%)); }
+.bibo-antenna { transform-box: fill-box; transform-origin: center bottom; animation: bibo-antenna 2s ease-in-out infinite; }
+.bibo-orbit { position: absolute; width: min(85%, 315px); aspect-ratio: 1; border: 2px dashed rgb(19 138 126 / 34%); border-radius: 50%; animation: bibo-orbit 24s linear infinite; }
+.bibo-orbit i { position: absolute; display: grid; width: 31px; height: 31px; place-items: center; border: 2px solid var(--v3-ink); border-radius: 10px; color: var(--v3-teal); background: #fff4c9; font-style: normal; }
+.bibo-orbit i:nth-child(1) { top: 7%; left: 14%; }.bibo-orbit i:nth-child(2) { top: 45%; right: -3%; background: #f6d7ed; }.bibo-orbit i:nth-child(3) { bottom: 5%; left: 26%; width: 21px; height: 21px; border-radius: 50%; background: #d8e8ff; }
+.bibo-arm-right { transform-box: fill-box; transform-origin: 15% 15%; }
+.bibo-figure.is-wave .bibo-arm-right { animation: bibo-wave .45s ease-in-out 4 alternate; }
+.bibo-figure.is-dance { animation: bibo-dance .55s ease-in-out 3; }
+.bibo-figure.is-spin { animation: bibo-spin .9s ease-in-out; }
+.bibo-figure.is-heart { filter: drop-shadow(0 0 11px #fa91cb) drop-shadow(0 12px 8px rgb(23 35 54 / 12%)); }
+.bibo-figure.is-turbo .bibo-thruster { animation: bibo-turbo .22s ease-in-out 8 alternate; }
+.robo-remote { max-width: 650px; margin-top: 1.3rem; padding: 1rem; border: 2px solid var(--v3-ink); border-radius: 20px; background: rgb(255 255 255 / 73%); box-shadow: 0 4px 0 rgb(23 35 54 / 28%); }
+.robo-remote h2 { font-size: 1.1rem; }.robo-remote p { margin: .8rem 0 .35rem; font-weight: 800; }
+.robo-remote-actions,.robo-glow-options,.robo-pixel-tools,.robo-preset-row,.robo-action-row,.robo-logic-options { display: flex; flex-wrap: wrap; gap: .45rem; }
+.robo-remote-actions button,.robo-glow-options button,.robo-pixel-tools button,.robo-preset-row button,.robo-action-row button,.robo-command-palette button,.robo-mini-labs button { min-height: 40px; border: 2px solid var(--v3-ink); border-radius: 12px; padding: .45rem .7rem; color: var(--v3-ink); background: #fff; box-shadow: 0 3px 0 var(--v3-ink); font-weight: 800; transition: transform 100ms ease, box-shadow 100ms ease; }
+.robo-studio-hub button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--v3-ink); }
+.robo-glow-options button { width: 38px; min-height: 34px; padding: 4px; background: var(--glow); }
+.robo-glow-options button[aria-pressed='true'] { outline: 3px solid var(--v3-teal); outline-offset: 2px; }
+.robo-remote small { display: block; margin-top: .7rem; color: #657486; }
+.robo-panel { padding: clamp(1rem, 2.8vw, 1.6rem); border: var(--v3-line); border-radius: 24px; background: #fff; box-shadow: var(--v3-shadow); }
+.robo-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.robo-panel-heading label,.robo-mini-labs label { display: grid; gap: .35rem; color: #526276; font-size: .84rem; font-weight: 800; }
+.robo-panel select,.robo-panel input { min-height: 42px; border: 2px solid #b8c8d4; border-radius: 10px; padding: .5rem .7rem; color: var(--v3-ink); background: white; }
+.robo-program-grid { display: grid; grid-template-columns: minmax(260px, 390px) minmax(0, 1fr); gap: 1.3rem; align-items: start; }
+.robo-arena { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 8px; border: var(--v3-line); border-radius: 17px; background: #dcebf4; box-shadow: inset 0 2px 5px rgb(23 35 54 / 10%); }
+.robo-cell { display: grid; aspect-ratio: 1; place-items: center; border: 1.5px solid #9db3c2; border-radius: 8px; background: #f9f8ed; font-size: clamp(1rem, 3vw, 1.55rem); }
+.robo-cell.is-start { background: #dbf2e6; }.robo-cell.is-goal { border-color: #f0ae31; background: #fff0bf; }.robo-cell.is-wall { background: #c7d2da; }
+.robo-mini-bot { display: inline-block; animation: bibo-idle 1.3s ease-in-out infinite; }
+.robo-label { margin: .1rem 0 .45rem; color: #647386; font-size: .8rem; font-weight: 900; }
+.robo-command-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.robo-command-palette button { display: flex; min-height: 47px; align-items: center; gap: .45rem; text-align: left; font-size: .82rem; }
+.robo-command-palette button span { font-size: 1.1rem; }
+.robo-blocks { display: flex; min-height: 48px; flex-wrap: wrap; gap: .35rem; margin: .75rem 0; padding: 0; list-style: none; }
+.robo-blocks li { display: inline-flex; align-items: center; gap: .35rem; border: 2px solid #8d7dcb; border-radius: 9px; padding: .35rem .55rem; background: #eeeaff; font-size: .78rem; font-weight: 800; }
+.robo-blocks li span { display: grid; width: 19px; height: 19px; place-items: center; border-radius: 50%; color: white; background: #7463bd; font-size: .7rem; }
+.robo-blocks li.is-active { border-color: var(--v3-coral); background: #ffeadf; }
+.robo-action-row { margin-top: .55rem; }.robo-action-row button:nth-child(2) { color: white; background: var(--v3-teal); }.robo-action-row.is-secondary button { min-height: 34px; border-width: 1.5px; padding: .3rem .55rem; font-size: .78rem; }
+.robo-code { display: grid; gap: .3rem; max-height: 115px; overflow: auto; margin: .7rem 0 0; border-radius: 12px; padding: .7rem; color: #e6f3f0; background: #172336; font-size: .78rem; white-space: pre-wrap; }
+.robo-code code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }.robo-status { min-height: 1.3rem; margin: .45rem 0 0; color: var(--v3-teal) !important; font-size: .84rem; font-weight: 900; }
+.robo-maker-grid,.robo-mini-labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.robo-tool-card { min-width: 0; border: 2px solid #c9d9df; border-radius: 18px; padding: 1rem; background: #f7fbf9; }
+.robo-pixel-grid { display: grid; width: min(100%, 270px); grid-template-columns: repeat(8, 1fr); gap: 4px; margin: .8rem auto; padding: 8px; border: 2px solid var(--v3-ink); border-radius: 14px; background: #172336; }
+.robo-pixel-grid button { aspect-ratio: 1; min-width: 0; border: 1px solid #687789; border-radius: 4px; padding: 0; background: #304054; box-shadow: none; }
+.robo-pixel-grid button.is-on { border-color: var(--pixel-color); background: var(--pixel-color); box-shadow: 0 0 8px var(--pixel-color); }
+.robo-preset-row { margin: .4rem 0 .75rem; }.robo-preset-row button { min-height: 34px; padding: .3rem .5rem; font-size: .77rem; }
+.robo-beat-board { display: grid; gap: .55rem; padding: .9rem .5rem; }
+.robo-beat-row { display: grid; grid-template-columns: 28px repeat(8, minmax(16px, 1fr)); gap: .35rem; align-items: center; }
+.robo-beat-row > span { text-align: center; }
+.robo-beat-row button { aspect-ratio: 1; min-width: 0; border: 1.5px solid #718093; border-radius: 7px; background: #e4ecf0; box-shadow: none; padding: 0; }
+.robo-beat-row button.is-on { background: #72cdb8; }.robo-beat-row button.is-playing { outline: 3px solid var(--v3-amber); outline-offset: 1px; }
+.robo-mini-labs { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.robo-mini-labs .robo-tool-card { display: grid; align-content: start; gap: .65rem; }
+.robo-mini-labs label input,.robo-mini-labs label select { width: 100%; }
+.robo-web-preview { display: grid; gap: .4rem; min-height: 95px; border: 2px dashed #9db6bd; border-radius: 12px; padding: .75rem; background: #fff; }
+.robo-web-preview h3,.robo-web-preview p { margin: .2rem 0; }.robo-web-preview button { justify-self: start; }.robo-web-preview code { color: #63549a; font-size: .78rem; }
+.robo-logic-sequence { margin: .5rem 0; border-radius: 12px; padding: .9rem; background: #ecf4eb; font-size: 1.5rem; letter-spacing: .15em; text-align: center; }
+.robo-logic-options button { min-width: 58px; font-size: 1.5rem; }.robo-logic-options button[aria-pressed='true'] { outline: 3px solid var(--v3-teal); }
+
+@keyframes bibo-idle { 50% { transform: translateY(-7px) rotate(-1deg); } }
+@keyframes bibo-antenna { 50% { transform: rotate(12deg); } }
+@keyframes bibo-orbit { to { transform: rotate(360deg); } }
+@keyframes bibo-wave { to { transform: rotate(-46deg); } }
+@keyframes bibo-dance { 50% { transform: translateY(-8px) rotate(8deg); } }
+@keyframes bibo-spin { to { transform: rotate(360deg); } }
+@keyframes bibo-turbo { to { opacity: .35; transform: scaleY(.55); } }
+
+@media (max-width: 760px) {
+  .robo-hub-hero { grid-template-columns: 1fr; padding: 1.25rem; }
+  .bibo-portal { min-height: 260px; }.bibo-figure { width: min(76%, 250px); }
+  .robo-program-grid { grid-template-columns: 1fr; }.robo-arena { width: min(100%, 400px); margin: 0 auto; }
+}
+@media (max-width: 540px) {
+  .robo-maker-grid,.robo-mini-labs { grid-template-columns: 1fr; }
+  .robo-panel-heading { align-items: flex-start; }.robo-panel-heading label { width: 100%; }
+  .robo-remote-actions button { flex: 1 1 42%; }
+  .robo-cell { gap: 2px; }.robo-beat-row { gap: .2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bibo-figure,.bibo-antenna,.bibo-orbit,.bibo-mini-bot,.bibo-arm,.bibo-thruster { animation: none !important; }
+}

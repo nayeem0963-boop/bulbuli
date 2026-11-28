@@ -4,6 +4,7 @@ import { levelProgress } from '../lib/levels.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 import { useAuth } from './AuthContext.jsx'
 import { AUTH_TEXT } from './text.js'
+import GrownUpGateButton from './GrownUpGateButton.jsx'
 import './auth.css'
 
 const DISMISS_KEY = 'bulbuli.save-banner-dismissed'
@@ -23,7 +24,7 @@ function readDismissed() {
  * Never shown when Supabase isn't configured.
  */
 export default function SaveProgressBanner({ language, localXp = 0 }) {
-  const { isConfigured, user, profile, openAuthModal } = useAuth()
+  const { isConfigured, user, profile } = useAuth()
   const [dismissed, setDismissed] = useState(readDismissed)
   const text = AUTH_TEXT[language] ?? AUTH_TEXT.en
 
@@ -70,9 +71,9 @@ export default function SaveProgressBanner({ language, localXp = 0 }) {
         <strong id="save-banner-title">{text.bannerTitle}</strong>
         <span>{text.bannerText(formatDigits(localXp, language), localXp > 0)}</span>
       </div>
-      <button type="button" className="save-banner-button" onClick={() => openAuthModal({ reason: 'save-xp' })}>
+      <GrownUpGateButton language={language} reason="save-xp" className="save-banner-button">
         {text.bannerButton}
-      </button>
+      </GrownUpGateButton>
       <button type="button" className="save-banner-dismiss" onClick={dismiss} aria-label={text.bannerDismiss}>
         <span aria-hidden="true">×</span>
       </button>

@@ -1,8 +1,7 @@
 :root {
-  /* Baloo 2 is round and chunky like a toy; Nunito is soft and very readable for early readers.
-     The Bangla cuts (Baloo Da 2, Hind Siliguri) follow right after so Bangla text matches. */
-  --font-display: 'Baloo 2', 'Baloo Da 2', 'Trebuchet MS', ui-rounded, system-ui, sans-serif;
-  --font-body: 'Nunito', 'Hind Siliguri', ui-rounded, system-ui, 'Segoe UI', sans-serif;
+  /* Fredoka adds the tactile display face; Jakarta stays crisp for longer reading. */
+  --font-display: 'Fredoka', 'Baloo Da 2', 'Trebuchet MS', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Hind Siliguri', ui-rounded, system-ui, 'Segoe UI', sans-serif;
   font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;

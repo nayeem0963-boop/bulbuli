@@ -4,19 +4,20 @@ import PlayerAvatar from '../avatars/PlayerAvatar.jsx'
 import { usePlayerAvatar } from '../avatars/usePlayerAvatar.js'
 import '../avatars/avatars.css'
 import { AUTH_TEXT } from './text.js'
+import GrownUpGateButton from './GrownUpGateButton.jsx'
 
 /** Small account control for the arcade header: "Sign in" for guests, their avatar once signed in. */
 export default function AccountButton({ language }) {
-  const { isConfigured, user, profile, openAuthModal } = useAuth()
+  const { isConfigured, user, profile } = useAuth()
   const { avatar, photoUrl } = usePlayerAvatar() // the avatar they picked on their dashboard
   const text = AUTH_TEXT[language] ?? AUTH_TEXT.en
   if (!isConfigured) return null
 
   if (!user) {
     return (
-      <button type="button" className="arcade-account" onClick={() => openAuthModal({ reason: 'header' })}>
+      <GrownUpGateButton language={language} reason="header" className="arcade-account">
         {text.accountSignIn}
-      </button>
+      </GrownUpGateButton>
     )
   }
 

@@ -1,6 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Dna, FlaskConical, Magnet } from 'lucide-react'
 import { getGame, ZONE_ICONS } from '../games/registry.js'
 import { useGameProgress } from '../hooks/useGameProgress.js'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -16,7 +15,8 @@ import CatalogTile from '../catalog/CatalogTile.jsx'
 import ArcadeHeader from './ArcadeHeader.jsx'
 import CategoryPills from './CategoryPills.jsx'
 import SubjectExplorer from './SubjectExplorer.jsx'
-import robotMascot from '../assets/learning-robot.svg'
+import RoboStudioHub from './RoboStudioHub.jsx'
+import { playToySound } from '../utils/toyAudio.js'
 import { homeModePreference, useHomeMode, useLanguage } from './preferences.js'
 import { homeCounts, modeWithFilter } from './homeCatalog.js'
 import { ARCADE_TEXT } from './text.js'
@@ -26,6 +26,7 @@ import {
 } from './zone.js'
 import './arcade.css'
 import './landing.css'
+import './v3-interactions.css'
 
 // The game launcher (and the game inside it) load only when a launcher tile is opened.
 const GameModal = lazy(() => import('./GameModal.jsx'))
@@ -129,9 +130,12 @@ function goToGames(event) {
  * Bulbuli Buddies invite card. The pills filter that zone and show only the categories it has.
  */
 function PlayZone({ language, text, playerId, category, mode }) {
-  const { gamification } = useGameProgress(playerId)
+  const { gamification, games, saveGameResult } = useGameProgress(playerId)
   const { profile } = useAuth()
   const { search } = useLocation()
+  const [warmupOpen, setWarmupOpen] = useState(false)
+  const [warmupInput, setWarmupInput] = useState('')
+  const [warmupMessage, setWarmupMessage] = useState('')
   // Signed in: the account's XP (every device). Guest: the XP kept on this device.
   const xp = formatDigits(profile?.xp ?? gamification.totalXp, language)
   const filter = CATALOG_FILTERS.includes(category) ? category : 'all'
@@ -144,9 +148,29 @@ function PlayZone({ language, text, playerId, category, mode }) {
     .map((zone) => ({ zone, entries: entriesFor(zone, filter) }))
     .filter(({ entries }) => entries.length > 0)
 
+  const awardMochiTap = () => {
+    if (games['math-hero']?.bulbuliMochiTap) return
+    saveGameResult('math-hero', (previous) => ({ ...previous, bulbuliMochiTap: true }), 5)
+    playToySound('chime')
+  }
+
+  const submitWarmup = (event) => {
+    event.preventDefault()
+    if (warmupInput.trim().toLowerCase() !== 'bulbuli') {
+      setWarmupMessage(language === 'bn' ? 'আবার চেষ্টা করো — BULBULI টাইপ করো।' : 'Try again: type BULBULI.')
+      playToySound('buzzer')
+      return
+    }
+    if (!games['sky-typewriter']?.bulbuliWelcomeWarmup) {
+      saveGameResult('sky-typewriter', (previous) => ({ ...previous, bulbuliWelcomeWarmup: true }), 10)
+    }
+    setWarmupMessage(language === 'bn' ? 'দারুণ! ১০ XP যোগ হয়েছে।' : 'Great typing! 10 XP added.')
+    playToySound('fanfare')
+  }
+
   return (
     <>
-      <section className="arcade-hero" aria-labelledby="arcade-title">
+      {mode === 'build-create' ? <RoboStudioHub playerId={playerId} language={language} /> : <section className="arcade-hero" aria-labelledby="arcade-title">
         <div className="arcade-hero-copy">
           <p className="arcade-bubble">{text.greeting}</p>
           <h1 id="arcade-title">{text.heroTitle} <span>{text.heroTitleAccent}</span></h1>
@@ -160,32 +184,25 @@ function PlayZone({ language, text, playerId, category, mode }) {
           <div className="landing-hero-note">
             <p className="arcade-xp" aria-label={text.xpLabel(xp)}><span aria-hidden="true">★</span> {text.xp(xp)}</p>
             <span>{text.heroNote}</span>
+            <button type="button" className="v3-warmup-trigger" onClick={() => { setWarmupOpen(true); setWarmupInput(''); setWarmupMessage('') }}>
+              {language === 'bn' ? '⌨ দ্রুত টাইপ চ্যালেঞ্জ' : '⌨ Quick typing warm-up'}
+            </button>
           </div>
         </div>
-        <div className={`landing-hero-art${mode === 'play-learn' ? ' has-mochi' : ''}`} aria-hidden="true">
+        <div className="landing-hero-art has-mochi" role="group" aria-label={language === 'bn' ? 'মোচি বুলবুলি' : 'Mochi the Bulbul'}>
           <div className="landing-art-orbit" />
-          {mode === 'build-create' ? <>
-          <span className="landing-float is-pi">π</span>
-          <span className="landing-float is-sum">∑</span>
-          <span className="landing-float is-atom">⚛</span>
-          <span className="landing-float is-plus">+</span>
-          <span className="landing-float is-formula">E=mc²</span>
-          <span className="landing-float is-root">√</span>
-          <span className="landing-float is-times">×</span>
-          <span className="landing-float is-infinity">∞</span>
-          <span className="landing-float is-dna"><Dna size={24} /></span>
-          <span className="landing-float is-flask"><FlaskConical size={23} /></span>
-          <span className="landing-float is-magnet"><Magnet size={22} /></span>
-          <img className="landing-robot" src={robotMascot} alt="" width="400" height="480" />
-          </> : <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene /></Suspense>}
+          <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene /></Suspense>
+          <button type="button" className="v3-mochi-tap" onClick={awardMochiTap} aria-label={language === 'bn' ? 'মোচিকে টোকা দাও, ৫ XP পাও' : 'Tap Mochi to earn 5 XP'}>
+            {language === 'bn' ? (games['math-hero']?.bulbuliMochiTap ? 'মোচি বলল হাই!' : 'মোচিকে টোকা দাও ✨') : (games['math-hero']?.bulbuliMochiTap ? 'Mochi says hi!' : 'Tap Mochi ✨')}
+          </button>
           <span className="landing-art-sparkle is-one">✦</span>
           <span className="landing-art-sparkle is-two">✦</span>
         </div>
-      </section>
+      </section>}
 
       <SaveProgressBanner language={language} localXp={gamification.totalXp} />
 
-      <SubjectExplorer text={text} search={search} />
+      {mode === 'play-learn' && <SubjectExplorer text={text} search={search} />}
 
       <div id="games" className="arcade-games" role="region" aria-label={text.gamesHeadingFor(filterName)} tabIndex={-1}>
         <CategoryPills category={filter} counts={counts} filters={pills} text={text} language={language} />
@@ -213,6 +230,23 @@ function PlayZone({ language, text, playerId, category, mode }) {
 
       {/* Bulbuli Buddies: invite a friend (always optional; nothing is promised for it) */}
       <BuddyInviteCard language={language} />
+
+      {warmupOpen && mode === 'play-learn' && <div className="v3-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setWarmupOpen(false) }}>
+        <section className="v3-warmup-dialog" role="dialog" aria-modal="true" aria-labelledby="v3-warmup-title" lang={language}>
+          <button type="button" className="v3-modal-close" onClick={() => setWarmupOpen(false)} aria-label={language === 'bn' ? 'বন্ধ করো' : 'Close'}>×</button>
+          <p className="landing-eyebrow">{language === 'bn' ? 'দ্রুত অনুশীলন' : 'QUICK PRACTICE'}</p>
+          <h2 id="v3-warmup-title">{language === 'bn' ? 'মোচিকে হ্যালো বলো!' : 'Say hello to Mochi!'}</h2>
+          <p>{language === 'bn' ? 'ইংরেজি কিবোর্ডে শব্দটি টাইপ করো:' : 'Type this word on your English keyboard:'}</p>
+          <strong className="v3-warmup-word">BULBULI</strong>
+          <form onSubmit={submitWarmup}>
+            <label className="visually-hidden" htmlFor="v3-warmup-input">{language === 'bn' ? 'শব্দ টাইপ করো' : 'Type the word'}</label>
+            <input id="v3-warmup-input" autoFocus autoComplete="off" value={warmupInput} onChange={(event) => setWarmupInput(event.target.value)} />
+            <button type="submit">{language === 'bn' ? 'যাচাই করো' : 'Check typing'}</button>
+          </form>
+          {warmupMessage && <p className="v3-warmup-status" role="status" aria-live="polite">{warmupMessage}</p>}
+          {games['sky-typewriter']?.bulbuliWelcomeWarmup && !warmupMessage && <p className="v3-warmup-status">{language === 'bn' ? 'এই অনুশীলনের XP আগে পাওয়া হয়েছে।' : 'You have already earned this warm-up XP.'}</p>}
+        </section>
+      </div>}
     </>
   )
 }
@@ -227,9 +261,19 @@ export default function ArcadeHome({ playerId, theme, onToggleTheme }) {
   const text = ARCADE_TEXT[language]
   const [category] = useGameCategory()
   const [mode] = useHomeMode()
+  const { gamification, games, saveGameResult } = useGameProgress(playerId)
+  const { profile, user, loading: authLoading } = useAuth()
   const { search, state } = useLocation()
   const navigate = useNavigate()
   const gameOpen = Boolean(launchedGameFromSearch(search) || learnEntryFromSearch(search))
+
+  // New guest explorers receive the requested starter balance once, through the existing
+  // progress store so it persists locally and follows the normal guest-to-account XP transfer.
+  const starterXpGranted = games['roboforge-3d']?.v3StarterXpGranted === true
+  useEffect(() => {
+    if (authLoading || user || gamification.totalXp !== 0 || starterXpGranted) return
+    saveGameResult('roboforge-3d', (previous) => ({ ...previous, v3StarterXpGranted: true }), 1411)
+  }, [authLoading, user, gamification.totalXp, starterXpGranted, saveGameResult])
 
   // Old audience-pill links (before the learning catalogue): /?category=young|logic|arcade open All
   // in the mode those games now live in, then only the old ?category= is dropped from the address
@@ -260,7 +304,7 @@ export default function ArcadeHome({ playerId, theme, onToggleTheme }) {
 
   return (
     <div className="arcade landing-page" data-zone="play" data-mode={mode} data-category={category ?? undefined} lang={language}>
-      <ArcadeHeader theme={theme} onToggleTheme={onToggleTheme} />
+      <ArcadeHeader theme={theme} onToggleTheme={onToggleTheme} xpBadge={formatDigits(profile?.xp ?? gamification.totalXp, language)} />
 
       {/* Not re-keyed per filter: only the grid animates when a pill is picked, the hero stays put. */}
       <main id="main" className="arcade-main zone-panel is-play">

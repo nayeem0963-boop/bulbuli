@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
+import './parent-gate.css'
 
 const PROFILE_KEY = 'bulbuli.explorer-profile.v1'
 const BADGES = ['🌟', '🧠', '🎨', '🚀']

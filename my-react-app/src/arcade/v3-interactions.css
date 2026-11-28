@@ -1,0 +1,39 @@
+.landing-page {
+  --landing-ink: #172336;
+  --landing-body: #44566b;
+  background: #f2f9f6;
+}
+.landing-page .arcade-header { justify-content: space-between; }
+.landing-page .arcade-toggles { margin-inline: auto; }
+.arcade-xp-pill { display: inline-flex; min-height: 2.65rem; align-items: center; gap: .4rem; border: 2px solid #172336; border-radius: 999px; padding: 0 .85rem; color: #74460a; background: #ffe6a5; box-shadow: 0 3px 0 #172336; font-family: var(--font-display); font-weight: 700; white-space: nowrap; }
+.arcade-xp-pill > span { color: #d48a00; }
+.landing-page .game-tile.is-catalog { border: 2.5px solid #172336; box-shadow: 0 5px 0 #172336; }
+.landing-page .game-tile-link:active { transform: translateY(3px); }
+.landing-page .landing-subject { border: 2px solid #172336; box-shadow: 0 5px 0 #172336; }
+.landing-page .arcade-hero-cta { background: #e86f38; box-shadow: 0 5px 0 #172336; }
+.landing-page .arcade-hero-cta:hover { background: #d75d2b; }
+.landing-page .arcade-xp { border: 2px solid #172336; box-shadow: 0 3px 0 #172336; }
+.v3-warmup-trigger { min-height: 42px; border: 2px solid #172336; border-radius: 12px; padding: .45rem .75rem; color: #172336; background: #fff; box-shadow: 0 3px 0 #172336; font-weight: 900; cursor: pointer; }
+.v3-warmup-trigger:active { transform: translateY(3px); box-shadow: 0 1px 0 #172336; }
+.landing-hero-art.has-mochi { isolation: isolate; }
+.v3-mochi-tap { position: absolute; z-index: 3; right: 12%; bottom: 6%; min-height: 40px; border: 2px solid #172336; border-radius: 999px; padding: .45rem .8rem; color: #172336; background: #fff; box-shadow: 0 4px 0 #172336; font-family: var(--font-display); font-weight: 700; cursor: pointer; }
+.v3-mochi-tap:active { transform: translateY(3px); box-shadow: 0 1px 0 #172336; }
+.v3-modal-backdrop { position: fixed; z-index: 1200; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 1rem; background: rgb(18 31 47 / 56%); }
+.v3-warmup-dialog { position: relative; width: min(100%, 460px); border: 3px solid #172336; border-radius: 24px; padding: 1.5rem; color: #172336; background: #f2f9f6; box-shadow: 0 7px 0 #172336; }
+.v3-warmup-dialog h2 { margin: .2rem 2.4rem .4rem 0; font-size: 1.8rem; }
+.v3-warmup-dialog > p:not(.landing-eyebrow):not(.v3-warmup-status) { color: #536477; }
+.v3-modal-close { position: absolute; top: .7rem; right: .7rem; width: 38px; height: 38px; border: 2px solid #172336; border-radius: 50%; color: #172336; background: white; font-size: 1.4rem; font-weight: 900; cursor: pointer; }
+.v3-warmup-word { display: block; margin: .75rem 0; color: #138a7e; font-family: var(--font-display); font-size: 2rem; letter-spacing: .2em; text-align: center; }
+.v3-warmup-dialog form { display: flex; flex-wrap: wrap; gap: .6rem; }
+.v3-warmup-dialog input { flex: 1 1 180px; min-height: 46px; border: 2px solid #a8bcc5; border-radius: 12px; padding: .55rem .75rem; color: #172336; background: white; font: inherit; }
+.v3-warmup-dialog form button { min-height: 46px; border: 2px solid #172336; border-radius: 12px; padding: .55rem .9rem; color: white; background: #138a7e; box-shadow: 0 4px 0 #172336; font-weight: 900; cursor: pointer; }
+.v3-warmup-status { min-height: 1.3rem; color: #138a7e; font-weight: 900; }
+.landing-page [data-zone='play-learn'] .game-tile { --tile-border: #172336; }
+@media (max-width: 900px) { .landing-page .arcade-toggles { margin-inline: 0; } }
+@media (max-width: 640px) {
+  .landing-page .arcade-header { justify-content: center; }
+  .landing-page .arcade-toggles { order: 2; justify-content: center; }
+  .landing-page .arcade-controls { order: 3; width: 100%; justify-content: center; margin-left: 0; }
+  .arcade-xp-pill { min-height: 2.4rem; }
+  .v3-mochi-tap { right: 5%; bottom: 1%; }
+}
