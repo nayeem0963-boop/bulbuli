@@ -1,0 +1,6 @@
+.worldx-art { background: linear-gradient(160deg, #cfeaf7, #d9efd3 60%, #f2e2b6); }
+.worldx-art-badge { position: absolute; top: 1rem; left: 1rem; border-radius: 999px; padding: 0.25rem 0.7rem; color: #1d6b4a; background: #fff; font-size: 0.8rem; font-weight: 900; }
+.worldx-art-sun { position: absolute; top: 1.4rem; right: 22%; font-size: 2.4rem; }
+.worldx-art-globe { position: absolute; bottom: 0.9rem; left: 50%; transform: translateX(-50%); font-size: 5rem; filter: drop-shadow(0 7px 4px rgb(34 98 105 / 18%)); }
+.worldx-art-tree { position: absolute; bottom: 1rem; left: 14%; font-size: 2.2rem; }
+.worldx-art-cactus { position: absolute; bottom: 1rem; right: 14%; font-size: 2.2rem; }

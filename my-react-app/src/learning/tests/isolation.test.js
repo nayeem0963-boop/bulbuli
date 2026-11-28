@@ -48,20 +48,92 @@ test('I4: files in the new game folders import none of the forbidden modules (va
   for (const file of files) assert.deepEqual(forbiddenReached(walkImports(file)), [], rel(file))
 })
 
-test('I4/I5: one-way dependencies: old games and the app never import src/learning, sky-science or world-explorer', () => {
-  const NEW = ['src/learning/', 'src/games/sky-science/', 'src/games/world-explorer/']
-  for (const entry of ['src/main.jsx', 'src/arcade-entry.jsx', 'src/App.jsx', 'src/games/registry.js']) {
+// Production boundary (World Explorer 3D release). World Explorer and the LIVE adapter are part of
+// the production app; everything preview-only, review-only, fixture-only or still unreleased is not.
+const PRODUCTION_ENTRIES = ['src/main.jsx', 'src/arcade-entry.jsx', 'src/App.jsx', 'src/games/registry.js']
+const NEVER_IN_PRODUCTION = [
+  (f) => f.startsWith('dev-preview/'),
+  (f) => f.startsWith('review/'),
+  (f) => f === 'src/learning/adapters/preview.js',
+  (f) => f === 'src/learning/adapters/review.js',
+  (f) => f === 'src/learning/policyFixture.js',
+  (f) => f.startsWith('src/learning/tests/'),
+  (f) => f.startsWith('src/games/sky-science/'), // Sky Science Explorer is not released
+  (f) => f === 'src/learning/content/index.js', // pulls in the unreleased Sky Science content
+]
+
+test('I4/I5: the production graph may reach World Explorer and the live adapter, never preview, review, the fixture policy or Sky Science', () => {
+  for (const entry of PRODUCTION_ENTRIES) {
     if (!existsSync(abs(entry))) continue
     const graph = walkImports(abs(entry))
-    const hits = graph.files.filter((f) => NEW.some((p) => f.startsWith(p)))
-    assert.deepEqual(hits, [], `${entry} reaches new Phase 2A code`)
+    assert.deepEqual(graph.unresolved, [], entry)
+    const hits = graph.files.filter((f) => NEVER_IN_PRODUCTION.some((test) => test(f)))
+    assert.deepEqual(hits, [], `${entry} reaches code that must stay out of production`)
   }
+  const registry = walkImports(abs('src/games/registry.js'))
+  for (const required of [
+    'src/games/world-explorer/index.jsx',
+    'src/games/world-explorer-live/index.jsx',
+    'src/learning/adapters/live.js',
+    'src/learning/productPolicy.js',
+  ]) assert.ok(registry.files.includes(required), `the registry reaches ${required}`)
+})
+
+test('I4/I5: Supabase is reached only through the live server; src/learning and the game itself stay clean', () => {
+  const liveGame = walkImports(abs('src/games/world-explorer-live/index.jsx'))
+  assert.deepEqual(liveGame.unresolved, [])
+  const reachers = liveGame.files.filter((f) => /^src\/(learning|games\/world-explorer)\//.test(f) && f !== 'src/learning/adapters/live.js')
+  for (const file of reachers) assert.deepEqual(forbiddenReached(walkImports(abs(file))), [], `${file} must not reach Supabase or shared XP code`)
+  assert.ok(liveGame.files.includes('src/games/world-explorer-live/liveServer.js'))
+})
+
+test('I4/I5: the older games still never import src/learning, Sky Science or World Explorer', () => {
   for (const dir of ['src/games/sky-runner', 'src/games/skyward-explorer']) {
     for (const file of listFiles(abs(dir)).filter((f) => /\.(js|jsx)$/.test(f))) {
       const source = readFileSync(file, 'utf8')
       assert.ok(!/learning\/|sky-science|world-explorer/.test(source), `${rel(file)} imports new code`)
     }
   }
+})
+
+test('P1: the live adapter accepts only the approved production policy, never the test fixture or the pending one', async () => {
+  const { createLiveAdapter } = await import('../adapters/live.js')
+  const { APPROVED_PRODUCT_POLICY } = await import('../productPolicy.js')
+  const { PRODUCT_POLICY, PolicyPendingError } = await import('../xpRules.js')
+  const { TEST_FIXTURE_POLICY } = await import('../policyFixture.js')
+  const { createFakeServer } = await import('./helpers.js')
+  const fake = createFakeServer()
+  const server = fake.adapterServer()
+  assert.equal(APPROVED_PRODUCT_POLICY.fixture, undefined, 'the approved policy carries no fixture flag')
+  assert.throws(() => createLiveAdapter({ policy: TEST_FIXTURE_POLICY, server, factory: freshFactory() }), /fixture/i)
+  assert.throws(() => createLiveAdapter({ policy: PRODUCT_POLICY, server, factory: freshFactory() }), PolicyPendingError)
+  const guest = createLiveAdapter({ policy: APPROVED_PRODUCT_POLICY, server, factory: freshFactory() })
+  assert.equal(guest.kind, 'live')
+  assert.equal(guest.playerId(), 'guest', 'no session user: the guest adapter, which never talks to the server')
+  assert.equal((await guest.syncNow()).handedOff, 0)
+  assert.equal(fake.calls.rpc, 0)
+  guest.store.close()
+})
+
+test('P2: a signed-in World Explorer visit awards through the live server exactly once, even when synced repeatedly', async () => {
+  const { createLiveAdapter } = await import('../adapters/live.js')
+  const { APPROVED_PRODUCT_POLICY } = await import('../productPolicy.js')
+  const { createFakeServer } = await import('./helpers.js')
+  const fake = createFakeServer()
+  fake.signIn(USER_A)
+  const adapter = createLiveAdapter({ policy: APPROVED_PRODUCT_POLICY, server: fake.adapterServer(), factory: freshFactory() })
+  await adapter.ready()
+  assert.equal(adapter.playerId(), USER_A)
+  const visit = (await adapter.world.startVisit('sundarbans')).visit.roundKey
+  await playStation(adapter, visit, 'sundarbans', 1)
+  assert.equal(fake.calls.rpc, 0, 'nothing is sent before the visit is sealed')
+  await adapter.world.sealVisit(visit)
+  await adapter.syncNow()
+  await adapter.syncNow()
+  assert.equal(fake.profile(USER_A).xp, 4)
+  assert.equal(fake.profile(USER_A).gameXp['world-explorer'], 4)
+  assert.equal(fake.calls.rpc, 1, 'a synced round is never submitted again')
+  adapter.store.close()
 })
 
 /* ------------------------------------------------------------------ I5 no fallback */

@@ -20,7 +20,7 @@ import { serverEventId, isUuid } from '../eventId.js'
 import { flightCandidates, reportCandidates, reportStars, skyStars, stationXp } from '../xpRules.js'
 
 export const SKY_GAME_ID = 'sky-runner' // XP game id the new game takes over at release (design 0.4)
-export const WORLD_GAME_ID = 'skyward-explorer'
+export const WORLD_GAME_ID = 'world-explorer'
 export const SYNC_STATES = ['none', 'local-only', 'pending', 'verifying', 'done', 'conflict', 'rejected']
 export const STATION_STEPS = ['observe', 'investigate']
 

@@ -256,8 +256,8 @@ test('counters: one flight + one visit → exactly 2 activity increments; a zero
   await playFlight(a, { primary: [true], checks: [] }) // replay: 0 XP
   await a.syncNow()
   assert.equal(server.profile(USER_A).activities, 2)
-  assert.deepEqual(server.profile(USER_A).plays, { 'sky-runner': 1, 'skyward-explorer': 1 })
-  assert.equal(server.profile(USER_A).gameXp['skyward-explorer'], 8)
+  assert.deepEqual(server.profile(USER_A).plays, { 'sky-runner': 1, 'world-explorer': 1 })
+  assert.equal(server.profile(USER_A).gameXp['world-explorer'], 8)
   a.store.close()
 })
 

@@ -8,6 +8,7 @@ import SkywardExplorerArt from './skyward-explorer/Art.jsx'
 import SkyTypewriterArt from './sky-typewriter/Art.jsx'
 import KeyQuestArt from './key-quest/Art.jsx'
 import DiscoveryArt from './discovery-labs/Art.jsx'
+import WorldExplorerArt from './world-explorer-live/Art.jsx'
 import RoboForgeArt from './roboforge/Art.jsx'
 import NeonVelocityArt from './neon-velocity/Art.jsx'
 import HTMLArchitectArt from './html-architect/Art.jsx'
@@ -308,6 +309,22 @@ export const GAMES = [
     zone: 'play-learn',
     Art: DiscoveryArt,
     load: () => import('./discovery-labs/index.jsx'),
+    fullscreen: true,
+    isNew: true,
+  },
+  {
+    id: 'world-explorer',
+    title: { en: 'World Explorer 3D', bn: 'ওয়ার্ল্ড এক্সপ্লোরার ৩ডি' },
+    tagline: { en: 'Walk and fly through wild places and learn how nature works!', bn: 'বুনো জায়গায় হেঁটে আর উড়ে প্রকৃতির নিয়ম শেখো!' },
+    skill: { en: 'Science of habitats & ecosystems', bn: 'আবাস ও বাস্তুতন্ত্রের বিজ্ঞান' },
+    ages: '6–12',
+    color: 'leaf',
+    icon: '🌍',
+    category: 'logic',
+    zone: 'play-learn',
+    Art: WorldExplorerArt,
+    // three.js, the models and the live learning adapter load only when the game is opened.
+    load: () => import('./world-explorer-live/index.jsx'),
     fullscreen: true,
     isNew: true,
   },

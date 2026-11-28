@@ -14,24 +14,32 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { REPO_ROOT } from './importGraph.js'
 
+// The production bundle must NOT contain preview or review code, the test fixture policy, or the
+// unreleased Sky Science game. World Explorer and the live learning database ARE allowed now (the
+// owner approved shipping World Explorer 3D); they are asserted to be present further down.
 const MARKERS = [
   'dev-preview',
   'phase2a-preview',
   'bulbuli-learning-preview',
   'createPreviewAdapter',
-  'sky-science',
   'weather-flyer',
-  'world-explorer',
-  'bulbuli-learning-v1',
+  'TEST_FIXTURE',
+  'policyFixture',
   // the controlled review build (vite.review.config.js) must never reach the main site either
   'phase2a-review',
   'bulbuli-learning-review',
   'createReviewAdapter',
   'VITE_BULBULI_REVIEW_BUILD',
   'PENDING APPROVAL',
+  // secrets must never be in a browser bundle
+  'service_role',
 ]
+// "sky-science-explorer" is the registry id of the released Discovery Labs game; only the unreleased
+// src/games/sky-science/ code is forbidden.
+const UNRELEASED_SKY = 'sky-science'
+const stripReleased = (text) => text.replaceAll('sky-science-explorer', '')
 /** name-Ab12_-yZ.js → name-[hash].js (Vite/Rolldown's 8-character content hash). */
-const maskHash = (file) => file.replace(/-[A-Za-z0-9_-]{8}\.(js|css)$/, '-[hash].$1')
+const maskHash = (file) => file.replace(/-[A-Za-z0-9_-]{8}\.(js|css|glb|webp|svg)$/, '-[hash].$1')
 
 test('I1: the production build is identical in file list to the baseline and contains no preview code', { timeout: 300000 }, (t) => {
   const out = mkdtempSync(join(tmpdir(), 'bulbuli-i1-'))
@@ -50,7 +58,15 @@ test('I1: the production build is identical in file list to the baseline and con
       if (!/\.(js|css|html|json|webmanifest|svg|txt|xml)$/.test(f)) continue
       const text = readFileSync(join(out, f), 'utf8')
       for (const marker of MARKERS) assert.ok(!text.includes(marker), `${f} contains "${marker}"`)
+      assert.ok(!stripReleased(text).includes(UNRELEASED_SKY), `${f} contains the unreleased Sky Science game`)
     }
+    // World Explorer 3D is in the production bundle, on the LIVE adapter's database, and its models shipped
+    const jsText = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(out, f), 'utf8')).join('\n')
+    assert.ok(jsText.includes('bulbuli-learning-v1'), 'the live learning database name is in the bundle')
+    assert.ok(/rpc\(\s*[`"']award_xp/.test(jsText), 'XP goes through the existing award_xp() function')
+    assert.ok(jsText.includes('world-explorer'), 'the World Explorer game id is in the bundle')
+    assert.ok(files.filter((f) => f.endsWith('.glb')).length >= 10, 'the World Explorer models are bundled')
+    assert.equal(files.some((f) => f.endsWith('.map')), false, 'no source maps ship')
   } finally {
     rmSync(out, { recursive: true, force: true })
   }

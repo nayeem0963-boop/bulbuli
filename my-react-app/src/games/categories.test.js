@@ -79,6 +79,7 @@ const EXPECTED_ZONES = {
   'sky-typewriter': 'play-learn',
   'key-quest': 'play-learn',
   'sky-science-explorer': 'play-learn',
+  'world-explorer': 'play-learn',
   'html-architect': 'play-learn',
   'math-master': 'build-create',
 }

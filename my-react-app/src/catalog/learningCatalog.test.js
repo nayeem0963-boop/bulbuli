@@ -18,15 +18,15 @@ const REGISTRY = registrySource.split(/\n\s*\{\n\s*id: '/).slice(1).map((entry) 
 }))
 const REGISTRY_IDS = REGISTRY.map((game) => game.id)
 
-test('the catalogue has eight Play & Learn and four Build & Create cards, in order', () => {
+test('the catalogue has nine Play & Learn and four Build & Create cards, in order', () => {
   assert.deepEqual(entriesFor('play-learn').map((e) => e.id), [
     'math-hero', 'shape-lab', 'adventure-run', 'sky-runner',
-    'sky-typewriter', 'key-quest', 'sky-science-explorer', 'html-architect',
+    'sky-typewriter', 'key-quest', 'sky-science-explorer', 'world-explorer', 'html-architect',
   ])
   assert.deepEqual(entriesFor('build-create').map((e) => e.id), [
     'math-master', 'pro-coder', 'game-studio', 'roboforge-3d',
   ])
-  assert.equal(CATALOG.length, 12)
+  assert.equal(CATALOG.length, 13)
   assert.equal(new Set(CATALOG.map((e) => e.id)).size, CATALOG.length, 'entry ids are unique')
 })
 
@@ -88,7 +88,7 @@ test('Neon Velocity and Skyward Explorer are archived and excluded from catalogu
   assert.equal(getCatalogEntry('skyward-explorer'), null)
 
   const total = GAME_ZONES.reduce((n, zone) => n + catalogCounts(zone).all, 0)
-  assert.equal(total, 12)
+  assert.equal(total, 13)
 
   const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8')
   assert.ok(!sitemap.includes('neon-velocity'))
@@ -140,7 +140,8 @@ test('Sky Runner keeps its name and Skyward Explorer remains available outside t
   assert.equal(getCatalogEntry('skyward-explorer'), null)
   assert.ok(REGISTRY_IDS.includes('skyward-explorer'))
   assert.equal(entryForGame('skyward-explorer'), null)
-  assert.equal(CATALOG.some((e) => /World Explorer/.test(e.title.en)), false)
+  // World Explorer 3D is now a normal catalogue card, under its own id, not the archived Skyward Explorer's
+  assert.equal(CATALOG.filter((e) => /World Explorer/.test(e.title.en)).map((e) => e.id).join(), 'world-explorer')
 })
 
 test('RoboForge is a playable Shapes & Space activity for intermediate creators', () => {
@@ -163,6 +164,7 @@ test('single-mode cards open the same address as before; course and studio keep 
     'sky-typewriter',
     'key-quest',
     'sky-science-explorer',
+    'world-explorer',
     'html-architect',
     'math-master',
     'roboforge-3d',
@@ -202,10 +204,10 @@ test('XP, badges and certificates keep their game ids: every badge game is still
 
 test('pill counts: one per card, and each zone adds up', () => {
   assert.deepEqual(catalogCounts('play-learn'), {
-    all: 8,
+    all: 9,
     math: 2,
     shapes: 2,
-    science: 1,
+    science: 2,
     language: 2,
     coding: 1,
     create: 0,

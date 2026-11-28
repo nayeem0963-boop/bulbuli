@@ -196,7 +196,7 @@ test('full Sundarbans expedition through the preview adapter: 4/2/0 station XP, 
   // every sealed visit with XP produced one would-be award; nothing was sent anywhere
   const awards = adapter.wouldBeAwards()
   assert.ok(awards.length >= 2)
-  assert.ok(awards.every((a) => a.gameId === 'skyward-explorer' && a.amount > 0))
+  assert.ok(awards.every((a) => a.gameId === 'world-explorer' && a.amount > 0))
   assert.equal(awards.reduce((s, a) => s + a.amount, 0), snap.learningXp)
 })
 
