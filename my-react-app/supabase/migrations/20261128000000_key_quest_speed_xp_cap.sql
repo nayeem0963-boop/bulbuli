@@ -21,8 +21,36 @@ create table if not exists public.key_quest_round_awards (
 create index if not exists key_quest_round_awards_user_day_idx
   on public.key_quest_round_awards (user_id, utc_day, mode);
 
+-- Preserve a stable audit link from each XP chunk to its round. Existing
+-- xp_events stay intact because both new columns are nullable. XP event IDs
+-- remain random to avoid collisions with the global UUID primary key.
+alter table public.xp_events
+  add column if not exists key_quest_round_event_id uuid,
+  add column if not exists key_quest_chunk_index integer;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'xp_events_key_quest_chunk_pair'
+       and conrelid = 'public.xp_events'::regclass
+  ) then
+    alter table public.xp_events
+      add constraint xp_events_key_quest_chunk_pair
+      check (
+        (key_quest_round_event_id is null) = (key_quest_chunk_index is null)
+        and (key_quest_chunk_index is null or key_quest_chunk_index >= 0)
+      );
+  end if;
+end;
+$$;
+
+create unique index if not exists xp_events_key_quest_round_chunk_idx
+  on public.xp_events (key_quest_round_event_id, key_quest_chunk_index)
+  where key_quest_round_event_id is not null;
+
 alter table public.key_quest_round_awards enable row level security;
-revoke all on public.key_quest_round_awards from public, anon, authenticated;
+revoke all on public.key_quest_round_awards from public, anon, authenticated, service_role;
 
 create or replace function public.award_key_quest_round(
   p_event_id uuid,
@@ -42,7 +70,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -60,6 +88,7 @@ declare
   v_existing public.key_quest_round_awards%rowtype;
   v_part integer;
   v_parts integer := 0;
+  v_chunk_index integer := 0;
   v_part_event uuid;
   v_profile public.profiles%rowtype;
 begin
@@ -145,32 +174,38 @@ begin
   end if;
 
   if not v_duplicate then
-    -- Keep the established XP event ledger and cap each XP event at 500.
-    v_part := v_total;
-    while v_part > 0 loop
-      v_part_event := gen_random_uuid();
-      insert into public.xp_events (id, user_id, game_id, amount)
-      values (v_part_event, v_uid, 'key-quest', least(v_part, 500));
-      v_part := v_part - least(v_part, 500);
-      v_parts := v_parts + 1;
-    end loop;
+    if v_total > 0 then
+      -- Keep the established XP event ledger and cap each XP event at 500.
+      v_part := v_total;
+      while v_part > 0 loop
+        v_part_event := gen_random_uuid();
+        insert into public.xp_events (
+          id, user_id, game_id, amount, key_quest_round_event_id, key_quest_chunk_index
+        ) values (
+          v_part_event, v_uid, 'key-quest', least(v_part, 500), p_event_id, v_chunk_index
+        );
+        v_part := v_part - least(v_part, 500);
+        v_parts := v_parts + 1;
+        v_chunk_index := v_chunk_index + 1;
+      end loop;
 
-    update public.profiles as p
-       set xp = p.xp + v_total,
-           activities_completed = p.activities_completed + v_parts,
-           last_played_at = now(),
-           stats = jsonb_set(
-             p.stats,
-             array['key-quest'],
-             jsonb_build_object(
-               'xp', coalesce((p.stats -> 'key-quest' ->> 'xp')::integer, 0) + v_total,
-               'plays', coalesce((p.stats -> 'key-quest' ->> 'plays')::integer, 0) + v_parts,
-               'last_played_at', now()
-             ),
-             true
-           )
-     where p.id = v_uid
-     returning * into v_profile;
+      update public.profiles as p
+         set xp = p.xp + v_total,
+             activities_completed = p.activities_completed + v_parts,
+             last_played_at = now(),
+             stats = jsonb_set(
+               p.stats,
+               array['key-quest'],
+               jsonb_build_object(
+                 'xp', coalesce((p.stats -> 'key-quest' ->> 'xp')::integer, 0) + v_total,
+                 'plays', coalesce((p.stats -> 'key-quest' ->> 'plays')::integer, 0) + v_parts,
+                 'last_played_at', now()
+               ),
+               true
+             )
+       where p.id = v_uid
+       returning * into v_profile;
+    end if;
   end if;
 
   return query select v_character_xp, v_allowed_bonus, v_total,
@@ -178,10 +213,15 @@ begin
 end;
 $$;
 
+-- Run this Supabase migration as postgres; make the definer explicit so it
+-- owns/bypasses RLS on the XP tables it updates.
+alter function public.award_key_quest_round(uuid, text, integer, integer, integer) owner to postgres;
 revoke all on function public.award_key_quest_round(uuid, text, integer, integer, integer) from public, anon;
 grant execute on function public.award_key_quest_round(uuid, text, integer, integer, integer) to authenticated;
 
--- Key Quest awards must use the typed endpoint; all other game XP behavior is unchanged.
+-- Only audited live game IDs may use the generic endpoint. This blocks arbitrary
+-- aliases (including key-quest-speed / key-quest-legacy) without blocking any
+-- existing game or guest carry-over caller. New games must be added here.
 create or replace function public.award_xp(
   p_game_id text,
   p_amount integer,
@@ -195,7 +235,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public, pg_temp
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -208,8 +248,26 @@ begin
   if p_game_id is null or p_game_id !~ '^[a-z0-9-]{1,40}$' then
     raise exception 'invalid game id: %', p_game_id using errcode = '22023';
   end if;
-  if p_game_id = 'key-quest' then
-    raise exception 'Key Quest rounds must use award_key_quest_round()' using errcode = '22023';
+  if p_game_id not in (
+    'math-hero',
+    'math-hero-pro',
+    'math-hero-pro-plus',
+    'shape-hunt',
+    'shape-sorting',
+    'sky-runner',
+    'ball-dash',
+    'bouncy-hop',
+    'skyward-explorer',
+    'roboforge-3d',
+    'neon-velocity',
+    'sky-typewriter',
+    'sky-science-explorer',
+    'world-explorer',
+    'html-architect',
+    'math-master',
+    'guest-play'
+  ) then
+    raise exception 'invalid game id for generic XP: %', p_game_id using errcode = '22023';
   end if;
   if p_amount is null or p_amount < 1 or p_amount > 500 then
     raise exception 'invalid xp amount: %', p_amount using errcode = '22023';
@@ -245,5 +303,6 @@ begin
 end;
 $$;
 
+alter function public.award_xp(text, integer, uuid) owner to postgres;
 revoke all on function public.award_xp(text, integer, uuid) from public, anon;
 grant execute on function public.award_xp(text, integer, uuid) to authenticated;

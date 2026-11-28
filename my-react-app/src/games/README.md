@@ -43,7 +43,11 @@ localStorage, per player, on this device.
 need to do anything: `saveGameResult` calls `awardXp(playerId, gameId, xpEarned)`
 from `src/lib/xp.js`, which does nothing for guests and, for signed-in players,
 batches the award and sends it to the `award_xp()` SQL function (retried safely,
-never counted twice). Games must never check whether someone is signed in.
+never counted twice). The database accepts only IDs in the generic XP allowlist
+in `supabase/migrations/20261128000000_key_quest_speed_xp_cap.sql`; add a new
+game's ID there when registering a game. Games must never check whether someone
+is signed in. Key Quest must use its typed round award so Speed rewards stay
+under the server-enforced daily cap.
 
 Key Quest (`key-quest/`) saves completed practice rounds and best stars per mode
 through this same API. Its prompts use an English keyboard; its controls are
@@ -67,6 +71,7 @@ import { awardXp } from '../../lib/xp.js'
 function onChallengeFinished(playerId, correctAnswers) {
   const xp = correctAnswers * 10
   showStars(xp)                              // guests see their reward too
+  // Add 'daily-challenge' to the generic XP allowlist migration before release.
   awardXp(playerId, 'daily-challenge', xp)   // saved only if signed in
 }
 ```

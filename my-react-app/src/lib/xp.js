@@ -1,7 +1,7 @@
 /**
  * Cloud XP for signed-in players.
  *
- *   awardXp(playerId, 'memory-match', 25)
+ *   awardXp(playerId, 'math-hero', 25)
  *
  * - Guests (playerId 'guest') → does nothing and returns false. Their XP stays on
  *   this device through useGameProgress, exactly as before. Games never need
