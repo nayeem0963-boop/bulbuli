@@ -6,6 +6,7 @@ import { useGameProgress } from '../../hooks/useGameProgress.js'
 import { formatDigits } from '../../utils/mathHeroText.js'
 import { levelProgress } from '../../lib/levels.js'
 import { useGameChime } from '../../shared/hooks/useGameChime.js'
+import { KEY_QUEST_ROUND_AWARDED_EVENT, createXpEventId } from '../../lib/xp.js'
 import { HOME_DRILLS, LEVELS, WORD_MEANINGS } from './content.js'
 import { DIFFICULTY_STAGES, fingerFor, finishRound, getDurationRecord, isLessonComplete, isLevelUnlocked, isNewDurationBest, levelCount, mergeKeyStats, MODES, normalizeSpeedRecords, roundStats, startKeyDrill, startRound, typeCharacter, updateDurationRecord, weakKeysFromStats } from './engine.js'
 import { KEY_QUEST_TEXT } from './text.js'
@@ -52,7 +53,7 @@ function wordAtPosition(prompt, position) {
 
 export default function KeyQuest({ playerId, language }) {
   const text = KEY_QUEST_TEXT[language] ?? KEY_QUEST_TEXT.en
-  const { games, saveGameResult, storageError, totalXp } = useGameProgress(playerId)
+  const { games, saveKeyQuestResult, storageError, totalXp } = useGameProgress(playerId)
   const { muted, toggleMuted } = useMuted()
   const [mode, setMode] = useState('home')
   const [screen, setScreen] = useState('dashboard')
@@ -100,7 +101,7 @@ export default function KeyQuest({ playerId, language }) {
       unlocked: cleared && lessonStars >= 2 && nextLevel < levelCount(finished.mode) && !isLevelUnlocked(saved.lessons, finished.mode, nextLevel),
     })
     if (stats.xp > 0 && !finished.practiceOnly) {
-      saveGameResult(GAME_ID, (previous) => ({
+      const savedAward = saveKeyQuestResult((previous) => ({
         ...previous,
         plays: (previous.plays ?? 0) + 1,
         bestStars: { ...previous.bestStars, [finished.mode]: Math.max(previous.bestStars?.[finished.mode] ?? 0, stats.stars) },
@@ -110,10 +111,40 @@ export default function KeyQuest({ playerId, language }) {
           speedRecords: updateDurationRecord(previous.speedRecords, finished.durationSeconds, stats, new Date(finished.finishedAt).toISOString()),
         } : {}),
         keySkills: mergeKeyStats(previous.keySkills, stats.keyStats),
-      }), stats.xp)
+      }), {
+        eventId: finished.eventId,
+        mode: finished.mode,
+        durationSeconds: finished.durationSeconds,
+        characters: stats.characters,
+        mistakes: stats.mistakes,
+        stars: stats.stars,
+        finishedAt: finished.finishedAt,
+      })
+      const awarded = {
+        ...finished,
+        xpStatus: savedAward.actualXp !== null ? 'awarded' : savedAward.queued ? 'pending' : 'unavailable',
+        awardedXp: savedAward.actualXp,
+      }
+      roundRef.current = awarded
+      setRound(awarded)
     }
     sound('complete')
-  }, [saveGameResult, sound])
+  }, [saveKeyQuestResult, sound])
+
+  useEffect(() => {
+    const onAwarded = (event) => {
+      const detail = event.detail
+      const current = roundRef.current
+      if (!detail || detail.userId !== playerId || detail.eventId !== current?.eventId || current.finishedAt === null) return
+      const awarded = detail.rejected
+        ? { ...current, xpStatus: 'unavailable', awardedXp: null }
+        : { ...current, xpStatus: 'awarded', awardedXp: detail.awarded, starBonusXp: detail.starBonusXp }
+      roundRef.current = awarded
+      setRound(awarded)
+    }
+    window.addEventListener(KEY_QUEST_ROUND_AWARDED_EVENT, onAwarded)
+    return () => window.removeEventListener(KEY_QUEST_ROUND_AWARDED_EVENT, onAwarded)
+  }, [playerId])
 
   const submit = useCallback((character) => {
     const current = roundRef.current
@@ -181,7 +212,7 @@ export default function KeyQuest({ playerId, language }) {
 
   const start = (startLevel = level, startMode = mode, durationSeconds = startMode === 'speed' ? selectedDuration : undefined) => {
     const time = Date.now()
-    const next = startRound(startMode, time, startLevel, Math.random, durationSeconds)
+    const next = { ...startRound(startMode, time, startLevel, Math.random, durationSeconds), eventId: createXpEventId() }
     setMode(startMode)
     setLevel(startLevel)
     setScreen('dashboard')
@@ -373,7 +404,7 @@ export default function KeyQuest({ playerId, language }) {
             <div><strong>{number(stats.accuracy)}%</strong><span>{text.accuracy}</span></div>
             <div><strong>{number(stats.wpm)}</strong><span>{text.wpm}</span></div>
             <div><strong>{number(stats.words)}</strong><span>{text.wordsTyped}</span></div>
-            <div><strong>+{number(stats.xp)}</strong><span>{text.xp}</span></div>
+            <div><strong>{round.xpStatus === 'pending' ? text.xpWaitingValue : round.xpStatus === 'unavailable' ? text.xpUnavailableValue : `+${number(round.awardedXp ?? stats.xp)}`}</strong><span>{round.xpStatus === 'pending' ? text.xpPending : round.xpStatus === 'unavailable' ? text.xpUnavailable : text.xp}</span></div>
             {(lessonKind === 'sentences' || lessonKind === 'stories') && <div><strong>{number(stats.completedPrompts)}</strong><span>{lessonKind === 'stories' ? text.storiesCompleted : text.sentencesCompleted}</span></div>}
           </div>
           {round.mode === 'speed' && <div className="kq-speed-result">
@@ -404,7 +435,7 @@ export default function KeyQuest({ playerId, language }) {
             <div><strong>{number(stats.words)}</strong><span>{text.wordsTyped}</span></div>
             <div><strong>{number(remaining ?? round.streak)}</strong><span>{remaining === null ? text.streak : `${text.time} (${text.seconds})`}</span></div>
             <div><strong>{number(stats.stars)} ★</strong><span>{text.starsSoFar}</span></div>
-            <div><strong>+{number(stats.xp)}</strong><span>{text.xpOnFinish}</span></div>
+            <div><strong>+{number(stats.xp)}</strong><span>{round.mode === 'speed' ? text.xpPotential : text.xpOnFinish}</span></div>
             {(lessonKind === 'sentences' || lessonKind === 'stories') && <div><strong>{number(round.bankedPrompts ?? 0)}</strong><span>{lessonKind === 'stories' ? text.storiesCompleted : text.sentencesCompleted}</span></div>}
           </div>}
           {(lessonKind === 'sentences' || lessonKind === 'stories') && <p className="kq-quest-instruction">{lessonKind === 'stories' ? text.storyGoal : text.sentenceGoal}</p>}

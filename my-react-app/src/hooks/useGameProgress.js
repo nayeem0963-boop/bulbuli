@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MATH_HERO_QUESTIONS_PER_LEVEL } from '../utils/mathHero.js'
-import { awardXp } from '../lib/xp.js'
+import { awardKeyQuestRound, awardXp } from '../lib/xp.js'
 import { reportRoundComplete } from '../session/roundEvents.js'
+import { guestRoundReward } from '../games/key-quest/rewards.js'
 
 /**
  * A player's game progress on this device: each game's own record, Math Hero's saved run,
@@ -227,9 +228,46 @@ export function useGameProgress(playerId) {
     return saved
   }, [saveProgress, playerId])
 
+  const saveKeyQuestResult = useCallback((update, round) => {
+    const account = typeof playerId === 'string' && playerId !== GUEST_PLAYER_ID
+    if (account) {
+      const queued = awardKeyQuestRound(playerId, round)
+      const saved = saveProgress((current) => {
+        const previous = current.games?.['key-quest'] ?? {}
+        return { ...current, games: { ...current.games, 'key-quest': update(previous) } }
+      })
+      if (saved) reportRoundComplete('key-quest')
+      return { saved, queued, pending: queued, actualXp: null }
+    }
+
+    let result = { xp: 0, starBonusXp: 0, speedBonusByUtcDay: {} }
+    const saved = saveProgress((current) => {
+      const previous = current.games?.['key-quest'] ?? {}
+      const receipts = Array.isArray(previous.keyQuestXpReceipts) ? previous.keyQuestXpReceipts : []
+      if (receipts.includes(round.eventId)) return current
+      result = guestRoundReward({
+        mode: round.mode, characters: round.characters, stars: round.stars,
+        speedBonusByUtcDay: previous.speedBonusByUtcDay, finishedAt: round.finishedAt,
+      })
+      const nextGame = update(previous)
+      return {
+        ...current,
+        games: { ...current.games, 'key-quest': {
+          ...nextGame,
+          ...(round.mode === 'speed' ? { speedBonusByUtcDay: result.speedBonusByUtcDay } : {}),
+          keyQuestXpReceipts: [...receipts, round.eventId],
+        } },
+        gamification: addXp(current, result.xp),
+      }
+    })
+    if (saved) reportRoundComplete('key-quest', { xp: result.xp })
+    return { saved, queued: false, pending: false, actualXp: saved ? result.xp : null, starBonusXp: result.starBonusXp }
+  }, [playerId, saveProgress])
+
   return {
     games: state.progress.games,
     saveGameResult,
+    saveKeyQuestResult,
     mathHeroProgress: state.progress.mathHeroProgress,
     saveMathHeroProgress,
     totalXp: state.progress.gamification.totalXp,

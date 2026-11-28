@@ -1,4 +1,5 @@
 import { LEVELS, SENTENCES } from './content.js'
+import { roundRewardForPerformance } from './rewards.js'
 
 export const MODES = {
   home: { prompt: 'a s d f j k l ; as df jk l; ', seconds: 60 },
@@ -278,7 +279,8 @@ export function roundStats(round, now) {
   const words = (round.bankedWords ?? 0) + (completed.match(/\S+(?=\s)/g) ?? []).length
     + (round.position === round.prompt.length && /\S$/.test(completed) ? 1 : 0)
   const missedWords = Object.entries(round.wordMistakes ?? {}).sort((left, right) => right[1] - left[1]).slice(0, 3).map(([word, count]) => ({ word, count }))
-  const stars = round.practiceOnly || typed === 0 ? 0 : accuracy >= 95 ? 3 : accuracy >= 80 ? 2 : 1
+  const reward = roundRewardForPerformance(typed, round.mistakes)
+  const stars = round.practiceOnly ? 0 : reward.stars
   const keyStats = Object.fromEntries(Object.entries(round.keyStats ?? {}).filter(([key]) => validSkillKey(key)))
   return {
     accuracy,
@@ -290,7 +292,8 @@ export function roundStats(round, now) {
     missedKeys: Object.entries(round.mistakeKeys ?? {}).sort((left, right) => right[1] - left[1]).slice(0, 3).map(([key, count]) => ({ key, count })),
     missedWords,
     stars,
-    xp: typed && !round.practiceOnly ? typed + stars * 5 : 0,
+    xp: round.practiceOnly ? 0 : reward.xp,
+    starBonusXp: round.practiceOnly ? 0 : reward.starBonusXp,
     keyStats,
   }
 }
