@@ -15,11 +15,6 @@
  *   items       learning items (preview: all; release: shippable only)
  *   isReviewed  (item) => boolean; unreviewed items get a visible badge
  *   dark        boolean, for the 3D colours
-<<<<<<< HEAD
- *   onQa        optional callback for the dev preview's automated tests
- */
-import Investigation from './Investigation.jsx'
-=======
  *   onToggleDark optional: the host's own day/night switch. When given, the expedition shows the
  *               same switch in its top bar while it is full screen (where the host's page bar,
  *               which normally holds it, cannot be reached). The game keeps no state of its own.
@@ -27,7 +22,6 @@ import Investigation from './Investigation.jsx'
  */
 import Investigation from './Investigation.jsx'
 import GestureControls from './GestureControls.jsx'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useLearningAdapter } from '../../learning/adapters/adapterContext.js'
 import { useLearningSnapshot } from '../../learning/store/learningStore.js'
@@ -400,13 +394,6 @@ function JournalScreen({ text, language, expedition, record, content, onBack }) 
  * written outside React: only from these event handlers and the keyboard hook; the 3D loop reads it.
  */
 function setTouch(inputRef, axis, value) { inputRef.current[axis] = value }
-<<<<<<< HEAD
-function pressJump(inputRef, down) {
-  if (down) inputRef.current.jumpPresses += 1
-  inputRef.current.touchJump = down
-}
-=======
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 function TouchPad({ inputRef, text }) {
   const hold = (axis, value) => ({
@@ -427,12 +414,6 @@ function TouchPad({ inputRef, text }) {
         type="button"
         className="wx-jump"
         aria-label={text.move.jump}
-<<<<<<< HEAD
-        onPointerDown={(e) => { e.preventDefault(); pressJump(inputRef, true) }}
-        onPointerUp={() => pressJump(inputRef, false)}
-        onPointerLeave={() => pressJump(inputRef, false)}
-      >⤒</button>
-=======
         onPointerDown={(e) => { e.preventDefault(); inputRef.current.touchFly = true }}
       >⤒</button>
       <button
@@ -441,7 +422,6 @@ function TouchPad({ inputRef, text }) {
         aria-label={text.move.land}
         onPointerDown={(e) => { e.preventDefault(); inputRef.current.touchFly = false }}
       >⤓</button>
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     </div>
   )
 }
@@ -469,19 +449,12 @@ function KeyHints({ text }) {
  *   station      the Observe → Investigate → Explain → Record panel opens as a sheet over the scene
  * Behaviour, saving and the data-* hooks used by the tests are unchanged.
  */
-<<<<<<< HEAD
-function ExpeditionScreen({ text, language, expedition, content, record, dark, isReviewed, run, onLeave, onReport, onJournal, practice, preview, paused, onQa }) {
-=======
 function ExpeditionScreen({ text, language, expedition, content, record, dark, onToggleDark, isReviewed, run, onLeave, onReport, onJournal, practice, preview, paused, onQa }) {
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const biome = BIOMES[expedition.id]
   const reducedMotion = useReducedMotion()
   const inputRef = useInputState()
   const [open, setOpen] = useState(null) // station number with its panel open
   const [near, setNear] = useState(null)
-<<<<<<< HEAD
-  const [logOpen, setLogOpen] = useState(false)
-=======
   const [safety, setSafety] = useState(null) // 'warning' | 'returning' | 'returned:<reason>' (recovery.js)
   const [logOpen, setLogOpen] = useState(false)
   // touch screens: gestures by default, the on-screen buttons one tap away (the choice is remembered)
@@ -493,7 +466,6 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
     try { localStorage.setItem('wx-touch-mode', next ? 'gestures' : 'buttons') } catch { /* remembered only when storage allows */ }
     return next
   })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const activeRef = useRef(true)
   const teleportRef = useRef(null)
   const frameRef = useRef(null)
@@ -546,10 +518,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
             activeRef={activeRef}
             teleportRef={teleportRef}
             onNear={setNear}
-<<<<<<< HEAD
-=======
             onSafety={setSafety}
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
             near={near}
             completed={completed}
             reducedMotion={reducedMotion}
@@ -586,14 +555,11 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
               aria-label={isFullscreen || isFilled ? text.exitFullscreen : text.fullscreen} title={isFullscreen || isFilled ? text.exitFullscreen : text.fullscreen}>
               <span aria-hidden="true">{isFullscreen || isFilled ? '🗗' : '⛶'}</span>
             </button>
-<<<<<<< HEAD
-=======
             {onToggleDark && (isFullscreen || isFilled) ? (
               <button type="button" className="wx-pill" onClick={onToggleDark} data-action="toggle-dark">
                 <span aria-hidden="true">{dark ? '☀️' : '🌙'}</span><span className="wx-pill-label">{dark ? text.lightMode : text.darkMode}</span>
               </button>
             ) : null}
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
             <button type="button" className="wx-pill wx-pill-leave" onClick={onLeave} data-action="leave">
               <span aria-hidden="true">🚪</span><span className="wx-pill-label">{text.leave}</span>
             </button>
@@ -604,8 +570,6 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
         {open === null ? (
           <div className="wx-hud-bottom">
             <div className="wx-hud-card wx-hud-keys"><KeyHints text={text} /></div>
-<<<<<<< HEAD
-=======
             {safety ? (
               <div className={`wx-hud-card wx-safety${safety === 'warning' ? ' is-warning' : ''}`} role="status" data-safety={safety}>
                 {safety === 'warning' ? text.safetyWarning
@@ -614,7 +578,6 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
                       : text.safetyReturned}
               </div>
             ) : null}
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
             {near ? (
               <div className="wx-hud-card wx-near" role="status">
                 <span>{text.near(n(near), L(content.stations[near - 1].station.title))}</span>
@@ -623,9 +586,6 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
             ) : null}
           </div>
         ) : null}
-<<<<<<< HEAD
-        {open === null && !logOpen ? <TouchPad inputRef={inputRef} text={text} /> : null}
-=======
         {open === null && !logOpen ? (
           <>
             {gestureMode ? <GestureControls inputRef={inputRef} text={text} active={open === null && !logOpen} /> : <TouchPad inputRef={inputRef} text={text} />}
@@ -634,7 +594,6 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
             </button>
           </>
         ) : null}
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
         {/* Mission Log drawer */}
         <div className={`wx-scrim${logOpen ? ' is-open' : ''}`} onClick={() => setLogOpen(false)} aria-hidden="true" />
@@ -691,11 +650,7 @@ function ExpeditionScreen({ text, language, expedition, content, record, dark, o
   )
 }
 
-<<<<<<< HEAD
-export default function WorldExplorerGame({ language = 'en', items, isReviewed = () => false, dark = false, preview = false, onQa }) {
-=======
 export default function WorldExplorerGame({ language = 'en', items, isReviewed = () => false, dark = false, onToggleDark, preview = false, onQa }) {
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const adapter = useLearningAdapter()
   const snapshot = useLearningSnapshot(adapter.store)
   const { api, record, unfinished, practice } = useWorldSession(adapter, snapshot)
@@ -816,10 +771,7 @@ export default function WorldExplorerGame({ language = 'en', items, isReviewed =
           content={content}
           record={record}
           dark={dark}
-<<<<<<< HEAD
-=======
           onToggleDark={onToggleDark}
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
           isReviewed={isReviewed}
           run={run}
           practice={practice}

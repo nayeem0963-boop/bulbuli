@@ -1,10 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-<<<<<<< HEAD
 import { Dna, FlaskConical, Magnet } from 'lucide-react'
-=======
-import mascot from '../assets/mascot.webp'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { getGame, ZONE_ICONS } from '../games/registry.js'
 import { useGameProgress } from '../hooks/useGameProgress.js'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -19,11 +15,8 @@ import {
 import CatalogTile from '../catalog/CatalogTile.jsx'
 import ArcadeHeader from './ArcadeHeader.jsx'
 import CategoryPills from './CategoryPills.jsx'
-<<<<<<< HEAD
 import SubjectExplorer from './SubjectExplorer.jsx'
 import robotMascot from '../assets/learning-robot.svg'
-=======
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { homeModePreference, useHomeMode, useLanguage } from './preferences.js'
 import { homeCounts, modeWithFilter } from './homeCatalog.js'
 import { ARCADE_TEXT } from './text.js'
@@ -223,11 +216,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
 
 /**
  * The home page: the learning catalogue. The category pills above the grid pick a filter (in the
-<<<<<<< HEAD
  * address, ?category=math|shapes|science|language|coding|create, see zone.js); a card with several modes opens
-=======
- * address, ?category=math|shapes|language|coding|create, see zone.js); a card with several modes opens
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
  * the mode picker (?learn=<entry>) and a launcher game opens in a dialog (?play=<id>) over the grid.
  */
 export default function ArcadeHome({ playerId, theme, onToggleTheme }) {

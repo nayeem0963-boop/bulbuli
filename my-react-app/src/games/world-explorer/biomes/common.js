@@ -1,3 +1,4 @@
+
 /**
  * Shared helpers for the three expedition maps. A map is pure data (no three.js), so the
  * reachability tests can prove every station can be reached with the real movement rules of
@@ -11,10 +12,6 @@
 import { mulberry32 } from '../../../core/rng.js'
 import { hasExpandedTerrainFootprint, terrainFootprintRadius, terrainHeightAt, terrainSeed } from '../rendering/terrain.js'
 import { scatterAmazon } from '../rendering/amazonScatter.js'
-<<<<<<< HEAD
-import { amazonTreeHeight } from '../rendering/amazonTrees.js'
-import { scatterBiomeAssets } from '../rendering/scattering.js'
-=======
 import { amazonBoughs, amazonTreeHeight } from '../rendering/amazonTrees.js'
 import { MANGROVE_FORMS, mangroveBoughs } from '../rendering/mangroveTrees.js'
 import { scatterBiomeAssets } from '../rendering/scattering.js'
@@ -33,18 +30,12 @@ export const SAPLING_STEM = Object.freeze({ sundari: 0.25, gewa: 0.2, keora: 0.1
 const PLAYER_RADIUS = 0.35
 /** And its height (PHYS.height). */
 const PLAYER_HEIGHT = 1.05
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 /** How far (metres) inside a disc's drawn edge the walkable edge sits, so feet never hang over air. */
 export const WALK_INSET = 0.3
 
-<<<<<<< HEAD
-export function disc(id, x, z, r, top, look, depth = 0.6) {
-  return { id, x, z, r, top, depth, look }
-=======
 export function disc(id, x, z, r, top, look, depth = 0.6, extra = {}) {
   return { id, x, z, r, top, depth, look, ...extra }
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 }
 
 /** Colliders in the physics.js format. */
@@ -57,13 +48,9 @@ export function collidersFor(biome) {
       kind: 'land',
       x: d.x,
       z: d.z,
-<<<<<<< HEAD
-      r: d.r - WALK_INSET,
-=======
       // a `cliff` disc is a raised step with a drawn wall: Bulbuli's body stops exactly at the
       // wall's (slightly wavy) outline instead of 0.3 m inside it, so it cannot stand in the rim
       r: d.cliff ? terrainFootprintRadius(d) - PLAYER_RADIUS : d.r - WALK_INSET,
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       top: d.top,
       bottom: d.top - d.depth,
       walkable: true,
@@ -87,6 +74,7 @@ export function collidersFor(biome) {
     }
     return hasExpandedTerrainFootprint(d) ? [core, apron] : [core]
   })
+
   biome.props.forEach((p, i) => {
     const boxSize = p.collisionBox ?? ({
       waveTank: [2, 0.7, 0.8],
@@ -127,30 +115,16 @@ export function collidersFor(biome) {
       }
       const top = p.blockTop ?? (p.y ?? 0) + (topByType[p.type] ?? 2)
       const walkable = p.walkable ?? ['rock', 'stump', 'well'].includes(p.type)
-<<<<<<< HEAD
-=======
       // A rock that knows its own size (sandShapes.js): Bulbuli's body stops at the outline of the
       // stone that is drawn (not at a fixed 0.6 m), and the rock carries it, as far out as that
       // outline, on its rounded top (not on a flat lid at its highest point, 0.8 m wide whether
       // the stone was 0.4 or 1.1 m across).
       const sized = p.type === 'rock' && p.contactRadius
       const contact = sized ? Math.max(0.1, p.contactRadius - PLAYER_RADIUS) : p.block
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       out.push({
         id: `prop-${i}`,
         kind: 'prop',
         collisionKind: p.type === 'giantTree' || p.type === 'rainTree' ? 'tree-trunk' : undefined,
-<<<<<<< HEAD
-        collisionRadius: p.type === 'giantTree' ? Math.max(p.block, 1.2 * scale) : p.block,
-        x: p.x,
-        z: p.z,
-        r: p.block,
-        supportRadius: walkable ? (p.supportRadius ?? p.block + 0.2) : p.block,
-        top,
-        bottom: p.blockBottom ?? -5,
-        walkable,
-        surfaceType: walkable ? 'prop' : undefined,
-=======
         collisionRadius: p.type === 'giantTree' ? Math.max(p.block, 1.2 * scale) : contact,
         x: p.x,
         z: p.z,
@@ -163,7 +137,6 @@ export function collidersFor(biome) {
         bottom: p.blockBottom ?? -5,
         walkable,
         surfaceType: walkable && !sized ? 'prop' : undefined,
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       })
     }
 
@@ -189,8 +162,7 @@ export function collidersFor(biome) {
       }
     }
   })
-<<<<<<< HEAD
-=======
+
   // Decor (the Sahara's caravan, stalls and extra palms): each solid piece is one cylinder
   ;(biome.decor ?? []).forEach((piece, i) => {
     if (!piece.solid) return
@@ -214,6 +186,7 @@ export function collidersFor(biome) {
       } : undefined,
     })
   })
+
   // Fauna (the Amazon's statues of animals): each solid animal is one cylinder, from its feet up
   ;(biome.fauna ?? []).forEach((animal, i) => {
     if (!animal.solid) return
@@ -229,7 +202,7 @@ export function collidersFor(biome) {
       walkable: false,
     })
   })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
+
   const scatteredAssets = scatterBiomeAssets(biome)
   scatteredAssets.forEach((asset, i) => {
     if (asset.kind !== 'rock') return
@@ -247,10 +220,7 @@ export function collidersFor(biome) {
       surfaceType: 'prop',
     })
   })
-<<<<<<< HEAD
-  if (biome.id === 'sundarbans') {
-    const branchHeight = { sundari: 3.4, gewa: 2.8, keora: 3.2, garjan: 3.1, goran: 1.1 }
-=======
+
   // Acacias (the Sahara's scattered trees): a solid trunk exactly as wide as the one drawn
   // (BiomeScatter.jsx: a 0.22 m base tapering to 0.14 m, 0.75 wide and 4.4 tall, times the tree's
   // scale). No padding round it, so there is no invisible wall; the flat crown stays soft.
@@ -267,6 +237,7 @@ export function collidersFor(biome) {
       walkable: false,
     })
   })
+
   if (biome.id === 'sundarbans') {
     const branchHeight = { sundari: 3.4, gewa: 2.8, keora: 3.2, garjan: 3.1, goran: 1.1 }
     // Young trees at the grove edges (1 to 3.5 m tall): a solid stem as slim as the one drawn.
@@ -285,7 +256,6 @@ export function collidersFor(biome) {
         walkable: false,
       })
     })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     scatteredAssets.forEach((tree, i) => {
       if (tree.kind !== 'mangrove' || tree.background) return
       const height = branchHeight[tree.variant] * tree.scale * (tree.stretch ?? 1)
@@ -299,12 +269,9 @@ export function collidersFor(biome) {
         bottom: tree.y - 0.2,
         walkable: false,
       })
-<<<<<<< HEAD
-=======
       // the thick wood above the trunk collider: the leaning upper trunk, stems and main limbs
       const forms = MANGROVE_FORMS.near[tree.variant] ?? 1
       out.push(...boughColliders(`mangrove-bough-${i}`, mangroveBoughs(tree.variant, (tree.form ?? 0) % forms), sundarbansPlacement(tree), { above: tree.y + height }))
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       out.push({
         id: `mangrove-branch-${i}`,
         kind: 'prop',
@@ -319,6 +286,7 @@ export function collidersFor(biome) {
       })
     })
   }
+
   if (biome.id === 'amazon') {
     scatterAmazon(biome).forEach((item, index) => {
       if (item.kind === 'emergent' || item.kind === 'canopy' || item.kind === 'subcanopy') {
@@ -344,11 +312,8 @@ export function collidersFor(biome) {
           bottom: item.y - 0.1,
           walkable: false,
         })
-<<<<<<< HEAD
-=======
         // its main branches (the thin crown tiers and the leaves stay soft)
         out.push(...boughColliders(`amazon-${layer}-bough-${index}`, amazonBoughs(seed, layer), amazonPlacement(item)))
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
         out.push({
           id: `amazon-${layer}-branch-${index}`,
           kind: 'prop',
@@ -380,8 +345,7 @@ export function collidersFor(biome) {
       }
     })
   }
-<<<<<<< HEAD
-=======
+
   const dunes = duneColliders(biome, out.filter((c) => c.kind === 'land'))
   if (biome.id === 'sahara') {
     // The first metres of the desert round the map (rendering/saharaSurround.js): the sand that
@@ -400,7 +364,7 @@ export function collidersFor(biome) {
       supportOnly: true,
     })
   }
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
+
   const discsById = Object.fromEntries(biome.discs.map((d) => [d.id, d]))
   biome.stations.forEach((station) => {
     const surface = discsById[station.disc]
@@ -418,9 +382,7 @@ export function collidersFor(biome) {
       walkable: true,
     })
   })
-<<<<<<< HEAD
-  return out
-=======
+
   // dunes come first: where a dune stands, its surface (never lower than the sand under it) is the
   // ground, so the land beneath never competes with it
   return [...dunes, ...clearOfPerches(out)]
@@ -491,7 +453,6 @@ function duneColliders(biome, land) {
       heightAt: (x, z) => Math.max(duneHeightAt(p, x, z), landHeightAt(x, z)),
     }
   })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 }
 
 const segDist = (px, pz, ax, az, bx, bz) => {

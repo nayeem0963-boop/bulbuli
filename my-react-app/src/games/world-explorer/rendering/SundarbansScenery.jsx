@@ -1,3 +1,4 @@
+
 /**
  * The Sundarbans scene (everything except stations, props with gameplay meaning and the player):
  *   one continuous ground mesh: playable mud, shore, tidal flats, banks and channels
@@ -19,10 +20,7 @@ import { createSundarbansModels } from './mangroveModels.js'
 import { MANGROVE_FORMS } from './mangroveForms.js'
 import { scatterBiomeAssets } from './scattering.js'
 import { createWetlandField, fbm, smoothstep } from './wetland.js'
-<<<<<<< HEAD
-=======
 import { MUD_GLSL, mudFinish } from './mudSurface.js'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { createMudTextures, createReflectionTexture, createRippleNormalMap } from './wetlandTextures.js'
 
 const EMPTY = Object.freeze([])
@@ -197,10 +195,7 @@ function createGroundAndWater(biome, field, trees) {
   const positions = []
   const colors = []
   const shoreWetness = []
-<<<<<<< HEAD
-=======
   const finishes = []
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const uvs = []
   const c = new Color()
   const addVertex = (x, z) => {
@@ -216,15 +211,6 @@ function createGroundAndWater(biome, field, trees) {
     const patch = fbm(px * 0.028 + 3.3, pz * 0.028, 211, 2)
     const silt = fbm(px * 0.045 - 7.1, pz * 0.045 + 2.3, 223, 3)
     const moss = fbm(px * 0.11 + 1.7, pz * 0.11, 227, 2)
-<<<<<<< HEAD
-    c.copy(GROUND_COLORS.mud).lerp(GROUND_COLORS.grey, smoothstep(0.42, 0.74, silt) * 0.5)
-    c.lerp(GROUND_COLORS.dry, smoothstep(0.4, 0.78, dry) * 0.7)
-    c.lerp(GROUND_COLORS.clearing, smoothstep(0.55, 0.82, patch) * 0.42)
-    c.lerp(GROUND_COLORS.moss, smoothstep(0.58, 0.8, moss) * 0.35)
-    // damp hollows: broad, soft-edged and partial, so open mud never shows hard-edged dark sheets
-    const damp = fbm(px * 0.09 - 3.7, pz * 0.09 + 8.1, 233, 3)
-    c.lerp(GROUND_COLORS.wet, smoothstep(0.5, 0.82, damp) * 0.32)
-=======
     const shade = shadeAt(x, z)
     // open ground in the sun dries pale; under the crowns the mud stays dark
     const sunlit = 1 - shade
@@ -237,7 +223,6 @@ function createGroundAndWater(biome, field, trees) {
     // each other (which averaged both away into one even brown).
     const damp = fbm(px * 0.09 - 3.7, pz * 0.09 + 8.1, 233, 3)
     c.lerp(GROUND_COLORS.wet, smoothstep(0.48, 0.8, damp) * (0.46 - 0.2 * smoothstep(0.4, 0.78, dry)))
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     const trodden = flatSpots.reduce((best, s) => Math.max(best, 1 - smoothstep(1.5, 4.5, Math.hypot(x - s.x, z - s.z))), 0)
     c.lerp(GROUND_COLORS.clearing, trodden * 0.3)
     // wet margin towards the tide line: soft, partial and with a noisy edge, so the boundary of
@@ -250,13 +235,6 @@ function createGroundAndWater(biome, field, trees) {
       if (dw < 0) c.lerp(GROUND_COLORS.silt, smoothstep(0, -0.25, dw))
     }
     c.lerp(GROUND_COLORS.wetSilt, wetShore * 0.82)
-<<<<<<< HEAD
-    const shade = shadeAt(x, z)
-    c.lerp(GROUND_COLORS.litter, shade * 0.4).multiplyScalar(1 - shade * 0.22)
-    positions.push(x, h, z)
-    colors.push(c.r, c.g, c.b)
-    shoreWetness.push(wetShore)
-=======
     // leaf-covered ground under the crowns: an organic brown that breaks up at its edge, instead
     // of a clean disc of shade
     const cover = Math.min(1, shade * (0.75 + 0.6 * fbm(px * 0.33 + 6.1, pz * 0.33 - 1.4, 251, 2)))
@@ -269,7 +247,6 @@ function createGroundAndWater(biome, field, trees) {
     // matte, grainy dry ground and smoother damp ground: only on the land (the banks and the bed
     // beyond it keep the plain finish)
     finishes.push(e <= 0.5 ? mudFinish(dry, damp, shade) : 0)
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     uvs.push(x / 6.5, z / 6.5)
     heights.push(h)
     xs.push(x)
@@ -300,10 +277,7 @@ function createGroundAndWater(biome, field, trees) {
   ground.setAttribute('position', new Float32BufferAttribute(positions, 3))
   ground.setAttribute('color', new Float32BufferAttribute(colors, 3))
   ground.setAttribute('shoreWetness', new Float32BufferAttribute(shoreWetness, 1))
-<<<<<<< HEAD
-=======
   ground.setAttribute('mudFinish', new Float32BufferAttribute(finishes, 1))
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   ground.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
   ground.setIndex(indices)
   ground.computeVertexNormals()
@@ -472,13 +446,10 @@ export default function SundarbansScenery({ biome, dark }) {
       shorePneumatophores: byKind.shorePneumatophore ?? EMPTY,
       logs: propsOf('log').map((prop) => ({ ...prop, y: prop.y - 0.05 })),
       debris: byKind.debris ?? EMPTY,
-<<<<<<< HEAD
-=======
       litter: [0, 1].map((variant) => (byKind.leafLitter ?? EMPTY).filter((item) => item.variant === variant)),
       branches: byKind.fallenBranch ?? EMPTY,
       surfaceRoots: [0, 1].map((variant) => (byKind.surfaceRoot ?? EMPTY).filter((item) => item.variant === variant)),
       seedlings: byKind.seedling ?? EMPTY,
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       allTrees: placements.filter((item) => ['mangrove', 'sapling', 'backgroundMangrove'].includes(item.kind)),
     }
   }, [placements, biome.props, field])
@@ -510,17 +481,10 @@ export default function SundarbansScenery({ biome, dark }) {
     })
     groundMaterial.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
-<<<<<<< HEAD
-        .replace('#include <common>', '#include <common>\nattribute float shoreWetness;\nvarying float vShoreWetness;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShoreWetness = shoreWetness;')
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vShoreWetness;')
-=======
         .replace('#include <common>', '#include <common>\nattribute float shoreWetness;\nattribute float mudFinish;\nvarying float vShoreWetness;\nvarying float vMudFinish;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShoreWetness = shoreWetness;\nvMudFinish = mudFinish;')
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vShoreWetness;\nvarying float vMudFinish;')
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
         // The mud's fine detail (6.5 m tile) belongs near Bulbuli. Further away it is faded out
         // and blended with a second, offset scale, so the tile never lines up into the parallel
         // "terraces" that showed from the air; the large-scale colour still comes from the mesh.
@@ -529,16 +493,6 @@ export default function SundarbansScenery({ biome, dark }) {
           vec4 wxNear = texture2D( map, vMapUv );
           vec4 wxWide = texture2D( map, vMapUv * 0.37 + vec2( 0.31, 0.17 ) );
           vec4 sampledDiffuseColor = mix( wxNear, mix( wxNear, wxWide, 0.5 ), smoothstep( 6.0, 18.0, length( vViewPosition ) ) );
-<<<<<<< HEAD
-          sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, vec3( 0.9 ), wxDetailFade * 0.85 );
-          diffuseColor *= sampledDiffuseColor;
-        #endif`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.93, wxDetailFade);\nroughnessFactor = mix(roughnessFactor, 0.35, vShoreWetness);')
-        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.1, vShoreWetness);')
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, nonPerturbedNormal, wxDetailFade ) );')
-    }
-    groundMaterial.customProgramCacheKey = () => 'sundarbans-shore-wetness-detail-fade'
-=======
           sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, vec3( 0.9 ), wxDetailFade * 0.85 );${MUD_GLSL.grain}
           diffuseColor *= sampledDiffuseColor;
         #endif`)
@@ -547,7 +501,6 @@ export default function SundarbansScenery({ biome, dark }) {
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${MUD_GLSL.normal}\nnormal = normalize( mix( normal, nonPerturbedNormal, wxDetailFade ) );`)
     }
     groundMaterial.customProgramCacheKey = () => 'sundarbans-shore-wetness-detail-fade-mud-finish'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     groundMaterial.normalScale.set(0.55, 0.55)
     return { models, mud, ripples, surfaces, vegetation, plants, distant, distantPlants, wood, rootCarpet, groundMaterial }
   }, [biome, field, groups.allTrees, viewport])
@@ -635,8 +588,6 @@ export default function SundarbansScenery({ biome, dark }) {
       <Instances items={groups.shorePneumatophores} geometry={models.rootsCarpet} material={resources.rootCarpet} receiveShadow={false} />
       <Instances items={groups.logs} geometry={models.log} material={resources.wood} castShadow />
       <Instances items={groups.debris} geometry={models.debris} material={resources.wood} />
-<<<<<<< HEAD
-=======
       {groups.litter.map((items, variant) => (
         <Instances key={`litter-${variant}`} items={items} geometry={models.litter[variant]} material={resources.plants} />
       ))}
@@ -645,7 +596,6 @@ export default function SundarbansScenery({ biome, dark }) {
         <Instances key={`surface-root-${variant}`} items={items} geometry={models.surfaceRoot[variant]} material={resources.wood} />
       ))}
       <Instances items={groups.seedlings} geometry={models.seedlings} material={resources.plants} />
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       <Instances items={boards} geometry={models.board} material={resources.wood} isCollider />
     </group>
   )

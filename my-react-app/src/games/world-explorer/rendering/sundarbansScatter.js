@@ -1,3 +1,4 @@
+
 /**
  * Sundarbans vegetation layout (pure, deterministic). Produces placement records that
  * SundarbansScenery draws with instancing.
@@ -27,8 +28,6 @@ const CROWN = { sundari: 2.6, gewa: 2.1, keora: 2.2, garjan: 2.1, goran: 1.3 }
 /** Mature-size range per family at grove level: sundari sets the forest structure. */
 const GROVE_SCALE = { sundari: [0.88, 0.36], keora: [0.84, 0.34], garjan: [0.8, 0.38], gewa: [0.78, 0.34], goran: [0.8, 0.45] }
 
-<<<<<<< HEAD
-=======
 /**
  * Mid-distance stands (Pass 2): extra 'mid' detail trees on the banks around the playable land.
  * Distances in metres. `inner`/`outer` are measured from the wetland centre, the rest from the
@@ -71,7 +70,6 @@ export const FLAT_DECORATION = Object.freeze(['leafLitter'])
 /** Tallest a flat decoration model may be, in metres at scale 1. */
 export const FLAT_MAX_HEIGHT = 0.07
 
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 /** Deterministic 0..1 from a position (does not touch the layout's random streams). */
 function hash01(x, z, salt = 0) {
   const s = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453
@@ -521,8 +519,6 @@ export function scatterSundarbans(biome) {
     carpetCount += 1
   }
 
-<<<<<<< HEAD
-=======
   /* ---------------------------------------------------------------- deep forest */
   // Appended last, on its own seed, so every placement above (and the near trees' collider ids)
   // stays exactly as it was. Fills the widest gaps in the far forest and lifts its skyline with
@@ -798,6 +794,5 @@ export function scatterSundarbans(biome) {
     seedlings.push(item)
   }
 
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   return placements
 }

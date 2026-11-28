@@ -1,17 +1,6 @@
+
 /**
  * Sahara map: a wide gravel plain, dune steps up to a lookout ridge, an oasis with a well and
-<<<<<<< HEAD
- * palms, a resting camel, and a dry valley one step down.
- */
-import { disc, linksFrom, scatter } from './common.js'
-
-const discs = [
-  disc('plain', 0, 0, 16, 0, 'gravel', 1),
-  disc('d1', 6, 6, 2.2, 1, 'sand'),
-  disc('d2', 8.5, 8.5, 2.1, 2, 'sand'),
-  disc('s1', 11.5, 11, 2.8, 3, 'ridge'),
-  disc('s5', 18, -8, 5, -1, 'valley', 1),
-=======
  * palms, a resting camel, and a dry river bed.
  */
 import { disc, linksFrom, scatter } from './common.js'
@@ -35,7 +24,6 @@ const discs = [
   disc('d2', 8.5, 8.5, drawn(2.1), 2, 'sand', 2.6, { cliff: true }),
   disc('s1', 11.5, 11, drawn(2.8), 3, 'ridge', 3.6, { cliff: true }),
   disc('s5', 18, -8, drawn(5), BED_TOP, 'valley', 0.4),
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 ]
 
 const links = linksFrom(discs, [['plain', 'd1'], ['d1', 'd2'], ['d2', 's1'], ['plain', 's5']])
@@ -55,15 +43,11 @@ const plain = discs.filter((d) => d.id === 'plain')
 const props = [
   ...scatter({
     seed: 9400, discs: plain, count: 12, type: 'rock', links, keepClear, minSpacing: 3,
-<<<<<<< HEAD
-    make: (r) => ({ scale: 0.5 + r() * 0.7, rot: r() * Math.PI * 2, block: 0.6 }),
-=======
     // `block` spaces the scenery round a rock (unchanged); the rock's own collider follows its size
     make: (r) => {
       const rock = { scale: 0.5 + r() * 0.7, rot: r() * Math.PI * 2, block: 0.6 }
       return { ...rock, contactRadius: rockContactRadius(rock) }
     },
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   }),
   { type: 'dune', x: -16, y: 0, z: -14, scale: 1.6 },
   { type: 'dune', x: -22, y: 0, z: -4, scale: 2.2 },
@@ -76,10 +60,6 @@ const props = [
   { type: 'palm', x: -7.6, y: 0, z: 9.8, scale: 1.0, block: 0.3 },
   { type: 'pool', x: -12, y: 0.02, z: 7, scale: 1 },
   { type: 'camel', x: -2, y: 0, z: 12.8, rot: 0.4, block: 0.8 },
-<<<<<<< HEAD
-  { type: 'timeline', x: 20.5, y: -1, z: -10.8 },
-  { type: 'dryRiver', x: 18, y: -0.98, z: -8, rot: 0.6 },
-=======
   { type: 'timeline', x: 20.5, y: BED_TOP, z: -10.8 },
   { type: 'dryRiver', x: 18, y: BED_TOP + 0.02, z: -8, rot: 0.6 },
 ]
@@ -106,7 +86,6 @@ const decor = [
   { type: 'datePalm', x: -9.2, z: 11.6, scale: 1.15, seed: 42, solid: { r: 0.3, top: 4.6 } },
   { type: 'datePalm', x: -5.0, z: 8.6, scale: 0.85, seed: 43, solid: { r: 0.3, top: 3.4 } },
   { type: 'fort', x: -55, z: 52.5, rot: 2.33 },
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 ]
 
 export const SAHARA_MAP = Object.freeze({
@@ -114,9 +93,5 @@ export const SAHARA_MAP = Object.freeze({
   sky: { top: '#7fb8e6', bottom: '#fbe9c8', fog: '#f1dcb6', dark: { top: '#101a3a', bottom: '#3b2e4a', fog: '#2a2338' } },
   water: null,
   looks: { gravel: '#c9a46f', sand: '#e6c07e', ridge: '#e8c27f', valley: '#a8875c' },
-<<<<<<< HEAD
-  discs, links, stations, spawn, props,
-=======
   discs, links, stations, spawn, props, decor,
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 })

@@ -1,3 +1,4 @@
+
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BIOMES, collidersFor } from './index.js'
@@ -43,11 +44,6 @@ for (const biome of Object.values(BIOMES)) {
 
   test(`${biome.id}: nothing solid stands on a station or the spawn point`, () => {
     const blockers = collidersFor(biome).filter((c) => !c.walkable)
-<<<<<<< HEAD
-    const points = [...biome.stations, { n: 'spawn', x: biome.spawn.position[0], z: biome.spawn.position[2] }]
-    for (const p of points) {
-      for (const c of blockers) assert.ok(Math.hypot(p.x - c.x, p.z - c.z) > c.r + 1.0, `${c.id} blocks ${p.n}`)
-=======
     const tops = Object.fromEntries(biome.discs.map((d) => [d.id, d.top]))
     const points = [
       ...biome.stations.map((s) => ({ ...s, y: tops[s.disc] })),
@@ -60,7 +56,6 @@ for (const biome of Object.values(BIOMES)) {
         if (c.bough && c.bottom > p.y + 2) continue
         assert.ok(Math.hypot(p.x - c.x, p.z - c.z) > c.r + 1.0, `${c.id} blocks ${p.n}`)
       }
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     }
   })
 }

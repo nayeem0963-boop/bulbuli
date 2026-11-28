@@ -1,3 +1,4 @@
+
 /**
  * Procedural Sundarbans mangrove trees: stylised low-poly, asset-free, deterministic.
  *
@@ -22,16 +23,10 @@
  * Levels of detail: 'near' (full), 'mid' (fewer leaves/roots, coarser tubes) and a separate,
  * very cheap far-forest canopy (buildFarMangrove).
  */
-<<<<<<< HEAD
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { mulberry32 } from '../../../core/rng.js'
-import { blob, createBuilder, cubic, leaf, linear, tube, v } from './mangroveGeometry.js'
-=======
 import { IcosahedronGeometry } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mulberry32 } from '../../../core/rng.js'
 import { createBuilder, cubic, leaf, linear, tube, v } from './mangroveGeometry.js'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES } from './mangroveForms.js'
 
 export { FAR_FORM_OF, MANGROVE_FORMS, MANGROVE_SPECIES }
@@ -76,8 +71,6 @@ function varyFoliageColor(color, rng) {
   )
 }
 
-<<<<<<< HEAD
-=======
 /* ---------------------------------------------------------------- organic crown masses */
 
 /**
@@ -205,7 +198,6 @@ function bridgeCrown(builder, clusters, { max, detail }) {
   }
 }
 
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 /* ---------------------------------------------------------------- levels of detail */
 
 /*
@@ -215,15 +207,9 @@ function bridgeCrown(builder, clusters, { max, detail }) {
  * larger leaf blades break up its outline. The triangle count stays inside the same budgets.
  */
 const LOD = {
-<<<<<<< HEAD
-  near: { seg: 6, small: 4, steps: 6, leaves: 0.5, leafSize: 1.5, mass: 0.76, massDetailFrom: 0.9, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
-  // Mid LOD uses fewer clusters, larger blades and a fuller core (seen from further away).
-  mid: { seg: 4, small: 3, steps: 3, leaves: 0.09, leafSize: 1.9, mass: 0.88, crown: 1.4, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
-=======
   near: { seg: 6, small: 4, steps: 6, leaves: 0.5, leafSize: 2.3, mass: 0.76, massDetailFrom: 0.9, crown: 1, roots: 1, subRoots: true, surface: true, collar: true, twigs: true, noise: 0.24 },
   // Mid LOD uses fewer clusters, larger blades and a fuller core (seen from further away).
   mid: { seg: 4, small: 3, steps: 3, leaves: 0.09, leafSize: 2.6, mass: 0.88, crown: 1.4, roots: 0.6, subRoots: false, surface: false, collar: false, twigs: false, noise: 0.16 },
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 }
 
 /* ---------------------------------------------------------------- trunk */
@@ -261,10 +247,7 @@ function makeTrunk(rng, { height, steps, r0, rTop, lean, leanAngle, wobble, flar
 }
 
 function drawBark(builder, rng, path, radii, colors, L, segments, twist = 0.16) {
-<<<<<<< HEAD
-=======
   noteBough('trunk', path, radii)
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   tube(builder, path, radii, { segments, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist })
 }
 
@@ -372,10 +355,7 @@ function limb(builder, rng, L, colors, from, { azimuth, elevation, length, radiu
   const c2 = from.clone().addScaledVector(dir, length * 0.72).add(v(0, length * rise * 0.55, 0)).add(jitter())
   const steps = Math.max(2, Math.round(L.steps * 0.6))
   const path = cubic(from, c1, c2, end, steps)
-<<<<<<< HEAD
-=======
   noteBough('limb', path, path.map((_, k) => radius * (1 - 0.58 * k / steps)))
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   tube(builder, path, path.map((_, k) => radius * (1 - 0.58 * k / steps)), { segments: segments ?? L.small, base: colors.base.clone().lerp(colors.tip, 0.4), tip: colors.tip, random: rng, noise: L.noise * 0.7, mottle: 0.16 })
   return { path, end, at: (f) => path[Math.round(f * steps)], azimuth }
 }
@@ -392,38 +372,21 @@ function cluster(builder, rng, L, pal, center, radius, { squash = 0.8, count = 2
   if (core > 0) {
     // the leafy core takes the cluster's own light: darker underneath and deep in the crown
     const lit = Math.max(0, Math.min(1, 0.5 + shade))
-<<<<<<< HEAD
-    blob(builder, center.clone().add(v(0, -radius * 0.08 * squash, 0)), radius * L.crown * core, [1, squash, 1], {
-      // the rounder core only where a cluster is big enough for its outline to show
-      detail: radius * L.crown * core > (L.massDetailFrom ?? Infinity) ? 1 : 0,
-      random: rng,
-=======
     const massCenter = center.clone().add(v(0, -radius * 0.08 * squash, 0))
     crownMass(builder, massCenter, radius * L.crown * core, [1, squash, 1], {
       // the rounder core only where a cluster is big enough for its outline to show
       detail: radius * L.crown * core > (L.massDetailFrom ?? Infinity) ? 1 : 0,
       phase: rng() * 10, // the tree's stream advances exactly as it did for the old blob
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       light: pal.inner.clone().lerp(pal.main, 0.3 + lit * 0.4).lerp(FOLIAGE_SUNLIT, 0.08),
       dark: pal.inner.clone().multiplyScalar(0.8).lerp(FOLIAGE_DEEP, 0.2),
       lumpy: 0.34,
     })
-<<<<<<< HEAD
-=======
     crownLog?.push({ center: massCenter, r: radius * L.crown * core, pal, shade })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   }
   const size = L.leafSize
   radius *= L.crown
   const at = (d, depth) => v(center.x + d.x * radius * depth, center.y + d.y * radius * depth * squash, center.z + d.z * radius * depth)
 
-<<<<<<< HEAD
-  // inner layer: shaded core leaves
-  const nInner = Math.max(2, Math.round(count * inner * 0.85 * L.leaves * 1.35))
-  for (let k = 0; k < nInner; k += 1) {
-    const d = v(rng() - 0.5, (rng() - 0.35) * 0.9, rng() - 0.5).normalize()
-    const p = at(d, 0.12 + rng() * 0.42)
-=======
   // inner layer: shaded core leaves. Inside a leafy core most of them are hidden, so only those
   // that poke out past the core are drawn; the stream still advances for every one, so the rest
   // of the tree is unchanged.
@@ -436,7 +399,6 @@ function cluster(builder, rng, L, pal, center, radius, { squash = 0.8, count = 2
       continue
     }
     const p = at(d, depth)
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     const dir = d.clone().add(v(rng() - 0.5, rng() * 0.6 - 0.1 + lift * 0.3, rng() - 0.5)).normalize()
     const baseColor = pal.inner.clone().multiplyScalar(0.9 + Math.min(0, shade) * 0.4)
       .lerp(FOLIAGE_DEEP, 0.18)
@@ -636,10 +598,7 @@ function gewa(b, rng, L, form) {
     const out = v(Math.cos(az), 0, Math.sin(az))
     const end = fork.clone().addScaledVector(out, Math.sin(lean) * len).add(v(0, Math.cos(lean) * len, 0))
     const path = cubic(fork, fork.clone().addScaledVector(out, 0.45 * Math.sin(lean) * len).add(v(0, 0.3 * len, 0)), end.clone().add(v(rng() - 0.5, -0.35 * len, rng() - 0.5).multiplyScalar(0.6)), end, L.steps - 1)
-<<<<<<< HEAD
-=======
     noteBough('stem', path, path.map((_, k) => 0.12 * (1 - 0.6 * k / (path.length - 1))))
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     tube(b, path, path.map((_, k) => 0.12 * (1 - 0.6 * k / (path.length - 1))), { segments: L.small + 1, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist: 0.2 })
     shaded(end.clone().add(v(0, 0.2, 0)), 1.02 + rng() * 0.18, leafSpec)
     for (const at of [0.5 + rng() * 0.1, 0.72 + rng() * 0.12]) {
@@ -693,10 +652,7 @@ function garjan(b, rng, L, form) {
   const H = 3.9 + rng() * 0.7
   // the trunk stands on its roots: it ends just above the mud, where the root cage takes over
   const trunk = makeTrunk(rng, { height: H, steps: L.steps, r0: 0.15, rTop: 0.08, lean: 0.2 + rng() * 0.25, leanAngle: rng() * TAU, wobble: 0.12, flare: 0.15, startY: 0.45 })
-<<<<<<< HEAD
-=======
   noteBough('trunk', trunk.path, trunk.radii)
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   tube(b, [trunk.path[0].clone().add(v(0, -0.18, 0)), ...trunk.path], [0.06, ...trunk.radii], { segments: L.seg, base: colors.base, tip: colors.tip, random: rng, noise: L.noise, mottle: 0.2, lichen: colors.lichen, twist: 0.16 })
 
   const lower = Math.round((7 + rng() * 3) * rootiness * L.roots)
@@ -778,12 +734,6 @@ export function buildMangrove(species, form = 0, lod = 'near') {
   if (!family) throw new Error(`Unknown mangrove family: ${species}`)
   const seed = 7349 * (MANGROVE_SPECIES.indexOf(species) + 1) + 977 * (form + 1) + (lod === 'near' ? 1 : 2)
   const builder = createBuilder()
-<<<<<<< HEAD
-  family(builder, mulberry32(seed), LOD[lod] ?? LOD.near, form)
-  return smoothShaded(builder.build())
-}
-
-=======
   crownLog = []
   try {
     family(builder, mulberry32(seed), LOD[lod] ?? LOD.near, form)
@@ -824,7 +774,6 @@ export function mangroveBoughs(species, form = 0) {
 /** Bridge masses per level of detail (kept within the triangle budgets in rendering.test.js). */
 const BRIDGES = { near: { max: 9, detail: 0 }, mid: { max: 3, detail: 0 } }
 
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 /* ---------------------------------------------------------------- far forest */
 
 const FAR_PALETTES = [
@@ -837,9 +786,9 @@ const FAR_PALETTES = [
 /**
  * Very cheap far-forest silhouettes (≈120 triangles): 0 broad tiered (sundari), 1 rounded
  * multi-lobed (gewa / garjan / goran), 2 tall and narrow (keora), 3 low bank shrubs.
- * Three dark low-poly lobes, each
- * ringed by large leaf tufts, so even at a distance the outline is leafy rather than faceted, and
- * wide, low crowns hide most of the trunk so neighbouring trees merge into one canopy.
+ * Three dark low-poly lobes, each ringed by large leaf tufts, so even at a distance the outline
+ * is leafy rather than faceted, and wide, low crowns hide most of the trunk so neighbouring trees
+ * merge into one canopy.
  */
 export function buildFarMangrove(form = 0) {
   const random = mulberry32(90211 + form * 101)
@@ -850,11 +799,7 @@ export function buildFarMangrove(form = 0) {
   const lobe = (c, r, [sx, sy, sz]) => {
     const s = [sx * 1.25, sy, sz * 1.25]
     c = form === 3 ? c : c.clone().add(v(0, -0.7, 0))
-<<<<<<< HEAD
-    blob(builder, c, r * 0.72, s, { detail: 0, random, light: dark.clone().lerp(light, 0.6), dark: dark.clone().multiplyScalar(0.85), lumpy: 0.26 })
-=======
     crownMass(builder, c, r * 0.72, s, { detail: 0, phase: random() * 10, light: dark.clone().lerp(light, 0.6), dark: dark.clone().multiplyScalar(0.85), lumpy: 0.26 })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     lobes.push([c, r, s])
   }
   if (form === 0) {

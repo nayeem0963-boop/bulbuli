@@ -1,10 +1,8 @@
+
 import test from 'node:test'
 import assert from 'node:assert/strict'
-<<<<<<< HEAD
-=======
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { BIOMES } from '../biomes/index.js'
 import { collidersFor } from '../biomes/common.js'
 import { createPlayer, stepPlayer } from '../../skyward-explorer/physics.js'
@@ -12,13 +10,10 @@ import { scatterBiomeAssets } from './scattering.js'
 import { createTerrainGeometry, hasExpandedTerrainFootprint, terrainFootprintRadius, terrainHeightAt, TERRAIN_FOOTPRINT_SCALE } from './terrain.js'
 import { createWetlandField } from './wetland.js'
 import { createSundarbansModels } from './mangroveModels.js'
-<<<<<<< HEAD
-=======
 import { MANGROVE_FORMS, MANGROVE_SPECIES } from './mangroveForms.js'
 import { FLAT_DECORATION, FLAT_MAX_HEIGHT, FOREST_FLOOR, MID_STANDS, scatterSundarbans } from './sundarbansScatter.js'
 import { CREEK_CHANNELS, createTidalCreekGeometry } from './tidalCreek.js'
 import { MUD_FINISH, MUD_GLSL, SAFE_ROUGHNESS, finishedRoughness, mudFinish } from './mudSurface.js'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { scatterAmazon } from './amazonScatter.js'
 import {
   createAmazonDistantTree,
@@ -56,8 +51,6 @@ for (const biome of Object.values(BIOMES)) {
       ))
       assert.ok(disc, `${item.kind} must be on its eligible biome terrain`)
       assert.ok(Math.abs(item.y - disc.top) < 0.06)
-<<<<<<< HEAD
-=======
       if (item.flat) {
         // Flat visual decoration (fallen leaves) is the one thing allowed on a walking route and
         // on the approach to a station: it must be a declared flat kind, have no clearance (so
@@ -69,7 +62,6 @@ for (const biome of Object.values(BIOMES)) {
         continue
       }
       // everything else is a physical or raised object: it keeps off the routes and stations
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       assert.ok(!biome.links.some(([a, b]) => {
         const dx = b.x - a.x
         const dz = b.z - a.z
@@ -97,14 +89,10 @@ for (const biome of Object.values(BIOMES)) {
     const expandedDiscs = biome.discs.filter(hasExpandedTerrainFootprint)
     assert.equal(apronColliders.length, expandedDiscs.length)
     coreColliders.forEach((collider, index) => {
-<<<<<<< HEAD
-      assert.equal(collider.r, biome.discs[index].r - 0.3)
-=======
       // a raised step with a drawn wall (`cliff`) is solid right up to that wall's outline;
       // every other piece of ground keeps its walkable edge 0.3 m inside the drawn edge
       const disc = biome.discs[index]
       assert.equal(collider.r, disc.cliff ? terrainFootprintRadius(disc) - 0.35 : disc.r - 0.3)
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       assert.equal(collider.x, biome.discs[index].x)
       assert.equal(collider.z, biome.discs[index].z)
       assert.equal(collider.heightAt(biome.discs[index].x, biome.discs[index].z), biome.discs[index].top)
@@ -440,8 +428,6 @@ test('amazon: low-poly tree, understory and log geometries have valid normals an
   assert.ok(compared > 100, 'coincident foliage vertices share smoothed normals')
   smoothTree.dispose()
 })
-<<<<<<< HEAD
-=======
 
 /* ------------------------------------------------------------------ Sundarbans Pass 2: mid-distance stands */
 
@@ -888,4 +874,3 @@ test('sundarbans pass 3: dry mud is matte and grainy, damp mud smoother, and not
   const scenery = readFileSync(new URL('./SundarbansScenery.jsx', import.meta.url), 'utf8')
   assert.ok(scenery.includes('MUD_GLSL.roughness') && scenery.includes("setAttribute('mudFinish'"), 'the ground uses the finish')
 })
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0

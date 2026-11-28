@@ -15,15 +15,21 @@ import { join, resolve } from 'node:path'
 import { REPO_ROOT } from './importGraph.js'
 
 const MARKERS = [
-<<<<<<< HEAD
-  'dev-preview', 'phase2a-preview', 'bulbuli-learning-preview', 'createPreviewAdapter', 'sky-watcher', 'weather-flyer', 'world-explorer', 'bulbuli-learning-v1',
-=======
-  'dev-preview', 'phase2a-preview', 'bulbuli-learning-preview', 'createPreviewAdapter', 'sky-science', 'world-explorer', 'bulbuli-learning-v1',
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
+  'dev-preview',
+  'phase2a-preview',
+  'bulbuli-learning-preview',
+  'createPreviewAdapter',
+  'sky-science',
+  'weather-flyer',
+  'world-explorer',
+  'bulbuli-learning-v1',
   // the controlled review build (vite.review.config.js) must never reach the main site either
-  'phase2a-review', 'bulbuli-learning-review', 'createReviewAdapter', 'VITE_BULBULI_REVIEW_BUILD', 'PENDING APPROVAL',
+  'phase2a-review',
+  'bulbuli-learning-review',
+  'createReviewAdapter',
+  'VITE_BULBULI_REVIEW_BUILD',
+  'PENDING APPROVAL',
 ]
-
 /** name-Ab12_-yZ.js → name-[hash].js (Vite/Rolldown's 8-character content hash). */
 const maskHash = (file) => file.replace(/-[A-Za-z0-9_-]{8}\.(js|css)$/, '-[hash].$1')
 

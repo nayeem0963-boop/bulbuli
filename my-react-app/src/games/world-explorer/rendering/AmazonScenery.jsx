@@ -1,38 +1,25 @@
+
 import { useLayoutEffect, useMemo, useRef } from 'react'
-<<<<<<< HEAD
-import { useThree } from '@react-three/fiber'
-import { DoubleSide, MeshStandardMaterial, Object3D, PlaneGeometry, RingGeometry, Vector2 } from 'three'
-=======
 import { useFrame, useThree } from '@react-three/fiber'
 import { DoubleSide, Frustum, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, RingGeometry, Sphere, Vector2 } from 'three'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { scatterAmazon } from './amazonScatter.js'
 import {
   createAmazonDistantTree,
   createAmazonLog,
   createAmazonRootCluster,
-<<<<<<< HEAD
-  createAmazonTree,
-  createAmazonUnderstory,
-} from './amazonTrees.js'
-=======
   createAmazonShadowProxy,
   createAmazonTree,
   createAmazonUnderstory,
 } from './amazonTrees.js'
 import { AMAZON_BOUNDS, AMAZON_LOD, createLodSet, selectVisible } from './amazonLod.js'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 const EMPTY = Object.freeze([])
 const TAG = Object.freeze({ isCollider: true, collisionKind: 'amazon-prop' })
 const PLAYER_VIEW_DEPTH = 5.4
-<<<<<<< HEAD
-=======
 /** Extra radius (metres) given to every item when testing whether it is in view. */
 const VIEW_MARGIN = 2
 /** ...plus this much per metre of distance (about 5 degrees of camera turn). */
 const VIEW_MARGIN_PER_METRE = 0.09
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 function createFoliageFade(viewport) {
   const material = new MeshStandardMaterial({
@@ -71,12 +58,8 @@ function createFoliageFade(viewport) {
   return material
 }
 
-<<<<<<< HEAD
-function AmazonInstances({ items, geometry, material, castShadow = false, collider = false, kind }) {
-=======
 /** Static instances drawn whole (a handful of items: logs, the trail, the shadow shapes). */
 function AmazonInstances({ items, geometry, material, castShadow = false, receiveShadow = true, collider = false, kind }) {
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const mesh = useRef()
   const dummy = useMemo(() => new Object3D(), [])
 
@@ -101,18 +84,12 @@ function AmazonInstances({ items, geometry, material, castShadow = false, receiv
       ref={mesh}
       args={[geometry, material, items.length]}
       castShadow={castShadow}
-<<<<<<< HEAD
-      receiveShadow={!kind?.startsWith('distant')}
-=======
       receiveShadow={receiveShadow}
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       userData={collider ? { ...TAG, colliderKind: kind } : undefined}
     />
   )
 }
 
-<<<<<<< HEAD
-=======
 /**
  * One kind of forest item, drawn only where the camera can see it and at the detail its distance
  * needs (amazonLod.js). One instanced mesh per level; each frame the visible items' transforms
@@ -188,7 +165,6 @@ function LodInstances({ items, layers, levels, reach, centre, receiveShadow = tr
   ))
 }
 
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 export default function AmazonScenery({ biome }) {
   const { size } = useThree()
   const viewport = useMemo(() => ({ value: new Vector2(1, 1) }), [])
@@ -205,50 +181,6 @@ export default function AmazonScenery({ biome }) {
     }
     return result
   }, [items])
-<<<<<<< HEAD
-  const resources = useMemo(() => ({
-    emergent: createAmazonTree(11, 'emergent'),
-    canopy: createAmazonTree(23, 'canopy'),
-    subcanopy: createAmazonTree(37, 'subcanopy'),
-    understory: createAmazonUnderstory(31, 'broadleaf'),
-    fern: createAmazonUnderstory(41, 'fern'),
-    heliconia: createAmazonUnderstory(43, 'heliconia'),
-    bromeliad: createAmazonUnderstory(47, 'bromeliad'),
-    roots: createAmazonRootCluster(53),
-    log: createAmazonLog(),
-    trail: new PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    forestFloor: new RingGeometry(36, 900, 256).rotateX(-Math.PI / 2),
-    distantEmergent: createAmazonDistantTree(61, 'emergent'),
-    distantCanopy: createAmazonDistantTree(67, 'canopy'),
-    distantSubcanopy: createAmazonDistantTree(71, 'subcanopy'),
-    bark: new MeshStandardMaterial({ vertexColors: true, color: '#ffffff', roughness: 0.9 }),
-    foliage: createFoliageFade(viewport),
-    trailMaterial: new MeshStandardMaterial({ color: '#66503a', roughness: 0.98 }),
-    forestFloorMaterial: new MeshStandardMaterial({ color: '#414c32', roughness: 1 }),
-  }), [viewport])
-
-  useLayoutEffect(() => () => {
-    resources.emergent.dispose()
-    resources.canopy.dispose()
-    resources.subcanopy.dispose()
-    resources.understory.dispose()
-    resources.fern.dispose()
-    resources.heliconia.dispose()
-    resources.bromeliad.dispose()
-    resources.roots.dispose()
-    resources.log.dispose()
-    resources.trail.dispose()
-    resources.forestFloor.dispose()
-    resources.distantEmergent.dispose()
-    resources.distantCanopy.dispose()
-    resources.distantSubcanopy.dispose()
-    resources.bark.dispose()
-    resources.foliage.dispose()
-    resources.trailMaterial.dispose()
-    resources.forestFloorMaterial.dispose()
-  }, [resources])
-
-=======
   const resources = useMemo(() => {
     const tree = (seed, layer) => AMAZON_LOD.tree.map(({ level }) => createAmazonTree(seed, layer, level))
     const distant = (seed, form) => AMAZON_LOD.distant.map(({ level }) => createAmazonDistantTree(seed, form, level))
@@ -293,7 +225,6 @@ export default function AmazonScenery({ biome }) {
   ))
   const distantLevels = (geometries) => geometries.map((geometry) => ({ geometry, material: resources.foliageFar }))
   const small = (geometry, material = resources.foliage) => [{ geometry, material }]
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const trees = groups.emergent ?? EMPTY
   return (
     <group>
@@ -303,21 +234,6 @@ export default function AmazonScenery({ biome }) {
         position={[0, -0.06, 0]}
         receiveShadow={false}
       />
-<<<<<<< HEAD
-      <AmazonInstances items={trees} geometry={resources.emergent} material={resources.foliage} castShadow collider kind="emergent-tree" />
-      <AmazonInstances items={groups.canopy ?? EMPTY} geometry={resources.canopy} material={resources.foliage} collider kind="canopy-tree" />
-      <AmazonInstances items={groups.subcanopy ?? EMPTY} geometry={resources.subcanopy} material={resources.foliage} collider kind="subcanopy-tree" />
-      <AmazonInstances items={groups.understory ?? EMPTY} geometry={resources.understory} material={resources.foliage} collider kind="understory" />
-      <AmazonInstances items={groups.fern ?? EMPTY} geometry={resources.fern} material={resources.foliage} />
-      <AmazonInstances items={groups.heliconia ?? EMPTY} geometry={resources.heliconia} material={resources.foliage} />
-      <AmazonInstances items={groups.bromeliad ?? EMPTY} geometry={resources.bromeliad} material={resources.foliage} />
-      <AmazonInstances items={groups.roots ?? EMPTY} geometry={resources.roots} material={resources.bark} />
-      <AmazonInstances items={groups.log ?? EMPTY} geometry={resources.log} material={resources.bark} castShadow collider kind="fallen-log" />
-      <AmazonInstances items={groups.trail ?? EMPTY} geometry={resources.trail} material={resources.trailMaterial} />
-      <AmazonInstances items={groups.distantEmergent ?? EMPTY} geometry={resources.distantEmergent} material={resources.foliage} kind="distant-emergent" />
-      <AmazonInstances items={groups.distantCanopy ?? EMPTY} geometry={resources.distantCanopy} material={resources.foliage} kind="distant-canopy" />
-      <AmazonInstances items={groups.distantSubcanopy ?? EMPTY} geometry={resources.distantSubcanopy} material={resources.foliage} kind="distant-subcanopy" />
-=======
       {/* emergent trees cast their shadows through a simple stand-in shape (never drawn itself) */}
       <AmazonInstances items={trees} geometry={resources.shadow} material={resources.shadowOnly} castShadow receiveShadow={false} />
       <LodInstances items={trees} layers={AMAZON_LOD.tree} levels={treeLevels(resources.emergent)} {...AMAZON_BOUNDS.emergent} collider kind="emergent-tree" />
@@ -333,7 +249,6 @@ export default function AmazonScenery({ biome }) {
       <LodInstances items={groups.distantEmergent ?? EMPTY} layers={AMAZON_LOD.distant} levels={distantLevels(resources.distantEmergent)} {...AMAZON_BOUNDS.distantEmergent} receiveShadow={false} kind="distant-emergent" />
       <LodInstances items={groups.distantCanopy ?? EMPTY} layers={AMAZON_LOD.distant} levels={distantLevels(resources.distantCanopy)} {...AMAZON_BOUNDS.distantCanopy} receiveShadow={false} kind="distant-canopy" />
       <LodInstances items={groups.distantSubcanopy ?? EMPTY} layers={AMAZON_LOD.distant} levels={distantLevels(resources.distantSubcanopy)} {...AMAZON_BOUNDS.distantSubcanopy} receiveShadow={false} kind="distant-subcanopy" />
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     </group>
   )
 }

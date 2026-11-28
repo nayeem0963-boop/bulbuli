@@ -1,9 +1,7 @@
+
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-<<<<<<< HEAD
-=======
 import { SKY_STATE } from './daylight.js'
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import { BufferAttribute, BufferGeometry, Color } from 'three'
 import { mulberry32 } from '../../../core/rng.js'
 
@@ -12,15 +10,10 @@ const ENVIRONMENT_PROFILES = Object.freeze({
   // shadows; a readable blue-hour night instead of near-black mud
   sundarbans: {
     fogDensity: 0.014, fogHeight: 24, particles: 'motes', particleCount: 90,
-<<<<<<< HEAD
-    dayColor: '#fff1d4', nightColor: '#a9b9d8', nightGround: '#5f6b63', skyFill: '#cde8dc', groundFill: '#6f7450',
-    shadow: { mapSize: 2048, radius: 3.2, intensity: 0.68 },
-=======
     // groundFill is the light the mud bounces up into the crowns: lighter, so the undersides of the
     // canopy (now in view with the raised camera) are dark green rather than black
     dayColor: '#fff1d4', nightColor: '#a9b9d8', nightGround: '#5f6b63', skyFill: '#cde8dc', groundFill: '#8d9168',
     shadow: { mapSize: 2048, radius: 3.2, intensity: 0.58 },
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     night: { sunFloor: 0.78, sunElevation: 16, fill: 1.08, ambient: 0.52 },
   },
   // under a closed canopy: softer, partial shadows and a slightly warmer ground bounce, so the
@@ -85,10 +78,7 @@ function SunCycle({ biome, dark }) {
     const angle = phase.current * Math.PI * 2
     const elevation = Math.sin(angle)
     const daylight = Math.max(0, Math.min(1, (elevation + 0.12) / 0.62))
-<<<<<<< HEAD
-=======
     SKY_STATE.daylight = daylight
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     const night = profile.night
     if (sun.current) {
       // at night the key light becomes a high moon, so shadows never stretch across the whole map

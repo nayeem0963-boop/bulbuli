@@ -1,3 +1,4 @@
+
 /**
  * Sundarbans map: mud islands in a tidal channel network, joined by boardwalk planks.
  * Station n sits on disc `s<n>`. Coordinates in metres; y is up; the water surface is at y = -0.35.
@@ -51,10 +52,6 @@ const props = [
   { type: 'village', x: SUNDARBANS_VILLAGE.x, y: 0, z: SUNDARBANS_VILLAGE.z },
 ]
 
-<<<<<<< HEAD
-export const SUNDARBANS_MAP = Object.freeze({
-  id: 'sundarbans',
-=======
 /**
  * Follow camera (cameraRig.js): further back, aimed higher and a little wider than the default, so
  * the mangrove canopy, the far bank and the sky are in frame instead of mostly mud. The village
@@ -76,7 +73,6 @@ export const SUNDARBANS_MAP = Object.freeze({
   labels: { cameraAware: true },
   // a pale pool of ground light under Bulbuli at night, so the dark bird reads against dark mud
   playerGlow: { radius: 1.9, color: '#a9bccb', opacity: 0.26 },
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   sky: {
     top: '#8fcfd0', bottom: '#eaf6ea', fog: '#d3e8dc', horizon: '#dcece0',
     dark: { top: '#132540', bottom: '#2b4d4a', fog: '#203a3b', horizon: '#2a4746' },

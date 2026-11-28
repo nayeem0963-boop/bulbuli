@@ -1,3 +1,4 @@
+
 /**
  * One frame of World Explorer driving, without React or three.js: turns the shared input object
  * (skyward-explorer/input.js) into the physics input for stepPlayer, and applies the Sundarbans
@@ -5,13 +6,6 @@
  */
 import { cameraRelative } from '../skyward-explorer/physics.js'
 import { cameraTurn, isFlightHeld, isJumpHeld, readStick } from '../skyward-explorer/input.js'
-<<<<<<< HEAD
-
-export const TURN_SPEED = 1.8
-export const AVATAR_HEIGHT_OFFSET = 0.06
-
-/**
-=======
 import { duneHeightAt } from './biomes/sandShapes.js'
 
 export const TURN_SPEED = 1.8
@@ -30,25 +24,16 @@ export const CRUISE = Object.freeze({ ceiling: 13, lead: 0.35, speed: 0.85 })
 export const createCruise = () => ({ dir: null })
 
 /**
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
  * @param input  the input object itself (`inputRef.current`), never the ref
  * @param state  { active, yaw, lastJumps, dt }: lastJumps is the jump-press count already handled
  *               (null before the first frame, so a press made before the map opened is ignored)
  * @returns { yaw, lastJumps, step }  the new camera yaw and press count, and stepPlayer's input
  */
-<<<<<<< HEAD
-export function readExplorerControls(input, { active, yaw, lastJumps, dt }) {
-=======
 export function readExplorerControls(input, { active, yaw, lastJumps, dt, cruise = null, body = null }) {
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   if (!input || !(input.held instanceof Set)) {
     throw new TypeError('World Explorer controls need the input object (inputRef.current), not the ref or nothing')
   }
   const stick = active ? readStick(input) : { right: 0, forward: 0 }
-<<<<<<< HEAD
-  const nextYaw = yaw + (active ? cameraTurn(input) : 0) * TURN_SPEED * dt
-  const move = cameraRelative(stick.right, stick.forward, nextYaw)
-=======
   const nextYaw = yaw + (active ? turnOf(input) : 0) * TURN_SPEED * dt
   let move = cameraRelative(stick.right, stick.forward, nextYaw)
   if (!active && input.touchFly) input.touchFly = false // a dialog opened: the cruise ends
@@ -67,19 +52,13 @@ export function readExplorerControls(input, { active, yaw, lastJumps, dt, cruise
     // climb to the cruising height, then hold about there (thrust while below it, a glide above it)
     lift = body ? body.pos[1] + body.vel[1] * CRUISE.lead < CRUISE.ceiling : true
   }
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   return {
     yaw: nextYaw,
     lastJumps: input.jumpPresses,
     step: {
       ...move,
-<<<<<<< HEAD
-      jumpHeld: active && isJumpHeld(input),
-      flightHeld: active && isFlightHeld(input),
-=======
       jumpHeld: active && (isJumpHeld(input) || cruising),
       flightHeld: lift,
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       avatarHeightOffset: AVATAR_HEIGHT_OFFSET,
       jumpPressed: active && lastJumps !== null && input.jumpPresses !== lastJumps,
     },
@@ -94,8 +73,6 @@ export function rescueFromWater(p, biome, events) {
   p.groundId = null
   events.fell = true
 }
-<<<<<<< HEAD
-=======
 
 const DUNES = new WeakMap()
 const dunesOf = (biome) => {
@@ -118,4 +95,3 @@ export function stayOnDunes(p, biome) {
   p.pos[1] = surface
   if (p.vel[1] < 0) p.vel[1] = 0
 }
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0

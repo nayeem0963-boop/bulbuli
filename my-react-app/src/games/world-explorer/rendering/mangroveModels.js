@@ -1,3 +1,4 @@
+
 /**
  * Procedural low-poly Sundarbans models. Every model is ONE merged, non-indexed BufferGeometry
  * with per-vertex colours (bark, roots and leaves in the same mesh), so each (family, form) draws
@@ -117,8 +118,6 @@ function buildDebris() {
   return builder.build()
 }
 
-<<<<<<< HEAD
-=======
 /**
  * A drift of fallen mangrove leaves lying flat on the mud (no twigs): yellowed, brown and a few
  * still olive. Two seeded variants, so neighbouring drifts differ. About 1.5 m across.
@@ -256,7 +255,6 @@ function buildSeedlings() {
   return builder.build()
 }
 
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 /** One boardwalk board: 1.6 m wide, 0.22 m deep, 5 cm thick. */
 function buildBoard() {
   const builder = createBuilder()
@@ -299,22 +297,15 @@ export function createSundarbansModels() {
     rootsCarpet,
     log: buildLog(),
     debris: buildDebris(),
-<<<<<<< HEAD
-=======
     litter: [buildLeafLitter(0), buildLeafLitter(1)],
     branch: buildFallenBranch(),
     surfaceRoot: [buildSurfaceRoot(0), buildSurfaceRoot(1)],
     seedlings: buildSeedlings(),
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     board: buildBoard(),
   }
   const all = [
     ...Object.values(models.tree).flat(), ...Object.values(models.treeMid).flat(), ...models.treeFar,
-<<<<<<< HEAD
-    ...Object.values(models.plant), models.roots, models.rootsFar, models.rootsCarpet, models.log, models.debris, models.board,
-=======
     ...Object.values(models.plant), models.roots, models.rootsFar, models.rootsCarpet, models.log, models.debris, ...models.litter, models.branch, ...models.surfaceRoot, models.seedlings, models.board,
->>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   ]
   const triangles = (geometry) => geometry.getAttribute('position').count / 3
   models.dispose = () => all.forEach((geometry) => geometry.dispose())
