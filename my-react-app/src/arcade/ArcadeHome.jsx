@@ -29,6 +29,7 @@ import './landing.css'
 
 // The game launcher (and the game inside it) load only when a launcher tile is opened.
 const GameModal = lazy(() => import('./GameModal.jsx'))
+const MochiBulbulScene = lazy(() => import('../components/scenes/MochiBulbulScene.jsx'))
 
 // The mode picker for a catalogue card with several modes ('?learn=<entry>', src/catalog/ModePicker.jsx).
 const ModePicker = lazy(() => import('../catalog/ModePicker.jsx'))
@@ -161,8 +162,9 @@ function PlayZone({ language, text, playerId, category, mode }) {
             <span>{text.heroNote}</span>
           </div>
         </div>
-        <div className="landing-hero-art" aria-hidden="true">
+        <div className={`landing-hero-art${mode === 'play-learn' ? ' has-mochi' : ''}`} aria-hidden="true">
           <div className="landing-art-orbit" />
+          {mode === 'build-create' ? <>
           <span className="landing-float is-pi">π</span>
           <span className="landing-float is-sum">∑</span>
           <span className="landing-float is-atom">⚛</span>
@@ -175,6 +177,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
           <span className="landing-float is-flask"><FlaskConical size={23} /></span>
           <span className="landing-float is-magnet"><Magnet size={22} /></span>
           <img className="landing-robot" src={robotMascot} alt="" width="400" height="480" />
+          </> : <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene /></Suspense>}
           <span className="landing-art-sparkle is-one">✦</span>
           <span className="landing-art-sparkle is-two">✦</span>
         </div>

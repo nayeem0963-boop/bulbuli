@@ -192,6 +192,11 @@
 }
 
 .landing-robot { position: relative; z-index: 1; width: min(78%, 365px); height: auto; filter: drop-shadow(0 16px 14px rgb(43 110 107 / 12%)); }
+.landing-hero-art.has-mochi .landing-art-orbit { width: min(93%, 460px); background: radial-gradient(circle, #e2f7ef 0%, #edf8f4 56%, rgb(232 247 241 / 0%) 74%); }
+.landing-mochi-scene, .landing-mochi-loading { position: relative; z-index: 1; width: min(100%, 490px); height: 480px; }
+.landing-mochi-scene canvas { display: block; width: 100%; height: 100%; }
+.landing-mochi-loading { border-radius: 50%; background: radial-gradient(ellipse at 50% 55%, rgb(196 233 222 / 32%), transparent 68%); }
+.landing-mochi-fallback { display: grid; height: 100%; place-items: center; color: #536d69; font-weight: 800; }
 .landing-float { position: absolute; z-index: 2; display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid rgb(255 255 255 / 90%); border-radius: 15px; color: #258f95; background: rgb(255 255 255 / 85%); box-shadow: 0 8px 22px rgb(66 113 115 / 12%); font-family: var(--font-display); font-size: 1.65rem; font-weight: 800; }
 .landing-float.is-pi { top: 17%; left: 13%; transform: rotate(-12deg); color: #efad24; }
 .landing-float.is-sum { top: 12%; right: 15%; transform: rotate(12deg); }
@@ -249,6 +254,7 @@ a.landing-subject:hover { color: var(--landing-ink); transform: translateY(-5px)
   .landing-hero-art { min-height: 360px; margin-top: 0.5rem; }
   .landing-robot { width: min(75%, 300px); }
   .landing-art-orbit { width: min(75%, 320px); }
+  .landing-mochi-scene, .landing-mochi-loading { height: 360px; }
   .landing-subjects { padding: 2rem 0; }
   .landing-subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .landing-subject { min-height: 175px; padding: 1rem; }
