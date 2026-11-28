@@ -3,18 +3,38 @@
  * textures, no fonts, so the scene makes no network requests. Per-frame state lives in refs
  * (ExplorerController); React re-renders only when the map changes.
  */
+<<<<<<< HEAD
 import { Component, memo, useEffect, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { BufferGeometry, CanvasTexture, Float32BufferAttribute, MeshStandardMaterial, PCFShadowMap, SRGBColorSpace } from 'three'
 import ExplorerController from './ExplorerController.jsx'
 import AmazonAtmosphere from './rendering/AmazonAtmosphere.jsx'
 import AmazonScenery from './rendering/AmazonScenery.jsx'
+=======
+import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { CanvasTexture, MeshStandardMaterial, Object3D, PCFShadowMap, SRGBColorSpace } from 'three'
+import ExplorerController from './ExplorerController.jsx'
+import { LABEL, stationLabelPlacement } from './stationLabel.js'
+import AmazonAtmosphere from './rendering/AmazonAtmosphere.jsx'
+import AmazonScenery from './rendering/AmazonScenery.jsx'
+import AmazonFauna from './rendering/AmazonFauna.jsx'
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 import BiomeAtmosphere from './rendering/BiomeAtmosphere.jsx'
 import BiomeScatter from './rendering/BiomeScatter.jsx'
 import SundarbansScenery from './rendering/SundarbansScenery.jsx'
 import { SURFACE_PROFILES, createBiomeSurfaceTextures } from './rendering/biomeMaterials.js'
+<<<<<<< HEAD
 import { createTerrainGeometry } from './rendering/terrain.js'
 import { createGiantTreeGeometry } from './rendering/giantTree.js'
+=======
+import { DatePalm, DryRiverBed, OasisPool, RestingCamel, SaharaDecor, Well } from './rendering/SaharaLandmarks.jsx'
+import { createTerrainGeometry } from './rendering/terrain.js'
+import { createSurroundGeometry, distantDunes } from './rendering/saharaSurround.js'
+import { createGiantTreeGeometry } from './rendering/giantTree.js'
+import { createTidalCreekGeometry } from './rendering/tidalCreek.js'
+import { DUNE, ROCK } from './biomes/sandShapes.js'
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 /* ------------------------------------------------------------------ scenery pieces */
 
@@ -180,8 +200,13 @@ function Stump({ scale = 1 }) {
 
 function Rock({ scale = 1, rot = 0 }) {
   return (
+<<<<<<< HEAD
     <mesh position={[0, 0.4 * scale, 0]} scale={[scale * 1.2, scale * 0.8, scale]} rotation-y={rot}>
       <icosahedronGeometry args={[0.8, 2]} />
+=======
+    <mesh position={[0, ROCK.lift * scale, 0]} scale={ROCK.stretch.map((axis) => axis * scale)} rotation-y={rot}>
+      <icosahedronGeometry args={[ROCK.radius, 2]} />
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       <meshStandardMaterial color="#9a7a55" roughness={0.96} />
     </mesh>
   )
@@ -189,13 +214,18 @@ function Rock({ scale = 1, rot = 0 }) {
 
 function Dune({ scale = 1 }) {
   return (
+<<<<<<< HEAD
     <mesh position={[0, -0.2, 0]} scale={[scale * 5, scale * 1.6, scale * 3.5]}>
+=======
+    <mesh position={[0, -DUNE.sink, 0]} scale={[scale * DUNE.halfLength, scale * DUNE.height, scale * DUNE.halfWidth]}>
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       <sphereGeometry args={[1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
       <meshStandardMaterial color="#e6c07e" roughness={0.98} />
     </mesh>
   )
 }
 
+<<<<<<< HEAD
 function Palm({ scale = 1 }) {
   return (
     <group scale={scale}>
@@ -238,6 +268,8 @@ function Well() {
   )
 }
 
+=======
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 function Board({ color = '#f4efe6', w = 1.4, h = 0.9 }) {
   return (
     <group>
@@ -259,6 +291,7 @@ function Flat({ color, w, d, opacity = 1 }) {
 /** Sundarbans prop types drawn instanced by SundarbansScenery instead of one mesh per part. */
 const SUNDARBANS_INSTANCED_PROPS = new Set(['fern', 'pneumatophores', 'log'])
 
+<<<<<<< HEAD
 /** Station 1 dressing: a small winding tidal creek set into a wet mud bed. */
 function createCreekGeometry() {
   const positions = []
@@ -302,6 +335,16 @@ function TidalChannelModel() {
   return (
     <mesh geometry={geometry} receiveShadow>
       <meshStandardMaterial vertexColors roughness={0.35} side={2} />
+=======
+/** Station 1 dressing: three small tidal channels meeting on the mud (rendering/tidalCreek.js). */
+function TidalChannelModel() {
+  const geometry = useMemo(() => createTidalCreekGeometry(), [])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return (
+    <mesh geometry={geometry} receiveShadow renderOrder={1}>
+      {/* transparent: the wet banks fade into the ground. Rough enough not to mirror the sun. */}
+      <meshStandardMaterial vertexColors transparent depthWrite={false} side={2} roughness={0.55} metalness={0} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     </mesh>
   )
 }
@@ -318,8 +361,14 @@ function PropView({ prop }) {
     case 'stump': body = <Stump scale={scale} />; break
     case 'rock': body = <Rock scale={scale} rot={rot} />; break
     case 'dune': body = <Dune scale={scale} />; break
+<<<<<<< HEAD
     case 'palm': body = <Palm scale={scale} />; break
     case 'camel': body = <Camel rot={rot} />; break
+=======
+    // the Sahara's landmarks have their own models (rendering/SaharaLandmarks.jsx)
+    case 'palm': body = <DatePalm scale={scale} seed={Math.round(prop.x * 31 + prop.z * 17) + 900} />; break
+    case 'camel': body = <RestingCamel rot={rot} />; break
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     case 'well': body = <Well />; break
     case 'channels': body = <TidalChannelModel />; break
     case 'pawPrints': body = (
@@ -329,8 +378,13 @@ function PropView({ prop }) {
     ); break
     case 'leafLitter': body = <Flat color="#8a5a2b" w={2.2} d={2.2} />; break
     case 'quadrat': body = <Flat color="#f4efe6" w={1.6} d={1.6} opacity={0.45} />; break
+<<<<<<< HEAD
     case 'pool': body = <Flat color="#3b86a8" w={3} d={2} />; break
     case 'dryRiver': body = <group rotation-y={rot}><Flat color="#8d7150" w={1.6} d={9} /></group>; break
+=======
+    case 'pool': body = <OasisPool />; break
+    case 'dryRiver': body = <DryRiverBed rot={rot} />; break
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     case 'saltMeter': case 'lightMeter': case 'surveyMap': case 'timeline': body = <Board color={type === 'surveyMap' ? '#ffe4a3' : '#f4efe6'} />; break
     case 'leafBag': body = <mesh position={[0, 0.5, 0]} userData={{ isCollider: true, collisionKind: 'box' }}><boxGeometry args={[0.35, 0.5, 0.2]} /><meshStandardMaterial color="#dff3ff" transparent opacity={0.6} /></mesh>; break
     case 'waveTank': body = <WaveTank />; break
@@ -362,7 +416,15 @@ function Ground({ biome, dark }) {
     Object.values(textures).forEach((value) => value.dispose())
   }, [geometry, textures])
 
+<<<<<<< HEAD
   return biome.discs.map((disc, index) => (
+=======
+  const sand = biome.id === 'sahara'
+  return [
+    // the Sahara's sand carries on past the plain to the horizon, in the plain's own material
+    sand ? <SaharaSurround key="surround" colour={biome.looks.gravel} textures={textures} profile={profile} dark={dark} /> : null,
+    ...biome.discs.map((disc, index) => (
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     <mesh key={disc.id} geometry={geometry[index]} position={[disc.x, disc.top, disc.z]} receiveShadow>
       <meshStandardMaterial
         color={biome.looks[disc.look] ?? '#8a7a5a'}
@@ -377,7 +439,55 @@ function Ground({ biome, dark }) {
         emissive={dark ? '#111111' : '#000000'}
       />
     </mesh>
+<<<<<<< HEAD
   ))
+=======
+    )),
+  ]
+}
+
+/**
+ * The desert round the Sahara map (rendering/saharaSurround.js): a skirt of sand and a ring of
+ * far dunes. Two draw calls, no shadows cast, nothing to collide with.
+ */
+function SaharaSurround({ colour, textures, profile, dark }) {
+  const skirt = useMemo(() => createSurroundGeometry(), [])
+  const dunes = useMemo(() => distantDunes(), [])
+  const mesh = useRef()
+  useEffect(() => () => skirt.dispose(), [skirt])
+  useLayoutEffect(() => {
+    if (!mesh.current) return
+    const helper = new Object3D()
+    dunes.forEach((dune, index) => {
+      helper.position.set(dune.x, dune.y, dune.z)
+      helper.rotation.set(0, dune.rot, 0)
+      helper.scale.set(dune.length, dune.height, dune.width)
+      helper.updateMatrix()
+      mesh.current.setMatrixAt(index, helper.matrix)
+    })
+    mesh.current.instanceMatrix.needsUpdate = true
+  }, [dunes])
+  return (
+    <group>
+      <mesh geometry={skirt} receiveShadow>
+        <meshStandardMaterial
+          color={colour}
+          map={textures.map}
+          normalMap={textures.normalMap}
+          normalScale={[profile.normalScale, profile.normalScale]}
+          roughnessMap={textures.roughnessMap}
+          roughness={Math.max(0.68, profile.roughness)}
+          metalness={profile.metalness}
+          emissive={dark ? '#111111' : '#000000'}
+        />
+      </mesh>
+      <instancedMesh ref={mesh} args={[undefined, undefined, dunes.length]} frustumCulled={false}>
+        <sphereGeometry args={[1, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#e6c07e" roughness={0.98} emissive={dark ? '#111111' : '#000000'} />
+      </instancedMesh>
+    </group>
+  )
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 }
 
 function Water({ water, dark }) {
@@ -391,7 +501,24 @@ function Water({ water, dark }) {
 }
 
 /** A station name drawn into a small canvas texture (no DOM overlay, no font download). */
+<<<<<<< HEAD
 function Label({ text, background }) {
+=======
+function Label({ text, background, base = null }) {
+  const sprite = useRef()
+  // `base` (the station ring's position) is passed only on maps that opt in to camera-aware
+  // labels (stationLabel.js); without it the label never moves.
+  useFrame((state, dt) => {
+    if (!base || !sprite.current) return
+    const { height, scale } = stationLabelPlacement(state.camera, base)
+    // a frame time outside 0..1/30 s (a paused tab, a clock reset) must never overshoot
+    const ease = 1 - Math.exp(-Math.max(0, Math.min(dt, 1 / 30)) * 12)
+    const s = sprite.current
+    s.position.y += (height - s.position.y) * ease
+    s.scale.x += (LABEL.width * scale - s.scale.x) * ease
+    s.scale.y += (LABEL.tall * scale - s.scale.y) * ease
+  })
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const texture = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = 256
@@ -417,13 +544,22 @@ function Label({ text, background }) {
   }, [text, background])
   useEffect(() => () => texture.dispose(), [texture])
   return (
+<<<<<<< HEAD
     <sprite position={[0, 2.8, 0]} scale={[2, 0.5, 1]} renderOrder={2}>
+=======
+    <sprite ref={sprite} position={[0, 2.8, 0]} scale={[2, 0.5, 1]} renderOrder={2}>
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       <spriteMaterial map={texture} depthTest depthWrite={false} />
     </sprite>
   )
 }
 
+<<<<<<< HEAD
 function StationMarker({ station, top, state, label }) {
+=======
+function StationMarker({ station, top, state, label, cameraAware = false }) {
+  const base = useMemo(() => (cameraAware ? [station.x, top, station.z] : null), [cameraAware, station.x, station.z, top])
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const color = state === 'complete' ? '#4fc58d' : state === 'near' ? '#ffc93c' : '#ff8a5c'
   return (
     <group position={[station.x, top, station.z]}>
@@ -439,7 +575,11 @@ function StationMarker({ station, top, state, label }) {
         <boxGeometry args={[0.7, 0.45, 0.05]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.35} depthTest depthWrite />
       </mesh>
+<<<<<<< HEAD
       <Label text={label} background={state === 'complete' ? '#c9f2dc' : state === 'near' ? '#ffe9a8' : '#ffffff'} />
+=======
+      <Label text={label} base={base} background={state === 'complete' ? '#c9f2dc' : state === 'near' ? '#ffe9a8' : '#ffffff'} />
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     </group>
   )
 }
@@ -462,7 +602,11 @@ function hasWebGL() {
   }
 }
 
+<<<<<<< HEAD
 function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNear, near, completed, reducedMotion, label, noWebglMessage, stationLabel, paused }) {
+=======
+function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNear, onSafety, near, completed, reducedMotion, label, noWebglMessage, stationLabel, paused }) {
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const supported = useMemo(() => hasWebGL(), [])
   const discTops = useMemo(() => Object.fromEntries(biome.discs.map((d) => [d.id, d.top])), [biome])
   if (!supported) return <p className="wx-no3d" role="status">{noWebglMessage}</p>
@@ -501,6 +645,11 @@ function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNea
             </>
           )}
         {biome.props.map((p, i) => (biome.id === 'sundarbans' && SUNDARBANS_INSTANCED_PROPS.has(p.type) ? null : <PropView key={i} prop={p} />))}
+<<<<<<< HEAD
+=======
+        {biome.decor ? <SaharaDecor decor={biome.decor} /> : null}
+        {biome.fauna ? <AmazonFauna fauna={biome.fauna} /> : null}
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
         {biome.stations.map((s) => (
           <StationMarker
             key={s.n}
@@ -508,9 +657,16 @@ function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNea
             top={discTops[s.disc]}
             state={completed.includes(s.n) ? 'complete' : near === s.n ? 'near' : 'open'}
             label={stationLabel(s.n)}
+<<<<<<< HEAD
           />
         ))}
         <ExplorerController key={biome.id} biome={biome} inputRef={inputRef} activeRef={activeRef} teleportRef={teleportRef} onNear={onNear} reducedMotion={reducedMotion} />
+=======
+            cameraAware={Boolean(biome.labels?.cameraAware)}
+          />
+        ))}
+        <ExplorerController key={biome.id} biome={biome} inputRef={inputRef} activeRef={activeRef} teleportRef={teleportRef} onNear={onNear} onSafety={onSafety} reducedMotion={reducedMotion} />
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
       </Canvas>
     </CanvasBoundary>
   )

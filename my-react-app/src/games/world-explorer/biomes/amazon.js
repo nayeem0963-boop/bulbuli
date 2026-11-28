@@ -3,6 +3,10 @@
  * canopy platform, an understory platform off the stair, and a logged patch beside the forest.
  */
 import { disc, linksFrom, scatter } from './common.js'
+<<<<<<< HEAD
+=======
+import { AMAZON_FAUNA } from '../rendering/amazonFauna.js'
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 const TRUNK = { x: 0, z: 12 }
 const STAIR_R = 3.2
@@ -53,10 +57,84 @@ const props = [
   { type: 'mist', x: 0, y: 9, z: 12 },
 ]
 
+<<<<<<< HEAD
+=======
+/**
+ * Rainforest animals, all model files (rendering/AmazonModel.jsx): jaguars, ocelots, armadillos and
+ * anacondas in clearings on the forest floor, capuchins, harpy eagles and hoatzins perched on the
+ * branch and canopy platforms (and more of them roaming the floor), and macaws, toucans and morpho butterflies flying round over the clearing. Each stands on bare
+ * ground, clear of the stations, the paths and the trees: the tree scatter keeps a clearing round
+ * every ground animal (rendering/amazonScatter.js). `solid` is its collider (a cylinder); a flyer has
+ * none and circles (`fly`). A roamer (`roam`) walks a loop on the forest floor and is not solid. The crimson fangback (a fish) is only in the Wildlife Gallery: the map has no water.
+ */
+const animal = (type, x, z, rot, seed, y = 0) => ({
+  type, x, y, z, rot, seed, solid: { r: AMAZON_FAUNA[type].radius, top: AMAZON_FAUNA[type].top },
+})
+/** A flyer that circles (x, z) at radius r, height y, at speed m/s; dir turns it the other way round. */
+const fly = (type, x, z, r, y, speed, phase, dir, seed) => ({ type, x: x + r, y, z, rot: 0, seed, fly: { x, z, r, y, speed, phase, dir } })
+/** A ground animal that roams a loop round (x, z), rx by rz, turned by tilt; not solid (it walks on). */
+const roam = (type, x, z, rx, rz, tilt, speed, phase, dir, seed) => ({
+  type, x, y: 0, z, rot: 0, seed, roam: { x, z, rx, rz, tilt, speed, phase, dir },
+})
+const around = (centre, angle, radius) => ({ x: centre.x + Math.cos(angle) * radius, z: centre.z + Math.sin(angle) * radius })
+/** On a platform's edge at `angle`, turned to look in across it (`turn` swings it off the middle). */
+const perch = (type, centre, angle, radius, turn, seed) => {
+  const at = around(centre, angle, radius)
+  return animal(type, at.x, at.z, Math.PI * 1.5 - angle + turn, seed, centre.top)
+}
+const fauna = [
+  roam('jaguar', -9.2, -3.2, 2.2, 1.6, 0.4, 0.9, 0, 1, 24),
+  animal('jaguar', 3.1, -3.4, 0.8, 42),
+  roam('ocelot', -5.2, 6.6, 1.8, 1.2, 0.3, 0.8, 1.0, 1, 72),
+  roam('ocelot', 8.2, 1.2, 2.0, 1.4, -0.5, 0.85, 2.4, -1, 73),
+  roam('armadillo', -6.8, -10.0, 1.3, 0.9, 0.6, 0.5, 0.5, -1, 64),
+  roam('armadillo', 9.0, 6.8, 1.5, 1.0, -0.3, 0.5, 3.6, 1, 65),
+  roam('jaguar', 4.0, 5.2, 1.8, 1.5, -0.4, 0.9, 1.7, -1, 91),
+  roam('hoatzin', 6, -10, 1.5, 1.0, 0, 0.6, 0.8, 1, 92),
+  roam('hoatzin', -3.5, 0.5, 1.4, 1.0, 0, 0.55, 3.0, -1, 93),
+  roam('harpyEagle', -11, 5.5, 1.3, 1.1, 0, 0.5, 1.9, 1, 94),
+  roam('harpyEagle', 10.5, -6.5, 1.3, 1.1, 0, 0.5, 4.2, -1, 95),
+  roam('capuchin', 5.5, 10.5, 1.3, 1.0, 0, 0.7, 0.4, -1, 96),
+  roam('capuchin', -3.8, -5.8, 1.3, 1.0, 0.2, 0.7, 2.0, 1, 83),
+  animal('anaconda', -12.2, 2.6, 0.3, 30),
+  animal('anaconda', 3.2, -12.2, 2.0, 48),
+  // perched up in the trees
+  perch('capuchin', s2, lastAng - 1.55, 2.2, 0.5, 36),
+  perch('capuchin', s4, thirdAng + 0.85, 2.1, 0.2, 60),
+  perch('harpyEagle', s4, thirdAng - 0.85, 2.0, 0.1, 69),
+  perch('harpyEagle', s2, lastAng - 2.4, 2.4, 0.4, 71),
+  perch('hoatzin', s4, thirdAng + 1.7, 1.9, 0.4, 38),
+  perch('hoatzin', s2, lastAng + 0.8, 2.4, -0.3, 61),
+  // flying over the clearing
+  fly('macaw', -3, -2, 3.2, 3.4, 1.4, 0, 1, 37),
+  fly('macaw', 4, 5, 2.6, 4.2, 1.2, 3.1, -1, 59),
+  fly('blueMacaw', 1, -6, 3.6, 3.9, 1.3, 1.5, 1, 74),
+  fly('blueMacaw', -6, 1, 2.8, 4.6, 1.1, 4.4, -1, 75),
+  fly('scarletMacaw', 6, -2, 3.0, 3.6, 1.5, 0.8, -1, 76),
+  fly('scarletMacaw', -2, 7, 2.4, 4.4, 1.3, 5.2, 1, 77),
+  fly('toucan', -1, 1, 4.0, 3.3, 1.6, 2.2, 1, 78),
+  fly('toucan', 7, 6, 2.2, 4.0, 1.4, 0.2, -1, 79),
+  fly('morpho', -4, 3, 1.6, 1.3, 0.6, 0, 1, 80),
+  fly('morpho', 5, -4, 2.0, 1.7, 0.7, 2.0, -1, 81),
+  fly('morpho', 0, 4, 1.4, 1.1, 0.5, 4.0, 1, 82),
+  fly('macaw', 0, 9, 3.4, 4.8, 1.3, 2.6, -1, 84),
+  fly('blueMacaw', 8, -3, 2.6, 3.8, 1.2, 0.4, 1, 85),
+  fly('scarletMacaw', -8, -6, 3.0, 4.0, 1.4, 3.3, 1, 86),
+  fly('toucan', -7, 6, 2.8, 4.4, 1.3, 5.0, -1, 87),
+  fly('morpho', -8, -1, 1.8, 1.4, 0.6, 1.2, -1, 88),
+  fly('morpho', 8, 5, 1.6, 1.2, 0.5, 3.3, 1, 89),
+  fly('morpho', 2, -8, 1.3, 1.5, 0.6, 5.5, -1, 90),
+]
+
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 export const AMAZON_MAP = Object.freeze({
   id: 'amazon',
   sky: { top: '#8fd3c7', bottom: '#e7f6e4', fog: '#b9dcc4', dark: { top: '#0f2a26', bottom: '#1f3d2b', fog: '#16302a' } },
   water: null,
   looks: { floor: '#5b4a33', branch: '#7a5634', canopy: '#3f8a3a', cleared: '#9b7f57' },
+<<<<<<< HEAD
   discs, links, stations, spawn, props,
+=======
+  discs, links, stations, spawn, props, fauna,
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 })

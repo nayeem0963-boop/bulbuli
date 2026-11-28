@@ -13,9 +13,14 @@ const en = {
   themeDark: 'Switch to night colours',
   themeLight: 'Switch to day colours',
   greeting: 'Hi! What shall we play?',
+<<<<<<< HEAD
   heroTitle: 'Learning is an adventure.',
   heroTitleAccent: 'Let’s play!',
   heroText: 'Discover a world of free games for curious minds. Explore maths, science, coding and typing, one playful adventure at a time.',
+=======
+  heroTitle: 'Pick a game and play!',
+  heroText: 'Learn. Play. Create. Practise maths, shapes, letters and typing, start coding, or build a 3D level of your own. Every game is free, and your stars are saved on this device.',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   heroCta: 'Start playing',
   heroCtaBuild: 'Start creating',
   heroCtaLabel: 'Go to the games',
@@ -90,7 +95,11 @@ const en = {
       title: 'Play & Learn',
       kind: 'Games that teach',
       ages: 'Ages up to 12',
+<<<<<<< HEAD
       text: 'Pick a game and learn as you play: maths, science, shapes, typing and your first HTML tags.',
+=======
+      text: 'Pick a game and learn as you play: maths, shapes, letters, typing and your first HTML tags.',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     },
     'build-create': {
       title: 'Robo Studio',
@@ -114,9 +123,14 @@ const bn = {
   themeDark: 'রাতের রঙে দেখো',
   themeLight: 'দিনের রঙে দেখো',
   greeting: 'হ্যালো! কী খেলবে?',
+<<<<<<< HEAD
   heroTitle: 'শেখা মানেই অভিযান।',
   heroTitleAccent: 'চলো খেলি!',
   heroText: 'কৌতূহলী মনদের জন্য বিনামূল্যের খেলার দুনিয়া। অঙ্ক, বিজ্ঞান, কোডিং আর টাইপিং শেখো খেলতে খেলতে।',
+=======
+  heroTitle: 'একটা খেলা বেছে নাও!',
+  heroText: 'শেখো। খেলো। বানাও। অঙ্ক, আকার, অক্ষর আর টাইপিং অনুশীলন করো, কোডিং শুরু করো, কিংবা নিজের ৩ডি লেভেল বানাও। সব খেলা বিনামূল্যে, আর তোমার তারাগুলো এই ডিভাইসে জমা থাকে।',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   heroCta: 'খেলা শুরু করো',
   heroCtaBuild: 'বানানো শুরু করো',
   heroCtaLabel: 'খেলাগুলোতে যাও',
@@ -184,7 +198,11 @@ const bn = {
       title: 'খেলো ও শেখো',
       kind: 'খেলতে খেলতে শেখা',
       ages: 'বয়স ১২ পর্যন্ত',
+<<<<<<< HEAD
       text: 'একটা খেলা বেছে নাও আর খেলতে খেলতে শেখো: অঙ্ক, বিজ্ঞান, আকার, টাইপিং আর প্রথম HTML ট্যাগ।',
+=======
+      text: 'একটা খেলা বেছে নাও আর খেলতে খেলতে শেখো: অঙ্ক, আকার, অক্ষর, টাইপিং আর প্রথম HTML ট্যাগ।',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     },
     'build-create': {
       title: 'রোবো স্টুডিও',

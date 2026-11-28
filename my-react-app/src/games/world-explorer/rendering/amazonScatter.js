@@ -1,4 +1,8 @@
 import { mulberry32 } from '../../../core/rng.js'
+<<<<<<< HEAD
+=======
+import { AMAZON_FAUNA, roamLoop } from './amazonFauna.js'
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 
@@ -101,30 +105,61 @@ export function scatterAmazon(biome) {
     { x: biome.spawn.position[0], z: biome.spawn.position[2], radius: 4.2 },
     { x: 0, z: 12, radius: 5.2 },
   ]
+<<<<<<< HEAD
+=======
+  // Animals stand in clearings (biomes/amazon.js `fauna`): trees keep well off them, the small
+  // plants only off the animal itself, so the undergrowth stays as thick as it was.
+  // A roaming animal keeps a clearing all round its loop.
+  const standing = (biome.fauna ?? []).filter((animal) => animal.y === 0)
+  const spots = standing.flatMap((animal) => (animal.roam
+    ? roamLoop(animal.roam).map((point) => ({ ...point, r: AMAZON_FAUNA[animal.type].radius }))
+    : [{ x: animal.x, z: animal.z, r: animal.solid?.r ?? 0.1 }]))
+  const treeClearings = spots.map((spot) => ({ x: spot.x, z: spot.z, radius: spot.r + 1.4 }))
+  const plantClearings = spots.map((spot) => ({ x: spot.x, z: spot.z, radius: spot.r + 0.5 }))
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const placements = []
   const forestDisc = { ...floor, r: floor.r * 2.35 }
   const interiorDisc = { ...floor, r: floor.r * 1.08 }
   const emergent = distribute({
+<<<<<<< HEAD
     random, disc: interiorDisc, reserved, links: biome.links, count: 96, spacing: 4.0, kind: 'emergent', scale: [0.86, 1.16],
   })
   const outerEmergent = distribute({
     random, disc: forestDisc, reserved: [...reserved, ...emergent.map((tree) => ({ ...tree, radius: 2.0 }))],
+=======
+    random, disc: interiorDisc, reserved: [...reserved, ...treeClearings], links: biome.links, count: 96, spacing: 4.0, kind: 'emergent', scale: [0.86, 1.16],
+  })
+  const outerEmergent = distribute({
+    random, disc: forestDisc, reserved: [...reserved, ...treeClearings, ...emergent.map((tree) => ({ ...tree, radius: 2.0 }))],
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     links: biome.links, count: 200, spacing: 2.6, kind: 'emergent', scale: [0.82, 1.12],
   })
   emergent.push(...outerEmergent)
   placements.push(...emergent)
+<<<<<<< HEAD
   const canopyReserved = [...reserved, ...emergent.map((tree) => ({ ...tree, radius: 1.25 }))]
+=======
+  const canopyReserved = [...reserved, ...treeClearings, ...emergent.map((tree) => ({ ...tree, radius: 1.25 }))]
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const canopy = distribute({
     random, disc: forestDisc, reserved: canopyReserved, links: biome.links, count: 320, spacing: 1.35, kind: 'canopy', scale: [0.8, 1.18],
   })
   placements.push(...canopy)
+<<<<<<< HEAD
   const subcanopyReserved = [...reserved, ...emergent.map((tree) => ({ ...tree, radius: 1.8 }))]
+=======
+  const subcanopyReserved = [...reserved, ...treeClearings, ...treeClearings, ...emergent.map((tree) => ({ ...tree, radius: 1.8 }))]
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   placements.push(...distribute({
     random, disc: forestDisc, reserved: subcanopyReserved, links: biome.links, count: 360, spacing: 1.5,
     kind: 'subcanopy', scale: [0.76, 1.12],
   }))
 
+<<<<<<< HEAD
   const understoryReserved = [...reserved, ...emergent.map((tree) => ({ ...tree, radius: 1.15 }))]
+=======
+  const understoryReserved = [...reserved, ...plantClearings, ...emergent.map((tree) => ({ ...tree, radius: 1.15 }))]
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   placements.push(...distribute({
     random, disc: interiorDisc, reserved: understoryReserved, links: biome.links, count: 260, spacing: 0.62, kind: 'understory', scale: [0.75, 1.3],
   }))
@@ -155,7 +190,11 @@ export function scatterAmazon(biome) {
   })
 
   const logs = distribute({
+<<<<<<< HEAD
     random, disc: interiorDisc, reserved, links: biome.links, count: 14, spacing: 2.1, kind: 'log', scale: [0.8, 1.25],
+=======
+    random, disc: interiorDisc, reserved: [...reserved, ...treeClearings], links: biome.links, count: 14, spacing: 2.1, kind: 'log', scale: [0.8, 1.25],
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   })
   logs.forEach((log) => { log.rot = random() * Math.PI * 2 })
   placements.push(...logs)

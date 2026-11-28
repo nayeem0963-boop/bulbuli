@@ -117,6 +117,146 @@ function buildDebris() {
   return builder.build()
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * A drift of fallen mangrove leaves lying flat on the mud (no twigs): yellowed, brown and a few
+ * still olive. Two seeded variants, so neighbouring drifts differ. About 1.5 m across.
+ */
+function buildLeafLitter(variant = 0) {
+  const random = mulberry32(7411 + variant * 97)
+  const builder = createBuilder()
+  // the same dull browns and olives as the twig debris: fallen leaves, not petals
+  const colors = ['#7a6233', '#8c7a3c', '#5f6a32', '#6e4f2c', '#84703a', '#57452a', '#6f6a35'].map(linear)
+  const count = 14
+  for (let i = 0; i < count; i += 1) {
+    // denser in the middle, a few strays at the rim
+    const r = (random() ** 1.4) * 0.85
+    const at = random() * Math.PI * 2
+    const c = v(Math.cos(at) * r, 0.014 + i * 0.0012, Math.sin(at) * r)
+    const a = random() * Math.PI
+    // stylised, like the trees: larger than life so a drift reads from the follow camera
+    const length = 0.12 + random() * 0.08
+    const width = length * (0.36 + random() * 0.16)
+    const ax = v(Math.cos(a) * length, 0, Math.sin(a) * length)
+    const sx = v(-Math.sin(a) * width, 0, Math.cos(a) * width)
+    const color = colors[Math.floor(random() * colors.length)]
+    const shade = color.clone().multiplyScalar(0.8)
+    // a slightly curled blade: the two halves meet along the midrib, one edge lifted
+    const lift = v(0, 0.015 + random() * 0.025, 0)
+    builder.triangle(c.clone().sub(ax), c.clone().add(sx).add(lift), c.clone().add(ax), color)
+    builder.triangle(c.clone().sub(ax), c.clone().add(ax), c.clone().sub(sx), shade)
+  }
+  return builder.build()
+}
+
+/**
+ * Recolours a model by height, so it sits in the mud instead of floating on it: dark and damp
+ * where it touches the ground, pale and weathered where it is up in the light. This is also what
+ * makes low wood readable from the follow camera: mud-coloured wood on mud has no outline.
+ */
+function shadeFromGround(geometry, { low, high, from = 0, to = 0.12 }) {
+  const position = geometry.getAttribute('position')
+  const color = geometry.getAttribute('color')
+  for (let i = 0; i < position.count; i += 1) {
+    const u = Math.max(0, Math.min(1, (position.getY(i) - from) / (to - from)))
+    const t = u * u * (3 - 2 * u)
+    // keep a little of the builder's own variation
+    const keep = 0.9 + 0.2 * ((Math.sin(position.getX(i) * 37.1 + position.getZ(i) * 21.7) + 1) / 2)
+    color.setXYZ(i, (low.r + (high.r - low.r) * t) * keep, (low.g + (high.g - low.g) * t) * keep, (low.b + (high.b - low.b) * t) * keep)
+  }
+  color.needsUpdate = true
+  return geometry
+}
+
+/**
+ * A fallen branch lying on the mud: a tapering limb about 1.7 m long, thick at the broken end
+ * and propped up at the thin end on its own forks, with two twigs still standing up from it.
+ * Sun-bleached grey above, dark where it rests in the mud.
+ */
+function buildFallenBranch() {
+  const random = mulberry32(8089)
+  const builder = createBuilder()
+  const wood = linear('#8d8270')
+  // the limb: resting on the ground at the thick end, lifting towards the thin end, never straight
+  const main = Array.from({ length: 7 }, (_, i) => {
+    const t = i / 6
+    return v(-0.85 + t * 1.7, 0.06 + t * t * 0.12 + Math.sin(t * 5.2) * 0.012, Math.sin(t * 2.6) * 0.16 + (random() - 0.5) * 0.03)
+  })
+  tube(builder, main, [0.078, 0.074, 0.066, 0.056, 0.044, 0.032, 0.018], { segments: 5, base: wood, tip: wood })
+  // a fork that reaches the ground and props the limb up
+  tube(builder, [main[3].clone(), v(0.12, 0.07, 0.36), v(0.3, 0.0, 0.66)], [0.042, 0.03, 0.014], { segments: 4, base: wood, tip: wood })
+  // two twigs left standing: what makes it read as a branch rather than a log
+  tube(builder, [main[4].clone(), v(0.38, 0.2, -0.2), v(0.5, 0.3, -0.42)], [0.034, 0.022, 0.01], { segments: 4, base: wood, tip: wood })
+  tube(builder, [main[5].clone(), v(0.74, 0.25, 0.14), v(0.9, 0.31, 0.24)], [0.024, 0.015, 0.007], { segments: 3, base: wood, tip: wood })
+  // the splintered stub at the broken end
+  tube(builder, [main[0].clone(), v(-0.98, 0.1, -0.06)], [0.05, 0.012], { segments: 4, base: wood, tip: wood })
+  return shadeFromGround(builder.build(), { low: linear('#57493a'), high: linear('#b7ab94'), from: 0.01, to: 0.16 })
+}
+
+/**
+ * A length of surface root between trees: it arches out of the mud, dives back in and comes up
+ * again (the looping "knee" of a mangrove cable root), with a side root leaving the first arch.
+ * Buried at both ends. Weathered pale on top of each arch and dark where it enters the mud, so
+ * the arches stand out and the root visibly belongs to the ground. Two seeded variants: two even
+ * arches, or one long arch and a short loop.
+ */
+function buildSurfaceRoot(variant = 0) {
+  const random = mulberry32(9173 + variant * 131)
+  const builder = createBuilder()
+  const wood = linear('#8b7c65')
+  const steps = 12
+  const bend = variant === 0 ? 0.2 : -0.26
+  const main = []
+  const radii = []
+  for (let i = 0; i < steps; i += 1) {
+    const t = i / (steps - 1)
+    // height above the mud along the root: arches with a buried stretch between them
+    const arch = variant === 0
+      ? Math.abs(Math.sin(t * Math.PI * 2)) ** 0.8 * (t < 0.5 ? 0.185 : 0.15)
+      : (t < 0.64 ? Math.sin((t / 0.64) * Math.PI) ** 0.9 * 0.2 : Math.sin(((t - 0.64) / 0.36) * Math.PI) * 0.115)
+    main.push(v(-1 + t * 2, -0.07 + arch, Math.sin(t * Math.PI * (1.25 + variant * 0.55)) * bend + (random() - 0.5) * 0.04))
+    radii.push(0.036 + 0.02 * Math.min(1, arch / 0.1) - t * 0.008)
+  }
+  tube(builder, main, radii, { segments: 5, base: wood, tip: wood })
+  // a side root leaves the top of the first arch and goes to ground
+  const crest = main[variant === 0 ? 3 : 4]
+  const side = variant === 0 ? 1 : -1
+  tube(builder, [crest.clone(), v(crest.x + 0.22, crest.y - 0.03, crest.z + side * 0.26), v(crest.x + 0.5, -0.06, crest.z + side * 0.52)], [0.036, 0.03, 0.016], { segments: 4, base: wood, tip: wood })
+  return shadeFromGround(builder.build(), { low: linear('#4a3e31'), high: linear('#ad9e82'), from: -0.01, to: 0.11 })
+}
+
+/** A handful of mangrove seedlings: short stems with a few upright young leaves. */
+function buildSeedlings() {
+  const random = mulberry32(9421)
+  const builder = createBuilder()
+  const stem = linear('#6b5a3c')
+  const greens = ['#4f6d34', '#5d7a36', '#6a8440', '#45602f'].map(linear)
+  for (let i = 0; i < 5; i += 1) {
+    const a = random() * Math.PI * 2
+    const r = Math.sqrt(random()) * 0.42
+    const x = Math.cos(a) * r
+    const z = Math.sin(a) * r
+    const h = 0.1 + random() * 0.14
+    tube(builder, [v(x, -0.02, z), v(x + (random() - 0.5) * 0.03, h, z + (random() - 0.5) * 0.03)], [0.012, 0.007], { segments: 3, base: stem, tip: stem })
+    const leaves = 2 + Math.floor(random() * 2)
+    for (let k = 0; k < leaves; k += 1) {
+      const la = a + (k / leaves) * Math.PI * 2 + random()
+      const out = v(Math.cos(la), 0, Math.sin(la))
+      const side = v(-Math.sin(la), 0, Math.cos(la))
+      const from = v(x, h * (0.75 + k * 0.1), z)
+      const length = 0.09 + random() * 0.05
+      const end = from.clone().add(out.clone().multiplyScalar(length)).add(v(0, length * 0.7, 0))
+      const mid = from.clone().lerp(end, 0.5)
+      const color = greens[Math.floor(random() * greens.length)]
+      builder.triangle(from, mid.clone().add(side.clone().multiplyScalar(0.028)), end, color)
+      builder.triangle(from, end, mid.clone().sub(side.clone().multiplyScalar(0.028)), color.clone().multiplyScalar(0.82))
+    }
+  }
+  return builder.build()
+}
+
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 /** One boardwalk board: 1.6 m wide, 0.22 m deep, 5 cm thick. */
 function buildBoard() {
   const builder = createBuilder()
@@ -159,11 +299,22 @@ export function createSundarbansModels() {
     rootsCarpet,
     log: buildLog(),
     debris: buildDebris(),
+<<<<<<< HEAD
+=======
+    litter: [buildLeafLitter(0), buildLeafLitter(1)],
+    branch: buildFallenBranch(),
+    surfaceRoot: [buildSurfaceRoot(0), buildSurfaceRoot(1)],
+    seedlings: buildSeedlings(),
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     board: buildBoard(),
   }
   const all = [
     ...Object.values(models.tree).flat(), ...Object.values(models.treeMid).flat(), ...models.treeFar,
+<<<<<<< HEAD
     ...Object.values(models.plant), models.roots, models.rootsFar, models.rootsCarpet, models.log, models.debris, models.board,
+=======
+    ...Object.values(models.plant), models.roots, models.rootsFar, models.rootsCarpet, models.log, models.debris, ...models.litter, models.branch, ...models.surfaceRoot, models.seedlings, models.board,
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   ]
   const triangles = (geometry) => geometry.getAttribute('position').count / 3
   models.dispose = () => all.forEach((geometry) => geometry.dispose())

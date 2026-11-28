@@ -1,12 +1,19 @@
 /**
+<<<<<<< HEAD
  * The Amazon Rainforest player bird: "Bird Orange" by Wen Yeh (Sketchfab), CC BY-NC-SA 4.0.
  * See assets/bird_orange.LICENSE.md: NON-COMMERCIAL. It must be licensed or replaced before
  * any commercial release.
+=======
+ * The Amazon Rainforest player bird: a small tanager built in code (rendering/rainforestBird.js).
+ * No model or texture file is downloaded and there is no third-party licence to carry; the
+ * previous "Bird Orange" model (CC BY-NC-SA 4.0, non-commercial) is gone.
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
  *
  * Drop-in for skyward-explorer/BulbuliAvatar inside ExplorerController: it takes the same
  * `motion` ref (the controller's player object, read every frame), sits with its feet at the
  * origin facing +z, and changes nothing about movement, collisions or the camera.
  *
+<<<<<<< HEAD
  * What the model provides, and how it is used:
  *   - one skinned mesh (43 bones: legs, tail, spine, neck, head, eyes, jaw; NO wing bones)
  *   - one clip, `anim` (5.04 s): a two-footed hop (0–0.6 s), then a standing idle with head
@@ -25,11 +32,20 @@
  * added bones or clips: the asset itself is unchanged. Remove the two <Wing> elements to fly the
  * model exactly as supplied (it then has no wing motion at all).
  *
+=======
+ * Everything is animated in code from `motion`:
+ *   standing  small head turns and glances, a flick of the tail, a slow breath
+ *   moving    a two-footed hop: the body rises and falls with each hop, the head bobs, the tail
+ *             counterbalances; faster along the ground means quicker hops
+ *   in air    wings open from the back and beat (fast while climbing, slower while falling,
+ *             spread and still while gliding), legs tucked, tail fanned down; they fold on landing
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
  * The visual turn is smoothed and the body banks and pitches in flight; the controller's own
  * facing (and so all gameplay) is unchanged.
  */
 import { memo, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+<<<<<<< HEAD
 import { useGLTF } from '@react-three/drei'
 import { AnimationMixer, AnimationUtils, Box3, Color, DoubleSide, Float32BufferAttribute, MathUtils, MeshStandardMaterial, Shape, ShapeGeometry, Vector3 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -55,6 +71,19 @@ function slice(clip, name, [from, to]) {
   part.tracks = part.tracks.filter((track) => !track.name.startsWith('Main.'))
   return part
 }
+=======
+import { Color, DoubleSide, Float32BufferAttribute, MathUtils, MeshStandardMaterial, Shape, ShapeGeometry } from 'three'
+import { RAINFOREST_BIRD, createRainforestBirdParts } from './rendering/rainforestBird.js'
+
+/** Beak-to-tail length in metres: Bulbuli's size, so the camera framing and the map's scale fit. */
+export const AMAZON_BIRD_LENGTH = RAINFOREST_BIRD.length
+const TAU = Math.PI * 2
+
+// wing tones: dark blue-green flight feathers over orange coverts at the shoulder
+const WING_ROOT = new Color('#d9692a')
+const WING_TIP = new Color('#1f4a5c')
+const WING_EDGE = new Color('#10262f')
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 /** One feathered wing segment in the XZ plane: span along +x, trailing edge towards -z. */
 function wingSegment(span, rootChord, tipChord, feathers) {
@@ -85,6 +114,7 @@ function wingSegment(span, rootChord, tipChord, feathers) {
   return geometry
 }
 
+<<<<<<< HEAD
 function useBird() {
   const gltf = useGLTF(AMAZON_BIRD_URL, false, false) // plain glTF: no Draco or meshopt decoder
   return useMemo(() => {
@@ -120,6 +150,15 @@ function useBird() {
     const offset = new Vector3(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
     return { root, mixer, actions, material, scale, offset, height: size.y * scale }
   }, [gltf])
+=======
+/** The bird's parts, built once per mount (rendering/rainforestBird.js), and the materials they share. */
+function useBird() {
+  return useMemo(() => {
+    const parts = createRainforestBirdParts()
+    const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, side: DoubleSide })
+    return { parts, material, height: RAINFOREST_BIRD.height }
+  }, [])
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 }
 
 function Wing({ side, shoulderRef, elbowRef, geometries, material, at }) {
@@ -136,27 +175,50 @@ function Wing({ side, shoulderRef, elbowRef, geometries, material, at }) {
 function AmazonBirdAvatar({ motion }) {
   const bird = useBird()
   const body = useRef()
+<<<<<<< HEAD
+=======
+  const head = useRef()
+  const tail = useRef()
+  const legs = useRef()
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   const shoulderR = useRef()
   const shoulderL = useRef()
   const elbowR = useRef()
   const elbowL = useRef()
+<<<<<<< HEAD
   const state = useRef({ yaw: null, turn: 0, open: 0, phase: 0, w: { idle: 1, hop: 0, air: 0 } })
+=======
+  const state = useRef({ yaw: null, turn: 0, open: 0, phase: 0, hop: 0, clock: 0, tuck: 0 })
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
   // wings sized from the bird: each about 0.7 body lengths, as for a small songbird
   const wing = useMemo(() => {
     const L = AMAZON_BIRD_LENGTH
+<<<<<<< HEAD
     const at = { x: 0.1 * L / 0.44, y: bird.height * 0.66, z: -0.01, innerSpan: L * 0.32 }
+=======
+    const [x, y, z] = RAINFOREST_BIRD.shoulder
+    const at = { x, y, z, innerSpan: L * 0.32 }
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     return {
       at,
       geometries: { inner: wingSegment(at.innerSpan, L * 0.3, L * 0.27, 3), outer: wingSegment(L * 0.4, L * 0.27, L * 0.1, 5) },
       material: new MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: DoubleSide }),
     }
+<<<<<<< HEAD
   }, [bird.height])
 
   useEffect(() => () => {
     bird.mixer.stopAllAction()
     bird.mixer.uncacheRoot(bird.root)
     bird.material?.dispose() // the texture belongs to useGLTF's shared cache
+=======
+  }, [])
+
+  useEffect(() => () => {
+    Object.values(bird.parts).forEach((geometry) => geometry.dispose())
+    bird.material.dispose()
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   }, [bird])
   useEffect(() => () => {
     wing.geometries.inner.dispose()
@@ -169,6 +231,7 @@ function AmazonBirdAvatar({ motion }) {
     if (!p || !body.current) return
     const dt = Math.min(delta, 0.1)
     const s = state.current
+<<<<<<< HEAD
     const speed = Math.hypot(p.vel[0], p.vel[2])
     const air = !p.grounded
     const climbing = air && p.vel[1] > 0.4
@@ -181,6 +244,13 @@ function AmazonBirdAvatar({ motion }) {
     }
     bird.actions.hop.setEffectiveTimeScale(MathUtils.clamp(speed / 3.5, 0.8, 1.7))
     bird.mixer.update(dt)
+=======
+    s.clock += dt
+    const speed = Math.hypot(p.vel[0], p.vel[2])
+    const air = !p.grounded
+    const climbing = air && p.vel[1] > 0.4
+    const running = !air && speed > 0.6
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
     // smooth the visual turn (the controller snaps facing to the velocity direction)
     if (s.yaw === null) s.yaw = p.facing
@@ -202,8 +272,37 @@ function AmazonBirdAvatar({ motion }) {
     s.phase = (s.phase + dt * beatHz * TAU) % TAU
     const amplitude = p.gliding ? 0.06 : climbing ? 0.95 : 0.55
     const flap = Math.sin(s.phase) * amplitude + (p.gliding ? 0.04 : 0.12)
+<<<<<<< HEAD
     // the body rises a little on each downstroke
     body.current.position.y = bird.height * 0.5 + (air && !p.gliding ? Math.cos(s.phase) * 0.012 * amplitude : 0)
+=======
+
+    // hopping on the ground: both feet together, so the body rises and falls twice a second or so
+    s.hop = running ? (s.hop + dt * MathUtils.clamp(speed * 1.5, 5, 11) * TAU * 0.5) % TAU : s.hop
+    const hopLift = running ? Math.abs(Math.sin(s.hop)) * 0.028 : 0
+    const breath = Math.sin(s.clock * 2.2) * 0.0025
+    // the body rises a little on each downstroke in the air
+    body.current.position.y = (air ? (p.gliding ? 0 : Math.cos(s.phase) * 0.012 * amplitude) : hopLift + breath)
+    // legs tuck up in the air; the tail fans down and trails
+    s.tuck = MathUtils.damp(s.tuck, air ? 1 : 0, 14, dt)
+    if (legs.current) {
+      legs.current.scale.y = 1 - 0.5 * s.tuck
+      legs.current.rotation.x = 0.7 * s.tuck
+    }
+    if (tail.current) {
+      const wag = running ? Math.sin(s.hop * 2) * 0.12 : Math.sin(s.clock * 0.9) * 0.03 + (Math.sin(s.clock * 0.37) > 0.96 ? 0.25 : 0)
+      tail.current.rotation.x = MathUtils.damp(tail.current.rotation.x, (running ? -0.18 + Math.sin(s.hop) * 0.1 : 0.05) + (air ? 0.35 * (climbing ? 0.4 : 1) : 0), 9, dt)
+      tail.current.rotation.y = MathUtils.damp(tail.current.rotation.y, wag, 9, dt)
+    }
+    if (head.current) {
+      // standing: look about, a few seconds each way; hopping: the head bobs and stays level
+      const glance = air ? 0 : running ? 0 : Math.sin(s.clock * 0.7) * 0.5 * Math.max(0, Math.sin(s.clock * 0.23 + 1))
+      head.current.rotation.y = MathUtils.damp(head.current.rotation.y, glance, 8, dt)
+      const nod = running ? Math.sin(s.hop * 2) * 0.12 : air ? -0.1 : Math.sin(s.clock * 1.3) * 0.04
+      head.current.rotation.x = MathUtils.damp(head.current.rotation.x, nod, 12, dt)
+    }
+
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     const wings = [[shoulderR.current, elbowR.current], [shoulderL.current, elbowL.current]]
     for (let i = 0; i < 2; i += 1) {
       const [shoulder, elbow] = wings[i]
@@ -220,6 +319,7 @@ function AmazonBirdAvatar({ motion }) {
     }
   })
 
+<<<<<<< HEAD
   return (
     <group ref={body} position={[0, bird.height * 0.5, 0]}>
       <group position={[0, -bird.height * 0.5, 0]}>
@@ -229,6 +329,26 @@ function AmazonBirdAvatar({ motion }) {
         <Wing side={1} shoulderRef={shoulderR} elbowRef={elbowR} geometries={wing.geometries} material={wing.material} at={wing.at} />
         <Wing side={-1} shoulderRef={shoulderL} elbowRef={elbowL} geometries={wing.geometries} material={wing.material} at={wing.at} />
       </group>
+=======
+  const [hx, hy, hz] = RAINFOREST_BIRD.neck
+  const [tx, ty, tz] = RAINFOREST_BIRD.tailRoot
+  return (
+    <group ref={body}>
+      <mesh geometry={bird.parts.body} material={bird.material} castShadow />
+      <group ref={legs} position={[0, 0.07, 0.005]}>
+        <group position={[0, -0.07, -0.005]}>
+          <mesh geometry={bird.parts.legs} material={bird.material} castShadow />
+        </group>
+      </group>
+      <group ref={head} position={[hx, hy, hz]}>
+        <mesh geometry={bird.parts.head} material={bird.material} castShadow />
+      </group>
+      <group ref={tail} position={[tx, ty, tz]}>
+        <mesh geometry={bird.parts.tail} material={bird.material} castShadow />
+      </group>
+      <Wing side={1} shoulderRef={shoulderR} elbowRef={elbowR} geometries={wing.geometries} material={wing.material} at={wing.at} />
+      <Wing side={-1} shoulderRef={shoulderL} elbowRef={elbowL} geometries={wing.geometries} material={wing.material} at={wing.at} />
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     </group>
   )
 }

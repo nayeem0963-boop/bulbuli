@@ -30,18 +30,29 @@
  */
 
 /** The pills above the grid. 'all' is the default and is not a category an entry can have. */
+<<<<<<< HEAD
 export const LEARNING_CATEGORIES = ['math', 'shapes', 'science', 'language', 'coding', 'create']
 export const CATALOG_ALL = 'all'
 export const CATALOG_FILTERS = [CATALOG_ALL, ...LEARNING_CATEGORIES]
 
 export const CATEGORY_ICONS = { all: '📚', math: '🔢', shapes: '🔷', science: '🔬', language: '🔤', coding: '💻', create: '🛠️' }
+=======
+export const LEARNING_CATEGORIES = ['math', 'shapes', 'language', 'coding', 'create']
+export const CATALOG_ALL = 'all'
+export const CATALOG_FILTERS = [CATALOG_ALL, ...LEARNING_CATEGORIES]
+
+export const CATEGORY_ICONS = { all: '📚', math: '🔢', shapes: '🔷', language: '🔤', coding: '💻', create: '🛠️' }
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 export const CATEGORY_LABELS = {
   en: {
     all: 'All',
     math: 'Maths & Numbers',
     shapes: 'Shapes & Space',
+<<<<<<< HEAD
     science: 'Science & Nature',
+=======
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     language: 'Letters & Typing',
     coding: 'Coding',
     create: 'Create & Design',
@@ -50,7 +61,10 @@ export const CATEGORY_LABELS = {
     all: 'সব',
     math: 'গণিত ও সংখ্যা',
     shapes: 'আকার ও স্থান',
+<<<<<<< HEAD
     science: 'বিজ্ঞান ও প্রকৃতি',
+=======
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     language: 'অক্ষর ও টাইপিং',
     coding: 'কোডিং',
     create: 'সৃষ্টি ও ডিজাইন',
@@ -247,6 +261,7 @@ export const CATALOG = [
     modes: [{ id: 'play', gameId: 'sky-typewriter' }],
   },
   {
+<<<<<<< HEAD
     id: 'key-quest',
     zone: PLAY_LEARN,
     kind: 'game',
@@ -277,6 +292,8 @@ export const CATALOG = [
     modes: [{ id: 'play', gameId: 'sky-science-explorer' }],
   },
   {
+=======
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     id: 'html-architect',
     zone: PLAY_LEARN,
     kind: 'game',
@@ -349,6 +366,7 @@ export const CATALOG = [
     modes: [{ id: 'open', to: '/game' }],
   },
   {
+<<<<<<< HEAD
     id: 'roboforge-3d',
     zone: BUILD_CREATE,
     kind: 'game',
@@ -362,6 +380,22 @@ export const CATALOG = [
     art: { game: 'roboforge-3d' },
     favoriteIds: ['roboforge-3d'],
     modes: [{ id: 'play', gameId: 'roboforge-3d' }],
+=======
+    // Keeps its name and gameplay until Phase 2 adds its exploration content.
+    id: 'skyward-explorer',
+    zone: BUILD_CREATE,
+    kind: 'game',
+    category: 'shapes',
+    title: { en: 'Bulbuli: Skyward Explorer 3D', bn: 'বুলবুলি: আকাশ অভিযাত্রী ৩ডি' },
+    tagline: { en: 'Climb floating islands and gather energy crystals.', bn: 'ভাসমান দ্বীপ বেয়ে ওঠো, শক্তি-স্ফটিক জমাও।' },
+    learn: { en: 'Moving and finding your way in 3D space', bn: '৩ডি জগতে চলা আর পথ খুঁজে নেওয়া' },
+    ages: '12+',
+    level: { en: 'Intermediate', bn: 'মাঝারি' },
+    color: 'sky',
+    art: { game: 'skyward-explorer' },
+    favoriteIds: ['skyward-explorer'],
+    modes: [{ id: 'play', gameId: 'skyward-explorer' }],
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   },
 ]
 
@@ -369,7 +403,11 @@ export const CATALOG = [
  * Registry games kept out of the catalogue on purpose. They stay playable at their own address
  * (/games/<id>), keep their code, assets and saved data, and never show as cards, in counts or filters.
  */
+<<<<<<< HEAD
 export const ARCHIVED_GAME_IDS = ['neon-velocity', 'skyward-explorer']
+=======
+export const ARCHIVED_GAME_IDS = ['neon-velocity']
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 
 export const getCatalogEntry = (id) => CATALOG.find((entry) => entry.id === id) ?? null
 
@@ -387,7 +425,11 @@ export function entriesFor(zone, filter = CATALOG_ALL) {
   return CATALOG.filter((entry) => entry.zone === zone && (filter === CATALOG_ALL || entry.category === filter))
 }
 
+<<<<<<< HEAD
 /** Pill counts for one zone, one per learning category. */
+=======
+/** Pill counts for one zone: { all, math, shapes, language, coding, create }. */
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
 export function catalogCounts(zone) {
   return Object.fromEntries(CATALOG_FILTERS.map((filter) => [filter, entriesFor(zone, filter).length]))
 }

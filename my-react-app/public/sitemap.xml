@@ -23,6 +23,7 @@
   </url>
   <url>
     <loc>https://bulbuli.org/games/sky-typewriter</loc>
+<<<<<<< HEAD
   </url>
   <url>
     <loc>https://bulbuli.org/games/key-quest</loc>
@@ -32,6 +33,8 @@
   </url>
   <url>
     <loc>https://bulbuli.org/games/roboforge-3d</loc>
+=======
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   </url>
   <url>
     <loc>https://bulbuli.org/play/html-architect</loc>

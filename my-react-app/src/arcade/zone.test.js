@@ -13,7 +13,11 @@ test('Play opens on All; each learning category has its own address', () => {
   assert.equal(categoryFromSearch('?category=nonsense'), 'all')
   assert.equal(playPath('all'), '/')
   assert.equal(playPath('shapes'), '/?category=shapes')
+<<<<<<< HEAD
   for (const category of ['all', 'math', 'shapes', 'science', 'language', 'coding', 'create']) {
+=======
+  for (const category of ['all', 'math', 'shapes', 'language', 'coding', 'create']) {
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     assert.equal(categoryFromSearch(playPath(category).replace('/', '')), category)
   }
 })

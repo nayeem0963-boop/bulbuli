@@ -69,10 +69,17 @@ test('R1: the review build contains exactly the review page, its bundles, the Dr
     'sounds/correct.mp3',
     'sounds/wrong.mp3',
   ])
+<<<<<<< HEAD
   // assets/ holds only bundles, plus the Amazon bird model (imported with ?url; licence in
   // src/games/world-explorer/assets/bird_orange.LICENSE.md)
   const assets = b.files.filter((f) => f.startsWith('assets/'))
   assert.deepEqual(assets.filter((f) => !/\.(js|css)$/.test(f)).map((f) => f.replace(/-[A-Za-z0-9_-]{8}\./, '-[hash].')), ['assets/bird_orange-[hash].glb'])
+=======
+  // assets/ holds only bundles and the thirteen model files: the Amazon animals and the gallery's fish
+  // (CC BY 4.0, credited on the review page); the Amazon bird and every other animal are built in code
+  const assets = b.files.filter((f) => f.startsWith('assets/'))
+  assert.deepEqual(assets.filter((f) => !/\.(js|css)$/.test(f)).map((f) => f.replace(/-[A-Za-z0-9_-]{8}\./, '-[hash].')), ['anaconda', 'armadillo', 'capuchin', 'crimson-fangback', 'harpy-eagle', 'hoatzin', 'jaguar', 'macaw-blue-yellow', 'macaw-flying', 'morpho', 'ocelot', 'scarlet-macaw', 'toco-toucan'].map((n) => `assets/${n}-[hash].glb`))
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   // none of the main site's service worker, manifest, sitemap or offline page
   for (const f of ['sw.js', 'manifest.webmanifest', 'sitemap.xml', 'offline.html']) assert.ok(!b.files.includes(f), `${f} must not be in the review site`)
 })

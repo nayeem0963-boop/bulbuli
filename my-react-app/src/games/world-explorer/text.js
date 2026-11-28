@@ -33,6 +33,11 @@ export const WORLD_TEXT = {
     gameMenu: 'Expedition menu',
     fullscreen: 'Full screen',
     exitFullscreen: 'Leave full screen',
+<<<<<<< HEAD
+=======
+    darkMode: 'Dark',
+    lightMode: 'Light',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     controlKeys: [
       { keys: ['W', 'A', 'S', 'D'], label: 'Move · W flies up' },
       { keys: ['Space'], label: 'Hold to fly up' },
@@ -45,6 +50,14 @@ export const WORLD_TEXT = {
     openStation: (n) => `Open station ${n}`,
     stationLabel: (n) => `Station ${n}`,
     near: (n, title) => `You are at station ${n}: ${title}`,
+<<<<<<< HEAD
+=======
+    // safe recovery (recovery.js): a gentle warning near the edge, and a kind note after a carry back
+    safetyWarning: 'Bulbuli is near the edge of the expedition. Turn back towards the stations.',
+    safetyReturning: 'Carrying Bulbuli back to a safe spot…',
+    safetyReturned: 'Bulbuli is back on safe ground. Nothing is lost. Keep exploring!',
+    safetyReturnedWater: 'Bulbuli got wet and is back on dry ground. Nothing is lost. Keep exploring!',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     leave: 'Leave expedition',
     journal: 'Journal',
     fileReport: 'File expedition report',
@@ -109,7 +122,19 @@ export const WORLD_TEXT = {
     savedLocally: 'Saved on this device.',
     source: 'Source',
     stars: (n) => `${n} of 3 stars`,
+<<<<<<< HEAD
     move: { forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump' },
+=======
+    move: { forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Take off and keep flying', land: 'Stop flying and land' },
+    gestures: {
+      label: 'Touch controls: drag on the left to move, swipe on the right to turn, tap or flick up to fly, flick down to land',
+      left: 'Drag to move',
+      right: 'Swipe to turn · tap to fly · flick down to land',
+      useButtons: 'Buttons',
+      useGestures: 'Gestures',
+      switchTo: 'Switch the touch controls',
+    },
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   },
   bn: {
     title: 'ওয়ার্ল্ড এক্সপ্লোরার থ্রিডি',
@@ -131,6 +156,11 @@ export const WORLD_TEXT = {
     gameMenu: 'অভিযানের মেনু',
     fullscreen: 'পূর্ণ পর্দা',
     exitFullscreen: 'পূর্ণ পর্দা থেকে বের হও',
+<<<<<<< HEAD
+=======
+    darkMode: 'Dark',
+    lightMode: 'Light',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     controlKeys: [
       { keys: ['W', 'A', 'S', 'D'], label: 'চলা · W-তে ওপরে ওঠো' },
       { keys: ['Space'], label: 'ওপরে উড়তে ধরে রাখো' },
@@ -143,6 +173,14 @@ export const WORLD_TEXT = {
     openStation: (n) => `স্টেশন ${n} খোলো`,
     stationLabel: (n) => `স্টেশন ${n}`,
     near: (n, title) => `তুমি স্টেশন ${n}-এ আছ: ${title}`,
+<<<<<<< HEAD
+=======
+    // নিরাপদ ফিরে আসা (recovery.js) — Bangla wording awaits language review
+    safetyWarning: 'বুলবুলি অভিযানের সীমানার কাছে চলে এসেছে। স্টেশনগুলোর দিকে ফিরে চলো।',
+    safetyReturning: 'বুলবুলিকে নিরাপদ জায়গায় ফিরিয়ে আনা হচ্ছে…',
+    safetyReturned: 'বুলবুলি আবার নিরাপদ জায়গায় ফিরে এসেছে। কিছুই হারায়নি। ঘুরে দেখতে থাকো!',
+    safetyReturnedWater: 'বুলবুলি ভিজে গিয়েছিল, এখন আবার শুকনো মাটিতে। কিছুই হারায়নি। ঘুরে দেখতে থাকো!',
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
     leave: 'অভিযান ছেড়ে যাও',
     journal: 'জার্নাল',
     fileReport: 'অভিযানের প্রতিবেদন জমা দাও',
@@ -207,6 +245,18 @@ export const WORLD_TEXT = {
     savedLocally: 'এই ডিভাইসে সংরক্ষিত।',
     source: 'উৎস',
     stars: (n) => `৩টির মধ্যে ${n}টি তারা`,
+<<<<<<< HEAD
     move: { forward: 'সামনে চলো', back: 'পেছনে চলো', left: 'বাঁয়ে চলো', right: 'ডানে চলো', jump: 'লাফ দাও' },
+=======
+    move: { forward: 'সামনে চলো', back: 'পেছনে চলো', left: 'বাঁয়ে চলো', right: 'ডানে চলো', jump: 'উড়তে থাকো', land: 'নামো' },
+    gestures: {
+      label: 'স্পর্শ নিয়ন্ত্রণ: চলতে বাঁ দিকে টানো, ঘুরতে ডান দিকে সোয়াইপ করো, উড়তে ট্যাপ করো বা ওপরে টানো, নামতে নিচে টানো',
+      left: 'চলতে টানো',
+      right: 'ঘুরতে সোয়াইপ · উড়তে ট্যাপ · নামতে নিচে টানো',
+      useButtons: 'বোতাম',
+      useGestures: 'অঙ্গভঙ্গি',
+      switchTo: 'স্পর্শ নিয়ন্ত্রণ বদলাও',
+    },
+>>>>>>> 7c7e819c257266f23a778ced4d47e64fd9af0fa0
   },
 }
