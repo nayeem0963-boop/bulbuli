@@ -10,6 +10,12 @@ export const KEY_QUEST_TEXT = {
     correct: 'Nice typing!', wrong: 'Try that key again!', finished: 'Great practice!', timeout: 'Time is up. Nice work!',
     result: 'Every key helps you grow.', again: 'Play again', switch: 'Switch mode', back: 'Back to Play & Learn',
     soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+    lessons: 'Lessons', lesson: 'Lesson', bestWpm: 'Personal best', newRecord: 'New record! You beat your personal best!',
+    lessonDone: 'Lesson complete!', unlocked: 'The next lesson is unlocked.', nextLesson: 'Next lesson',
+    levels: {
+      home: ['ASDF keys', 'JKL; keys', 'Full home row', 'Short key pairs', 'Simple words'],
+      words: ['Tiny words', 'Familiar words', 'Longer words', 'Big words'],
+    },
     fingers: {
       leftPinky: 'Left pinky', leftRing: 'Left ring finger', leftMiddle: 'Left middle finger', leftIndex: 'Left index finger',
       rightIndex: 'Right index finger', rightMiddle: 'Right middle finger', rightRing: 'Right ring finger', rightPinky: 'Right pinky',
@@ -27,6 +33,12 @@ export const KEY_QUEST_TEXT = {
     correct: 'দারুণ টাইপ করছ!', wrong: 'কিটি আবার চেষ্টা করো!', finished: 'দারুণ অনুশীলন!', timeout: 'সময় শেষ। খুব ভালো!',
     result: 'প্রতিটি কি তোমাকে আরও এগিয়ে নেয়।', again: 'আবার খেলো', switch: 'মোড বদলাও', back: 'খেলো ও শেখোতে ফেরত',
     soundOn: 'শব্দ চালু করো', soundOff: 'শব্দ বন্ধ করো',
+    lessons: 'পাঠ', lesson: 'পাঠ', bestWpm: 'সেরা গতি', newRecord: 'নতুন রেকর্ড! তুমি নিজের সেরা গতি ছাড়িয়ে গেছ!',
+    lessonDone: 'পাঠ সম্পূর্ণ!', unlocked: 'পরের পাঠ খুলে গেছে।', nextLesson: 'পরের পাঠ',
+    levels: {
+      home: ['ASDF কি', 'JKL; কি', 'পুরো হোম রো', 'ছোট কি জুটি', 'সহজ শব্দ'],
+      words: ['ছোট শব্দ', 'চেনা শব্দ', 'বড় শব্দ', 'আরও বড় শব্দ'],
+    },
     fingers: {
       leftPinky: 'বাঁ হাতের কনিষ্ঠা', leftRing: 'বাঁ হাতের অনামিকা', leftMiddle: 'বাঁ হাতের মধ্যমা', leftIndex: 'বাঁ হাতের তর্জনী',
       rightIndex: 'ডান হাতের তর্জনী', rightMiddle: 'ডান হাতের মধ্যমা', rightRing: 'ডান হাতের অনামিকা', rightPinky: 'ডান হাতের কনিষ্ঠা',
