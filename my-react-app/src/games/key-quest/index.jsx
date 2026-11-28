@@ -4,21 +4,36 @@ import { GameFullscreenButton } from '../../arcade/GameFullscreen.jsx'
 import { useMuted } from '../../arcade/preferences.js'
 import { useGameProgress } from '../../hooks/useGameProgress.js'
 import { formatDigits } from '../../utils/mathHeroText.js'
+import { levelProgress } from '../../lib/levels.js'
 import { useGameChime } from '../../shared/hooks/useGameChime.js'
-import { LEVELS } from './content.js'
-import { fingerFor, finishRound, isLessonComplete, isLevelUnlocked, isNewBest, levelCount, MODES, roundStats, startRound, typeCharacter } from './engine.js'
+import { HOME_DRILLS, LEVELS, WORD_MEANINGS } from './content.js'
+import { DIFFICULTY_STAGES, fingerFor, finishRound, getDurationRecord, isLessonComplete, isLevelUnlocked, isNewDurationBest, levelCount, mergeKeyStats, MODES, normalizeSpeedRecords, roundStats, startKeyDrill, startRound, typeCharacter, updateDurationRecord, weakKeysFromStats } from './engine.js'
 import { KEY_QUEST_TEXT } from './text.js'
 import './key-quest.css'
 
 const GAME_ID = 'key-quest'
 const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm']
+const SPEED_MINUTES = [3, 5, 10, 15, 30]
 
-function Keyboard({ target }) {
+function nextLessonFor(mode, savedLessons) {
+  for (let index = 0; index < levelCount(mode); index += 1) {
+    if (!isLevelUnlocked(savedLessons, mode, index)) return null
+    const stars = savedLessons?.[`${mode}-${index}`] ?? 0
+    if (stars < 2) return { mode, level: index, stars }
+  }
+  return null
+}
+
+function startDrillAtCurrentTime(drill, startDrill) {
+  startDrill(drill, Date.now())
+}
+
+function Keyboard({ target, introducedKeys = 'qwertyuiopasdfghjkl;zxcvbnm' }) {
   return (
     <div className="kq-keyboard" aria-hidden="true">
-      {ROWS.map((row) => (
-        <div className="kq-key-row" key={row}>
-          {[...row].map((key) => <span className={`kq-key${key === target ? ' is-target' : ''}`} key={key}>{key.toUpperCase()}</span>)}
+      {ROWS.map((row, index) => (
+        <div className={`kq-key-row kq-key-row-${index + 1}`} key={row}>
+          {[...row].map((key) => <span className={`kq-key${index === 1 ? ' is-home-row' : ''}${introducedKeys.includes(key) ? ' is-introduced' : ' is-unintroduced'}${key === target ? ' is-target' : ''}${key === 'f' || key === 'j' ? ' has-marker' : ''}${fingerFor(key) ? ` finger-${fingerFor(key)}` : ''}`} key={key}>{key.toUpperCase()}{(key === 'f' || key === 'j') && <i aria-hidden="true" />}</span>)}
         </div>
       ))}
       <div className="kq-key-row"><span className={`kq-key is-space${target === ' ' ? ' is-target' : ''}`}>space</span></div>
@@ -26,15 +41,27 @@ function Keyboard({ target }) {
   )
 }
 
+function wordAtPosition(prompt, position) {
+  if (!prompt) return ''
+  const index = Math.max(0, Math.min(position, prompt.length - 1))
+  const start = prompt.lastIndexOf(' ', prompt[index] === ' ' ? index - 1 : index) + 1
+  const nextSpace = prompt.indexOf(' ', index)
+  const end = nextSpace < 0 ? prompt.length : nextSpace
+  return prompt.slice(start, end).replace(/^[^a-z]+|[^a-z]+$/gi, '').toLowerCase()
+}
+
 export default function KeyQuest({ playerId, language }) {
   const text = KEY_QUEST_TEXT[language] ?? KEY_QUEST_TEXT.en
-  const { games, saveGameResult, storageError } = useGameProgress(playerId)
+  const { games, saveGameResult, storageError, totalXp } = useGameProgress(playerId)
   const { muted, toggleMuted } = useMuted()
   const [mode, setMode] = useState('home')
+  const [screen, setScreen] = useState('dashboard')
+  const [speedMinutes, setSpeedMinutes] = useState(3)
   const [level, setLevel] = useState(0)
   const [round, setRound] = useState(null)
   const [now, setNow] = useState(0)
   const [feedback, setFeedback] = useState('')
+  const [meaningFor, setMeaningFor] = useState('')
   const roundRef = useRef(null)
   const inputRef = useRef(null)
   const sound = useGameChime(muted)
@@ -42,11 +69,28 @@ export default function KeyQuest({ playerId, language }) {
   const gamesRef = useRef(games)
   useEffect(() => { gamesRef.current = games }, [games])
   const [outcome, setOutcome] = useState({ record: false, unlocked: false })
+  const savedGame = games[GAME_ID] ?? {}
+  const lessons = savedGame.lessons ?? {}
+  const bestWpm = savedGame.bestWpm ?? 0
+  const speedRecords = normalizeSpeedRecords(savedGame.speedRecords)
+  const selectedDuration = speedMinutes * 60
+  const selectedSpeedRecord = getDurationRecord(speedRecords, selectedDuration)
+  const quickSpeedRecord = getDurationRecord(speedRecords, 60)
+  const xpProgress = levelProgress(totalXp)
+  const totalLessons = levelCount('home') + levelCount('words')
+  const completedLessons = ['home', 'words'].reduce((sum, id) => sum + LEVELS[id].filter((_, index) => (lessons[`${id}-${index}`] ?? 0) > 0).length, 0)
+  const recommendation = nextLessonFor('home', lessons) ?? nextLessonFor('words', lessons) ?? { mode: 'speed', level: 0, stars: 0 }
+  const hasStarted = (savedGame.plays ?? 0) > 0 || completedLessons > 0 || bestWpm > 0
+  const modeLessonCounts = {
+    home: LEVELS.home.filter((_, index) => (lessons[`home-${index}`] ?? 0) > 0).length,
+    words: LEVELS.words.filter((_, index) => (lessons[`words-${index}`] ?? 0) > 0).length,
+  }
+  const weakKeys = weakKeysFromStats(savedGame.keySkills)
 
   const finish = useCallback((finished) => {
     const stats = roundStats(finished, finished.finishedAt)
     const saved = gamesRef.current[GAME_ID] ?? {}
-    const record = isNewBest(saved.bestWpm, stats, finished.mode)
+    const record = finished.mode === 'speed' && isNewDurationBest(saved.speedRecords, finished.durationSeconds, stats)
     const lessonKey = `${finished.mode}-${finished.level}`
     const cleared = isLessonComplete(finished)
     const lessonStars = cleared ? stats.stars : 0
@@ -55,13 +99,17 @@ export default function KeyQuest({ playerId, language }) {
       record,
       unlocked: cleared && lessonStars >= 2 && nextLevel < levelCount(finished.mode) && !isLevelUnlocked(saved.lessons, finished.mode, nextLevel),
     })
-    if (stats.xp > 0) {
+    if (stats.xp > 0 && !finished.practiceOnly) {
       saveGameResult(GAME_ID, (previous) => ({
         ...previous,
         plays: (previous.plays ?? 0) + 1,
         bestStars: { ...previous.bestStars, [finished.mode]: Math.max(previous.bestStars?.[finished.mode] ?? 0, stats.stars) },
         ...(cleared ? { lessons: { ...previous.lessons, [lessonKey]: Math.max(previous.lessons?.[lessonKey] ?? 0, lessonStars) } } : {}),
-        ...(record ? { bestWpm: Math.max(previous.bestWpm ?? 0, stats.wpm) } : {}),
+        ...(record ? {
+          bestWpm: Math.max(previous.bestWpm ?? 0, stats.wpm),
+          speedRecords: updateDurationRecord(previous.speedRecords, finished.durationSeconds, stats, new Date(finished.finishedAt).toISOString()),
+        } : {}),
+        keySkills: mergeKeyStats(previous.keySkills, stats.keyStats),
       }), stats.xp)
     }
     sound('complete')
@@ -72,19 +120,28 @@ export default function KeyQuest({ playerId, language }) {
     if (!current || current.finishedAt !== null || character.length !== 1) return
     const time = Date.now()
     const next = typeCharacter(current, character, time)
+    const oldWord = wordAtPosition(current.prompt, current.position)
+    const newWord = next.finishedAt === null ? wordAtPosition(next.prompt, next.position) : ''
+    if (next.prompt !== current.prompt || oldWord !== newWord) setMeaningFor('')
     roundRef.current = next
     setRound(next)
     setNow(time)
     if (next.finishedAt !== null) {
       finish(next)
     } else if (next.position === current.position) {
-      setFeedback(text.wrong)
+      setFeedback(current.mode === 'speed' ? text.recoverAccuracy : text.wrong)
       sound('wrong')
     } else {
-      setFeedback('')
+      const beforeAccuracy = roundStats(current, time).accuracy
+      const afterAccuracy = roundStats(next, time).accuracy
+      if (current.mode === 'speed' && next.difficultyStage !== current.difficultyStage) {
+        setFeedback(next.difficultyStage > current.difficultyStage ? text.stageAdvanced : text.stageGentler)
+      } else if (current.mode === 'speed' && beforeAccuracy < 95 && afterAccuracy >= 95) {
+        setFeedback(text.greatAccuracy)
+      } else setFeedback('')
       sound('correct')
     }
-  }, [finish, sound, text.wrong])
+  }, [finish, sound, text.greatAccuracy, text.recoverAccuracy, text.stageAdvanced, text.stageGentler, text.wrong])
 
   const active = Boolean(round && round.finishedAt === null)
   useEffect(() => {
@@ -110,7 +167,7 @@ export default function KeyQuest({ playerId, language }) {
       const current = roundRef.current
       if (!current || current.finishedAt !== null) return
       const time = Date.now()
-      const seconds = MODES[current.mode].seconds
+      const seconds = current.durationSeconds === undefined ? MODES[current.mode].seconds : current.durationSeconds
       if (seconds && time >= current.startedAt + seconds * 1000) {
         const finished = finishRound(current, current.startedAt + seconds * 1000)
         roundRef.current = finished
@@ -122,28 +179,67 @@ export default function KeyQuest({ playerId, language }) {
     return () => window.clearInterval(timer)
   }, [active, finish])
 
-  const start = (startLevel = level) => {
+  const start = (startLevel = level, startMode = mode, durationSeconds = startMode === 'speed' ? selectedDuration : undefined) => {
     const time = Date.now()
-    const next = startRound(mode, time, startLevel)
+    const next = startRound(startMode, time, startLevel, Math.random, durationSeconds)
+    setMode(startMode)
     setLevel(startLevel)
+    setScreen('dashboard')
     roundRef.current = next
     setRound(next)
     setNow(time)
     setFeedback('')
+    setMeaningFor('')
     setOutcome({ record: false, unlocked: false })
   }
-  const chooseMode = (id) => { setMode(id); setLevel(0) }
-  const lessons = games[GAME_ID]?.lessons
-  const bestWpm = games[GAME_ID]?.bestWpm ?? 0
+  const startDrill = (drill, time) => {
+    const next = startKeyDrill({ ...drill, now: time })
+    setMode('home'); setLevel(0); setScreen('dashboard'); roundRef.current = next; setRound(next); setNow(time); setFeedback(''); setOutcome({ record: false, unlocked: false })
+  }
+  const chooseMode = (id) => {
+    setMode(id)
+    setLevel(nextLessonFor(id, lessons)?.level ?? 0)
+    setScreen('picker')
+  }
+  const continueLearning = () => recommendation.mode === 'speed'
+    ? chooseMode('speed')
+    : start(recommendation.level, recommendation.mode)
   const hasNext = round && isLessonComplete(round) && round.level + 1 < levelCount(round.mode) && isLevelUnlocked(lessons, round.mode, round.level + 1)
-  const switchMode = () => { roundRef.current = null; setRound(null); setFeedback('') }
+  const switchMode = () => { roundRef.current = null; setRound(null); setFeedback(''); setScreen('dashboard') }
   const stats = round ? roundStats(round, now) : null
   const target = active ? round.prompt[round.position] : null
+  const lessonKind = round ? LEVELS[round.mode]?.[round.level]?.kind : LEVELS[mode]?.[level]?.kind
+  const currentWord = active && round.mode === 'words' && lessonKind === 'words' ? wordAtPosition(round.prompt, round.position) : ''
+  const vocabulary = currentWord ? WORD_MEANINGS[currentWord] : null
+  const speechAvailable = typeof window !== 'undefined' && typeof window.speechSynthesis?.speak === 'function' && typeof SpeechSynthesisUtterance !== 'undefined'
+  const pronounceWord = (word) => {
+    if (!speechAvailable) return
+    try {
+      window.speechSynthesis.cancel()
+      const utterance = new SpeechSynthesisUtterance(word)
+      utterance.lang = 'en-US'
+      window.speechSynthesis.speak(utterance)
+    } catch {
+      // Speech is optional; the typing lesson remains fully playable without it.
+    }
+  }
   const finger = target ? fingerFor(target) : null
   const number = (value) => formatDigits(String(value), language)
-  const remaining = active && MODES[round.mode].seconds
-    ? Math.max(0, Math.ceil((round.startedAt + MODES[round.mode].seconds * 1000 - now) / 1000))
+  const roundSeconds = round ? (round.durationSeconds === undefined ? MODES[round.mode].seconds : round.durationSeconds) : null
+  const remaining = active && roundSeconds
+    ? Math.max(0, Math.ceil((round.startedAt + roundSeconds * 1000 - now) / 1000))
     : null
+  const promptProgress = round ? Math.round(round.position / round.prompt.length * 100) : 0
+  const timeProgress = remaining === null ? null : Math.max(0, Math.min(100, remaining / roundSeconds * 100))
+  const elapsedSeconds = round && active ? Math.max(0, Math.floor((now - round.startedAt) / 1000)) : round ? Math.max(0, Math.floor(((round.finishedAt ?? now) - round.startedAt) / 1000)) : 0
+  const nextSpeedDuration = (duration) => duration < 1800 ? ({ 60: 180, 180: 300, 300: 600, 600: 900, 900: 1800 }[duration] ?? 1800) : 1800
+  const durationMinutes = (duration) => Math.max(1, Math.round(duration / 60))
+  const clockText = (seconds) => `${number(Math.floor(seconds / 60)).padStart(2, '0')}:${number(seconds % 60).padStart(2, '0')}`
+  const speedDurationText = round?.mode === 'speed' ? text.durationValue.replace('{count}', number(durationMinutes(round.durationSeconds))) : ''
+  const stageForRound = round?.mode === 'speed' ? (round.finishedAt === null ? round.difficultyStage : round.highestDifficulty ?? round.difficultyStage) : 1
+  const stageLabel = text.difficultyStages[DIFFICULTY_STAGES[stageForRound]]
+  const lessonName = round?.practiceOnly ? text.drillNames[round.drillId] ?? text.drills : round && levelCount(round.mode) > 1 ? text.levels[round.mode][round.level] : text[round?.mode ?? mode]
+  const streakMilestone = active && round.streak >= 25 ? 25 : active && round.streak >= 10 ? 10 : 0
 
   return (
     <div className="kq" lang={language}>
@@ -155,72 +251,185 @@ export default function KeyQuest({ playerId, language }) {
         </div>
       </header>
       {storageError && <p className="kq-error" role="alert">{storageError}</p>}
-      {!round ? (
-        <section className="kq-panel" aria-labelledby="kq-choose">
-          <h2 id="kq-choose">{text.choose}</h2>
-          <div className="kq-modes">
-            {Object.keys(MODES).map((id, index) => (
-              <button type="button" className={`kq-mode${mode === id ? ' is-selected' : ''}`} key={id} onClick={() => chooseMode(id)} aria-pressed={mode === id}>
-                <span className="kq-mode-icon" aria-hidden="true">{['⌨️', '📚', '⏱️'][index]}</span>
-                <strong>{text[id]}</strong><span>{text[`${id}Hint`]}</span>
-                <span className="kq-mode-stars" aria-label={`${text.stars}: ${number(games[GAME_ID]?.bestStars?.[id] ?? 0)}`}>★ {number(games[GAME_ID]?.bestStars?.[id] ?? 0)}</span>
-              </button>
-            ))}
+      {!round && screen === 'dashboard' ? (
+        <section className="kq-panel kq-dashboard" aria-labelledby="kq-dashboard-title">
+          <section className="kq-welcome" aria-label={text.welcome}>
+            <div className="kq-welcome-copy">
+              <p className="kq-quest-kicker">✦ {text.welcome}</p>
+              <h2 id="kq-dashboard-title">{text.dashboardTitle}</h2>
+              <p>{text.welcomeSubtitle}</p>
+              <span className="kq-level-chip">🏅 {text.learnerLevel.replace('{level}', number(xpProgress.level))}</span>
+            </div>
+            <div className="kq-welcome-art" aria-hidden="true">
+              <span className="kq-art-sparkle">✦</span><b>K</b><b>Q</b><span className="kq-art-star">★</span>
+            </div>
+          </section>
+
+          <section className="kq-summary-section" aria-labelledby="kq-summary-title">
+            <h3 id="kq-summary-title">{text.yourProgress}</h3>
+            <div className="kq-progress-summary">
+              <div><span>{text.totalXp}</span><strong>{number(totalXp)}</strong></div>
+              <div><span>{text.learnerLevelLabel}</span><strong>{number(xpProgress.level)}</strong></div>
+              <div><span>{text.lessonsCompleted}</span><strong>{number(completedLessons)} / {number(totalLessons)}</strong></div>
+              <div><span>{text.bestWpm}</span><strong>{bestWpm > 0 ? `${number(bestWpm)} ${text.wpm}` : '—'}</strong></div>
+            </div>
+            <div className="kq-level-progress-label"><span>{text.levelProgress}</span><span>{number(xpProgress.xpToNextLevel)} {text.xpToNext}</span></div>
+            <div className="kq-level-progress" role="progressbar" aria-label={text.levelProgress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={xpProgress.percent}><span style={{ width: `${xpProgress.percent}%` }} /></div>
+            <p className="kq-device-note">{text.deviceNote}</p>
+          </section>
+
+          <section className="kq-continue-card" aria-labelledby="kq-continue-title">
+            <span className="kq-continue-icon" aria-hidden="true">🧭</span>
+            <div className="kq-continue-copy">
+              <p className="kq-quest-kicker">{text.nextActivity}</p>
+              <h3 id="kq-continue-title">{hasStarted ? text.continueLearning : text.startAdventure}</h3>
+              <p>{recommendation.mode === 'speed'
+                ? text.speed
+                : `${text[recommendation.mode]} · ${text.lesson} ${number(recommendation.level + 1)}: ${text.levels[recommendation.mode][recommendation.level]}`}</p>
+            </div>
+            <button className="kq-primary" type="button" onClick={continueLearning}>{hasStarted ? text.continueButton : text.startAdventure} →</button>
+          </section>
+
+          <section aria-labelledby="kq-practice-title">
+            <div className="kq-section-heading"><div><p className="kq-quest-kicker">{text.choose}</p><h3 id="kq-practice-title">{text.practiceModes}</h3></div></div>
+            <div className="kq-practice-grid">
+              {Object.keys(MODES).map((id, index) => {
+                const modeProgress = id === 'speed'
+                  ? (bestWpm > 0 ? text.speedBest.replace('{wpm}', number(bestWpm)) : text.notStarted)
+                  : text.lessonProgress.replace('{count}', number(modeLessonCounts[id])).replace('{total}', number(LEVELS[id].length))
+                return (
+                  <button type="button" className={`kq-practice-card kq-practice-${id}`} key={id} onClick={() => chooseMode(id)}>
+                    <span className="kq-mode-icon" aria-hidden="true">{['⌨️', '📚', '⏱️'][index]}</span>
+                    <strong>{text[id]}</strong>
+                    <span className="kq-practice-description">{text[`${id}Hint`]}</span>
+                    <span className="kq-practice-progress">{modeProgress}</span>
+                    <span className="kq-practice-action">{text.enterMode} <span aria-hidden="true">→</span></span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        </section>
+      ) : !round ? (
+        <section className="kq-panel kq-picker" aria-labelledby="kq-choose">
+          <div className="kq-picker-heading">
+            <button type="button" className="kq-secondary" onClick={switchMode}>← {text.backToDashboard}</button>
+            <p className="kq-quest-kicker">{text.choose}</p>
+            <h2 id="kq-choose">{text[mode]}</h2>
+            <p>{text[`${mode}Hint`]}</p>
           </div>
           {levelCount(mode) > 1 && (
             <div className="kq-modes" role="group" aria-label={text.lessons}>
               {LEVELS[mode].map((lesson, index) => {
                 const open = isLevelUnlocked(lessons, mode, index)
                 const earned = lessons?.[`${mode}-${index}`] ?? 0
+                const current = nextLessonFor(mode, lessons)?.level === index
+                const status = !open ? text.locked : earned >= 2 ? text.lessonBest : current ? text.currentLesson : text.available
                 return (
-                  <button type="button" key={lesson.id} className={`kq-mode${level === index ? ' is-selected' : ''}`} disabled={!open} aria-pressed={level === index} onClick={() => setLevel(index)}>
+                  <button type="button" key={lesson.id} className={`kq-mode${level === index ? ' is-selected' : ''}${!open ? ' is-locked' : ''}${current ? ' is-current' : ''}`} disabled={!open} aria-pressed={level === index} onClick={() => setLevel(index)}>
+                    <span className="kq-lesson-state">{!open && <span aria-hidden="true">🔒 </span>}{status}</span>
                     <strong>{open ? '' : '🔒 '}{text.lesson} {number(index + 1)}</strong>
                     <span>{text.levels[mode][index]}</span>
-                    <span className="kq-mode-stars">{'★'.repeat(earned)}{'☆'.repeat(3 - earned)}</span>
+                    {earned === 1 && current && <span className="kq-lesson-unlock-hint">{text.earnTwoStars}</span>}
+                    <span className="kq-mode-stars" role="img" aria-label={`${text.stars}: ${number(earned)} / 3`}><span aria-hidden="true">{'★'.repeat(earned)}{'☆'.repeat(3 - earned)}</span></span>
                   </button>
                 )
               })}
             </div>
           )}
-          {mode === 'speed' && <p className="kq-feedback">🏆 {text.bestWpm}: {number(bestWpm)} {text.wpm}</p>}
+          {mode === 'speed' && <div className="kq-duration-picker" aria-label={text.duration}>
+            <strong>{text.duration}</strong>
+            <button type="button" className="kq-duration kq-quick-challenge" onClick={() => start(0, 'speed', 60)}>⚡ {text.quickChallenge} · {number(1)} {text.minutes}{quickSpeedRecord ? ` · ${number(quickSpeedRecord.wpm)} ${text.wpm}` : ''}</button>
+            <div role="group" aria-label={text.standardChallenges}>{SPEED_MINUTES.map((minutes) => <button key={minutes} type="button" className={`kq-duration${speedMinutes === minutes ? ' is-selected' : ''}`} aria-pressed={speedMinutes === minutes} onClick={() => setSpeedMinutes(minutes)}>{number(minutes)} {text.minutes}</button>)}</div>
+            <p className="kq-duration-record">{selectedSpeedRecord ? text.durationPersonalBest.replace('{wpm}', number(selectedSpeedRecord.wpm)).replace('{duration}', number(speedMinutes)) : text.noDurationRecord}</p>
+          </div>}
+          {mode === 'home' && <>
+            <section className="kq-home-academy" aria-labelledby="kq-home-position-title">
+              <h3 id="kq-home-position-title">{text.homePosition}</h3><p>{text.homePositionHint}</p>
+              <div className="kq-hands"><div><strong>{text.leftHand}</strong><p>{['leftPinky','leftRing','leftMiddle','leftIndex'].map((fingerKey) => <span key={fingerKey}><b>{text.fingers[fingerKey]}</b>: {Object.entries({ a:'leftPinky',s:'leftRing',d:'leftMiddle',f:'leftIndex' }).find(([, f]) => f === fingerKey)?.[0].toUpperCase()}</span>)}</p></div><div><strong>{text.rightHand}</strong><p>{['rightIndex','rightMiddle','rightRing','rightPinky'].map((fingerKey) => <span key={fingerKey}><b>{text.fingers[fingerKey]}</b>: {Object.entries({ j:'rightIndex',k:'rightMiddle',l:'rightRing',';':'rightPinky' }).find(([, f]) => f === fingerKey)?.[0].toUpperCase()}</span>)}</p></div></div>
+              <p className="kq-marker-note">✦ {text.fingerMarkers} {text.returnHome}</p>
+            </section>
+            <section className="kq-drills" aria-labelledby="kq-drills-title"><h3 id="kq-drills-title">{text.drills}</h3><p>{text.drillsHint}</p><div className="kq-drill-grid">{HOME_DRILLS.map((drill) => <button type="button" className="kq-drill" key={drill.id} onClick={() => startDrill(drill, Date.now())}><strong>{text.drillNames[drill.id]}</strong><span>{number(drill.length)} {text.keysToType}</span></button>)}</div>{weakKeys.length > 0 && <button className="kq-weak-drill" type="button" onClick={() => startDrillAtCurrentTime({ id: 'weak-keys', keys: weakKeys.join(''), length: Math.max(4, Math.min(12, weakKeys.length * 3)), strategy: 'mix' }, startDrill)}><strong>{text.weakKeyPractice}</strong><span>{text.weakKeysLabel}: {weakKeys.map((key) => key.toUpperCase()).join(' · ')}</span></button>}</section>
+          </>}
+          <div className="kq-quest-card"><span aria-hidden="true">🧭</span><div><strong>{text.currentQuest}: {levelCount(mode) > 1 ? text.levels[mode][level] : text[mode]}</strong><p>{lessonKind === 'sentences' ? text.sentenceGoal : lessonKind === 'stories' ? text.storyGoal : text.questGoal}</p></div></div>
           <button type="button" className="kq-primary" onClick={() => start()}>{text.start} →</button>
         </section>
       ) : round.finishedAt !== null ? (
         <section className="kq-panel kq-result" aria-labelledby="kq-finished">
           <span className="kq-result-icon" aria-hidden="true">🌟</span>
-          <h2 id="kq-finished">{MODES[round.mode].seconds ? text.timeout : text.finished}</h2>
+          <h2 id="kq-finished">{round.practiceOnly ? text.drillComplete : round.mode === 'speed' ? text.timeout : text.lessonTimerDone}</h2>
           <p>{text.result}</p>
-          {outcome.record && <p className="kq-result-stars" role="status">🏆 {text.newRecord}</p>}
+          {outcome.record && round.mode !== 'speed' && <p className="kq-result-stars" role="status">🏆 {text.newRecord}</p>}
           {isLessonComplete(round) && <p role="status">✅ {text.lessonDone}{outcome.unlocked ? ` ${text.unlocked}` : ''}</p>}
-          <p className="kq-result-stars" aria-label={`${text.stars}: ${number(stats.stars)}`}>{'★'.repeat(stats.stars)}{'☆'.repeat(3 - stats.stars)}</p>
+          {!round.practiceOnly && <p className="kq-result-stars" aria-label={`${text.stars}: ${number(stats.stars)}`}>{'★'.repeat(stats.stars)}{'☆'.repeat(3 - stats.stars)}</p>}
+          {round.practiceOnly && <p className="kq-drill-note">{text.practiceOnly}</p>}
           <div className="kq-stats">
+            {round.mode === 'speed' && <>
+              <div><strong>{speedDurationText}</strong><span>{text.challengeLength}</span></div>
+              <div><strong>{number(stats.characters)}</strong><span>{text.correctCharacters}</span></div>
+              <div><strong>{number(stats.mistakes)}</strong><span>{text.errors}</span></div>
+              <div><strong>{stageLabel}</strong><span>{text.difficultyReached}</span></div>
+            </>}
             <div><strong>{number(stats.accuracy)}%</strong><span>{text.accuracy}</span></div>
             <div><strong>{number(stats.wpm)}</strong><span>{text.wpm}</span></div>
             <div><strong>{number(stats.words)}</strong><span>{text.wordsTyped}</span></div>
             <div><strong>+{number(stats.xp)}</strong><span>{text.xp}</span></div>
+            {(lessonKind === 'sentences' || lessonKind === 'stories') && <div><strong>{number(stats.completedPrompts)}</strong><span>{lessonKind === 'stories' ? text.storiesCompleted : text.sentencesCompleted}</span></div>}
           </div>
-          <div className="kq-actions">{hasNext && <button className="kq-primary" type="button" onClick={() => start(round.level + 1)}>{text.nextLesson} →</button>}<button className={hasNext ? 'kq-secondary' : 'kq-primary'} type="button" onClick={() => start()}>{text.again}</button><button className="kq-secondary" type="button" onClick={switchMode}>{text.switch}</button><Link className="kq-secondary" to="/?mode=play-learn&category=language">{text.back}</Link></div>
+          {round.mode === 'speed' && <div className="kq-speed-result">
+            {outcome.record
+              ? <p className="kq-result-stars" role="status">🏆 {text.newDurationRecord.replace('{duration}', number(durationMinutes(round.durationSeconds)))}</p>
+              : <p>{getDurationRecord(games[GAME_ID]?.speedRecords, round.durationSeconds)
+                ? text.durationBest.replace('{wpm}', number(getDurationRecord(games[GAME_ID]?.speedRecords, round.durationSeconds).wpm))
+                : text.noDurationRecord}</p>}
+            <p>{text.suggestedChallenge.replace('{duration}', number(durationMinutes(nextSpeedDuration(round.durationSeconds))))}</p>
+          </div>}
+          {stats.missedKeys.length > 0 && <div className="kq-review"><h3>{text.reviewKeys}</h3><ul>{stats.missedKeys.map(({ key, count }) => <li key={key}><kbd>{key === ' ' ? text.space : key.toUpperCase()}</kbd><span>{text.missedKeyCount.replace('{count}', number(count))}</span></li>)}</ul></div>}
+          {stats.missedWords.length > 0 && <div className="kq-review"><h3>{text.wordsToReview}</h3><ul>{stats.missedWords.map(({ word, count }) => <li key={word}><kbd>{word}</kbd><span>{text.missedWordCount.replace('{count}', number(count))}</span></li>)}</ul></div>}
+          <div className="kq-actions">{round.mode === 'speed' && <button className="kq-primary" type="button" onClick={() => start(0, 'speed', nextSpeedDuration(round.durationSeconds))}>{text.suggestedChallenge.replace('{duration}', number(durationMinutes(nextSpeedDuration(round.durationSeconds))))} →</button>}{hasNext && <button className="kq-primary" type="button" onClick={() => start(round.level + 1)}>{text.nextLesson} →</button>}<button className={hasNext || round.mode === 'speed' ? 'kq-secondary' : 'kq-primary'} type="button" onClick={round.practiceOnly ? () => startDrill({ id: round.drillId, keys: round.drillKeys, length: round.drillLength, strategy: round.drillStrategy }, Date.now()) : () => start(round.level, round.mode, round.mode === 'speed' ? round.durationSeconds : undefined)}>{text.again}</button><button className="kq-secondary" type="button" onClick={switchMode}>{text.backToDashboard}</button><Link className="kq-secondary" to="/?mode=play-learn&category=language">{text.back}</Link></div>
         </section>
       ) : (
         <section className="kq-panel" aria-label={text[round.mode]}>
-          <div className="kq-playing-head"><h2>{text[round.mode]}</h2><button className="kq-secondary" type="button" onClick={switchMode}>{text.switch}</button></div>
-          <div className="kq-stats">
+          <div className="kq-playing-head"><div><p className="kq-quest-kicker">{text.currentQuest}</p><h2>{lessonName}</h2></div><button className="kq-secondary" type="button" onClick={switchMode}>{text.backToDashboard}</button></div>
+          {streakMilestone > 0 && <p className="kq-milestone" role="status">✨ {text.streakMilestone.replace('{count}', number(streakMilestone))}</p>}
+          {round.mode === 'speed' ? <div className="kq-stats kq-speed-live">
+            <div><strong>{number(stats.accuracy)}%</strong><span>{text.accuracy}</span></div>
+            <div><strong>{number(stats.wpm)}</strong><span>{text.wpm}</span></div>
+            <div><strong>{number(stats.mistakes)}</strong><span>{text.errors}</span></div>
+            <div><strong>{text.elapsedRemaining.replace('{elapsed}', clockText(elapsedSeconds)).replace('{remaining}', clockText(remaining ?? 0))}</strong><span>{text.progress}</span></div>
+            <div><strong>{stageLabel}</strong><span>{text.difficulty}</span></div>
+          </div> : <div className="kq-stats">
             <div><strong>{number(stats.accuracy)}%</strong><span>{text.accuracy}</span></div>
             <div><strong>{number(stats.wpm)}</strong><span>{text.wpm}</span></div>
             <div><strong>{number(stats.words)}</strong><span>{text.wordsTyped}</span></div>
             <div><strong>{number(remaining ?? round.streak)}</strong><span>{remaining === null ? text.streak : `${text.time} (${text.seconds})`}</span></div>
             <div><strong>{number(stats.stars)} ★</strong><span>{text.starsSoFar}</span></div>
             <div><strong>+{number(stats.xp)}</strong><span>{text.xpOnFinish}</span></div>
+            {(lessonKind === 'sentences' || lessonKind === 'stories') && <div><strong>{number(round.bankedPrompts ?? 0)}</strong><span>{lessonKind === 'stories' ? text.storiesCompleted : text.sentencesCompleted}</span></div>}
+          </div>}
+          {(lessonKind === 'sentences' || lessonKind === 'stories') && <p className="kq-quest-instruction">{lessonKind === 'stories' ? text.storyGoal : text.sentenceGoal}</p>}
+          <div className="kq-progress-wrap">
+            <div className="kq-progress-label"><span>{text.progress}</span><strong>{number(promptProgress)}%</strong></div>
+            <div className="kq-progress" role="progressbar" aria-label={text.progress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={promptProgress}>
+              <span style={{ width: `${promptProgress}%` }} />
+            </div>
+            {timeProgress !== null && <div className="kq-time-progress" role="progressbar" aria-label={text.time} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(timeProgress)}><span style={{ width: `${timeProgress}%` }} /></div>}
           </div>
-          <div className={`kq-prompt${feedback ? ' is-mistake' : ''}`} aria-label={`${text.next}: ${target === ' ' ? text.space : target}`}>
+          <div className={`kq-prompt${feedback ? ' is-mistake' : ''}${lessonKind === 'stories' ? ' is-story' : lessonKind === 'sentences' ? ' is-sentence' : ''}`} aria-label={`${text.next}: ${target === ' ' ? text.space : target}`}>
             {[...round.prompt].map((character, index) => (
               <span key={index} className={index < round.position ? 'is-correct' : index === round.position ? 'is-next' : ''}>{character === ' ' ? '\u00a0' : character}</span>
             ))}
           </div>
           <p className="kq-guide">{text.next}: <strong>{target === ' ' ? text.space : target.toUpperCase()}</strong>{finger && <> · {text.guide}: <strong>{text.fingers[finger]}</strong></>}</p>
+          {vocabulary && <div className="kq-vocabulary-tools">
+            <button type="button" className="kq-secondary" aria-expanded={meaningFor === currentWord} onClick={() => setMeaningFor(meaningFor === currentWord ? '' : currentWord)}>{meaningFor === currentWord ? text.hideMeaning : text.meaningButton}</button>
+            <button type="button" className="kq-secondary" onClick={() => pronounceWord(currentWord)} disabled={!speechAvailable}>{text.speakWord}</button>
+            {!speechAvailable && <small>{text.speechUnavailable}</small>}
+            {meaningFor === currentWord && <div className="kq-word-meaning" role="note"><p><strong>{text.meaningLabel}:</strong> {vocabulary.meaning}</p><p><strong>{text.exampleLabel}:</strong> {vocabulary.example}</p></div>}
+          </div>}
           <p className="kq-feedback" role="status">{feedback || '\u00a0'}</p>
           <input ref={inputRef} data-kq-input className="kq-input" aria-label={text.typeLabel} placeholder={text.typeHere} value="" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" onPaste={(event) => event.preventDefault()} onChange={(event) => { for (const character of event.target.value) submit(character) }} />
-          <Keyboard target={target} />
+          <Keyboard target={target} introducedKeys={round.practiceOnly ? 'asdfjkl;' : round.mode === 'home' ? LEVELS.home[round.level].introduced : 'qwertyuiopasdfghjkl;zxcvbnm'} />
         </section>
       )}
     </div>
