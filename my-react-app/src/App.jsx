@@ -25,7 +25,7 @@ import Login from './routes/Login.jsx'
 import QuizRedirect from './routes/QuizRedirect.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { GUEST_PLAYER_ID } from './hooks/useGameProgress.js'
-import SubjectPage from './catalog/SubjectPage.jsx'
+import { subjectRouteElements } from './catalog/subjectRouteElements.js'
 import { DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS } from './catalog/learningCatalog.js'
 
 // The 3D driving game pulls in three.js, so it loads only when /drive is visited.
@@ -208,11 +208,7 @@ function App() {
               <Route path="/" element={
                 <ArcadeHome key={playerId} playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
               } />
-              <Route path="/math" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
-              <Route path="/coding" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
-              <Route path="/typing" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
-              <Route path="/creative-design" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
-              <Route path="/discovery" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
+              {subjectRouteElements({ theme, onToggleTheme: toggleTheme })}
               <Route path="/games/:gameId" element={
                 <GamePage playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
               } />

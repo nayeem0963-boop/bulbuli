@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import ArcadeHeader from '../arcade/ArcadeHeader.jsx'
 import { ARCADE_TEXT } from '../arcade/text.js'
 import { useLanguage } from '../arcade/preferences.js'
@@ -12,13 +12,12 @@ import './subject-page.css'
 
 const SUBJECT_IDS = [...DISCIPLINES, DISCOVERY]
 
-export default function SubjectPage({ theme, onToggleTheme }) {
-  const { discipline } = useParams()
+export default function SubjectPage({ discipline, theme, onToggleTheme }) {
   const { search } = useLocation()
   const [language] = useLanguage()
   const text = ARCADE_TEXT[language]
-  const valid = SUBJECT_IDS.includes(discipline)
-  const id = valid ? discipline : 'discovery'
+  if (!SUBJECT_IDS.includes(discipline)) return <Navigate to="/" replace />
+  const id = discipline
   const title = DISCIPLINE_LABELS[language][id]
   const entries = entriesForDiscipline(id)
   const linkedModes = linkedModesForDiscipline(id)

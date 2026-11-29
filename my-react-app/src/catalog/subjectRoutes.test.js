@@ -4,15 +4,15 @@ import { readFileSync } from 'node:fs'
 import { CATALOG, DISCIPLINES, DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCOVERY } from './learningCatalog.js'
 import { categoryFromSearch, launchedGameFromSearch, learnEntryFromSearch, playPath } from '../arcade/zone.js'
 import { ARCADE_TEXT } from '../arcade/text.js'
+import { SUBJECT_ROUTES } from './subjectRoutes.js'
 
 const appSource = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')
 const homeSource = readFileSync(new URL('../arcade/ArcadeHome.jsx', import.meta.url), 'utf8')
 const pageSource = readFileSync(new URL('./SubjectPage.jsx', import.meta.url), 'utf8')
 
 test('the four disciplines and supplemental Discovery have explicit direct routes', () => {
-  for (const path of ['/math', '/coding', '/typing', '/creative-design', '/discovery']) {
-    assert.ok(appSource.includes(`path="${path}"`), `${path} is directly routed`)
-  }
+  assert.deepEqual(SUBJECT_ROUTES.map(({ path }) => path), ['/math', '/coding', '/typing', '/creative-design', '/discovery'])
+  assert.match(appSource, /subjectRouteElements\(/, 'App uses the shared route-to-discipline mapping')
   assert.match(pageSource, /entriesForDiscipline\(id\)/)
   assert.match(pageSource, /CatalogTile/)
   assert.equal(CATALOG.length, 12)
