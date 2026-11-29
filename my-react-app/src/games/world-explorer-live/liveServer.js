@@ -1,5 +1,5 @@
 /**
- * The production server contract for the live learning adapter (see src/learning/adapters/core.js
+ * The gated learning server contract for the live learning adapter (see src/learning/adapters/core.js
  * syncPending). It lives outside src/learning/ and src/games/world-explorer/ on purpose: those
  * folders must never reach Supabase (isolation tests I3/I4). This is the ONLY place World Explorer
  * XP reaches the server, and it uses the existing award_xp() function, so there is one XP system.

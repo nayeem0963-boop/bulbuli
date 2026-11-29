@@ -95,7 +95,7 @@ const props = [
 ]
 
 /**
- * Rainforest animals, all model files (rendering/AmazonModel.jsx): jaguars, ocelots, armadillos
+ * Rainforest animals, drawn with procedural low-poly geometry (rendering/AmazonModel.jsx): jaguars, ocelots, armadillos
  * and anacondas in clearings on the forest floor, capuchins, harpy eagles and hoatzins perched on
  * the branch and canopy platforms (and more of them roaming the floor), and macaws, toucans and
  * morpho butterflies flying round over the clearing. Each stands on bare ground, clear of the

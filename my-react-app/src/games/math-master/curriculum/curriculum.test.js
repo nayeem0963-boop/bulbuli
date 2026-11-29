@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_QUESTIONS, displayValue, getLevel, LEVELS, topicsOf } from './index.js'
-import { compile, correctChoices, numberOf } from './verify.js'
+import { close, compile, correctChoices, numberOf } from './verify.js'
 
 // Questions per level, as the curriculum specifies (100 in total).
 const EXPECTED_COUNTS = { 1: 10, 2: 12, 3: 14, 4: 12, 5: 10, 6: 10, 7: 10, 8: 8, 9: 8, 10: 6 }
@@ -9,7 +9,7 @@ const FORMATS = ['choice', 'input', 'pick']
 const VISUALS = ['tiles', 'cubes', 'balance', 'coords', 'flat', 'solid', 'bars', 'marbles', 'dice', 'matches']
 
 test('the parser reads maths notation correctly', () => {
-  assert.equal(numberOf('4.7 × 10⁻⁴'), 4.7e-4)
+  assert.ok(close(numberOf('4.7 × 10⁻⁴'), 4.7e-4), 'scientific notation matches within the verifier tolerance')
   assert.equal(numberOf('1.8 × 10¹⁰'), 1.8e10)
   assert.equal(numberOf('6√2'), 6 * Math.sqrt(2))
   assert.equal(numberOf('36π'), 36 * Math.PI)

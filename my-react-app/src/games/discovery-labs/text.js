@@ -1,6 +1,6 @@
 export const DISCOVERY_TEXT = {
   en: {
-    title: 'Sky Science Explorer', intro: 'Big discoveries start with a little curiosity.',
+    title: 'Sky Explorer', intro: 'Explore planets, weather and habitats through quick discoveries.',
     choose: 'Choose a discovery lab', start: 'Start exploring', step: (n, total) => `Discovery ${n} of ${total}`,
     didYouKnow: 'Did you know?', correct: 'You found it!', tryAgain: 'Not quite. Try another idea!',
     check: 'Try the experiment', next: 'Next Discovery', finish: 'See my stars', again: 'Play Again',
@@ -12,7 +12,7 @@ export const DISCOVERY_TEXT = {
     vapour: 'Water evaporates', cloud: 'Cloud forms', rain: 'Rain falls', water: 'Water',
   },
   bn: {
-    title: 'স্কাই সায়েন্স এক্সপ্লোরার', intro: 'একটু কৌতূহল থেকেই শুরু বড় আবিষ্কার।',
+    title: 'স্কাই এক্সপ্লোরার', intro: 'ছোট ছোট আবিষ্কারে গ্রহ, আবহাওয়া আর আবাসস্থল ঘুরে দেখো।',
     choose: 'একটি আবিষ্কার ল্যাব বেছে নাও', start: 'অভিযান শুরু', step: (n, total) => `আবিষ্কার ${n} / ${total}`,
     didYouKnow: 'জানো কি?', correct: 'ঠিক ধরেছ!', tryAgain: 'এবার হলো না। অন্যভাবে চেষ্টা করো!',
     check: 'পরীক্ষা করো', next: 'পরের আবিষ্কার', finish: 'আমার তারা দেখো', again: 'আবার খেলো',

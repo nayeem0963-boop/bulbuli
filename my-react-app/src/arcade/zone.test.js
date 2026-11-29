@@ -24,13 +24,13 @@ test('campaign links keep their tracking parameters when switching pills', () =>
   assert.equal(playPath('coding', search), '/?category=coding&utm_source=fb&utm_campaign=launch')
   assert.equal(playPath('all', search), '/?utm_source=fb&utm_campaign=launch')
   assert.equal(playPath('math', '?play=math-hero&zone=learn'), '/?category=math')
-  assert.equal(playPath('math', '?learn=shape-lab&utm_source=x'), '/?category=math&utm_source=x')
+  assert.equal(playPath('math', '?learn=shape-explorer&utm_source=x'), '/?category=math&utm_source=x')
 })
 
 test('the filter only exists on the home page', () => {
   assert.equal(categoryOnPage('/', ''), 'all')
   assert.equal(categoryOnPage('/', '?category=language'), 'language')
-  assert.equal(categoryOnPage('/games/sky-runner', '?category=math'), null)
+  assert.equal(categoryOnPage('/games/sky-typewriter', '?category=math'), null)
 })
 
 test('old links land on All', () => {

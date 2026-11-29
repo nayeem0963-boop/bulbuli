@@ -14,9 +14,9 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { REPO_ROOT } from './importGraph.js'
 
-// The production bundle must NOT contain preview or review code, the test fixture policy, or the
-// unreleased Sky Science game. World Explorer and the live learning database ARE allowed now (the
-// owner approved shipping World Explorer 3D); they are asserted to be present further down.
+// The production bundle must NOT contain preview/review code, test fixtures, unreleased Sky Science,
+// or World Explorer's gated learning adapter/policy. World Explorer's XP-free exploration renderer
+// is shipped; its learning entry remains in source but is not reachable from the production route.
 const MARKERS = [
   'dev-preview',
   'phase2a-preview',
@@ -31,6 +31,9 @@ const MARKERS = [
   'createReviewAdapter',
   'VITE_BULBULI_REVIEW_BUILD',
   'PENDING APPROVAL',
+  'APPROVED_PRODUCT_POLICY',
+  'createLiveAdapter',
+  'bulbuli-learning-v1',
   // secrets must never be in a browser bundle
   'service_role',
 ]
@@ -60,12 +63,14 @@ test('I1: the production build is identical in file list to the baseline and con
       for (const marker of MARKERS) assert.ok(!text.includes(marker), `${f} contains "${marker}"`)
       assert.ok(!stripReleased(text).includes(UNRELEASED_SKY), `${f} contains the unreleased Sky Science game`)
     }
-    // World Explorer 3D is in the production bundle, on the LIVE adapter's database, and its models shipped
+    // World Explorer exploration and other retained games ship. Its gated live learning adapter and DB do not.
     const jsText = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(out, f), 'utf8')).join('\n')
-    assert.ok(jsText.includes('bulbuli-learning-v1'), 'the live learning database name is in the bundle')
+    assert.ok(!jsText.includes('bulbuli-learning-v1'), 'the gated World Explorer learning database is excluded')
+    assert.ok(!jsText.includes('APPROVED_PRODUCT_POLICY'), 'the unresolved policy object is excluded')
+    assert.ok(!jsText.includes('createLiveAdapter'), 'the live adapter is excluded from the active app graph')
     assert.ok(/rpc\(\s*[`"']award_xp/.test(jsText), 'XP goes through the existing award_xp() function')
     assert.ok(jsText.includes('world-explorer'), 'the World Explorer game id is in the bundle')
-    assert.ok(files.filter((f) => f.endsWith('.glb')).length >= 10, 'the World Explorer models are bundled')
+    assert.deepEqual(files.filter((f) => f.endsWith('.glb')), ['./models/bulbuli.glb'], 'World Explorer fauna is procedural and the shared mascot model remains')
     assert.equal(files.some((f) => f.endsWith('.map')), false, 'no source maps ship')
   } finally {
     rmSync(out, { recursive: true, force: true })

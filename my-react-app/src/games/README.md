@@ -53,7 +53,7 @@ Key Quest (`key-quest/`) saves completed practice rounds and best stars per mode
 through this same API. Its prompts use an English keyboard; its controls are
 available in English and Bangla.
 
-Sky Science Explorer (`discovery-labs/`) saves each completed discovery lab and
+Sky Explorer (`discovery-labs/`) saves each completed discovery lab and
 its best stars through the same API. Its weather controls are a simplified water
 cycle model; the separate Phase 2A review prototype remains isolated.
 

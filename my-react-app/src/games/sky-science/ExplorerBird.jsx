@@ -13,7 +13,7 @@ import { Box3, Vector3 } from 'three'
 // module preloads the model with drei's default (Google-hosted) Draco decoder at import time.
 export const BULBULI_MODEL_URL = '/models/bulbuli.glb'
 const WINGSPAN = 1.8
-const YAW = Math.PI // tail towards the camera, as in Sky Runner
+const YAW = Math.PI // tail towards the camera
 
 export default function ExplorerBird({ decoderPath }) {
   if (!decoderPath) throw new Error('ExplorerBird needs an explicit decoderPath (design 1.8)')

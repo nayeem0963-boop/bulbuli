@@ -1,5 +1,7 @@
 /**
- * World Explorer 3D in the production app: mounts the game with the LIVE learning adapter.
+ * Gated World Explorer learning entry. The active registry route is explore-only.jsx while the
+ * U1–U7 policy and required content approvals remain unresolved. Keep this learning implementation
+ * intact for a separately authorized future release.
  *
  * - Guests (playerId 'guest') get the live adapter's local-only practice behaviour: progress is
  *   saved on the device and no XP is ever sent to a server.

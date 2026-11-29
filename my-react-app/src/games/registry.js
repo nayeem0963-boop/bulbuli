@@ -1,8 +1,5 @@
 import MathHeroArt from './math-hero/Art.jsx'
-import ShapeHuntArt from './shape-hunt/Art.jsx'
-import ShapeSortingArt from './shape-sorting/Art.jsx'
-import SkyRunnerArt from './sky-runner/Art.jsx'
-import BallDashArt from './ball-dash/Art.jsx'
+import ShapeExplorerArt from './shape-explorer/Art.jsx'
 import BouncyHopArt from './bouncy-hop/Art.jsx'
 import SkywardExplorerArt from './skyward-explorer/Art.jsx'
 import SkyTypewriterArt from './sky-typewriter/Art.jsx'
@@ -24,6 +21,7 @@ import MathHeroProPlusArt from './math-hero-pro-plus/Art.jsx'
  *
  * Fields:
  *   id            URL slug: the game lives at /games/<id>. Lowercase letters, digits and dashes.
+ *   progressId    optional stable progress/XP key when a successor reuses an existing game's records.
  *   title         { en, bn } name shown on the tile and the game page.
  *   tagline       { en, bn } one short sentence a child can read.
  *   skill         { en, bn } what the game practises (shown to grown-ups on the tile).
@@ -111,69 +109,18 @@ export const GAMES = [
     isNew: true,
   },
   {
-    id: 'shape-hunt',
-    title: { en: 'Shape Hunt 3D', bn: 'আকার খোঁজ ৩ডি' },
-    tagline: { en: 'Find the cube, cone or sphere Bulbuli asks for.', bn: 'বুলবুলি যে ঘনক, কোণক বা গোলক চায়, খুঁজে বের করো।' },
-    skill: { en: '3D shapes', bn: 'ত্রিমাত্রিক আকার' },
-    ages: '4–8',
+    id: 'shape-explorer',
+    progressId: 'shape-hunt',
+    title: { en: 'Shape Explorer', bn: 'শেপ এক্সপ্লোরার' },
+    tagline: { en: 'Explore, turn and sort shapes in a playful 2D workshop.', bn: 'মজার ২ডি জগতে আকার চেনো, ঘোরাও আর সাজাও।' },
+    skill: { en: 'Shape names, parts, angles & symmetry', bn: 'আকারের নাম, অংশ, কোণ ও প্রতিসাম্য' },
+    ages: '5–10',
     color: 'leaf',
-    icon: '🔺',
+    icon: '🔷',
     category: 'young',
     zone: 'play-learn',
-    Art: ShapeHuntArt,
-    // three.js loads only when the game is opened.
-    load: () => import('./shape-hunt/index.jsx'),
-    fullscreen: true,
-    isNew: true,
-  },
-  {
-    id: 'shape-sorting',
-    title: { en: 'Shape Sorting Factory', bn: 'আকার সাজানোর কারখানা' },
-    tagline: { en: 'Drag each shape into the right bin before it falls off the belt.', bn: 'বেল্ট থেকে পড়ার আগে প্রতিটা আকার ঠিক ঝুড়িতে রাখো।' },
-    skill: { en: 'Shapes, colours & sorting', bn: 'আকার, রং ও সাজানো' },
-    ages: '4–8',
-    color: 'grape',
-    icon: '🧩',
-    category: 'young',
-    zone: 'play-learn',
-    Art: ShapeSortingArt,
-    // three.js loads only when the game is opened; the 3D scene itself is lazy-loaded inside.
-    load: () => import('./shape-sorting/index.jsx'),
-    fullscreen: true,
-    isNew: true,
-  },
-  {
-    id: 'sky-runner',
-    title: { en: "Bulbuli's Sky Runner", bn: 'বুলবুলির আকাশ দৌড়' },
-    tagline: { en: 'Fly through the sky, collect stars and dodge the rain clouds.', bn: 'আকাশে উড়ে তারা জমাও, বৃষ্টির মেঘ এড়িয়ে চলো।' },
-    skill: { en: 'Reflexes & left / right', bn: 'দ্রুত সাড়া ও বাঁ / ডান' },
-    ages: '4–9',
-    color: 'sky',
-    icon: '☁️',
-    category: 'young',
-    zone: 'play-learn',
-    Art: SkyRunnerArt,
-    // three.js and the Bulbuli model load only when a run starts.
-    load: () => import('./sky-runner/index.jsx'),
-    fullscreen: true,
-    isNew: true,
-  },
-  {
-    id: 'ball-dash',
-    title: { en: 'Bulbuli Ball Dash', bn: 'বুলবুলি বল ড্যাশ' },
-    tagline: {
-      en: 'Roll, jump, shrink, and dodge your way through a colourful 3D adventure!',
-      bn: 'গড়িয়ে চলো, লাফাও, ছোট হও আর বাধা এড়িয়ে রঙিন ৩ডি অভিযানে এগিয়ে যাও!',
-    },
-    skill: { en: 'Reflexes & timing', bn: 'দ্রুত সাড়া ও সময়জ্ঞান' },
-    ages: '5–11',
-    color: 'sun',
-    icon: '🟡',
-    category: 'young',
-    zone: 'play-learn',
-    Art: BallDashArt,
-    // three.js and the scene load only when the game is opened.
-    load: () => import('./ball-dash/index.jsx'),
+    Art: ShapeExplorerArt,
+    load: () => import('./shape-explorer/index.jsx'),
     fullscreen: true,
     isNew: true,
   },
@@ -299,8 +246,8 @@ export const GAMES = [
   },
   {
     id: 'sky-science-explorer',
-    title: { en: 'Sky Science Explorer', bn: 'স্কাই সায়েন্স এক্সপ্লোরার' },
-    tagline: { en: 'Explore rain, planets and animal habitats!', bn: 'বৃষ্টি, গ্রহ আর প্রাণীর আবাস খুঁজে দেখো!' },
+    title: { en: 'Sky Explorer', bn: 'স্কাই এক্সপ্লোরার' },
+    tagline: { en: 'Discover planets, weather and animal habitats through playful science.', bn: 'মজার বিজ্ঞানে গ্রহ, আবহাওয়া আর প্রাণীর আবাস আবিষ্কার করো।' },
     skill: { en: 'Weather, planets & habitats', bn: 'আবহাওয়া, গ্রহ ও প্রাণীর আবাস' },
     ages: '6–12',
     color: 'sky',
@@ -323,8 +270,8 @@ export const GAMES = [
     category: 'logic',
     zone: 'play-learn',
     Art: WorldExplorerArt,
-    // three.js, the models and the live learning adapter load only when the game is opened.
-    load: () => import('./world-explorer-live/index.jsx'),
+    // The learner-free explorer is the only production entry while World Explorer learning is gated.
+    load: () => import('./world-explorer-live/explore-only.jsx'),
     fullscreen: true,
     isNew: true,
   },

@@ -18,15 +18,15 @@ const REGISTRY = registrySource.split(/\n\s*\{\n\s*id: '/).slice(1).map((entry) 
 }))
 const REGISTRY_IDS = REGISTRY.map((game) => game.id)
 
-test('the catalogue has nine Play & Learn and four Build & Create cards, in order', () => {
+test('the catalogue has eight Play & Learn and four Build & Create cards, in order', () => {
   assert.deepEqual(entriesFor('play-learn').map((e) => e.id), [
-    'math-hero', 'shape-lab', 'adventure-run', 'sky-runner',
+    'math-hero', 'shape-explorer', 'adventure-run',
     'sky-typewriter', 'key-quest', 'sky-science-explorer', 'world-explorer', 'html-architect',
   ])
   assert.deepEqual(entriesFor('build-create').map((e) => e.id), [
     'math-master', 'pro-coder', 'game-studio', 'roboforge-3d',
   ])
-  assert.equal(CATALOG.length, 13)
+  assert.equal(CATALOG.length, 12)
   assert.equal(new Set(CATALOG.map((e) => e.id)).size, CATALOG.length, 'entry ids are unique')
 })
 
@@ -88,7 +88,7 @@ test('Neon Velocity and Skyward Explorer are archived and excluded from catalogu
   assert.equal(getCatalogEntry('skyward-explorer'), null)
 
   const total = GAME_ZONES.reduce((n, zone) => n + catalogCounts(zone).all, 0)
-  assert.equal(total, 13)
+  assert.equal(total, 12)
 
   const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8')
   assert.ok(!sitemap.includes('neon-velocity'))
@@ -106,24 +106,30 @@ test('Math Hero: Starter, Challenge and Advanced open the three existing games',
   assert.ok(hasModePicker(entry))
 })
 
-test('Shape Lab 3D: Shape Explorer and Shape Sorting', () => {
-  assert.deepEqual(getCatalogEntry('shape-lab').modes.map((m) => [m.id, m.gameId]), [
-    ['explorer', 'shape-hunt'],
-    ['sorting', 'shape-sorting'],
-  ])
+test('Shape Explorer is a single lightweight replacement game', () => {
+  assert.equal(getCatalogEntry('shape-explorer').modes[0].gameId, 'shape-explorer')
+  assert.deepEqual(getCatalogEntry('shape-explorer').favoriteIds, ['shape-explorer'])
+  const source = readFileSync(new URL('../games/shape-explorer/index.jsx', import.meta.url), 'utf8')
+  const registryEntry = registrySource.match(/id: 'shape-explorer',[\s\S]*?load: \(\) => import\('\.\/shape-explorer\/index\.jsx'\)/)?.[0]
+  assert.doesNotMatch(source, /three|\.glb|GLTF/i)
+  assert.match(source, /const GAME_ID = 'shape-hunt'/)
+  assert.match(registryEntry ?? '', /progressId: 'shape-hunt'/, 'the replacement keeps XP writes on the server-accepted historical game ID')
+  assert.match(source, /const record = games\[GAME_ID\] \?\? \{\}/, 'legacy Shape Hunt progress stays readable')
+  assert.equal([...source.matchAll(/\brecord\./g)].length, 1, 'legacy progress only feeds the displayed best score; it is not used to unlock or finish new play')
+  assert.match(source, /const \[tab, setTab\] = useState\('discover'\)/, 'old records do not skip the new activity start')
+  assert.match(source, /const \[challengeDone, setChallengeDone\] = useState\(false\)/, 'old records do not mark a new challenge complete')
 })
 
-test('Adventure Run: three playable modes, two clearly coming soon with no game behind them', () => {
+test('Adventure Run has two playable learning modes and two coming soon with no game behind them', () => {
   const entry = getCatalogEntry('adventure-run')
 
   assert.deepEqual(entry.modes.map((m) => m.id), [
-    'multiplication-hop', 'letter-hop', 'free-practice', 'number-dash', 'pattern-run',
+    'multiplication-hop', 'letter-hop', 'number-dash', 'pattern-run',
   ])
 
   assert.deepEqual(playableModes(entry).map((m) => [m.id, m.gameId, m.search ?? '']), [
     ['multiplication-hop', 'bouncy-hop', '?track=count'],
     ['letter-hop', 'bouncy-hop', '?track=letters'],
-    ['free-practice', 'ball-dash', ''],
   ])
 
   for (const id of ['number-dash', 'pattern-run']) {
@@ -135,8 +141,14 @@ test('Adventure Run: three playable modes, two clearly coming soon with no game 
   }
 })
 
-test('Sky Runner keeps its name and Skyward Explorer remains available outside the catalogue', () => {
-  assert.equal(getCatalogEntry('sky-runner').title.en, "Bulbuli's Sky Runner")
+test('Sky Explorer retains its original progress ID and Skyward Explorer stays outside the catalogue', () => {
+  assert.equal(getCatalogEntry('sky-science-explorer').title.en, 'Sky Explorer')
+  assert.equal(getCatalogEntry('sky-science-explorer').modes[0].gameId, 'sky-science-explorer')
+  assert.match(readFileSync(new URL('../games/discovery-labs/index.jsx', import.meta.url), 'utf8'), /const GAME_ID = 'sky-science-explorer'/)
+  assert.ok(!REGISTRY_IDS.includes('sky-runner'))
+  assert.ok(!REGISTRY_IDS.includes('ball-dash'))
+  assert.ok(!REGISTRY_IDS.includes('shape-hunt'))
+  assert.ok(!REGISTRY_IDS.includes('shape-sorting'))
   assert.equal(getCatalogEntry('skyward-explorer'), null)
   assert.ok(REGISTRY_IDS.includes('skyward-explorer'))
   assert.equal(entryForGame('skyward-explorer'), null)
@@ -160,7 +172,6 @@ test('single-mode cards open the same address as before; course and studio keep 
   assert.equal(getCatalogEntry('game-studio').modes[0].to, '/game')
 
   for (const id of [
-    'sky-runner',
     'sky-typewriter',
     'key-quest',
     'sky-science-explorer',
@@ -193,20 +204,23 @@ test('favourites stay saved per game: every card heart uses registry ids that ca
 
 test('XP, badges and certificates keep their game ids: every badge game is still opened by a card', () => {
   const opened = new Set(catalogGameIds())
+  const historicOnly = new Set(['shape-hunt', 'shape-sorting', 'sky-runner', 'ball-dash'])
 
   for (const badge of BADGES) {
     const gameId = badge.requirement?.gameId
     if (gameId) {
-      assert.ok(opened.has(gameId), `badge ${badge.id} (${gameId}) can still be earned`)
+      assert.ok(opened.has(gameId) || historicOnly.has(gameId), `badge ${badge.id} (${gameId}) retains a playable or historical game id`)
     }
   }
+  assert.ok(BADGES.some((badge) => badge.requirement?.gameId === 'shape-hunt'))
+  assert.ok(BADGES.some((badge) => badge.requirement?.gameId === 'shape-sorting'))
 })
 
 test('pill counts: one per card, and each zone adds up', () => {
   assert.deepEqual(catalogCounts('play-learn'), {
-    all: 9,
+    all: 8,
     math: 2,
-    shapes: 2,
+    shapes: 1,
     science: 2,
     language: 2,
     coding: 1,

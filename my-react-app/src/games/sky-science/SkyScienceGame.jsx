@@ -1,5 +1,5 @@
 /**
- * Sky Science Explorer: the game screens (design 8.1, 2.11, 4.3).
+ * Sky Explorer: the game screens (design 8.1, 2.11, 4.3).
  *
  * Flow: band picker → mission menu → flight (gates + return questions) → Quick Checks → results.
  *

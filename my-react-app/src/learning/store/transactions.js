@@ -19,7 +19,9 @@ import { eventKeys as defaultKeys } from '../eventKeys.js'
 import { serverEventId, isUuid } from '../eventId.js'
 import { flightCandidates, reportCandidates, reportStars, skyStars, stationXp } from '../xpRules.js'
 
-export const SKY_GAME_ID = 'sky-runner' // XP game id the new game takes over at release (design 0.4)
+// This is the established persisted game_id for sky learning transactions. Keep it stable so
+// existing learning records and server award event IDs survive the Sky Explorer rename.
+export const SKY_GAME_ID = 'sky-runner'
 export const WORLD_GAME_ID = 'world-explorer'
 export const SYNC_STATES = ['none', 'local-only', 'pending', 'verifying', 'done', 'conflict', 'rejected']
 export const STATION_STEPS = ['observe', 'investigate']

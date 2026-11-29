@@ -9,7 +9,7 @@ import './mode-picker.css'
 
 /**
  * The mode picker: a dialog over the Play page for a catalogue card with several modes
- * (Math Hero, Shape Lab 3D, Bulbuli Adventure Run 3D). Opened by its address
+ * (Math Hero, Shape Explorer, Bulbuli Adventure Run 3D). Opened by its address
  * ('/?learn=<entry>', see zone.js), so Back closes it and the link can be shared.
  *
  * Each playable mode is a plain link to the game's existing address (e.g. /games/math-hero-pro):
