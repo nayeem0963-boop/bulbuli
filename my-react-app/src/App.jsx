@@ -25,13 +25,17 @@ import Login from './routes/Login.jsx'
 import QuizRedirect from './routes/QuizRedirect.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { GUEST_PLAYER_ID } from './hooks/useGameProgress.js'
+import SubjectPage from './catalog/SubjectPage.jsx'
+import { DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS } from './catalog/learningCatalog.js'
 
 // The 3D driving game pulls in three.js, so it loads only when /drive is visited.
 const VehicleGame = lazy(() => import('./components/3d_procedural_driving_game.jsx'))
 
-const SITE_TITLE = 'Bulbuli - Fun & Free Educational Games for Kids'
-const SITE_DESCRIPTION = 'Play free mini-games with Bulbuli the bird: counting, matching, typing, patterns and logic puzzles. Earn XP and level up, in English or Bangla.'
-const isArcadePath = (pathname) => pathname === '/' || ['/games/', '/play/', '/share/'].some((start) => pathname.startsWith(start))
+const SITE_TITLE = 'Bulbuli — Learn. Build. Create.'
+const SITE_DESCRIPTION = 'Explore Math, Coding, Typing and Creative Design through playful activities. Start anywhere and learn at your own pace.'
+const SUBJECT_PATHS = ['/math', '/coding', '/typing', '/creative-design', '/discovery']
+const isSubjectPath = (pathname) => SUBJECT_PATHS.includes(pathname)
+const isArcadePath = (pathname) => pathname === '/' || isSubjectPath(pathname) || ['/games/', '/play/', '/share/'].some((start) => pathname.startsWith(start))
 
 
 
@@ -44,7 +48,17 @@ function RouteTitle() {
     let title = SITE_TITLE
     let description = SITE_DESCRIPTION
 
-    if (pathname === '/share/math-hero') {
+    const canonicalPath = pathname
+    if (pathname === '/') {
+      title = SITE_TITLE
+      description = SITE_DESCRIPTION
+    } else if (isSubjectPath(pathname)) {
+      const discipline = pathname.slice(1)
+      const labels = DISCIPLINE_LABELS[language] ?? DISCIPLINE_LABELS.en
+      const descriptions = DISCIPLINE_DESCRIPTIONS[language] ?? DISCIPLINE_DESCRIPTIONS.en
+      title = `${labels[discipline]} | Bulbuli`
+      description = descriptions[discipline]
+    } else if (pathname === '/share/math-hero') {
       title = 'Math Hero: Play to Learn on Bulbuli'
       description = 'Hey Explorer! Join Math Hero on Bulbuli to master math, solve fun puzzles and level up, through free learning games for kids.'
     } else if (game) {
@@ -66,6 +80,13 @@ function RouteTitle() {
 
     document.title = title
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://bulbuli.org${canonicalPath}`)
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', `https://bulbuli.org${canonicalPath}`)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description)
+    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', language === 'bn' ? 'bn_BD' : 'en_US')
     document.documentElement.lang = isArcadePath(pathname) ? language : 'en'
   }, [pathname, language])
 
@@ -187,6 +208,11 @@ function App() {
               <Route path="/" element={
                 <ArcadeHome key={playerId} playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
               } />
+              <Route path="/math" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
+              <Route path="/coding" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
+              <Route path="/typing" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
+              <Route path="/creative-design" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
+              <Route path="/discovery" element={<SubjectPage theme={theme} onToggleTheme={toggleTheme} />} />
               <Route path="/games/:gameId" element={
                 <GamePage playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
               } />

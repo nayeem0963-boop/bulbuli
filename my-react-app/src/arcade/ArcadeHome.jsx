@@ -170,7 +170,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
 
   return (
     <>
-      {mode === 'build-create' ? <RoboStudioHub playerId={playerId} language={language} /> : <section className="arcade-hero" aria-labelledby="arcade-title">
+      <section className="arcade-hero" aria-labelledby="arcade-title">
         <div className="arcade-hero-copy">
           <p className="arcade-bubble">{text.greeting}</p>
           <h1 id="arcade-title">{text.heroTitle} <span>{text.heroTitleAccent}</span></h1>
@@ -198,11 +198,12 @@ function PlayZone({ language, text, playerId, category, mode }) {
           <span className="landing-art-sparkle is-one">✦</span>
           <span className="landing-art-sparkle is-two">✦</span>
         </div>
-      </section>}
+      </section>
 
       <SaveProgressBanner language={language} localXp={gamification.totalXp} />
 
-      {mode === 'play-learn' && <SubjectExplorer text={text} search={search} />}
+      <SubjectExplorer text={text} language={language} />
+      {mode === 'build-create' && <RoboStudioHub playerId={playerId} language={language} />}
 
       <div id="games" className="arcade-games" role="region" aria-label={text.gamesHeadingFor(filterName)} tabIndex={-1}>
         <CategoryPills category={filter} counts={counts} filters={pills} text={text} language={language} />

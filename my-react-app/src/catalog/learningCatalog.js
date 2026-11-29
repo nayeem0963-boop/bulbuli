@@ -32,6 +32,31 @@
 
 /** The pills above the grid. 'all' is the default and is not a category an entry can have. */
 export const LEARNING_CATEGORIES = ['math', 'shapes', 'science', 'language', 'coding', 'create']
+/** The four countable home disciplines. Discovery stays supplemental and never inflates them. */
+export const DISCIPLINES = ['math', 'coding', 'typing', 'creative-design']
+export const DISCOVERY = 'discovery'
+export const HOME_DISCIPLINES = [...DISCIPLINES, DISCOVERY]
+export const DISCIPLINE_LABELS = {
+  en: { math: 'Math', coding: 'Coding', typing: 'Typing', 'creative-design': 'Creative Design', discovery: 'Discovery Corner' },
+  bn: { math: 'গণিত', coding: 'কোডিং', typing: 'টাইপিং', 'creative-design': 'সৃজনশীল ডিজাইন', discovery: 'আবিষ্কারের কোণা' },
+}
+export const DISCIPLINE_DESCRIPTIONS = {
+  en: {
+    math: 'Explore numbers, shapes and mathematical thinking.',
+    coding: 'Learn web concepts and solve step-by-step coding puzzles.',
+    typing: 'Build keyboard familiarity, accuracy and typing confidence.',
+    'creative-design': 'Make and explore digital creations and designs.',
+    discovery: 'Explore science and wild places at your own pace. World Explorer exploration has no XP rewards.',
+  },
+  bn: {
+    math: 'সংখ্যা, আকার ও গাণিতিক চিন্তা আবিষ্কার করো।',
+    coding: 'ওয়েবের ধারণা শেখো এবং ধাপে ধাপে কোডিং ধাঁধা সমাধান করো।',
+    typing: 'কিবোর্ড চেনা, নির্ভুলতা ও টাইপিংয়ে আত্মবিশ্বাস গড়ে তোলো।',
+    'creative-design': 'ডিজিটাল সৃষ্টি ও নকশা তৈরি করো এবং ঘুরে দেখো।',
+    discovery: 'বিজ্ঞান ও বুনো প্রকৃতি নিজের গতিতে ঘুরে দেখো। ওয়ার্ল্ড এক্সপ্লোরারে ঘোরার জন্য XP নেই।',
+  },
+}
+/** Supplemental links are navigational only and are not included in primary-home counts. */
 export const CATALOG_ALL = 'all'
 export const CATALOG_FILTERS = [CATALOG_ALL, ...LEARNING_CATEGORIES]
 
@@ -76,6 +101,7 @@ export const CATALOG = [
   /* ---------------- Play & Learn (ages up to 12) ---------------- */
   {
     id: 'math-hero',
+    primaryDiscipline: 'math',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'math',
@@ -126,6 +152,7 @@ export const CATALOG = [
   },
   {
     id: 'shape-explorer',
+    primaryDiscipline: 'math',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'shapes',
@@ -147,6 +174,7 @@ export const CATALOG = [
   },
   {
     id: 'adventure-run',
+    primaryDiscipline: 'math', // Letter Hop is a supplemental literacy cross-link; this card is counted once under Math.
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'math',
@@ -175,6 +203,7 @@ export const CATALOG = [
       },
       {
         id: 'letter-hop',
+        crossLinks: [DISCOVERY],
         title: { en: 'Letter Hop', bn: 'অক্ষরের লাফ' },
         learn: { en: 'Hop onto the vowels.', bn: 'স্বরবর্ণের ওপর লাফিয়ে নামো।' },
         ages: '5–9',
@@ -197,6 +226,7 @@ export const CATALOG = [
   },
   {
     id: 'sky-typewriter',
+    primaryDiscipline: 'typing',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'language',
@@ -212,6 +242,7 @@ export const CATALOG = [
   },
   {
     id: 'key-quest',
+    primaryDiscipline: 'typing',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'language',
@@ -227,6 +258,7 @@ export const CATALOG = [
   },
   {
     id: 'sky-science-explorer',
+    primaryDiscipline: DISCOVERY,
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'science',
@@ -242,11 +274,12 @@ export const CATALOG = [
   },
   {
     id: 'world-explorer',
+    primaryDiscipline: DISCOVERY,
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'science',
     title: { en: 'World Explorer 3D', bn: 'ওয়ার্ল্ড এক্সপ্লোরার ৩ডি' },
-    tagline: { en: 'Walk and fly through wild places and learn how nature works!', bn: 'বুনো জায়গায় হেঁটে আর উড়ে প্রকৃতির নিয়ম শেখো!' },
+    tagline: { en: 'Explore wild places at your own pace, with no XP rewards.', bn: 'নিজের গতিতে বুনো প্রকৃতি ঘুরে দেখো—এখানে XP পুরস্কার নেই।' },
     learn: { en: 'Habitats, wildlife and ecosystems around the world', bn: 'পৃথিবীর নানা আবাস, বন্যপ্রাণী ও বাস্তুতন্ত্র' },
     ages: '6–12',
     level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
@@ -257,6 +290,7 @@ export const CATALOG = [
   },
   {
     id: 'html-architect',
+    primaryDiscipline: 'coding',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'coding',
@@ -274,6 +308,7 @@ export const CATALOG = [
   /* ---------------- Build & Create (ages 12+) ---------------- */
   {
     id: 'math-master',
+    primaryDiscipline: 'math',
     zone: BUILD_CREATE,
     kind: 'game',
     category: 'math',
@@ -292,6 +327,7 @@ export const CATALOG = [
   },
   {
     id: 'pro-coder',
+    primaryDiscipline: 'coding',
     zone: BUILD_CREATE,
     kind: 'course',
     category: 'coding',
@@ -311,6 +347,7 @@ export const CATALOG = [
   },
   {
     id: 'game-studio',
+    primaryDiscipline: 'creative-design',
     zone: BUILD_CREATE,
     kind: 'tool',
     category: 'create',
@@ -329,6 +366,7 @@ export const CATALOG = [
   },
   {
     id: 'roboforge-3d',
+    primaryDiscipline: 'coding', // Its command-and-sequence puzzle is computational thinking.
     zone: BUILD_CREATE,
     kind: 'game',
     category: 'shapes',
@@ -370,6 +408,17 @@ export function entriesFor(zone, filter = CATALOG_ALL) {
 export function catalogCounts(zone) {
   return Object.fromEntries(CATALOG_FILTERS.map((filter) => [filter, entriesFor(zone, filter).length]))
 }
+
+/** Each card has exactly one primary home. Modes never create extra activity counts. */
+export const entriesForDiscipline = (discipline) => CATALOG.filter((entry) => entry.primaryDiscipline === discipline)
+export const linkedModesForDiscipline = (discipline) => CATALOG.flatMap((entry) => (
+  playableModes(entry)
+    .filter((mode) => mode.crossLinks?.includes(discipline) && mode.gameId)
+    .map((mode) => ({ entry, mode }))
+))
+export const disciplineCounts = () => Object.fromEntries(
+  HOME_DISCIPLINES.map((discipline) => [discipline, entriesForDiscipline(discipline).length]),
+)
 
 /** The catalogue entry a registry game belongs to (e.g. 'math-hero-pro' → Math Hero), or null. */
 export const entryForGame = (gameId) => CATALOG.find((entry) => entry.modes.some((mode) => mode.gameId === gameId)) ?? null

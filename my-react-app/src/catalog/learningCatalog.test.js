@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   ARCHIVED_GAME_IDS, CATALOG, CATALOG_FILTERS, CATEGORY_LABELS, LEARNING_CATEGORIES, catalogCounts, catalogGameIds,
+  DISCIPLINES, DISCOVERY, disciplineCounts, entriesForDiscipline, linkedModesForDiscipline,
   entriesFor, entryForGame, getCatalogEntry, hasModePicker, playableModes,
 } from './learningCatalog.js'
 import { GAME_ZONES } from '../games/categories.js'
@@ -11,7 +12,7 @@ import { BADGES } from '../data/badgesConfig.js'
 
 // registry.js imports JSX, which node can't load, so read its source: each game's id and whether it's hidden.
 const registrySource = readFileSync(new URL('../games/registry.js', import.meta.url), 'utf8')
-const REGISTRY = registrySource.split(/\n\s*\{\n\s*id: '/).slice(1).map((entry) => ({
+const REGISTRY = registrySource.split(/\r?\n[ \t]*\{[ \t]*\r?\n[ \t]*id: '/).slice(1).map((entry) => ({
   id: entry.slice(0, entry.indexOf("'")),
   hidden: /\n\s*hidden: true,/.test(entry.slice(0, entry.indexOf('\n  },'))),
   path: entry.match(/\n\s*path: '([^']+)'/)?.[1] ?? null,
@@ -28,6 +29,35 @@ test('the catalogue has eight Play & Learn and four Build & Create cards, in ord
   ])
   assert.equal(CATALOG.length, 12)
   assert.equal(new Set(CATALOG.map((e) => e.id)).size, CATALOG.length, 'entry ids are unique')
+})
+
+test('each active catalog entry has one verified primary discipline and counts once', () => {
+  const expected = {
+    'math-hero': 'math',
+    'shape-explorer': 'math',
+    'adventure-run': 'math', // Letter Hop remains a cross-link from this mixed-discipline card.
+    'sky-typewriter': 'typing',
+    'key-quest': 'typing',
+    'sky-science-explorer': DISCOVERY,
+    'world-explorer': DISCOVERY,
+    'html-architect': 'coding',
+    'math-master': 'math',
+    'pro-coder': 'coding',
+    'game-studio': 'creative-design',
+    'roboforge-3d': 'coding', // computational-thinking/command puzzle; not a second design studio.
+  }
+
+  assert.deepEqual(DISCIPLINES, ['math', 'coding', 'typing', 'creative-design'])
+  assert.deepEqual(CATALOG.map(({ id, primaryDiscipline }) => [id, primaryDiscipline]), Object.entries(expected))
+  assert.equal(CATALOG.every((entry) => typeof entry.primaryDiscipline === 'string'), true)
+  assert.deepEqual(disciplineCounts(), {
+    math: 4, coding: 3, typing: 2, 'creative-design': 1, discovery: 2,
+  })
+  assert.equal(Object.values(disciplineCounts()).reduce((sum, count) => sum + count, 0), CATALOG.length)
+  assert.deepEqual(entriesForDiscipline('math').map((entry) => entry.id), ['math-hero', 'shape-explorer', 'adventure-run', 'math-master'])
+  assert.deepEqual(entriesForDiscipline(DISCOVERY).map((entry) => entry.id), ['sky-science-explorer', 'world-explorer'])
+  assert.deepEqual(linkedModesForDiscipline(DISCOVERY).map(({ entry, mode }) => [entry.id, mode.id]), [['adventure-run', 'letter-hop']])
+  assert.equal(disciplineCounts()[DISCOVERY], 2, 'the supplemental Letter Hop link does not add another catalog-card count')
 })
 
 test('every card says what is learnt, for which ages, in which category and at what level (en + bn)', () => {
@@ -156,11 +186,12 @@ test('Sky Explorer retains its original progress ID and Skyward Explorer stays o
   assert.equal(CATALOG.filter((e) => /World Explorer/.test(e.title.en)).map((e) => e.id).join(), 'world-explorer')
 })
 
-test('RoboForge is a playable Shapes & Space activity for intermediate creators', () => {
+test('RoboForge keeps its Shapes & Space filter and Coding primary home for intermediate creators', () => {
   const entry = getCatalogEntry('roboforge-3d')
 
   assert.equal(entry.zone, 'build-create')
   assert.equal(entry.category, 'shapes')
+  assert.equal(entry.primaryDiscipline, 'coding')
   assert.equal(entry.level.en, 'Intermediate')
   assert.equal(entry.ages, '12+')
   assert.deepEqual(entry.favoriteIds, ['roboforge-3d'])

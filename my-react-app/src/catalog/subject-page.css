@@ -1,0 +1,58 @@
+.subject-page { min-height: 100dvh; }
+.subject-main {
+  width: var(--arcade-width, min(100% - 3rem, 1200px));
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 3rem;
+}
+.subject-heading {
+  position: relative;
+  margin-bottom: 1.5rem;
+  border-radius: 24px;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  color: #183c54;
+  background: #e7f2ff;
+}
+.subject-heading.is-math { background: #e3f0ff; }
+.subject-heading.is-coding { background: #e3f5e8; }
+.subject-heading.is-typing { background: #fff1d6; }
+.subject-heading.is-creative-design { background: #f1e8fb; }
+.subject-heading.is-discovery { background: #e5f4f2; }
+.subject-heading h1 { margin: 0.2rem 0 0.5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+.subject-heading > p:not(.landing-eyebrow) { max-width: 52rem; margin: 0; line-height: 1.55; }
+.subject-heading .landing-eyebrow { margin: 0; font-weight: 800; letter-spacing: 0.08em; }
+.subject-count {
+  display: inline-flex;
+  margin-top: 1rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  color: #183c54;
+  background: rgb(255 255 255 / 75%);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.subject-exploration-note {
+  margin: 0 0 1rem;
+  border-left: 4px solid #168d91;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: #effaf7;
+}
+.subject-game-grid { margin: 0; padding: 0; list-style: none; }
+.subject-cross-links { margin-top: 2rem; }
+.subject-cross-links h2 { font-size: 1.35rem; }
+.subject-cross-links ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.subject-cross-links a { display: flex; min-width: 12rem; flex-direction: column; gap: 0.2rem; border: 1px solid rgb(52 98 99 / 14%); border-radius: 14px; padding: 0.85rem 1rem; color: inherit; background: var(--surface, #fff); text-decoration: none; }
+.subject-cross-links small { opacity: 0.72; }
+.subject-home-link { display: inline-flex; margin-top: 1.5rem; padding: 0.75rem 1rem; font-weight: 800; }
+.app-shell[data-theme='dark'] .subject-heading { color: #eaf3ff; background: #243652; }
+.app-shell[data-theme='dark'] .subject-heading.is-math { background: #203954; }
+.app-shell[data-theme='dark'] .subject-heading.is-coding { background: #203c32; }
+.app-shell[data-theme='dark'] .subject-heading.is-typing { background: #44361f; }
+.app-shell[data-theme='dark'] .subject-heading.is-creative-design { background: #382c49; }
+.app-shell[data-theme='dark'] .subject-heading.is-discovery { background: #203d3c; }
+.app-shell[data-theme='dark'] .subject-count { color: #eaf3ff; background: rgb(0 0 0 / 25%); }
+.app-shell[data-theme='dark'] .subject-exploration-note { color: #e8fff8; background: #193a34; }
+@media (max-width: 560px) {
+  .subject-main { width: min(100% - 2rem, 1200px); }
+  .subject-heading { border-radius: 18px; }
+}

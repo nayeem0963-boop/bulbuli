@@ -44,7 +44,7 @@ test('a game without a valid category still shows under All Games', () => {
 // every game entry names one of the audience categories.
 test('every game in the registry has an audience category', () => {
   const source = readFileSync(new URL('./registry.js', import.meta.url), 'utf8')
-  const entries = source.split(/\n\s*\{\n\s*id: '/).slice(1)
+  const entries = source.split(/\r?\n[ \t]*\{[ \t]*\r?\n[ \t]*id: '/).slice(1)
   assert.ok(entries.length > 0)
   for (const entry of entries) {
     const id = entry.slice(0, entry.indexOf("'"))
@@ -83,7 +83,7 @@ const EXPECTED_ZONES = {
 
 test('every game in the registry names a zone, and the HTML Course sits in Build & Create', () => {
   const source = readFileSync(new URL('./registry.js', import.meta.url), 'utf8')
-  const entries = source.split(/\n\s*\{\n\s*id: '/).slice(1)
+  const entries = source.split(/\r?\n[ \t]*\{[ \t]*\r?\n[ \t]*id: '/).slice(1)
   const found = {}
   for (const entry of entries) {
     const id = entry.slice(0, entry.indexOf("'"))
