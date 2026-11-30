@@ -2,7 +2,6 @@
 .place-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
 .place-column { min-width: 0; background: var(--map-card); border: 1px solid var(--map-border); border-radius: 12px; padding: .55rem; }
 .place-collection { display: grid; justify-items: start; align-content: start; min-height: 3rem; gap: .25rem; margin-block: .45rem; }
-.place-collection svg { width: calc(clamp(5px, 1.9vw, 9px) * var(--block-columns)); max-width: 100%; height: auto; fill: var(--map-chip); stroke: var(--map-accent); stroke-width: .1; }
 .place-actions, .place-trades { display: flex; flex-wrap: wrap; gap: .35rem; }
 .place-actions button, .place-trades button, .place-input input, .place-answers label { border: 1px solid var(--map-border); border-radius: 8px; padding: .35rem .55rem; background: var(--map-card); color: var(--map-ink); font: inherit; }
 .place-actions button:disabled, .place-trades button:disabled, .place-form button:disabled { opacity: .58; cursor: default; }

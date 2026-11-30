@@ -1,26 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import LessonFrame from '../lessons/LessonFrame.jsx'
+import { BaseTenBlock } from '../lessons/BaseTenBlock.jsx'
 import {
   PLACES, EMPTY_BLOCKS, MAX_VALUE, totalValue, digitsFor, expandedForm, changeBlock,
   exchangeBlocks, GUIDED_QUESTIONS, createPlaceQuestions, expectedAnswer, isPlaceAnswer,
 } from './placeValue.js'
 import { PLACE_TEXT } from './placeValueText.js'
 import './place-value.css'
-
-function Block({ place }) {
-  const columns = place === 1 ? 1 : 10
-  const rows = place === 100 ? 10 : 1
-  const lines = [
-    ...Array.from({ length: columns - 1 }, (_, i) => `M${i + 1} 0v${rows}`),
-    ...Array.from({ length: rows - 1 }, (_, i) => `M0 ${i + 1}h${columns}`),
-  ].join('')
-  return (
-    <svg aria-hidden="true" viewBox={`0 0 ${columns} ${rows}`} width={columns * 9} height={rows * 9} style={{ '--block-columns': columns }}>
-      <rect width={columns} height={rows} rx=".12" />
-      <path d={lines} />
-    </svg>
-  )
-}
 
 function Blocks({ blocks, copy, setBlocks, showTotal = true }) {
   const total = totalValue(blocks)
@@ -35,7 +21,7 @@ function Blocks({ blocks, copy, setBlocks, showTotal = true }) {
               <h4>{copy.names[index]}</h4>
               <div className="place-collection" role="img" aria-label={copy.counter(count, copy.blocks[index])} aria-live={edit ? 'polite' : undefined}>
                 {count === 0 && <span>{copy.empty}</span>}
-                {Array.from({ length: count > 4 ? 1 : count }, (_, item) => <Block key={item} place={place} />)}
+                {Array.from({ length: count > 4 ? 1 : count }, (_, item) => <BaseTenBlock key={item} place={place} />)}
                 {count > 4 && <span aria-hidden="true">× {count}</span>}
               </div>
               {edit && (

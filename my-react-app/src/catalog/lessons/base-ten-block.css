@@ -1,0 +1,1 @@
+.base-ten-block { width: calc(clamp(5px, 2.05vw, 10px) * var(--block-columns)); max-width: 100%; height: auto; fill: var(--map-chip); stroke: var(--map-accent); stroke-width: .1; }

@@ -146,3 +146,7 @@
 ./assets/PlaceValueLesson-Whm9DZUo.css
 ./assets/lessonText-DQQyuiEj.js
 ./assets/lessonText-Ds5QUUTK.css
+./assets/BaseTenBlock-CqWLtb5c.js
+./assets/BaseTenBlock-D8i7UwKi.css
+./assets/ComparisonLesson-DhPZlRZN.js
+./assets/ComparisonLesson-ejDvAIe8.css

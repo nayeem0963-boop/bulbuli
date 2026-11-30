@@ -1,12 +1,13 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathLesson, COUNTING_LESSON, PLACE_VALUE_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathLesson, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import './math-academy.css'
 
 const LESSONS = {
   [COUNTING_LESSON.slug]: lazy(() => import('./counting/CountingLesson.jsx')),
+  [COMPARISON_LESSON.slug]: lazy(() => import('./comparison/ComparisonLesson.jsx')),
   [PLACE_VALUE_LESSON.slug]: lazy(() => import('./place-value/PlaceValueLesson.jsx')),
 }
 
@@ -30,8 +31,11 @@ const COPY = {
     prerequisites: 'Suggested prerequisites',
     first: 'You can start here.',
     available: 'What you can practice now',
-    counting: 'Start counting lesson',
-    placeValue: 'Start Place Value Lesson',
+    lessonLabels: {
+      [COUNTING_LESSON.slug]: 'Start counting lesson',
+      [PLACE_VALUE_LESSON.slug]: 'Start Place Value Lesson',
+      [COMPARISON_LESSON.slug]: 'Start comparison lesson',
+    },
     loading: 'Loading lesson…',
     lessonError: 'The lesson could not load. Return to the map or refresh this page to try again.',
     back: 'Back to the learning map',
@@ -48,8 +52,11 @@ const COPY = {
     prerequisites: 'আগে যা শিখে নিতে পারো',
     first: 'এখান থেকে শুরু করতে পারো।',
     available: 'এখন যা অনুশীলন করতে পারো',
-    counting: 'গোনার পাঠ শুরু করো',
-    placeValue: 'স্থানীয় মানের পাঠ শুরু করো',
+    lessonLabels: {
+      [COUNTING_LESSON.slug]: 'গোনার পাঠ শুরু করো',
+      [PLACE_VALUE_LESSON.slug]: 'স্থানীয় মানের পাঠ শুরু করো',
+      [COMPARISON_LESSON.slug]: 'সংখ্যা তুলনার পাঠ শুরু করো',
+    },
     loading: 'পাঠ খুলছে…',
     lessonError: 'পাঠটি খোলা যায়নি। মানচিত্রে ফিরে যাও বা আবার চেষ্টা করতে পৃষ্ঠাটি রিফ্রেশ করো।',
     back: 'শেখার মানচিত্রে ফিরে যাও',
@@ -83,7 +90,9 @@ function UnitCard({ unit, language, copy, search }) {
           {unit.supported && <><h4>{copy.available}</h4><p>{unit.supported[language]}</p></>}
           <h4>{copy.missing}</h4>
           <p>{unit.missing[language]}</p>
-          {unit.lesson && <Link className="math-lesson-link" to={lessonLocation(search, unit.lesson)}>{unit.lesson === COUNTING_LESSON.slug ? copy.counting : copy.placeValue}</Link>}
+          {unit.lessons.map((slug) => (
+            <Link key={slug} className="math-lesson-link" to={lessonLocation(search, slug)}>{copy.lessonLabels[slug]}</Link>
+          ))}
           {unit.activities.length > 0 && (
             <>
               <h4>{copy.activities}</h4>

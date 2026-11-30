@@ -109,7 +109,8 @@ test('subject routes render their own localized catalog on direct load and refre
           assert.match(markup, /href="#math-learning-map"/)
           assert.equal((markup.match(/href="\/math\?lesson=counting"/g) ?? []).length, 1)
           assert.equal((markup.match(/href="\/math\?lesson=place-value"/g) ?? []).length, 1)
-          for (const slug of ['counting', 'place-value']) {
+          assert.equal((markup.match(/href="\/math\?lesson=compare"/g) ?? []).length, 1)
+          for (const slug of ['counting', 'place-value', 'compare']) {
             const lessonMarkup = renderAt(`/math?lesson=${slug}`)
             assert.ok(lessonMarkup.includes(`data-lesson-route="${slug}"`))
             assert.doesNotMatch(lessonMarkup, /data-math-unit=|subject-learning-start/)

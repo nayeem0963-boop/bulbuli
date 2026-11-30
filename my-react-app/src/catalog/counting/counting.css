@@ -13,7 +13,7 @@
   background: var(--map-card);
   list-style: none;
 }
-.counting-basket svg { display: block; width: clamp(2.5rem, 9vw, 3.4rem); height: auto; }
+.counting-basket svg { display: block; width: clamp(2.65rem, 10vw, 3.65rem); height: auto; }
 .counting-lesson .counting-empty { padding: .7rem; }
 .counting-total { font-weight: 800; }
 .counting-controls, .counting-options { display: flex; flex-wrap: wrap; gap: .5rem; }

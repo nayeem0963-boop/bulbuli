@@ -1,6 +1,6 @@
 .lesson-frame {
   display: grid;
-  width: min(100%, 54rem);
+  width: min(100%, 57rem);
   margin-inline: auto;
   gap: .85rem;
   border: 1px solid var(--map-border);
@@ -8,14 +8,15 @@
   padding: clamp(1rem, 3vw, 2rem);
   background: var(--map-panel);
   color: var(--map-ink);
-  line-height: 1.55;
+  font-size: clamp(1.05rem, 2vw, 1.15rem);
+  line-height: 1.6;
 }
 .lesson-frame h2 { font-size: clamp(1.65rem, 4vw, 2.35rem); }
 .lesson-frame h3 { scroll-margin-top: 5rem; }
 .lesson-back { display: inline-flex; align-items: center; width: fit-content; min-height: 44px; color: var(--map-accent); }
 .lesson-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; list-style: none; margin: 0; padding: 0; }
 .lesson-steps li { display: grid; align-content: start; gap: .2rem; padding: .35rem; border-top: 3px solid var(--map-border); font-size: .85rem; }
-.lesson-steps li[aria-current='step'] { border-color: var(--map-accent); background: var(--map-chip); font-weight: 850; }
+.lesson-steps li[aria-current='step'] { border-color: var(--map-accent); border-radius: 5px; background: var(--map-chip); font-weight: 850; }
 .lesson-steps li[aria-current='step'] span:first-child { text-decoration: underline; }
 .lesson-frame button { min-height: 44px; }
 .lesson-frame button.lesson-primary { justify-self: start; background: #185a96; color: white; border: 1px solid transparent; padding-inline: 1rem; }

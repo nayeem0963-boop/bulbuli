@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -15,10 +15,10 @@ const master = { entryId: 'math-master', modeId: 'play', contentLanguage: 'en' }
 const shapes = { entryId: 'shape-explorer', modeId: 'play' }
 const hop = { entryId: 'adventure-run', modeId: 'multiplication-hop' }
 
-const unit = (skillId, band, title, objective, prerequisites, coverage, supported, missing, activities = [], lesson = null) => ({
+const unit = (skillId, band, title, objective, prerequisites, coverage, supported, missing, activities = [], lessons = []) => ({
   id: skillId,
   skillIds: [skillId],
-  band, title, objective, prerequisites, coverage, supported, missing, activities, lesson,
+  band, title, objective, prerequisites, coverage, supported, missing, activities, lessons,
 })
 
 // Coverage applies to the audited objective, including instruction and evidence.
@@ -28,16 +28,16 @@ export const MATH_UNITS = [
     bilingual('Counting and Comparing', 'গোনা ও তুলনা'),
     bilingual('Match objects to numerals and compare groups even when their arrangement changes.', 'বস্তুর সঙ্গে সংখ্যা মেলাও আর সাজানো বদলালেও দলের সংখ্যা তুলনা করো।'),
     [], 'partial',
-    bilingual('Learn what a quantity means and count collections from 0 to 10.', 'পরিমাণ কী বোঝায় তা শেখো আর 0 থেকে 10 পর্যন্ত জিনিস গোনো।'),
-    bilingual('Comparing groups and testing whether rearranging objects changes how many there are.', 'দলের মধ্যে তুলনা আর সাজানো বদলালে জিনিসের সংখ্যা বদলায় কি না যাচাই।'),
-    [], COUNTING_LESSON.slug),
+    bilingual('Count collections from 0 to 10, then compare and order whole numbers up to 999.', '0 থেকে 10 পর্যন্ত জিনিস গোনো, তারপর 999 পর্যন্ত পূর্ণসংখ্যা তুলনা করো ও ক্রমে সাজাও।'),
+    bilingual('Explore why moving objects around leaves the count unchanged.', 'জিনিসের সাজানো বদলালেও সংখ্যা কেন একই থাকে তা দেখো।'),
+    [], [COUNTING_LESSON.slug, COMPARISON_LESSON.slug]),
   unit(PLACE_VALUE_LESSON.unitId, 'foundation',
     bilingual('Place Value', 'স্থানীয় মান'),
     bilingual('Build and compare numbers using ones, tens and hundreds. Explain the role of zero.', 'একক, দশক ও শতক দিয়ে সংখ্যা গড়ো ও তুলনা করো। শূন্যের ভূমিকা বোঝাও।'),
     ['number.count-compare'], 'partial',
     bilingual('Build numbers from 0 to 999, trade base-ten blocks and practice expanded form.', '0 থেকে 999 পর্যন্ত সংখ্যা গড়ো, একক-দশক-শতক বদলাও ও বিস্তৃত রূপ অনুশীলন করো।'),
     bilingual('Compare multi-digit numbers and explain which number is larger.', 'একাধিক অঙ্কের সংখ্যা তুলনা করো আর কোনটি বড় তা ব্যাখ্যা করো।'),
-    [], PLACE_VALUE_LESSON.slug),
+    [], [PLACE_VALUE_LESSON.slug]),
   unit('arithmetic.add-subtract', 'foundation',
     bilingual('Addition and Subtraction', 'যোগ ও বিয়োগ'),
     bilingual('Explain joining, taking away and finding the difference, including when you regroup.', 'একত্র করা, সরিয়ে নেওয়া আর পার্থক্য বের করা বোঝাও। প্রয়োজনে একক-দশক বদলাও।'),
