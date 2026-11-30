@@ -10,7 +10,6 @@
 ./assets/buddies-Btg1U_qq.css
 ./assets/buddy-zRazN_gZ.webp
 ./assets/BuddyShareDialog-DL6zb6jT.js
-./assets/BufferGeometryUtils-P3SBB2vP.js
 ./assets/bulbuli-CqBxsUAM.webp
 ./assets/bulbuli-mascot-SRKhd_WU.webp
 ./assets/buzzy-Cfkfw5X4.webp
@@ -19,11 +18,6 @@
 ./assets/CommunityPlayer-B0MmYqH8.js
 ./assets/createLucideIcon-CGDJWtKO.js
 ./assets/dashy-Jk-NXtY3.webp
-./assets/discovery-labs-Dga3Tv-u.js
-./assets/discovery-labs-LG33YmK_.css
-./assets/ExpeditionCanvas-BOTFgPUp.js
-./assets/explore-only-Cg_AiokZ.js
-./assets/explore-only-DU7ZBI4c.css
 ./assets/exporters-BpUH336d.js
 ./assets/extends-CvVTau-c.js
 ./assets/fawnley-BJVYGUmQ.webp
@@ -37,7 +31,6 @@
 ./assets/html-architect-BkP6ZVAb.css
 ./assets/Html-J6rn5aLW.js
 ./assets/HTMLArchitectCanvas-DRswtuQW.js
-./assets/input-DlPcozwJ.js
 ./assets/Instances-CtmgqvMK.js
 ./assets/jsx-runtime-BtH0gOTJ.js
 ./assets/key-quest-Ca5lBZtF.css
@@ -70,7 +63,6 @@
 ./assets/OrbitControls-8Zb8C1sA.js
 ./assets/PerformanceMonitor-_5VE7ozd.js
 ./assets/PerspectiveCamera-g-Prleun.js
-./assets/physics-CyNMEDtW.js
 ./assets/pip-i0eTKynO.webp
 ./assets/PlayerAvatar-B94Lq9bW.js
 ./assets/PlaySession-CG1t7r-R.js
@@ -88,7 +80,6 @@
 ./assets/Scene-DOOma8bz.js
 ./assets/SceneReady-CrKTKUHL.js
 ./assets/scheduler-pDGbHDo7.js
-./assets/sfx-BgjGPqpi.js
 ./assets/shape-explorer-CdwwYg4T.js
 ./assets/shape-explorer-D50vW0Y5.css
 ./assets/shareMessages-Bx5M_sMt.js
@@ -109,7 +100,6 @@
 ./assets/three.core-Dp-eO7LC.js
 ./assets/three.module-YpfcwfJj.js
 ./assets/useCountUp-kJxH5A2Y.js
-./assets/useGameChime-Y5oXOM9U.js
 ./assets/useScoreSync-DkIDUAy6.js
 ./assets/useStoredTheme-CszB3pym.js
 ./assets/vanilla-DZJGj1NY.js
@@ -166,3 +156,5 @@
 ./assets/MakeTenLesson-BNC3nfNn.js
 ./assets/TensAndOnes-BNKamyRF.css
 ./assets/TensAndOnes-D63pTDO_.js
+./assets/InverseLesson-Ctier0ka.css
+./assets/InverseLesson-BvWZtqzf.js

@@ -4,5 +4,4 @@ export const SUBJECT_ROUTES = Object.freeze([
   { path: '/coding', discipline: 'coding' },
   { path: '/typing', discipline: 'typing' },
   { path: '/creative-design', discipline: 'creative-design' },
-  { path: '/discovery', discipline: 'discovery' },
 ])

@@ -14,7 +14,6 @@ const expectedSubjects = [
   { path: '/coding', id: 'coding', count: 3, entries: ['html-architect', 'pro-coder', 'roboforge-3d'] },
   { path: '/typing', id: 'typing', count: 2, entries: ['key-quest', 'sky-typewriter'] },
   { path: '/creative-design', id: 'creative-design', count: 1, entries: ['game-studio'] },
-  { path: '/discovery', id: 'discovery', count: 2, entries: ['sky-science-explorer', 'world-explorer'] },
 ]
 
 test('subject routes render their own localized catalog on direct load and refresh', { timeout: 120000 }, async () => {
@@ -73,7 +72,7 @@ test('subject routes render their own localized catalog on direct load and refre
     for (const { path } of expectedSubjects.slice(0, 4)) {
       assert.match(home, new RegExp(`href="${path}"`), `homepage card links to ${path}`)
     }
-    assert.match(home, /href="\/discovery"/, 'Discovery Corner has its own destination')
+    assert.doesNotMatch(home, /href="\/discovery"/)
 
     for (const language of ['en', 'bn']) {
       languagePreference.set(language)
@@ -116,7 +115,7 @@ test('subject routes render their own localized catalog on direct load and refre
           assert.equal((markup.match(/href="\/math\?practice=number-world"/g) ?? []).length, 1)
           assert.equal((markup.match(/href="\/math\?lesson=join-take-away"/g) ?? []).length, 1)
           assert.equal((markup.match(/href="\/math\?lesson=exchange-a-ten"/g) ?? []).length, 1)
-          for (const slug of ['counting', 'place-value', 'compare', 'number-lines', 'number-world', 'join-take-away', 'exchange-a-ten', 'make-a-ten']) {
+          for (const slug of ['counting', 'place-value', 'compare', 'number-lines', 'number-world', 'join-take-away', 'exchange-a-ten', 'make-a-ten', 'check-with-the-inverse']) {
             const lessonMarkup = renderAt(slug === 'number-world' ? '/math?practice=number-world' : `/math?lesson=${slug}`)
             assert.ok(lessonMarkup.includes(`data-lesson-route="${slug}"`))
             assert.doesNotMatch(lessonMarkup, /data-math-unit=|subject-learning-start/)
@@ -183,7 +182,7 @@ test('subject routes render their own localized catalog on direct load and refre
 
     assert.deepEqual(storageWrites.filter(([key]) => key.includes('tutorial-progress') || key.toLowerCase().includes('xp')), [], 'rendering and subject navigation do not write game progress or XP')
 
-    // An invalid/missing route discipline must not masquerade as Discovery.
+    // An invalid or missing discipline must not render a subject.
     const missingDiscipline = renderToStaticMarkup(React.createElement(
       router.MemoryRouter,
       { initialEntries: ['/unknown'] },
@@ -195,7 +194,7 @@ test('subject routes render their own localized catalog on direct load and refre
               element: React.createElement(SubjectPage, { theme: 'light', onToggleTheme: () => {}, playerId: 'guest' }),
             })))),
     ))
-    assert.doesNotMatch(missingDiscipline, /data-subject="discovery"/)
+    assert.doesNotMatch(missingDiscipline, /data-subject=/)
   } finally {
     await vite.close()
     if (previousWindow === undefined) delete globalThis.window

@@ -32,13 +32,12 @@
 
 /** The pills above the grid. 'all' is the default and is not a category an entry can have. */
 export const LEARNING_CATEGORIES = ['math', 'shapes', 'science', 'language', 'coding', 'create']
-/** The four countable home disciplines. Discovery stays supplemental and never inflates them. */
+/** The four countable home disciplines. */
 export const DISCIPLINES = ['math', 'coding', 'typing', 'creative-design']
-export const DISCOVERY = 'discovery'
-export const HOME_DISCIPLINES = [...DISCIPLINES, DISCOVERY]
+export const HOME_DISCIPLINES = DISCIPLINES
 export const DISCIPLINE_LABELS = {
-  en: { math: 'Math', coding: 'Coding', typing: 'Typing', 'creative-design': 'Creative Design', discovery: 'Discovery Corner' },
-  bn: { math: 'গণিত', coding: 'কোডিং', typing: 'টাইপিং', 'creative-design': 'সৃজনশীল ডিজাইন', discovery: 'আবিষ্কারের কোণা' },
+  en: { math: 'Math', coding: 'Coding', typing: 'Typing', 'creative-design': 'Creative Design' },
+  bn: { math: 'গণিত', coding: 'কোডিং', typing: 'টাইপিং', 'creative-design': 'সৃজনশীল ডিজাইন' },
 }
 export const DISCIPLINE_DESCRIPTIONS = {
   en: {
@@ -46,14 +45,12 @@ export const DISCIPLINE_DESCRIPTIONS = {
     coding: 'Learn web concepts and solve step-by-step coding puzzles.',
     typing: 'Build keyboard familiarity, accuracy and typing confidence.',
     'creative-design': 'Make and explore digital creations and designs.',
-    discovery: 'Explore science and wild places at your own pace. World Explorer exploration has no XP rewards.',
   },
   bn: {
     math: 'সংখ্যা, আকার ও গাণিতিক চিন্তা আবিষ্কার করো।',
     coding: 'ওয়েবের ধারণা শেখো এবং ধাপে ধাপে কোডিং ধাঁধা সমাধান করো।',
     typing: 'কিবোর্ড চেনা, নির্ভুলতা ও টাইপিংয়ে আত্মবিশ্বাস গড়ে তোলো।',
     'creative-design': 'ডিজিটাল সৃষ্টি ও নকশা তৈরি করো এবং ঘুরে দেখো।',
-    discovery: 'বিজ্ঞান ও বুনো প্রকৃতি নিজের গতিতে ঘুরে দেখো। ওয়ার্ল্ড এক্সপ্লোরারে ঘোরার জন্য XP নেই।',
   },
 }
 /** Supplemental links are navigational only and are not included in primary-home counts. */
@@ -203,7 +200,6 @@ export const CATALOG = [
       },
       {
         id: 'letter-hop',
-        crossLinks: [DISCOVERY],
         title: { en: 'Letter Hop', bn: 'অক্ষরের লাফ' },
         learn: { en: 'Hop onto the vowels.', bn: 'স্বরবর্ণের ওপর লাফিয়ে নামো।' },
         ages: '5–9',
@@ -255,38 +251,6 @@ export const CATALOG = [
     art: { game: 'key-quest' },
     favoriteIds: ['key-quest'],
     modes: [{ id: 'play', gameId: 'key-quest' }],
-  },
-  {
-    id: 'sky-science-explorer',
-    primaryDiscipline: DISCOVERY,
-    zone: PLAY_LEARN,
-    kind: 'game',
-    category: 'science',
-    title: { en: 'Sky Explorer', bn: 'স্কাই এক্সপ্লোরার' },
-    tagline: { en: 'Explore planets, weather and animal habitats through quick discoveries.', bn: 'ছোট ছোট আবিষ্কারে গ্রহ, আবহাওয়া আর প্রাণীর আবাস চিনে নাও।' },
-    learn: { en: 'The water cycle, planets and habitats', bn: 'পানিচক্র, গ্রহ আর প্রাণীর আবাস' },
-    ages: '6–12',
-    level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
-    color: 'sky',
-    art: { game: 'sky-science-explorer' },
-    favoriteIds: ['sky-science-explorer'],
-    modes: [{ id: 'play', gameId: 'sky-science-explorer' }],
-  },
-  {
-    id: 'world-explorer',
-    primaryDiscipline: DISCOVERY,
-    zone: PLAY_LEARN,
-    kind: 'game',
-    category: 'science',
-    title: { en: 'World Explorer 3D', bn: 'ওয়ার্ল্ড এক্সপ্লোরার ৩ডি' },
-    tagline: { en: 'Explore wild places at your own pace, with no XP rewards.', bn: 'নিজের গতিতে বুনো প্রকৃতি ঘুরে দেখো—এখানে XP পুরস্কার নেই।' },
-    learn: { en: 'Habitats, wildlife and ecosystems around the world', bn: 'পৃথিবীর নানা আবাস, বন্যপ্রাণী ও বাস্তুতন্ত্র' },
-    ages: '6–12',
-    level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
-    color: 'leaf',
-    art: { game: 'world-explorer' },
-    favoriteIds: ['world-explorer'],
-    modes: [{ id: 'play', gameId: 'world-explorer' }],
   },
   {
     id: 'html-architect',
@@ -411,11 +375,6 @@ export function catalogCounts(zone) {
 
 /** Each card has exactly one primary home. Modes never create extra activity counts. */
 export const entriesForDiscipline = (discipline) => CATALOG.filter((entry) => entry.primaryDiscipline === discipline)
-export const linkedModesForDiscipline = (discipline) => CATALOG.flatMap((entry) => (
-  playableModes(entry)
-    .filter((mode) => mode.crossLinks?.includes(discipline) && mode.gameId)
-    .map((mode) => ({ entry, mode }))
-))
 export const disciplineCounts = () => Object.fromEntries(
   HOME_DISCIPLINES.map((discipline) => [discipline, entriesForDiscipline(discipline).length]),
 )

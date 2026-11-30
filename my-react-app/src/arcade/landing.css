@@ -234,11 +234,6 @@ a.landing-subject:hover { color: var(--landing-ink); transform: translateY(-5px)
 .landing-subject-description { margin-top: 0.4rem; color: #52646a; font-size: 0.83rem; line-height: 1.4; }
 .landing-subject-count { display: inline-flex; align-self: flex-start; margin-top: auto; padding-top: 0.8rem; color: #38565d; font-size: 0.82rem; font-weight: 800; }
 .landing-subject-arrow { position: absolute; top: 1.1rem; right: 1.2rem; color: #748e8e; font-size: 1.2rem; }
-.landing-discovery-link { display: flex; align-items: center; gap: 0.9rem; margin-top: 1rem; border: 1px solid rgb(52 98 99 / 12%); border-radius: 16px; padding: 1rem 1.2rem; color: var(--landing-ink); background: #e7f3f6; text-decoration: none; }
-.landing-discovery-link > svg { flex: 0 0 auto; color: #197c84; }
-.landing-discovery-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 0.15rem; }
-.landing-discovery-copy small { color: var(--landing-body); line-height: 1.4; }
-.landing-discovery-link:hover { box-shadow: 0 8px 20px rgb(43 85 89 / 9%); }
 .landing-coming-soon { margin-top: auto; padding-top: 0.6rem; color: #527789; font-size: 0.75rem; font-weight: 800; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -266,8 +261,6 @@ a.landing-subject:hover { color: var(--landing-ink); transform: translateY(-5px)
   .landing-subject { min-height: 175px; padding: 1rem; }
 }
 @media (max-width: 380px) {
-  .landing-discovery-link { align-items: flex-start; gap: 0.6rem; padding: 0.85rem; }
-  .landing-discovery-link .landing-subject-count { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

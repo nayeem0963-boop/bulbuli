@@ -16,7 +16,6 @@
 .subject-heading.is-coding { background: #e3f5e8; }
 .subject-heading.is-typing { background: #fff1d6; }
 .subject-heading.is-creative-design { background: #f1e8fb; }
-.subject-heading.is-discovery { background: #e5f4f2; }
 .subject-heading h1 { margin: 0.2rem 0 0.5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
 .subject-heading > p:not(.landing-eyebrow) { max-width: 52rem; margin: 0; line-height: 1.55; }
 .subject-heading .landing-eyebrow { margin: 0; font-weight: 800; letter-spacing: 0.08em; }
@@ -29,13 +28,6 @@
   background: rgb(255 255 255 / 75%);
   font-size: 0.9rem;
   font-weight: 800;
-}
-.subject-exploration-note {
-  margin: 0 0 1rem;
-  border-left: 4px solid #168d91;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  background: #effaf7;
 }
 .subject-dashboard { display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
 .subject-learning-start {
@@ -53,7 +45,6 @@
 .subject-learning-start.is-coding { --subject-accent: #196b37; }
 .subject-learning-start.is-typing { --subject-accent: #7a4b00; }
 .subject-learning-start.is-creative-design { --subject-accent: #65368e; }
-.subject-learning-start.is-discovery { --subject-accent: #116c70; }
 .subject-section-kicker { margin: 0 0 0.25rem; color: var(--subject-accent); font-size: 0.82rem; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; }
 .subject-learning-start h2 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.7rem); }
 .subject-learning-start p:not(.subject-section-kicker) { margin: 0.4rem 0 0; line-height: 1.5; }
@@ -83,20 +74,13 @@
 .subject-primary-badge { flex: 0 0 auto; border-radius: 999px; padding: 0.28rem 0.65rem; color: #155a35; background: #e2f4e8; font-size: 0.78rem; font-weight: 850; }
 .subject-game-grid { margin: 0; padding: 0; list-style: none; }
 .subject-mode-link { margin-top: 0.85rem; }
-.subject-cross-links { margin-top: 2rem; }
-.subject-cross-links h2 { font-size: 1.35rem; }
-.subject-cross-links ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-.subject-cross-links a { display: flex; min-width: 12rem; flex-direction: column; gap: 0.2rem; border: 1px solid rgb(52 98 99 / 14%); border-radius: 14px; padding: 0.85rem 1rem; color: inherit; background: var(--surface, #fff); text-decoration: none; }
-.subject-cross-links small { opacity: 0.72; }
 .subject-home-link { display: inline-flex; margin-top: 1.5rem; padding: 0.75rem 1rem; font-weight: 800; }
 .app-shell[data-theme='dark'] .subject-heading { color: #eaf3ff; background: #243652; }
 .app-shell[data-theme='dark'] .subject-heading.is-math { background: #203954; }
 .app-shell[data-theme='dark'] .subject-heading.is-coding { background: #203c32; }
 .app-shell[data-theme='dark'] .subject-heading.is-typing { background: #44361f; }
 .app-shell[data-theme='dark'] .subject-heading.is-creative-design { background: #382c49; }
-.app-shell[data-theme='dark'] .subject-heading.is-discovery { background: #203d3c; }
 .app-shell[data-theme='dark'] .subject-count { color: #eaf3ff; background: rgb(0 0 0 / 25%); }
-.app-shell[data-theme='dark'] .subject-exploration-note { color: #e8fff8; background: #193a34; }
 .app-shell[data-theme='dark'] .subject-learning-start { color: #eaf3ff; border-color: rgb(255 255 255 / 12%); background: #1b2d43; }
 .app-shell[data-theme='dark'] .subject-group-heading h2 { color: #eaf3ff; }
 .app-shell[data-theme='dark'] .subject-group-heading p, .app-shell[data-theme='dark'] .subject-progress-label { color: #c3d2e1; }

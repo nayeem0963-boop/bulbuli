@@ -31,18 +31,14 @@ const en = {
   subjectHomeLabel: 'Bulbuli home',
   activitiesFor: (subject) => `${subject} activities`,
   subjectComingSoon: 'Activities are on the way.',
-  discoveryNoXp: 'Explore at your own pace. World Explorer is available for exploration and does not award XP.',
-  linkedActivitiesHeading: 'Also connected',
   subjectDashboard: {
     group: {
       foundations: 'Number and shape foundations', apply: 'Use multiplication while you move', challenge: 'Advanced problem solving',
       'computational-thinking': 'Computational thinking', 'web-development': 'Web development with HTML',
       'structured-typing': 'Structured typing lessons', 'optional-practice': 'Optional play-based practice',
-      'creative-activity': 'Create with the existing studio', 'structured-science': 'Structured science discoveries',
-      'xp-free-exploration': 'Explore at your own pace',
+      'creative-activity': 'Create with the existing studio',
     },
     groupHint: {
-      'xp-free-exploration': 'Explore the environments without learning XP rewards.',
       'optional-practice': 'A relaxed activity alongside Key Quest lessons.',
       'structured-typing': 'Key Quest is the main step-by-step typing path.',
     },
@@ -160,18 +156,14 @@ const bn = {
   subjectHomeLabel: 'বুলবুলি হোম',
   activitiesFor: (subject) => `${subject}-এর কার্যক্রম`,
   subjectComingSoon: 'কার্যক্রম শিগগিরই আসছে।',
-  discoveryNoXp: 'নিজের গতিতে ঘুরে দেখো। ওয়ার্ল্ড এক্সপ্লোরারে ঘোরার জন্য XP দেওয়া হয় না।',
-  linkedActivitiesHeading: 'সম্পর্কিত কার্যক্রম',
   subjectDashboard: {
     group: {
       foundations: 'সংখ্যা ও আকারের ভিত্তি', apply: 'চলতে চলতে গুণের ব্যবহার', challenge: 'উন্নত সমস্যা সমাধান',
       'computational-thinking': 'কম্পিউটেশনাল চিন্তা', 'web-development': 'HTML দিয়ে ওয়েব তৈরি',
       'structured-typing': 'ধাপে ধাপে টাইপিং পাঠ', 'optional-practice': 'ঐচ্ছিক খেলাভিত্তিক অনুশীলন',
-      'creative-activity': 'বিদ্যমান স্টুডিওতে তৈরি করো', 'structured-science': 'ধাপে ধাপে বিজ্ঞান আবিষ্কার',
-      'xp-free-exploration': 'নিজের গতিতে ঘুরে দেখো',
+      'creative-activity': 'বিদ্যমান স্টুডিওতে তৈরি করো',
     },
     groupHint: {
-      'xp-free-exploration': 'শেখার XP পুরস্কার ছাড়াই পরিবেশগুলো ঘুরে দেখো।',
       'optional-practice': 'কি কোয়েস্ট পাঠের পাশাপাশি আরাম করে খেলো।',
       'structured-typing': 'কি কোয়েস্ট হলো ধাপে ধাপে টাইপিং শেখার মূল পথ।',
     },

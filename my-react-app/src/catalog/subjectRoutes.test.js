@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { CATALOG, DISCIPLINES, DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCOVERY } from './learningCatalog.js'
+import { CATALOG, DISCIPLINES, DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS } from './learningCatalog.js'
 import { categoryFromSearch, launchedGameFromSearch, learnEntryFromSearch, playPath } from '../arcade/zone.js'
 import { ARCADE_TEXT } from '../arcade/text.js'
 import { SUBJECT_ROUTES } from './subjectRoutes.js'
@@ -11,12 +11,12 @@ const homeSource = readFileSync(new URL('../arcade/ArcadeHome.jsx', import.meta.
 const pageSource = readFileSync(new URL('./SubjectPage.jsx', import.meta.url), 'utf8')
 const dashboardSource = readFileSync(new URL('./SubjectDashboard.jsx', import.meta.url), 'utf8')
 
-test('the four disciplines and supplemental Discovery have explicit direct routes', () => {
-  assert.deepEqual(SUBJECT_ROUTES.map(({ path }) => path), ['/math', '/coding', '/typing', '/creative-design', '/discovery'])
+test('the four disciplines have explicit direct routes', () => {
+  assert.deepEqual(SUBJECT_ROUTES.map(({ path }) => path), ['/math', '/coding', '/typing', '/creative-design'])
   assert.match(appSource, /subjectRouteElements\(/, 'App uses the shared route-to-discipline mapping')
   assert.match(pageSource, /entriesForDiscipline\(id\)/)
   assert.match(dashboardSource, /CatalogTile/)
-  assert.equal(CATALOG.length, 12)
+  assert.equal(CATALOG.length, 10)
 })
 
 test('the four-section portal remains on the homepage in either retained home mode', () => {
@@ -28,13 +28,12 @@ test('the four-section portal remains on the homepage in either retained home mo
 
 test('discipline labels, descriptions and accessible counts are localized in English and Bangla', () => {
   for (const language of ['en', 'bn']) {
-    for (const discipline of [...DISCIPLINES, DISCOVERY]) {
+    for (const discipline of DISCIPLINES) {
       assert.ok(DISCIPLINE_LABELS[language][discipline])
       assert.ok(DISCIPLINE_DESCRIPTIONS[language][discipline])
     }
     assert.equal(typeof ARCADE_TEXT[language].activityCount, 'function')
     assert.ok(ARCADE_TEXT[language].subjectHomeLabel)
-    assert.ok(ARCADE_TEXT[language].discoveryNoXp)
   }
 })
 
@@ -65,7 +64,7 @@ test('homepage metadata describes the four-section learning portal', () => {
   const schema = JSON.parse(structured[1])
   assert.match(schema.description, /Math, Coding, Typing and Creative Design/)
   assert.match(manifest, /Math, Coding, Typing and Creative Design/)
-  for (const path of ['/math', '/coding', '/typing', '/creative-design', '/discovery']) {
+  for (const path of ['/math', '/coding', '/typing', '/creative-design']) {
     assert.ok(sitemap.includes(`https://bulbuli.org${path}`))
   }
   assert.match(netlify, /from\s*=\s*["']\/\*["']\s+to\s*=\s*["']\/index\.html["']\s+status\s*=\s*200/, 'direct subject navigation and refresh use the existing SPA fallback')

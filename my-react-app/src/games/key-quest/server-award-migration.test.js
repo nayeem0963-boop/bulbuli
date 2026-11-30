@@ -47,6 +47,7 @@ test('generic XP allowlist preserves every registered non-Key-Quest game and its
     // valid server award IDs for old clients or delayed syncs.
     'ball-dash',
     'shape-sorting',
+    'sky-science-explorer',
     ...[...learningTransactions.matchAll(/(?:SKY_GAME_ID|WORLD_GAME_ID) = '([a-z0-9-]+)'/g)].map((match) => match[1]),
   ])].sort()
 

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Braces, Calculator, Compass, Keyboard, Palette } from 'lucide-react'
+import { Braces, Calculator, Keyboard, Palette } from 'lucide-react'
 import {
-  DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCIPLINES, DISCOVERY, disciplineCounts,
+  DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCIPLINES, disciplineCounts,
 } from '../catalog/learningCatalog.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 
@@ -41,15 +41,6 @@ export default function SubjectExplorer({ text, language }) {
           )
         })}
       </div>
-      <Link className="landing-discovery-link" to={`/${DISCOVERY}`}>
-        <Compass size={24} aria-hidden="true" />
-        <span className="landing-discovery-copy">
-          <strong>{DISCIPLINE_LABELS[language][DISCOVERY]}</strong>
-          <small>{DISCIPLINE_DESCRIPTIONS[language][DISCOVERY]}</small>
-        </span>
-        <span className="landing-subject-count">{text.activityCount(formatDigits(String(counts[DISCOVERY]), language))}</span>
-        <span aria-hidden="true">→</span>
-      </Link>
     </section>
   )
 }

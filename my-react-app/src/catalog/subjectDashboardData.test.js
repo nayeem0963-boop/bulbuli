@@ -10,14 +10,13 @@ test('dashboard groups organize exactly the active catalog entries without chang
     coding: ['html-architect', 'pro-coder', 'roboforge-3d'],
     typing: ['key-quest', 'sky-typewriter'],
     'creative-design': ['game-studio'],
-    discovery: ['sky-science-explorer', 'world-explorer'],
   }
 
   for (const [discipline, ids] of Object.entries(expected)) {
     const grouped = groupCatalogEntries(discipline, CATALOG.filter((entry) => entry.primaryDiscipline === discipline))
     assert.deepEqual(grouped.flatMap((group) => group.entries.map((entry) => entry.id)), ids)
   }
-  assert.deepEqual(disciplineCounts(), { math: 4, coding: 3, typing: 2, 'creative-design': 1, discovery: 2 })
+  assert.deepEqual(disciplineCounts(), { math: 4, coding: 3, typing: 2, 'creative-design': 1 })
   assert.equal(subjectStartPath('math'), '/?learn=math-hero')
   assert.equal(subjectStartPath('typing'), '/games/key-quest')
 })

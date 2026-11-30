@@ -69,9 +69,9 @@ test('learning entry remains a separate reviewer-gated path with the pending pol
   assert.match(policy, /export const PRODUCT_POLICY/)
 })
 
-test('active catalog loader selects Explore-only while existing legacy XP identifiers remain untouched', () => {
+test('public launches are retired while existing legacy XP identifiers remain available', () => {
   const registry = readFileSync(abs('src/games/registry.js'), 'utf8')
-  assert.match(registry, /load: \(\) => import\('\.\/world-explorer-live\/explore-only\.jsx'\)/)
+  assert.doesNotMatch(registry, /world-explorer-live|id: 'world-explorer'/)
   const oldLearning = readFileSync(abs('src/learning/store/transactions.js'), 'utf8')
   assert.match(oldLearning, /SKY_GAME_ID = 'sky-runner'/)
   const history = readFileSync(abs('src/catalog/learningCatalog.test.js'), 'utf8')

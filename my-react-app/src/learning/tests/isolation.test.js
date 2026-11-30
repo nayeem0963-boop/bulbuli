@@ -62,7 +62,7 @@ const NEVER_IN_PRODUCTION = [
   (f) => f === 'src/learning/content/index.js', // pulls in the unreleased Sky Science content
 ]
 
-test('I4/I5: the production graph may reach World Explorer exploration, never its gated learning entry, preview, review, the fixture policy or Sky Science', () => {
+test('I4/I5: the production graph excludes Discovery activities, preview, review, the fixture policy and Sky Science', () => {
   for (const entry of PRODUCTION_ENTRIES) {
     if (!existsSync(abs(entry))) continue
     const graph = walkImports(abs(entry))
@@ -71,7 +71,7 @@ test('I4/I5: the production graph may reach World Explorer exploration, never it
     assert.deepEqual(hits, [], `${entry} reaches code that must stay out of production`)
   }
   const registry = walkImports(abs('src/games/registry.js'))
-  assert.ok(registry.files.includes('src/games/world-explorer-live/explore-only.jsx'))
+  assert.deepEqual(registry.files.filter((file) => /^src\/games\/(world-explorer(?:-live)?|discovery-labs)\//.test(file)), [])
   for (const forbidden of [
     'src/games/world-explorer-live/index.jsx',
     'src/games/world-explorer-live/liveServer.js',

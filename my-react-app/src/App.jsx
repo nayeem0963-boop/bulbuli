@@ -33,7 +33,7 @@ const VehicleGame = lazy(() => import('./components/3d_procedural_driving_game.j
 
 const SITE_TITLE = 'Bulbuli — Learn. Build. Create.'
 const SITE_DESCRIPTION = 'Explore Math, Coding, Typing and Creative Design through playful activities. Start anywhere and learn at your own pace.'
-const SUBJECT_PATHS = ['/math', '/coding', '/typing', '/creative-design', '/discovery']
+const SUBJECT_PATHS = ['/math', '/coding', '/typing', '/creative-design']
 const isSubjectPath = (pathname) => SUBJECT_PATHS.includes(pathname)
 const isArcadePath = (pathname) => pathname === '/' || isSubjectPath(pathname) || ['/games/', '/play/', '/share/'].some((start) => pathname.startsWith(start))
 

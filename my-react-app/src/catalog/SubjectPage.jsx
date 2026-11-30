@@ -5,13 +5,13 @@ import { useLanguage } from '../arcade/preferences.js'
 import { activeMathExperience } from './lessons/lessonRoutes.js'
 import SubjectDashboard from './SubjectDashboard.jsx'
 import {
-  DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCIPLINES, DISCOVERY,
-  disciplineCounts, entriesForDiscipline, linkedModesForDiscipline,
+  DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCIPLINES,
+  disciplineCounts, entriesForDiscipline,
 } from './learningCatalog.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 import './subject-page.css'
 
-const SUBJECT_IDS = [...DISCIPLINES, DISCOVERY]
+const SUBJECT_IDS = DISCIPLINES
 
 export default function SubjectPage({ discipline, theme, onToggleTheme, playerId }) {
   const { search } = useLocation()
@@ -23,7 +23,6 @@ export default function SubjectPage({ discipline, theme, onToggleTheme, playerId
     ? (language === 'bn' ? 'গণিত একাডেমি' : 'Math Academy')
     : DISCIPLINE_LABELS[language][id]
   const entries = entriesForDiscipline(id)
-  const linkedModes = linkedModesForDiscipline(id)
   const count = String(disciplineCounts()[id])
 
   const mathHeading = id === 'math' ? { title, description: DISCIPLINE_DESCRIPTIONS[language][id], count: text.activityCount(count) } : null
@@ -39,9 +38,6 @@ export default function SubjectPage({ discipline, theme, onToggleTheme, playerId
           <p>{DISCIPLINE_DESCRIPTIONS[language][id]}</p>
           <span className="subject-count" aria-live="polite">{text.activityCount(id === 'math' ? count : formatDigits(count, language))}</span>
         </header>}
-        {id === DISCOVERY && (
-          <p className="subject-exploration-note" role="note">{text.discoveryNoXp}</p>
-        )}
         {entries.length > 0 ? (
           <SubjectDashboard
             discipline={id}
@@ -53,21 +49,6 @@ export default function SubjectPage({ discipline, theme, onToggleTheme, playerId
             mathHeading={mathHeading}
           />
         ) : <p>{text.subjectComingSoon}</p>}
-        {linkedModes.length > 0 && (
-          <section className="subject-cross-links" aria-labelledby="subject-cross-links-title">
-            <h2 id="subject-cross-links-title">{text.linkedActivitiesHeading}</h2>
-            <ul>
-              {linkedModes.map(({ entry, mode }) => (
-                <li key={`${entry.id}-${mode.id}`}>
-                  <Link to={`/games/${mode.gameId}${mode.search ?? ''}`}>
-                    <span>{mode.title?.[language] ?? entry.title[language]}</span>
-                    <small>{entry.title[language]}</small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
         <Link className="subject-home-link" to="/">{text.subjectHomeLabel}</Link>
       </main>
       <footer className="arcade-footer"><p>{text.footer}</p></footer>

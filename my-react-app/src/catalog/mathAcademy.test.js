@@ -58,7 +58,7 @@ test('verified scope determines availability and activity links resolve through 
     assert.deepEqual(unit.lessons, {
       'number.count-compare': ['counting', 'compare', 'number-lines'],
       'number.place-value': ['place-value'],
-      'arithmetic.add-subtract': ['join-take-away', 'exchange-a-ten', 'make-a-ten'],
+      'arithmetic.add-subtract': ['join-take-away', 'exchange-a-ten', 'make-a-ten', 'check-with-the-inverse'],
       'algebra.pattern-equation': ['number-lines'],
     }[unit.id] ?? [])
     for (const activity of unit.activities) {
@@ -83,7 +83,7 @@ test('the map eagerly imports neither game engines nor renderers or progress wri
   const { files, packages } = walkImports(entry, { includeDynamic: false })
   assert.ok(files.includes('src/catalog/MathAcademyMap.jsx'))
   assert.ok(files.includes('src/catalog/useSubjectProgress.js'))
-  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines|number-world|join-take-away|exchange-a-ten|make-a-ten)\//.test(file)), [])
+  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines|number-world|join-take-away|exchange-a-ten|make-a-ten|check-inverse)\//.test(file)), [])
   assert.deepEqual(files.filter((file) => (
     /\/games\/.*\/(engine|index)\.[jt]sx?$/.test(file)
     || /\/games\/.*(?:Scene|Canvas)\.[jt]sx?$/.test(file)

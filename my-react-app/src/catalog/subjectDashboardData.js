@@ -15,10 +15,6 @@ const GROUPS = {
     { id: 'optional-practice', ids: ['sky-typewriter'] },
   ],
   'creative-design': [{ id: 'creative-activity', ids: ['game-studio'] }],
-  discovery: [
-    { id: 'structured-science', ids: ['sky-science-explorer'] },
-    { id: 'xp-free-exploration', ids: ['world-explorer'] },
-  ],
 }
 
 export const SUBJECT_GROUPS = Object.freeze(GROUPS)
@@ -85,5 +81,5 @@ export function subjectStartPath(discipline) {
   if (discipline === 'typing') return '/games/key-quest'
   if (discipline === 'coding') return '/games/html-architect'
   if (discipline === 'creative-design') return '/game'
-  return '/games/sky-science-explorer'
+  return '/'
 }

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useEffect, useState } from 'react'
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON } from './lessons/lessonRoutes.js'
 
 export const MathJourneyContext = createContext(null)
-export const MATH_PATH = [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON].map(({ slug }) => slug)
+export const MATH_PATH = [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON].map(({ slug }) => slug)
 const empty = { last: null, completed: [] }
 const supported = (slug) => MATH_PATH.includes(slug)
 const keyFor = (id) => `bulbuli.math-journey.v1.${encodeURIComponent(id ?? 'guest')}`

@@ -4,8 +4,6 @@ import BouncyHopArt from './bouncy-hop/Art.jsx'
 import SkywardExplorerArt from './skyward-explorer/Art.jsx'
 import SkyTypewriterArt from './sky-typewriter/Art.jsx'
 import KeyQuestArt from './key-quest/Art.jsx'
-import DiscoveryArt from './discovery-labs/Art.jsx'
-import WorldExplorerArt from './world-explorer-live/Art.jsx'
 import RoboForgeArt from './roboforge/Art.jsx'
 import NeonVelocityArt from './neon-velocity/Art.jsx'
 import HTMLArchitectArt from './html-architect/Art.jsx'
@@ -241,37 +239,6 @@ export const GAMES = [
     zone: 'play-learn',
     Art: KeyQuestArt,
     load: () => import('./key-quest/index.jsx'),
-    fullscreen: true,
-    isNew: true,
-  },
-  {
-    id: 'sky-science-explorer',
-    title: { en: 'Sky Explorer', bn: 'স্কাই এক্সপ্লোরার' },
-    tagline: { en: 'Discover planets, weather and animal habitats through playful science.', bn: 'মজার বিজ্ঞানে গ্রহ, আবহাওয়া আর প্রাণীর আবাস আবিষ্কার করো।' },
-    skill: { en: 'Weather, planets & habitats', bn: 'আবহাওয়া, গ্রহ ও প্রাণীর আবাস' },
-    ages: '6–12',
-    color: 'sky',
-    icon: '🔬',
-    category: 'logic',
-    zone: 'play-learn',
-    Art: DiscoveryArt,
-    load: () => import('./discovery-labs/index.jsx'),
-    fullscreen: true,
-    isNew: true,
-  },
-  {
-    id: 'world-explorer',
-    title: { en: 'World Explorer 3D', bn: 'ওয়ার্ল্ড এক্সপ্লোরার ৩ডি' },
-    tagline: { en: 'Walk and fly through wild places and learn how nature works!', bn: 'বুনো জায়গায় হেঁটে আর উড়ে প্রকৃতির নিয়ম শেখো!' },
-    skill: { en: 'Science of habitats & ecosystems', bn: 'আবাস ও বাস্তুতন্ত্রের বিজ্ঞান' },
-    ages: '6–12',
-    color: 'leaf',
-    icon: '🌍',
-    category: 'logic',
-    zone: 'play-learn',
-    Art: WorldExplorerArt,
-    // The learner-free explorer is the only production entry while World Explorer learning is gated.
-    load: () => import('./world-explorer-live/explore-only.jsx'),
     fullscreen: true,
     isNew: true,
   },

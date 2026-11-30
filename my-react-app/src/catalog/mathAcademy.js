@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -42,9 +42,9 @@ export const MATH_UNITS = [
     bilingual('Addition and Subtraction', 'যোগ ও বিয়োগ'),
     bilingual('Explain joining, taking away and finding the difference, including when you regroup.', 'একত্র করা, সরিয়ে নেওয়া আর পার্থক্য বের করা বোঝাও। প্রয়োজনে একক-দশক বদলাও।'),
     ['number.place-value'], 'partial',
-    bilingual('Join and take away with objects and equations up to 20 (suggested ages 6–8). Regroup ones and tens when adding or subtracting with two-digit numbers.', 'বস্তু ও সমীকরণ দিয়ে 20 পর্যন্ত যোগ-বিয়োগ করো (প্রস্তাবিত বয়স 6–8)। দুই অঙ্কের সংখ্যা দিয়ে যোগ-বিয়োগে একক আর দশক বদলাও।'),
-    bilingual('Exchanges across hundreds and using inverse operations to check answers.', 'শতক বদলানো ও বিপরীত ক্রিয়া দিয়ে উত্তর যাচাই।'),
-    [hero('starter'), hero('challenge')], [JOIN_TAKE_LESSON.slug, EXCHANGE_LESSON.slug, MAKE_TEN_LESSON.slug]),
+    bilingual('Join and take away with objects and equations up to 20 (suggested ages 6–8). Regroup ones and tens when adding or subtracting with two-digit numbers. Check answers with the inverse operation.', 'বস্তু ও সমীকরণ দিয়ে 20 পর্যন্ত যোগ-বিয়োগ করো (প্রস্তাবিত বয়স 6–8)। দুই অঙ্কের সংখ্যা দিয়ে যোগ-বিয়োগে একক আর দশক বদলাও। বিপরীত ক্রিয়া দিয়ে উত্তর যাচাই করো।'),
+    bilingual('Exchanges across hundreds.', 'শতক বদলানো।'),
+    [hero('starter'), hero('challenge')], [JOIN_TAKE_LESSON.slug, EXCHANGE_LESSON.slug, MAKE_TEN_LESSON.slug, INVERSE_LESSON.slug]),
   unit('arithmetic.multiply-divide', 'calculator',
     bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
     bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),
