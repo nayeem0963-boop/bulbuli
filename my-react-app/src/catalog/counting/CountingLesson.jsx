@@ -1,3 +1,6 @@
+import CountingPlayground from './CountingPlayground.jsx'
+import { speakCounting } from './countingAudio.js'
+import { useMuted } from '../../arcade/preferences.js'
 import Basket from './Basket.jsx'
 import { useEffect, useRef, useState } from 'react'
 import LessonFrame from '../lessons/LessonFrame.jsx'
@@ -7,6 +10,10 @@ import './counting.css'
 
 export default function CountingLesson({ language, backTo }) {
   const copy = COUNTING_TEXT[language]
+  const { muted } = useMuted()
+  const [speakCounts, setSpeakCounts] = useState(false)
+  const [audioError, setAudioError] = useState(false)
+  const [mistakes, setMistakes] = useState(0)
   const [step, setStep] = useState(0)
   const [quantity, setQuantity] = useState(3)
   const [index, setIndex] = useState(0)
@@ -24,6 +31,17 @@ export default function CountingLesson({ language, backTo }) {
   const practice = guided || independent
   const questionSet = guided ? GUIDED_COUNTS : questions
   const count = questionSet[index]
+  const narration = step === 0 ? copy.discover : step === 1 ? copy.understand : copy.howMany
+  const say = (line) => {
+    setAudioError(false)
+    speakCounting(line, language, () => setAudioError(true))
+  }
+  function changeQuantity(delta) {
+    const amount = Math.max(0, Math.min(5, quantity + delta))
+    if (amount === quantity) return
+    setQuantity(amount)
+    if (speakCounts && !muted) say(copy.countWords[amount])
+  }
   const correct = feedback === 'correct'
 
   useEffect(() => {
@@ -39,6 +57,7 @@ export default function CountingLesson({ language, backTo }) {
     setChoice(null)
     setFeedback(null)
     setFirstTry(null)
+    setMistakes(0)
   }
 
   const advance = () => {
@@ -68,6 +87,7 @@ export default function CountingLesson({ language, backTo }) {
     } else {
       setChoice(null)
       setFeedback('retry')
+      setMistakes((tries) => tries + 1)
     }
   }
 
@@ -91,17 +111,19 @@ export default function CountingLesson({ language, backTo }) {
         {practice && <span className="counting-question-number"> · {copy.question(index + 1, questionSet.length)}</span>}
       </h3>
 
+      {step < 4 && (
+        <div className="counting-controls">
+          <button type="button" onClick={() => say(narration)}>{copy.listen}</button>
+          {step === 1 && <button type="button" aria-pressed={speakCounts} onClick={() => setSpeakCounts(!speakCounts)}>{copy.sound}</button>}
+          {audioError && <p role="status">{copy.soundUnavailable}</p>}
+        </div>
+      )}
+
       {step < 2 && (
         <>
           <p>{step === 0 ? copy.discover : copy.understand}</p>
-          <Basket count={quantity} copy={copy} />
-          <p className="counting-total" role="status">{copy.total(quantity)}</p>
-          {step === 1 && (
-            <div className="counting-controls">
-              <button type="button" aria-disabled={quantity === 0} onClick={() => setQuantity((total) => Math.max(0, total - 1))}>− {copy.remove}</button>
-              <button type="button" aria-disabled={quantity === 5} onClick={() => setQuantity((total) => Math.min(5, total + 1))}>+ {copy.add}</button>
-            </div>
-          )}
+          {step === 0 ? <><Basket count={quantity} copy={copy} /><p className="counting-total">{copy.total(quantity)}</p></>
+            : <CountingPlayground copy={copy} quantity={quantity} changeQuantity={changeQuantity} />}
           <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>
         </>
       )}
@@ -109,7 +131,14 @@ export default function CountingLesson({ language, backTo }) {
       {practice && (
         <>
           <p>{guided ? copy.choose : copy.independent}</p>
-          <Basket count={count} copy={copy} />
+          <div className={guided && feedback === 'retry' ? 'counting-hint-glow' : undefined}>
+            <Basket count={count} copy={copy} />
+            {guided && feedback === 'retry' && mistakes >= 2 && (
+              <ol className="counting-hint-steps" aria-label={copy.stepsHint}>
+                {Array.from({ length: count }, (_, index) => <li key={index}>{index + 1}</li>)}
+              </ol>
+            )}
+          </div>
           <form onSubmit={submit}>
             <fieldset disabled={correct}>
               <legend>{copy.howMany}</legend>
@@ -127,7 +156,7 @@ export default function CountingLesson({ language, backTo }) {
                 })}
               </div>
             </fieldset>
-            {guided && <p className="counting-feedback" role="status">{correct ? copy.right(count) : feedback === 'retry' ? copy.tip : ''}</p>}
+            {guided && <p className="counting-feedback" role="status">{correct ? copy.right(count) : feedback === 'retry' ? (mistakes >= 2 ? copy.stepsHint : copy.tip) : ''}</p>}
             {!correct && <button type="submit" className="lesson-primary" disabled={choice === null}>{guided ? copy.check : copy.submit}</button>}
           </form>
           {correct && (

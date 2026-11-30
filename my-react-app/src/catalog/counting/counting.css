@@ -40,3 +40,25 @@
 .counting-lesson button:disabled, .counting-lesson button[aria-disabled='true'], .counting-lesson fieldset:disabled label { opacity: .65; cursor: default; }
 .counting-lesson .counting-feedback { margin-bottom: .6rem; }
 .counting-review { margin: 0; padding-inline-start: 1.25rem; }
+.counting-playground { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+.counting-playground .counting-source { display: inline-flex; justify-self: start; align-items: center; gap: .55rem; touch-action: none; }
+.counting-source svg, .counting-drag-ghost svg { width: 2.1rem; height: auto; }
+.counting-drag-ghost { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -50%); }
+.counting-drop {
+  position: relative; min-height: 6rem; border: 2px dashed var(--map-accent); border-radius: 12px;
+  background: var(--map-card); display: flex; align-items: center; padding: .4rem;
+}
+.counting-piece {
+  position: absolute; width: min(12%, 3.5rem); left: calc(12% + var(--piece-index) * 9%);
+  transform: translateY(calc(mod(var(--piece-index), 2) * .6rem - .3rem));
+}
+.counting-drop.is-spread .counting-piece { left: calc(3% + var(--piece-index) * 20%); transform: none; }
+.counting-piece svg { display: block; width: 100%; }
+.counting-hint-glow { border-radius: 12px; outline: 2px solid var(--map-accent); }
+.counting-hint-steps { margin: .4rem; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
+.counting-hint-steps li { border-radius: 50%; padding: .15rem .55rem; background: var(--map-chip); font-weight: 750; }
+@media (prefers-reduced-motion: no-preference) {
+  .counting-piece { transition: left .32s ease, transform .32s ease; }
+  .counting-hint-glow { animation: count-retry-glow .7s ease-in-out 2 alternate; }
+}
+@keyframes count-retry-glow { to { box-shadow: 0 0 0 5px var(--map-chip); } }

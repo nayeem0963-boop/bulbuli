@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import MathAcademyHero from './MathAcademyHero.jsx'
+import { useMathJourney } from './mathJourney.js'
 import { Link } from 'react-router-dom'
 import { useSubjectProgress } from './useSubjectProgress.js'
 import { formatDigits } from '../utils/mathHeroText.js'
@@ -7,25 +10,26 @@ import { activeMathExperience } from './lessons/lessonRoutes.js'
 import { standardMathDigits } from './mathAcademy.js'
 import { groupCatalogEntries, subjectProgressSnapshot, subjectStartPath } from './subjectDashboardData.js'
 
-export default function SubjectDashboard({ discipline, entries, playerId, language, text, search }) {
+export default function SubjectDashboard({ discipline, entries, playerId, language, text, search, mathHeading }) {
   const { games, mathHeroProgress } = useSubjectProgress(playerId)
   const copy = text.subjectDashboard
   const groups = groupCatalogEntries(discipline, entries)
   const isMath = discipline === 'math'
-  if (isMath && activeMathExperience(search)) return <MathAcademyMap language={language} />
+  const [parent, setParent] = useState(false)
+  const { journey, record } = useMathJourney(playerId, isMath)
+  if (isMath && activeMathExperience(search)) return <MathAcademyMap language={language} record={record} />
 
   const progress = subjectProgressSnapshot(discipline, games, isMath && mathHeroProgress?.gameOver ? null : mathHeroProgress)
-  const progressNumber = (value) => isMath ? standardMathDigits(value) : formatDigits(value, language)
   const startPath = subjectStartPath(discipline)
   const actionLabel = progress.continue ? copy.continue : copy.start
 
   return (
     <div className="subject-dashboard">
-      <section className={`subject-learning-start is-${discipline}`} aria-labelledby="subject-start-title">
+      {isMath ? <MathAcademyHero heading={mathHeading} language={language} journey={journey} parent={parent}
+        setParent={setParent} gameResume={progress.continue} /> : <section className={`subject-learning-start is-${discipline}`} aria-labelledby="subject-start-title">
         <div>
           {!isMath && <p className="subject-section-kicker">{actionLabel}</p>}
           <h2 id="subject-start-title">{actionLabel}</h2>
-          {progress.kind === 'math-hero-run' && <p>{copy.mathRun(progressNumber(progress.level), progressNumber(progress.questionNumber))}</p>}
           {progress.kind === 'key-quest' && (
             <div className="subject-progress-details">
               <p>{copy.keyQuestLessons(formatDigits(progress.completedLessons, language), formatDigits(progress.totalLessons, language))}</p>
@@ -33,18 +37,14 @@ export default function SubjectDashboard({ discipline, entries, playerId, langua
             </div>
           )}
         </div>
-        {isMath && !progress.continue ? (
-          <a className="subject-start-button" href="#math-learning-map">{actionLabel}<span aria-hidden="true"> →</span></a>
-        ) : (
-          <Link className="subject-start-button" to={isMath ? '/games/math-hero' : startPath}>
-            {actionLabel}<span aria-hidden="true"> →</span>
-          </Link>
-        )}
-      </section>
+        <Link className="subject-start-button" to={startPath}>
+          {actionLabel}<span aria-hidden="true"> →</span>
+        </Link>
+      </section>}
 
-      {progress.continue && <p className="subject-progress-label">{copy.progress}</p>}
+      {!isMath && progress.continue && <p className="subject-progress-label">{copy.progress}</p>}
 
-      {isMath && <MathAcademyMap language={language} mathMasterRecord={games['math-master']} />}
+      {isMath && <MathAcademyMap language={language} mathMasterRecord={games['math-master']} parent={parent} journey={journey} />}
 
       <div className="subject-groups">
         {groups.map((group) => (

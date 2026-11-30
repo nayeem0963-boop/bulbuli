@@ -25,3 +25,12 @@
 @media (max-width: 560px) {
   .lesson-steps li span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+.lesson-celebration { display: flex; align-items: center; gap: .45rem; font-weight: 800; }
+.lesson-celebration span { font-size: 1.6rem; color: var(--map-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-celebration span { animation: lesson-star-rise .55s ease-out both; }
+}
+@keyframes lesson-star-rise {
+  from { opacity: 0; transform: translateY(.65rem) scale(.7); }
+  to { opacity: 1; transform: none; }
+}

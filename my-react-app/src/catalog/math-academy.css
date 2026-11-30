@@ -70,3 +70,52 @@
 @media (max-width: 810px) { .math-unit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .math-unit-list { grid-template-columns: minmax(0, 1fr); } }
 .math-lesson-link { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: .35rem .7rem; border-radius: 10px; background: var(--map-chip); color: var(--map-accent); font-weight: 800; }
+
+/* Math Academy uses the same quiet canvas as the arcade home. */
+.subject-page[data-subject='math'] { background: linear-gradient(#f7faf8, #f0f6f5); }
+.app-shell[data-theme='dark'] .subject-page[data-subject='math'] { background: #12251f; }
+.math-academy-hero {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  margin-bottom: 1rem;
+  border: 1px solid #c9e3de;
+  background: #e7f5f1;
+  color: #173b36;
+}
+.math-academy-hero h1 { margin: 0 0 .45rem; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; }
+.math-academy-hero p { margin: 0; line-height: 1.55; }
+.math-academy-hero img { width: clamp(4.5rem, 16vw, 10rem); height: auto; object-fit: contain; }
+.math-hero-actions { margin-top: 1rem; align-items: center; }
+.math-hero-actions button {
+  min-height: 44px; border: 1px solid #668e86; border-radius: 10px; padding: .45rem .8rem;
+  background: #fff; color: #173b36; font: inherit; font-weight: 700;
+}
+.math-parent-summary, .math-parent-note {
+  padding: .75rem; margin-top: .65rem; border-radius: 10px; border: 1px solid var(--map-border, #c9e3de);
+  background: var(--map-card, #fff);
+}
+.math-parent-note strong { display: block; margin-block: .12rem; }
+.math-parent-note p + p { margin-top: .4rem; }
+.math-academy-hero :focus-visible { outline: 3px solid #0b5c4e; outline-offset: 3px; }
+.app-shell[data-theme='dark'] .math-academy-hero { background: #203a36; color: #e7faf5; border-color: #497569; }
+.app-shell[data-theme='dark'] .math-hero-actions button { background: #19322d; color: #e7faf5; border-color: #75a69b; }
+.app-shell[data-theme='dark'] .math-parent-summary { background: #19322d; }
+.app-shell[data-theme='dark'] .math-academy-hero :focus-visible { outline-color: #f7cf63; }
+.math-band[data-math-band='calculator'] { --map-panel: #eaf6ef; }
+.math-band[data-math-band='thinker'] { --map-panel: #f3edfa; }
+.math-band[data-math-band='advanced'] { --map-panel: #fcf2e4; }
+.app-shell[data-theme='dark'] .math-band[data-math-band='calculator'] { --map-panel: #1d3934; }
+.app-shell[data-theme='dark'] .math-band[data-math-band='thinker'] { --map-panel: #322742; }
+.app-shell[data-theme='dark'] .math-band[data-math-band='advanced'] { --map-panel: #3a3026; }
+.math-band-icon { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; margin-inline-end: .45rem; border-radius: .7rem; background: var(--map-card); }
+.math-unit-progress { grid-column: 1; color: var(--map-muted); font-size: .9rem; }
+.math-unit-progress span { color: var(--map-accent); }
+.subject-page .math-lesson-link {
+  display: inline-flex; align-items: center; gap: .45rem; justify-self: start; min-height: 44px;
+  background: #08705e; color: #fff; border-radius: 10px; padding: .45rem .85rem; text-decoration: none;
+}
+.math-visually-hidden { position: absolute; overflow: hidden; margin: 0; width: 1px; height: 1px; clip-path: inset(50%); }
+@media (max-width: 540px) {
+  .math-academy-hero { grid-template-columns: minmax(0, 1fr); }
+  .math-academy-hero img { grid-row: 1; }
+}

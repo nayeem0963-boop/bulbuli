@@ -1,0 +1,22 @@
+/*! tailwindcss v4.1.11 | MIT License | https://tailwindcss.com */
+.ma\:flex {
+  display: flex;
+}
+.ma\:grid {
+  display: grid;
+}
+.ma\:flex-wrap {
+  flex-wrap: wrap;
+}
+.ma\:items-center {
+  align-items: center;
+}
+.ma\:gap-\[0\.65rem\] {
+  gap: 0.65rem;
+}
+.ma\:gap-\[1rem\] {
+  gap: 1rem;
+}
+.ma\:rounded-\[1\.25rem\] {
+  border-radius: 1.25rem;
+}

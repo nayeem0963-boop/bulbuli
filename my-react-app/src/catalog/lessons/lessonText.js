@@ -1,5 +1,6 @@
 export const LESSON_TEXT = {
   en: {
+    lessonComplete: 'You reached the review!',
     map: 'Back to the learning map',
     backToPractice: 'Back to Number World Challenge',
     stages: ['Discover', 'Understand', 'Guided practice', 'Independent practice', 'Review'],
@@ -13,6 +14,7 @@ export const LESSON_TEXT = {
     restart: 'Start again',
   },
   bn: {
+    lessonComplete: 'তুমি ফিরে দেখার ধাপে পৌঁছেছ!',
     map: 'শেখার মানচিত্রে ফিরে যাও',
     backToPractice: 'সংখ্যার জগতের চ্যালেঞ্জে ফিরে যাও',
     stages: ['দেখো', 'বোঝো', 'সহায়তা নিয়ে অনুশীলন', 'নিজে অনুশীলন', 'ফিরে দেখো'],

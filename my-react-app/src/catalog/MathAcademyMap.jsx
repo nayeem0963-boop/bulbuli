@@ -3,7 +3,10 @@ import { Link, useLocation } from 'react-router-dom'
 import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
+import { MathJourneyContext } from './mathJourney.js'
+import { MATH_PARENT_NOTES } from './mathParentNotes.js'
 import './math-academy.css'
+import './math-academy-utilities.css'
 
 const LESSONS = {
   [EXCHANGE_LESSON.slug]: lazy(() => import('./exchange-a-ten/ExchangeLesson.jsx')),
@@ -51,7 +54,10 @@ const COPY = {
     activities: 'Open an activity',
     bestAccuracy: (level, accuracy) => `Math Master personal best · Level ${level}, ${accuracy}% accuracy`,
     english: 'Questions and explanations in English',
-    status: { 'learn-practice': 'Learn & Practice', practice: 'Practice Available', partial: 'Partial Coverage', 'coming-soon': 'Coming Soon' },
+    stars: (n, total) => `${n}/${total} stars`,
+    gamesOnly: 'Practice games',
+    why: 'Why this matters',
+    home: 'Home activity',
   },
   bn: {
     title: 'গণিত শেখার মানচিত্র',
@@ -76,19 +82,30 @@ const COPY = {
     activities: 'একটি কার্যক্রম খোলো',
     bestAccuracy: (level, accuracy) => `ম্যাথ মাস্টারে ব্যক্তিগত সেরা · লেভেল ${level}, ${accuracy}% সঠিক`,
     english: 'প্রশ্ন ও ব্যাখ্যা ইংরেজিতে',
-    status: { 'learn-practice': 'শেখো ও অনুশীলন করো', practice: 'অনুশীলন আছে', partial: 'কিছু অংশ আছে', 'coming-soon': 'শীঘ্রই আসছে' },
+    stars: (n, total) => `${n}/${total} তারকা`,
+    gamesOnly: 'অনুশীলনের খেলা',
+    why: 'কেন এটি গুরুত্বপূর্ণ',
+    home: 'বাড়ির কাজ',
   },
 }
 
 const UNIT_TITLES = new Map(MATH_UNITS.map(({ id, title }) => [id, title]))
 
-function UnitCard({ unit, language, copy, search }) {
+const BAND_ICONS = ['🌱', '🧩', '🔍', '🚀']
+
+function UnitCard({ unit, language, copy, search, parent, completed }) {
+  const progress = unit.lessons.filter((slug) => completed.includes(slug)).length
+  const [why, home] = MATH_PARENT_NOTES[unit.id][language === 'bn' ? 1 : 0]
   return (
     <li data-math-unit={unit.id}>
       <details className="math-unit">
         <summary>
           <span className="math-unit-title">{unit.title[language]}</span>
-          <span className="math-unit-status" data-coverage={unit.coverage}>{copy.status[unit.coverage]}</span>
+          {unit.lessons.length ? (
+            <span className="math-unit-progress">
+              <span aria-hidden="true">{'★'.repeat(progress)}{'☆'.repeat(unit.lessons.length - progress)}</span> {copy.stars(progress, unit.lessons.length)}
+            </span>
+          ) : <span className="math-unit-progress">{copy.gamesOnly}</span>}
           <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
             <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -102,8 +119,12 @@ function UnitCard({ unit, language, copy, search }) {
           {unit.supported && <><h4>{copy.available}</h4><p>{unit.supported[language]}</p></>}
           <h4>{copy.missing}</h4>
           <p>{unit.missing[language]}</p>
+          {parent && <aside className="math-parent-note">
+            <p><strong>{copy.why}</strong> {why}</p>
+            <p><strong>{copy.home}</strong> {home}</p>
+          </aside>}
           {unit.lessons.map((slug) => (
-            <Link key={slug} className="math-lesson-link" to={lessonLocation(search, slug)}>{copy.lessonLabels[slug]}</Link>
+            <Link key={slug} className="math-lesson-link" to={lessonLocation(search, slug)}><span aria-hidden="true">▶</span> {copy.lessonLabels[slug]}</Link>
           ))}
           {unit.activities.length > 0 && (
             <>
@@ -144,7 +165,7 @@ function lessonLocation(search, lesson) {
   return { pathname: '/math', search: params.toString() }
 }
 
-export default function MathAcademyMap({ language, mathMasterRecord }) {
+export default function MathAcademyMap({ language, mathMasterRecord, journey, parent = false, record }) {
   const { search } = useLocation()
   const copy = COPY[language]
   const slug = activeMathExperience(search)
@@ -155,7 +176,9 @@ export default function MathAcademyMap({ language, mathMasterRecord }) {
       <div className="math-map" id="math-learning-map" data-lesson-route={slug}>
         <LessonBoundary key={slug} backTo={backTo} copy={copy}>
           <Suspense fallback={<p role="status">{copy.loading}</p>}>
-            <Lesson language={language} backTo={backTo} />
+            <MathJourneyContext.Provider value={{ slug, record }}>
+              <Lesson language={language} backTo={backTo} />
+            </MathJourneyContext.Provider>
           </Suspense>
         </LessonBoundary>
       </div>
@@ -170,16 +193,17 @@ export default function MathAcademyMap({ language, mathMasterRecord }) {
         {best && <p>{copy.bestAccuracy(best.level, best.accuracy)}</p>}
       </header>
       <Link className="math-lesson-link" to="/math?practice=number-world">{copy.challenge}</Link>
-      {MATH_BANDS.map((band) => (
-        <section className="math-band" key={band.id} data-math-band={band.id} aria-labelledby={`math-band-${band.id}`}>
+      {MATH_BANDS.map((band, index) => (
+        <section className="math-band ma:rounded-[1.25rem]" key={band.id} data-math-band={band.id} aria-labelledby={`math-band-${band.id}`}>
           <header>
+            <span className="math-band-icon" aria-hidden="true">{BAND_ICONS[index]}</span>
             <h3 id={`math-band-${band.id}`}>{band.title[language]}</h3>
             <span className="math-band-age">{copy.ages(band.ages)}</span>
             <p>{band.description[language]}</p>
           </header>
           <ul className="math-unit-list">
             {MATH_UNITS.filter((unit) => unit.band === band.id).map((unit) => (
-              <UnitCard key={unit.id} unit={unit} language={language} copy={copy} search={search} />
+              <UnitCard key={unit.id} unit={unit} language={language} copy={copy} search={search} parent={parent} completed={journey?.completed ?? []} />
             ))}
           </ul>
         </section>

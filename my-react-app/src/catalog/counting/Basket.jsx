@@ -1,15 +1,21 @@
 import './counting.css'
 
+export function Apple({ label }) {
+  return (
+    <svg viewBox="0 0 40 40" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      <path d="M20 13c-8-7-17-1-16 8 1 9 5 15 10 15 3 0 4-2 6-2s3 2 6 2c5 0 9-6 10-15 1-9-8-15-16-8Z" fill="#e76b56" stroke="#7e302b" strokeWidth="2" />
+      <path d="M20 13c0-4 1-7 3-9m-2 5c2-4 6-5 10-4-1 4-6 6-10 4Z" fill="#639b4a" stroke="#365c31" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export default function Basket({ count, copy }) {
   if (count === 0) return <p className="counting-basket counting-empty">{copy.empty}</p>
   return (
     <ul className="counting-basket" role="list" aria-label={copy.collection}>
       {Array.from({ length: count }, (_, index) => (
         <li key={index} data-counting-object>
-          <svg viewBox="0 0 40 40" role="img" aria-label={copy.apple}>
-            <path d="M20 13c-8-7-17-1-16 8 1 9 5 15 10 15 3 0 4-2 6-2s3 2 6 2c5 0 9-6 10-15 1-9-8-15-16-8Z" fill="#e76b56" stroke="#7e302b" strokeWidth="2" />
-            <path d="M20 13c0-4 1-7 3-9m-2 5c2-4 6-5 10-4-1 4-6 6-10 4Z" fill="#639b4a" stroke="#365c31" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Apple label={copy.apple} />
         </li>
       ))}
     </ul>

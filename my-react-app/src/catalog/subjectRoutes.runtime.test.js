@@ -96,7 +96,7 @@ test('subject routes render their own localized catalog on direct load and refre
         assert.ok(markup.includes(countText), `${subject.path}: localized count ${countText}`)
         assert.deepEqual([...markup.matchAll(/data-entry="([^"]+)"/g)].map((match) => match[1]), subject.entries, `${subject.path}: exact primary activity identities`)
         assert.equal(titles.length, subject.count, `${subject.path}: exact rendered card count`)
-        assert.match(markup, /subject-learning-start/, `${subject.path}: start/continue learning section is rendered`)
+        assert.match(markup, subject.id === 'math' ? /math-academy-hero/ : /subject-learning-start/, `${subject.path}: start/continue learning section is rendered`)
         assert.equal([...markup.matchAll(/data-subject-group="/g)].length > 0, true, `${subject.path}: activities are organized into dashboard sections`)
         for (const group of SUBJECT_GROUPS[subject.id]) {
           assert.ok(markup.includes(ARCADE_TEXT[language].subjectDashboard.group[group.id]), `${subject.path}: localized ${group.id} section heading`)
@@ -106,8 +106,10 @@ test('subject routes render their own localized catalog on direct load and refre
         if (subject.id === 'math') {
           assert.equal((markup.match(/<details class="math-unit">/g) ?? []).length, 12)
           assert.equal((markup.match(/<summary>/g) ?? []).length, 12, 'all units have an enabled native disclosure')
-          assert.match(markup, /href="#math-learning-map"/)
-          assert.equal((markup.match(/href="\/math\?lesson=counting"/g) ?? []).length, 1)
+          assert.match(markup, /aria-controls="math-parent-summary"/)
+          assert.match(markup, /0\/3/)
+          assert.doesNotMatch(markup, /subject-learning-start/)
+          assert.equal((markup.match(/href="\/math\?lesson=counting"/g) ?? []).length, 2)
           assert.equal((markup.match(/href="\/math\?lesson=place-value"/g) ?? []).length, 1)
           assert.equal((markup.match(/href="\/math\?lesson=compare"/g) ?? []).length, 1)
           assert.equal((markup.match(/href="\/math\?lesson=number-lines"/g) ?? []).length, 2)
@@ -142,7 +144,7 @@ test('subject routes render their own localized catalog on direct load and refre
             assert.ok(markup.includes(`${formatDigits(String(totalKeyQuestLessons()), language)}টির মধ্যে ${formatDigits('1', language)}টি কি কোয়েস্ট পাঠ সম্পন্ন`), markup)
             assert.ok(markup.includes(`কি কোয়েস্টে সর্বোচ্চ টাইপিং গতি: ${formatDigits('34', language)} শব্দ/মিনিট`), markup)
           }
-        } else {
+        } else if (subject.id !== 'math') {
           assert.ok(markup.includes(language === 'en' ? 'Start Learning' : 'শেখা শুরু করো'))
         }
 
@@ -160,10 +162,10 @@ test('subject routes render their own localized catalog on direct load and refre
     for (const mathHeroProgress of [null, { level: 1, questionNumber: 1 }, {
       ...run, gameOver: { finalScore: 0, finalLevel: 1, correctAnswers: 0 },
     }]) {
-      assert.match(renderAt('/math', { mathHeroProgress, gamification: { totalXp: 400 } }), /Start Learning/)
+      assert.match(renderAt('/math', { mathHeroProgress, gamification: { totalXp: 400 } }), /Start: Count the Apples/)
     }
     const savedMath = renderAt('/math', { mathHeroProgress: run, games: { 'math-master': { levels: { 2: { bestAccuracy: 80 } } } } })
-    assert.match(savedMath, /Continue Learning/)
+    assert.match(savedMath, /Continue: Math Hero/)
     assert.match(savedMath, /Math Master personal best · Level 2, 80% accuracy/)
 
     // Navigate through the shared route elements using one in-memory router instance; this checks
