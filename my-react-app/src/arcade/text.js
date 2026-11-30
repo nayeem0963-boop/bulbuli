@@ -33,6 +33,26 @@ const en = {
   subjectComingSoon: 'Activities are on the way.',
   discoveryNoXp: 'Explore at your own pace. World Explorer is available for exploration and does not award XP.',
   linkedActivitiesHeading: 'Also connected',
+  subjectDashboard: {
+    group: {
+      foundations: 'Number and shape foundations', apply: 'Use multiplication while you move', challenge: 'Advanced problem solving',
+      'computational-thinking': 'Computational thinking', 'web-development': 'Web development with HTML',
+      'structured-typing': 'Structured typing lessons', 'optional-practice': 'Optional play-based practice',
+      'creative-activity': 'Create with the existing studio', 'structured-science': 'Structured science discoveries',
+      'xp-free-exploration': 'Explore at your own pace',
+    },
+    groupHint: {
+      'xp-free-exploration': 'Explore the environments without learning XP rewards.',
+      'optional-practice': 'A relaxed activity alongside Key Quest lessons.',
+      'structured-typing': 'Key Quest is the main step-by-step typing path.',
+    },
+    start: 'Start Learning', continue: 'Continue Learning', progress: 'Your saved progress',
+    mathRun: (level, question) => `Saved Math Hero run · Level ${level}, question ${question}`,
+    keyQuestLessons: (done, total) => `${done} of ${total} Key Quest lessons completed`,
+    keyQuestWpm: (wpm) => `Key Quest best typing speed: ${wpm} WPM`,
+    multiplication: 'Start Multiplication Hop',
+    primary: 'Primary',
+  },
   subjects: {
     math: ['Maths & Logic', 'Numbers, puzzles & bright ideas'],
     shapes: ['Shapes & Space', 'Explore shapes in a whole new way'],
@@ -142,6 +162,26 @@ const bn = {
   subjectComingSoon: 'কার্যক্রম শিগগিরই আসছে।',
   discoveryNoXp: 'নিজের গতিতে ঘুরে দেখো। ওয়ার্ল্ড এক্সপ্লোরারে ঘোরার জন্য XP দেওয়া হয় না।',
   linkedActivitiesHeading: 'সম্পর্কিত কার্যক্রম',
+  subjectDashboard: {
+    group: {
+      foundations: 'সংখ্যা ও আকারের ভিত্তি', apply: 'চলতে চলতে গুণের ব্যবহার', challenge: 'উন্নত সমস্যা সমাধান',
+      'computational-thinking': 'কম্পিউটেশনাল চিন্তা', 'web-development': 'HTML দিয়ে ওয়েব তৈরি',
+      'structured-typing': 'ধাপে ধাপে টাইপিং পাঠ', 'optional-practice': 'ঐচ্ছিক খেলাভিত্তিক অনুশীলন',
+      'creative-activity': 'বিদ্যমান স্টুডিওতে তৈরি করো', 'structured-science': 'ধাপে ধাপে বিজ্ঞান আবিষ্কার',
+      'xp-free-exploration': 'নিজের গতিতে ঘুরে দেখো',
+    },
+    groupHint: {
+      'xp-free-exploration': 'শেখার XP পুরস্কার ছাড়াই পরিবেশগুলো ঘুরে দেখো।',
+      'optional-practice': 'কি কোয়েস্ট পাঠের পাশাপাশি আরাম করে খেলো।',
+      'structured-typing': 'কি কোয়েস্ট হলো ধাপে ধাপে টাইপিং শেখার মূল পথ।',
+    },
+    start: 'শেখা শুরু করো', continue: 'শেখা চালিয়ে যাও', progress: 'তোমার সংরক্ষিত অগ্রগতি',
+    mathRun: (level, question) => `সংরক্ষিত ম্যাথ হিরো পর্ব · লেভেল ${level}, প্রশ্ন ${question}`,
+    keyQuestLessons: (done, total) => `${total}টির মধ্যে ${done}টি কি কোয়েস্ট পাঠ সম্পন্ন`,
+    keyQuestWpm: (wpm) => `কি কোয়েস্টে সর্বোচ্চ টাইপিং গতি: ${wpm} শব্দ/মিনিট`,
+    multiplication: 'গুণের লাফ শুরু করো',
+    primary: 'প্রধান',
+  },
   subjects: {
     math: ['গণিত ও যুক্তি', 'সংখ্যা, ধাঁধা আর নতুন ভাবনা'],
     shapes: ['আকার ও স্থান', 'নতুনভাবে আকার চিনে নাও'],

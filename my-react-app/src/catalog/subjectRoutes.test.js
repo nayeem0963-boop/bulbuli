@@ -9,12 +9,13 @@ import { SUBJECT_ROUTES } from './subjectRoutes.js'
 const appSource = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')
 const homeSource = readFileSync(new URL('../arcade/ArcadeHome.jsx', import.meta.url), 'utf8')
 const pageSource = readFileSync(new URL('./SubjectPage.jsx', import.meta.url), 'utf8')
+const dashboardSource = readFileSync(new URL('./SubjectDashboard.jsx', import.meta.url), 'utf8')
 
 test('the four disciplines and supplemental Discovery have explicit direct routes', () => {
   assert.deepEqual(SUBJECT_ROUTES.map(({ path }) => path), ['/math', '/coding', '/typing', '/creative-design', '/discovery'])
   assert.match(appSource, /subjectRouteElements\(/, 'App uses the shared route-to-discipline mapping')
   assert.match(pageSource, /entriesForDiscipline\(id\)/)
-  assert.match(pageSource, /CatalogTile/)
+  assert.match(dashboardSource, /CatalogTile/)
   assert.equal(CATALOG.length, 12)
 })
 

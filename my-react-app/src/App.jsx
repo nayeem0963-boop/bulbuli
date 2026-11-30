@@ -208,7 +208,7 @@ function App() {
               <Route path="/" element={
                 <ArcadeHome key={playerId} playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
               } />
-              {subjectRouteElements({ theme, onToggleTheme: toggleTheme })}
+              {subjectRouteElements({ theme, onToggleTheme: toggleTheme, playerId })}
               <Route path="/games/:gameId" element={
                 <GamePage playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
               } />

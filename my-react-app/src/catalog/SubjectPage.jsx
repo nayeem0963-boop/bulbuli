@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import ArcadeHeader from '../arcade/ArcadeHeader.jsx'
 import { ARCADE_TEXT } from '../arcade/text.js'
 import { useLanguage } from '../arcade/preferences.js'
-import CatalogTile from './CatalogTile.jsx'
+import SubjectDashboard from './SubjectDashboard.jsx'
 import {
   DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCIPLINES, DISCOVERY,
   disciplineCounts, entriesForDiscipline, linkedModesForDiscipline,
@@ -12,7 +12,7 @@ import './subject-page.css'
 
 const SUBJECT_IDS = [...DISCIPLINES, DISCOVERY]
 
-export default function SubjectPage({ discipline, theme, onToggleTheme }) {
+export default function SubjectPage({ discipline, theme, onToggleTheme, playerId }) {
   const { search } = useLocation()
   const [language] = useLanguage()
   const text = ARCADE_TEXT[language]
@@ -37,22 +37,15 @@ export default function SubjectPage({ discipline, theme, onToggleTheme }) {
           <p className="subject-exploration-note" role="note">{text.discoveryNoXp}</p>
         )}
         {entries.length > 0 ? (
-          <ul className="game-grid subject-game-grid" aria-label={text.activitiesFor(title)}>
-            {entries.map((entry, index) => (
-              <CatalogTile
-                key={entry.id}
-                entry={entry}
-                language={language}
-                text={text}
-                category={entry.category}
-                search={search}
-                index={index}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p>{text.subjectComingSoon}</p>
-        )}
+          <SubjectDashboard
+            discipline={id}
+            entries={entries}
+            playerId={playerId}
+            language={language}
+            text={text}
+            search={search}
+          />
+        ) : <p>{text.subjectComingSoon}</p>}
         {linkedModes.length > 0 && (
           <section className="subject-cross-links" aria-labelledby="subject-cross-links-title">
             <h2 id="subject-cross-links-title">{text.linkedActivitiesHeading}</h2>
