@@ -38,3 +38,11 @@ The builds used the same machine, lockfile and production command. Gzip uses lev
 | Total production output | 8,038,720 | 8,051,782 | | |
 
 Initial arcade size grew by **121 gzip bytes**. Cold lesson size was **6,982 gzip bytes**, with three additional production files overall.
+
+## Workspace visual refinement
+
+The workspace now puts the running total above larger block groups and keeps problem selection and actions alongside them on wider screens. On narrow screens the total, blocks and controls stack in reading order. The available action is highlighted, with the existing accessible disabled state for the other action. Trading 1 ten visibly changes the block groups while the total stays fixed. Taking away ones updates the total and reveals the completed equation next to it. A live status announces the group counts and total. Discover, practice, scoring and session behavior are preserved.
+
+Local Chromium verified the visual order at 1440×900, 768×1024, 390×844 and 360×740, keyboard operation, emulated touch, both languages and themes, and the full lesson flow. The test checked that 40 stayed 40 after a trade and became 34 after taking away 6. The route made no XP or progress writes and requested no game engines or unrelated lesson entries. Full suite: **740 passed, 0 failed, 1 existing TODO**. Lint and production build passed. Hosted visual review remains pending.
+
+Compared with the original 4.3B build at `6928458af0d5a62bcc0b6cd806be966fb35836bd`, the initial arcade payload went from **199,015** to **199,019 gzip bytes**, and the cold lesson payload from **6,982** to **7,361 gzip bytes**. Both builds emitted 165 files. Total output went from **8,051,782** to **8,053,526 raw bytes**.

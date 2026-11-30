@@ -32,22 +32,29 @@ function Workspace({ copy }) {
   return (
     <>
       <p>{copy.workspace}</p>
-      <label className="exchange-select">{copy.chooseProblem}
-        <select value={example} onChange={(event) => { setExample(Number(event.target.value)); setPhase(0) }}>
-          {EXAMPLES.map(({ start, remove }, index) => <option key={start} value={index}>{start} − {remove}</option>)}
-        </select>
-      </label>
-      <Blocks value={active} copy={copy} />
-      <div className="exchange-actions">
-        <button type="button" aria-disabled={phase !== 0} onClick={() => { if (phase === 0) setPhase(1) }}>{copy.trade}</button>
-        <button type="button" aria-disabled={phase !== 1} onClick={() => { if (phase === 1) setPhase(2) }}>{copy.remove(remove)}</button>
-        <button type="button" onClick={() => setPhase(0)}>{copy.restart}</button>
+      <div className="exchange-workspace">
+        <div className="exchange-workspace-total" role="status">
+          <p>{copy.totalLabel} <strong data-exchange-total>{totalValue(active)}</strong></p>
+          {phase === 1 && <p>{copy.traded}</p>}
+          {phase === 2 && <p>{copy.removed(remove)} <strong>{start} − {remove} = {totalValue(active)}</strong></p>}
+          <span className="exchange-sr-only">{copy.blocks(active[1], active[2], totalValue(active))}</span>
+        </div>
+        <div className="exchange-workspace-model">
+          <Blocks value={active} copy={copy} />
+        </div>
+        <div className="exchange-workspace-controls">
+          <label className="exchange-select">{copy.chooseProblem}
+            <select value={example} onChange={(event) => { setExample(Number(event.target.value)); setPhase(0) }}>
+              {EXAMPLES.map(({ start, remove }, index) => <option key={start} value={index}>{start} − {remove}</option>)}
+            </select>
+          </label>
+          <div className="exchange-actions">
+            <button type="button" aria-disabled={phase !== 0} onClick={() => { if (phase === 0) setPhase(1) }}>{copy.trade}</button>
+            <button type="button" aria-disabled={phase !== 1} onClick={() => { if (phase === 1) setPhase(2) }}>{copy.remove(remove)}</button>
+            <button type="button" onClick={() => setPhase(0)}>{copy.restart}</button>
+          </div>
+        </div>
       </div>
-      <p role="status">
-        {phase === 1 && `${copy.traded} `}{phase === 2 && `${copy.removed(remove)} `}
-        {copy.blocks(active[1], active[2], totalValue(active))}
-      </p>
-      {phase === 2 && <strong className="exchange-equation">{start} − {remove} = {totalValue(active)}</strong>}
     </>
   )
 }

@@ -8,7 +8,7 @@
 .exchange-equation { font-size: clamp(1.4rem, 4vw, 2rem); }
 .exchange-select, .exchange-form { display: grid; gap: .45rem; }
 .exchange-select select { justify-self: start; }
-.exchange-actions, .exchange-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+.exchange-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
 .exchange-actions button, .exchange-select select, .exchange-choices span { min-width: 44px; min-height: 44px; border: 1px solid var(--map-border); border-radius: 9px; padding: .35rem .65rem; background: var(--map-card); color: var(--map-ink); font: inherit; }
 .exchange-actions button[aria-disabled='true'], .exchange-form button:disabled { opacity: .62; }
 .exchange-choices { margin: 0; border: 0; padding: 0; }
@@ -21,3 +21,28 @@
 .exchange-review ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
 .exchange-review li { margin-bottom: .6rem; }
 @media (max-width: 760px) { .exchange-examples { grid-template-columns: 1fr; } }
+.exchange-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  grid-template-areas: 'total controls' 'model controls';
+  gap: .65rem;
+  padding: clamp(.55rem, 2vw, 1rem);
+  border: 1px solid var(--map-border);
+  border-radius: 16px;
+  background: var(--map-card);
+}
+.exchange-workspace-total { grid-area: total; display: grid; gap: .35rem; align-content: start; }
+.exchange-workspace-total p:first-child { display: flex; align-items: baseline; gap: .55rem; font-weight: 750; }
+.exchange-workspace-total [data-exchange-total] { font-size: 1.9rem; line-height: 1.1; color: var(--map-accent); }
+.exchange-workspace-model { grid-area: model; }
+.exchange-workspace-model .exchange-blocks > div { background: var(--map-panel); }
+.exchange-workspace-model .base-ten-block { width: calc(clamp(9px, 2.8vw, 14px) * var(--block-columns)); }
+.exchange-workspace-controls { grid-area: controls; display: grid; gap: .55rem; align-content: start; }
+.exchange-workspace-controls .exchange-actions { display: grid; gap: .4rem; }
+.exchange-workspace-controls .exchange-actions button[aria-disabled='false'] {
+  background: var(--map-chip); color: var(--map-accent); border-color: var(--map-accent);
+}
+.exchange-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 680px) {
+  .exchange-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'total' 'model' 'controls'; }
+}
