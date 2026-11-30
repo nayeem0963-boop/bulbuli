@@ -1,12 +1,13 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathLesson, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathLesson, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import './math-academy.css'
 
 const LESSONS = {
   [COUNTING_LESSON.slug]: lazy(() => import('./counting/CountingLesson.jsx')),
+  [NUMBER_LINES_LESSON.slug]: lazy(() => import('./number-lines/NumberLinesLesson.jsx')),
   [COMPARISON_LESSON.slug]: lazy(() => import('./comparison/ComparisonLesson.jsx')),
   [PLACE_VALUE_LESSON.slug]: lazy(() => import('./place-value/PlaceValueLesson.jsx')),
 }
@@ -35,6 +36,7 @@ const COPY = {
       [COUNTING_LESSON.slug]: 'Start counting lesson',
       [PLACE_VALUE_LESSON.slug]: 'Start Place Value Lesson',
       [COMPARISON_LESSON.slug]: 'Start comparison lesson',
+      [NUMBER_LINES_LESSON.slug]: 'Start Number Lines and Patterns',
     },
     loading: 'Loading lesson…',
     lessonError: 'The lesson could not load. Return to the map or refresh this page to try again.',
@@ -56,6 +58,7 @@ const COPY = {
       [COUNTING_LESSON.slug]: 'গোনার পাঠ শুরু করো',
       [PLACE_VALUE_LESSON.slug]: 'স্থানীয় মানের পাঠ শুরু করো',
       [COMPARISON_LESSON.slug]: 'সংখ্যা তুলনার পাঠ শুরু করো',
+      [NUMBER_LINES_LESSON.slug]: 'সংখ্যারেখা ও ধারার পাঠ শুরু করো',
     },
     loading: 'পাঠ খুলছে…',
     lessonError: 'পাঠটি খোলা যায়নি। মানচিত্রে ফিরে যাও বা আবার চেষ্টা করতে পৃষ্ঠাটি রিফ্রেশ করো।',

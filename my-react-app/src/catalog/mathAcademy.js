@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -28,9 +28,9 @@ export const MATH_UNITS = [
     bilingual('Counting and Comparing', 'গোনা ও তুলনা'),
     bilingual('Match objects to numerals and compare groups even when their arrangement changes.', 'বস্তুর সঙ্গে সংখ্যা মেলাও আর সাজানো বদলালেও দলের সংখ্যা তুলনা করো।'),
     [], 'partial',
-    bilingual('Count collections from 0 to 10, then compare and order whole numbers up to 999.', '0 থেকে 10 পর্যন্ত জিনিস গোনো, তারপর 999 পর্যন্ত পূর্ণসংখ্যা তুলনা করো ও ক্রমে সাজাও।'),
+    bilingual('Count collections, locate whole numbers on a number line, and compare and order numbers up to 999.', 'জিনিস গোনো, সংখ্যারেখায় পূর্ণসংখ্যা খুঁজে নাও, আর 999 পর্যন্ত সংখ্যা তুলনা করো ও ক্রমে সাজাও।'),
     bilingual('Explore why moving objects around leaves the count unchanged.', 'জিনিসের সাজানো বদলালেও সংখ্যা কেন একই থাকে তা দেখো।'),
-    [], [COUNTING_LESSON.slug, COMPARISON_LESSON.slug]),
+    [], [COUNTING_LESSON.slug, COMPARISON_LESSON.slug, NUMBER_LINES_LESSON.slug]),
   unit(PLACE_VALUE_LESSON.unitId, 'foundation',
     bilingual('Place Value', 'স্থানীয় মান'),
     bilingual('Build and compare numbers using ones, tens and hundreds. Explain the role of zero.', 'একক, দশক ও শতক দিয়ে সংখ্যা গড়ো ও তুলনা করো। শূন্যের ভূমিকা বোঝাও।'),
@@ -87,13 +87,13 @@ export const MATH_UNITS = [
     bilingual('Discounts, recipes, map scale, unit rates and comparing prices.', 'ছাড়, রেসিপি, মানচিত্রের স্কেল, একক হার ও দাম তুলনা।'),
     bilingual('Building ratio tables and explaining when a situation is proportional.', 'অনুপাতের সারণি গড়া ও কোন পরিস্থিতি সমানুপাতিক তা বোঝানো।'),
     [hero('advanced'), master]),
-  unit('algebra.pattern-equation', 'advanced',
+  unit(NUMBER_LINES_LESSON.unitIds[1], 'advanced',
     bilingual('Patterns and Equations', 'ধারা ও সমীকরণ'),
     bilingual('Describe patterns, solve equations and explain why a move preserves equality.', 'ধারার নিয়ম বলো, সমীকরণ সমাধান করো আর কোন ধাপে সমতা বজায় থাকে তা বোঝাও।'),
     ['arithmetic.multiply-divide', 'number.fraction-decimal'], 'partial',
-    bilingual('Number patterns, missing values, order of operations and equations.', 'সংখ্যার ধারা, অজানা মান, ক্রিয়ার ক্রম ও সমীকরণ।'),
+    bilingual('Explore increasing and decreasing sequences on a number line. Practice missing values, order of operations and equations.', 'সংখ্যারেখায় বাড়তে ও কমতে থাকা ধারা দেখো। অজানা মান, ক্রিয়ার ক্রম ও সমীকরণ অনুশীলন করো।'),
     bilingual('Building patterns and balancing both sides in an interactive model.', 'ধারা গড়া ও হাতে-কলমে সমীকরণের দুই পাশের সমতা রাখা।'),
-    [hero('challenge'), hero('advanced'), master]),
+    [hero('challenge'), hero('advanced'), master], [NUMBER_LINES_LESSON.slug]),
   unit('data.interpret-reason', 'advanced',
     bilingual('Data, Statistics and Reasoning', 'উপাত্ত, পরিসংখ্যান ও যুক্তি'),
     bilingual('Read and build charts, test claims and distinguish frequency from probability.', 'চার্ট পড়ো ও বানাও, দাবি যাচাই করো আর ঘটনার সংখ্যা ও সম্ভাবনা আলাদা করো।'),

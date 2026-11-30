@@ -150,3 +150,5 @@
 ./assets/BaseTenBlock-D8i7UwKi.css
 ./assets/ComparisonLesson-DhPZlRZN.js
 ./assets/ComparisonLesson-ejDvAIe8.css
+./assets/NumberLinesLesson-CfuS8dvq.css
+./assets/NumberLinesLesson-SZDwookB.js

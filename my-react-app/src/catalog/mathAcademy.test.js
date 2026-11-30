@@ -56,8 +56,9 @@ test('verified scope determines availability and activity links resolve through 
     assert.equal(hasPractice, unit.coverage !== 'coming-soon')
     assert.equal(Boolean(unit.supported), hasPractice)
     assert.deepEqual(unit.lessons, {
-      'number.count-compare': ['counting', 'compare'],
+      'number.count-compare': ['counting', 'compare', 'number-lines'],
       'number.place-value': ['place-value'],
+      'algebra.pattern-equation': ['number-lines'],
     }[unit.id] ?? [])
     for (const activity of unit.activities) {
       const target = resolveMathActivity(activity)
@@ -81,7 +82,7 @@ test('the map eagerly imports neither game engines nor renderers or progress wri
   const { files, packages } = walkImports(entry, { includeDynamic: false })
   assert.ok(files.includes('src/catalog/MathAcademyMap.jsx'))
   assert.ok(files.includes('src/catalog/useSubjectProgress.js'))
-  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison)\//.test(file)), [])
+  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines)\//.test(file)), [])
   assert.deepEqual(files.filter((file) => (
     /\/games\/.*\/(engine|index)\.[jt]sx?$/.test(file)
     || /\/games\/.*(?:Scene|Canvas)\.[jt]sx?$/.test(file)
