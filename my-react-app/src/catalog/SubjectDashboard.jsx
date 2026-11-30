@@ -3,6 +3,7 @@ import { useSubjectProgress } from './useSubjectProgress.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 import CatalogTile from './CatalogTile.jsx'
 import MathAcademyMap from './MathAcademyMap.jsx'
+import { activeMathLesson } from './lessons/lessonRoutes.js'
 import { standardMathDigits } from './mathAcademy.js'
 import { groupCatalogEntries, subjectProgressSnapshot, subjectStartPath } from './subjectDashboardData.js'
 
@@ -11,6 +12,8 @@ export default function SubjectDashboard({ discipline, entries, playerId, langua
   const copy = text.subjectDashboard
   const groups = groupCatalogEntries(discipline, entries)
   const isMath = discipline === 'math'
+  if (isMath && activeMathLesson(search)) return <MathAcademyMap language={language} />
+
   const progress = subjectProgressSnapshot(discipline, games, isMath && mathHeroProgress?.gameOver ? null : mathHeroProgress)
   const progressNumber = (value) => isMath ? standardMathDigits(value) : formatDigits(value, language)
   const startPath = subjectStartPath(discipline)

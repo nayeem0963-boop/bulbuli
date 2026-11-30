@@ -108,14 +108,13 @@ test('subject routes render their own localized catalog on direct load and refre
           assert.equal((markup.match(/<summary>/g) ?? []).length, 12, 'all units have an enabled native disclosure')
           assert.match(markup, /href="#math-learning-map"/)
           assert.equal((markup.match(/href="\/math\?lesson=counting"/g) ?? []).length, 1)
-          const lessonMarkup = renderAt('/math?lesson=counting')
-          assert.match(lessonMarkup, /data-counting-lesson="true"/)
-          assert.match(lessonMarkup, /data-counting-step="0"/)
-          assert.equal((lessonMarkup.match(/data-counting-object="true"/g) ?? []).length, 3)
-          assert.equal((lessonMarkup.match(/data-entry="/g) ?? []).length, 4)
-          assert.ok(lessonMarkup.includes(language === 'en' ? 'Count the apples' : 'আপেল গোনো'))
-          assert.ok(lessonMarkup.includes(language === 'en' ? 'aria-label="Apple"' : 'aria-label="আপেল"'))
-          assert.doesNotMatch(lessonMarkup, /data-math-unit=/)
+          assert.equal((markup.match(/href="\/math\?lesson=place-value"/g) ?? []).length, 1)
+          for (const slug of ['counting', 'place-value']) {
+            const lessonMarkup = renderAt(`/math?lesson=${slug}`)
+            assert.ok(lessonMarkup.includes(`data-lesson-route="${slug}"`))
+            assert.doesNotMatch(lessonMarkup, /data-math-unit=|subject-learning-start/)
+            assert.ok(lessonMarkup.includes(language === 'en' ? 'Loading lesson…' : 'পাঠ খুলছে…'))
+          }
           const mapMarkup = markup.split('data-math-map="true"')[1].split('<div class="subject-groups">')[0]
           assert.doesNotMatch(mapMarkup, /[০-৯]/u, 'the learning map uses standard numerals in both languages')
           for (const band of MATH_BANDS) assert.ok(markup.includes(band.title[language]))

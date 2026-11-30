@@ -1,0 +1,26 @@
+export const LESSON_TEXT = {
+  en: {
+    map: 'Back to the learning map',
+    stages: ['Discover', 'Understand', 'Guided practice', 'Independent practice', 'Review'],
+    step: (n) => `Step ${n} of 5`,
+    question: (n, total) => `Question ${n} of ${total}`,
+    continue: 'Continue',
+    check: 'Check answer',
+    submit: 'Record answer',
+    next: 'Next question',
+    independentResult: (correct, total) => `Independent practice: ${correct} of ${total} correct.`,
+    restart: 'Start again',
+  },
+  bn: {
+    map: 'শেখার মানচিত্রে ফিরে যাও',
+    stages: ['দেখো', 'বোঝো', 'সহায়তা নিয়ে অনুশীলন', 'নিজে অনুশীলন', 'ফিরে দেখো'],
+    step: (n) => `5 ধাপের মধ্যে ${n}`,
+    question: (n, total) => `${total}টি প্রশ্নের মধ্যে ${n}`,
+    continue: 'এগিয়ে যাও',
+    check: 'উত্তর যাচাই করো',
+    submit: 'উত্তর জমা দাও',
+    next: 'পরের প্রশ্ন',
+    independentResult: (correct, total) => `নিজে অনুশীলন: ${total}টির মধ্যে ${correct}টি সঠিক।`,
+    restart: 'আবার শুরু করো',
+  },
+}

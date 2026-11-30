@@ -1,9 +1,26 @@
+import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import CountingLesson from './counting/CountingLesson.jsx'
-import { COUNTING_LESSON } from './counting/counting.js'
+import { activeMathLesson, COUNTING_LESSON, PLACE_VALUE_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import './math-academy.css'
+
+const LESSONS = {
+  [COUNTING_LESSON.slug]: lazy(() => import('./counting/CountingLesson.jsx')),
+  [PLACE_VALUE_LESSON.slug]: lazy(() => import('./place-value/PlaceValueLesson.jsx')),
+}
+
+class LessonBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+
+  render() {
+    const { children, backTo, copy } = this.props
+    return this.state.failed
+      ? <div role="alert"><p>{copy.lessonError}</p><Link to={backTo}>{copy.back}</Link></div>
+      : children
+  }
+}
 
 const COPY = {
   en: {
@@ -13,7 +30,11 @@ const COPY = {
     prerequisites: 'Suggested prerequisites',
     first: 'You can start here.',
     available: 'What you can practice now',
-    lesson: 'Start counting lesson',
+    counting: 'Start counting lesson',
+    placeValue: 'Start Place Value Lesson',
+    loading: 'Loading lesson…',
+    lessonError: 'The lesson could not load. Return to the map or refresh this page to try again.',
+    back: 'Back to the learning map',
     missing: 'Still to come',
     activities: 'Open an activity',
     bestAccuracy: (level, accuracy) => `Math Master personal best · Level ${level}, ${accuracy}% accuracy`,
@@ -27,7 +48,11 @@ const COPY = {
     prerequisites: 'আগে যা শিখে নিতে পারো',
     first: 'এখান থেকে শুরু করতে পারো।',
     available: 'এখন যা অনুশীলন করতে পারো',
-    lesson: 'গোনার পাঠ শুরু করো',
+    counting: 'গোনার পাঠ শুরু করো',
+    placeValue: 'স্থানীয় মানের পাঠ শুরু করো',
+    loading: 'পাঠ খুলছে…',
+    lessonError: 'পাঠটি খোলা যায়নি। মানচিত্রে ফিরে যাও বা আবার চেষ্টা করতে পৃষ্ঠাটি রিফ্রেশ করো।',
+    back: 'শেখার মানচিত্রে ফিরে যাও',
     missing: 'পরে যোগ হবে',
     activities: 'একটি কার্যক্রম খোলো',
     bestAccuracy: (level, accuracy) => `ম্যাথ মাস্টারে ব্যক্তিগত সেরা · লেভেল ${level}, ${accuracy}% সঠিক`,
@@ -58,7 +83,7 @@ function UnitCard({ unit, language, copy, search }) {
           {unit.supported && <><h4>{copy.available}</h4><p>{unit.supported[language]}</p></>}
           <h4>{copy.missing}</h4>
           <p>{unit.missing[language]}</p>
-          {unit.lesson && <Link className="math-lesson-link" to={lessonLocation(search, unit.lesson)}>{copy.lesson}</Link>}
+          {unit.lesson && <Link className="math-lesson-link" to={lessonLocation(search, unit.lesson)}>{unit.lesson === COUNTING_LESSON.slug ? copy.counting : copy.placeValue}</Link>}
           {unit.activities.length > 0 && (
             <>
               <h4>{copy.activities}</h4>
@@ -97,14 +122,21 @@ function lessonLocation(search, lesson) {
 
 export default function MathAcademyMap({ language, mathMasterRecord }) {
   const { search } = useLocation()
-  if (new URLSearchParams(search).get('lesson') === COUNTING_LESSON.slug) {
+  const copy = COPY[language]
+  const slug = activeMathLesson(search)
+  if (slug) {
+    const Lesson = LESSONS[slug]
+    const backTo = lessonLocation(search)
     return (
-      <div className="math-map" id="math-learning-map">
-        <CountingLesson language={language} backTo={lessonLocation(search)} />
+      <div className="math-map" id="math-learning-map" data-lesson-route={slug}>
+        <LessonBoundary key={slug} backTo={backTo} copy={copy}>
+          <Suspense fallback={<p role="status">{copy.loading}</p>}>
+            <Lesson language={language} backTo={backTo} />
+          </Suspense>
+        </LessonBoundary>
       </div>
     )
   }
-  const copy = COPY[language]
   const best = mathMasterBestAccuracy(mathMasterRecord)
   return (
     <section className="math-map" aria-labelledby="math-learning-map" data-math-map>

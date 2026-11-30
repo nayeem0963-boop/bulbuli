@@ -1,4 +1,3 @@
-export const COUNTING_LESSON = { unitId: 'number.count-compare', slug: 'counting' }
 export const MAX_COUNT = 10
 export const GUIDED_COUNTS = [2, 4, 5]
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import LessonFrame from '../lessons/LessonFrame.jsx'
 import { MAX_COUNT, GUIDED_COUNTS, createIndependentQuestions, isCountingAnswer, summarizeCounting } from './counting.js'
 import { COUNTING_TEXT } from './countingText.js'
 import './counting.css'
@@ -100,10 +100,7 @@ export default function CountingLesson({ language, backTo }) {
   const independentResult = summarizeCounting(independentAnswers)
 
   return (
-    <section className="counting-lesson" aria-labelledby="counting-title" data-counting-lesson>
-      <Link className="counting-back" to={backTo}>{copy.map}</Link>
-      <h2 id="counting-title">{copy.title}</h2>
-      <p className="counting-step">{copy.step(step + 1)}</p>
+    <LessonFrame backTo={backTo} copy={copy} step={step} className="counting-lesson" data-counting-lesson>
       <h3 tabIndex={-1} ref={heading} data-counting-step={step}>
         {copy.stages[step]}
         {practice && <span className="counting-question-number"> · {copy.question(index + 1, questionSet.length)}</span>}
@@ -120,7 +117,7 @@ export default function CountingLesson({ language, backTo }) {
               <button type="button" aria-disabled={quantity === 5} onClick={() => setQuantity((total) => Math.min(5, total + 1))}>+ {copy.add}</button>
             </div>
           )}
-          <button className="counting-primary" type="button" onClick={advance}>{copy.continue}</button>
+          <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>
         </>
       )}
 
@@ -146,10 +143,10 @@ export default function CountingLesson({ language, backTo }) {
               </div>
             </fieldset>
             {guided && <p className="counting-feedback" role="status">{correct ? copy.right(count) : feedback === 'retry' ? copy.tip : ''}</p>}
-            {!correct && <button type="submit" className="counting-primary" disabled={choice === null}>{guided ? copy.check : copy.submit}</button>}
+            {!correct && <button type="submit" className="lesson-primary" disabled={choice === null}>{guided ? copy.check : copy.submit}</button>}
           </form>
           {correct && (
-            <button ref={nextAction} type="button" className="counting-primary" onClick={advance}>
+            <button ref={nextAction} type="button" className="lesson-primary" onClick={advance}>
               {index === questionSet.length - 1 ? copy.continue : copy.next}
             </button>
           )}
@@ -166,9 +163,9 @@ export default function CountingLesson({ language, backTo }) {
             ))}
           </ol>
           {independentResult.correct < independentResult.total && <p>{copy.reviewTip}</p>}
-          <button type="button" className="counting-primary" onClick={restart}>{copy.restart}</button>
+          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>
       )}
-    </section>
+    </LessonFrame>
   )
 }

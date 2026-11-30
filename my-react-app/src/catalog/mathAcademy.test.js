@@ -42,10 +42,10 @@ test('the four flexible bands retain the twelve audited skills and valid prerequ
 
 test('verified scope determines availability and activity links resolve through the four primary cards', () => {
   const expectedCoverage = {
-    'coming-soon': ['number.place-value'],
+    'coming-soon': [],
     'learn-practice': ['geometry.shape-properties'],
     practice: ['algebra.advanced-models'],
-    partial: auditedIds.filter((id) => !['number.place-value', 'geometry.shape-properties', 'algebra.advanced-models'].includes(id)),
+    partial: auditedIds.filter((id) => !['geometry.shape-properties', 'algebra.advanced-models'].includes(id)),
   }
   for (const [coverage, ids] of Object.entries(expectedCoverage)) {
     assert.deepEqual(MATH_UNITS.filter((unit) => unit.coverage === coverage).map((unit) => unit.id), ids)
@@ -55,7 +55,10 @@ test('verified scope determines availability and activity links resolve through 
     const hasPractice = unit.activities.length > 0 || Boolean(unit.lesson)
     assert.equal(hasPractice, unit.coverage !== 'coming-soon')
     assert.equal(Boolean(unit.supported), hasPractice)
-    if (unit.lesson) assert.equal(unit.id, 'number.count-compare')
+    if (unit.lesson) assert.equal(unit.lesson, {
+      'number.count-compare': 'counting',
+      'number.place-value': 'place-value',
+    }[unit.id])
     for (const activity of unit.activities) {
       const target = resolveMathActivity(activity)
       const title = target?.mode.title ?? target?.entry.title
@@ -78,6 +81,7 @@ test('the map eagerly imports neither game engines nor renderers or progress wri
   const { files, packages } = walkImports(entry, { includeDynamic: false })
   assert.ok(files.includes('src/catalog/MathAcademyMap.jsx'))
   assert.ok(files.includes('src/catalog/useSubjectProgress.js'))
+  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value)\//.test(file)), [])
   assert.deepEqual(files.filter((file) => (
     /\/games\/.*\/(engine|index)\.[jt]sx?$/.test(file)
     || /\/games\/.*(?:Scene|Canvas)\.[jt]sx?$/.test(file)
