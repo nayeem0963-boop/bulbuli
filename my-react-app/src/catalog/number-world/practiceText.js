@@ -17,9 +17,11 @@ export const PRACTICE_TEXT = {
     lessons: { count: 'Count the Apples', place: 'Build a Number', compare: 'Compare and Order Numbers', sequence: 'Number Lines and Patterns' },
     start: 'Start practice',
     answer: 'Your answer',
-    prompt: 'Question',
+    completed: (done, total) => `${done} of ${total} questions completed`,
     countHint: 'Point to each apple once as you count. An empty basket has 0 apples.',
-    countExplanation: (n) => `Counting each apple once gives ${n}.`,
+    countExplanation: (n) => n === 0
+      ? 'There are no apples in the basket. We use 0 to represent none.'
+      : `Counting each apple once gives ${n}.`,
     digit: (digit, value, place) => `In ${value}, what is the value of the ${digit} in the ${place.toLowerCase()} place?`,
     digitHint: 'Find that digit’s place. Multiply it by 1, 10 or 100.',
     digitExplanation: (digit, place, value) => `${digit} × ${place} = ${value}.`,
@@ -56,9 +58,11 @@ export const PRACTICE_TEXT = {
     lessons: { count: 'আপেল গোনো', place: 'সংখ্যা গড়ো', compare: 'সংখ্যা তুলনা করো ও সাজাও', sequence: 'সংখ্যারেখা ও সংখ্যার ধারা' },
     start: 'অনুশীলন শুরু করো',
     answer: 'তোমার উত্তর',
-    prompt: 'প্রশ্ন',
+    completed: (done, total) => `${total}টি প্রশ্নের মধ্যে ${done}টি শেষ হয়েছে`,
     countHint: 'প্রতিটি আপেল একবার দেখিয়ে গোনো। খালি ঝুড়িতে 0টি আপেল থাকে।',
-    countExplanation: (n) => `প্রতিটি আপেল একবার গুনলে মোট ${n} হয়।`,
+    countExplanation: (n) => n === 0
+      ? 'ঝুড়িতে কোনো আপেল নেই। কিছুই নেই বোঝাতে আমরা 0 লিখি।'
+      : `প্রতিটি আপেল একবার গুনলে মোট ${n} হয়।`,
     digit: (digit, value, place) => `${value}-এর ${place} ঘরে থাকা ${digit} অঙ্কটির মান কত?`,
     digitHint: 'অঙ্কটি কোন ঘরে আছে দেখো। তারপর 1, 10 বা 100 দিয়ে গুণ করো।',
     digitExplanation: (digit, place, value) => `${digit} × ${place} = ${value}।`,

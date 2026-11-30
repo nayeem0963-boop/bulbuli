@@ -50,7 +50,7 @@ function Review({ session, copy, language, retry, choose }) {
           <h4>{copy.recommendations}</h4>
           <ul className="practice-recommendations">
             {summary.recommendations.map(({ skill, lesson }) => (
-              <li key={skill}><Link to={`/math?lesson=${lesson}`}>{copy.recommend(copy.lessons[skill])}</Link></li>
+              <li key={skill}><Link to={`/math?lesson=${lesson}`} state={{ fromNumberWorld: true }}>{copy.recommend(copy.lessons[skill])}</Link></li>
             ))}
           </ul>
         </section>
@@ -132,7 +132,8 @@ export default function NumberWorldPractice({ language, backTo }) {
       {!session && <Selection copy={copy} mode={mode} setMode={setMode} start={start} />}
       {question && (
         <>
-          <progress aria-label={copy.question(index + 1, session.questions.length)} value={session.results.length} max={session.questions.length} />
+          <progress aria-label={copy.completed(session.results.length, session.questions.length)}
+            value={session.results.length} max={session.questions.length} />
           <p>{copy.levels[level][0]} · {copy.skills[question.skill]}</p>
           {mode === 'independent' && <p>{copy.keepGoing}</p>}
           <form className="practice-form" onSubmit={submit}>

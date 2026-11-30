@@ -4,7 +4,7 @@ export const NUMBER_LINES_TEXT = {
   en: {
     ...LESSON_TEXT.en,
     title: 'Number Lines and Patterns',
-    discover: 'A number line puts every number at its own position. Moving right increases the number. Moving left decreases it. Here, each equally spaced tick is 1 apart.',
+    discover: 'A number line puts every number at its own position. Moving right increases the number. Moving left decreases it. The spaces are equal. Each space is worth 1.',
     firstExample: 'Start at 0. The marked number, 4, is 4 equal steps to the right.',
     understand: 'Choose a step size, then move left or right. You can also choose a position directly. Each jump moves exactly the selected amount.',
     line: (max) => `Number line from 0 to ${max}, with equal intervals of 1.`,

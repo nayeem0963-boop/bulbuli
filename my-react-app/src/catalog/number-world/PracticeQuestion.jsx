@@ -6,9 +6,8 @@ import { COUNTING_TEXT } from '../counting/countingText.js'
 import { PLACE_TEXT } from '../place-value/placeValueText.js'
 import { COMPARISON_TEXT } from '../comparison/comparisonText.js'
 import { NUMBER_LINES_TEXT } from '../number-lines/numberLinesText.js'
-import { SYMBOLS } from '../comparison/comparison.js'
-import { expandedForm } from '../place-value/placeValue.js'
 import { LINE_MAX, sequenceFrom } from '../number-lines/numberLines.js'
+import { practiceOptions } from './practice.js'
 import { questionPrompt } from './practicePresentation.js'
 
 function Choices({ options, answer, update, locked, copy, names }) {
@@ -48,15 +47,12 @@ export default function PracticeQuestion({ question, language, copy, answer, upd
             </section>
           ))}
         </div>
-        <Choices {...fieldProps} options={SYMBOLS} names={comparison.names} />
+        <Choices {...fieldProps} options={practiceOptions(question)} names={comparison.names} />
       </>
     )
   }
   if (kind === 'count' || kind === 'expanded') {
-    const options = kind === 'count'
-      ? [0, 1, 3, 7].map((n) => (n + value) % 11).sort((a, b) => a - b)
-      : [0, 1, 10, 12].map((n) => (n + value) % 1000).sort((a, b) => a % 13 - b % 13).map(expandedForm)
-    return <><p>{prompt}</p>{kind === 'count' && <Basket count={value} copy={COUNTING_TEXT[language]} />}<Choices {...fieldProps} options={options} /></>
+    return <><p>{prompt}</p>{kind === 'count' && <Basket count={value} copy={COUNTING_TEXT[language]} />}<Choices {...fieldProps} options={practiceOptions(question)} /></>
   }
 
   const terms = blank === undefined ? null : sequenceFrom(start, delta).map((value, index) => index === blank ? null : value)

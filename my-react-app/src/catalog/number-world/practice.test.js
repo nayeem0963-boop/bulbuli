@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LEVELS, MODES, SKILLS, generatePractice, practiceAnswer, scoreAnswer, beginPractice, submitPractice, advancePractice, practiceResults } from './practice.js'
+import { LEVELS, MODES, SKILLS, generatePractice, practiceAnswer, practiceOptions, scoreAnswer, beginPractice, submitPractice, advancePractice, practiceResults } from './practice.js'
 import { PRACTICE_TEXT } from './practiceText.js'
 
 function seeded(initial) {
@@ -86,4 +86,29 @@ test('both locales describe every option, mode and recommendation using standard
     for (const skill of Object.keys(SKILLS)) assert.ok(copy.skills[skill] && copy.lessons[skill])
     assert.doesNotMatch(copy.summary(12, 9, 75), /[০-৯]/u)
   }
+})
+
+test('rendered choice sets contain exactly one correct option, through zero and upper bounds', () => {
+  const count = (value) => ({ skill: 'count', kind: 'count', value })
+  const expanded = (value) => ({ skill: 'place', kind: 'expanded', value })
+  const compare = (values) => ({ skill: 'compare', kind: 'compare', values })
+  const questions = [
+    ...Array.from({ length: 11 }, (_, value) => count(value)),
+    ...Array.from({ length: 1000 }, (_, value) => expanded(value)),
+    compare([0, 0]), compare([10, 9]), compare([99, 999]),
+  ]
+  for (const question of questions) {
+    const options = practiceOptions(question)
+    assert.equal(options.length, question.kind === 'compare' ? 3 : 4)
+    assert.equal(new Set(options).size, options.length)
+    assert.equal(options.filter((option) => scoreAnswer(question, option)).length, 1)
+  }
+})
+
+test('zero feedback describes an empty basket and progress copy names completed questions', () => {
+  const { en, bn } = PRACTICE_TEXT
+  assert.match(en.countExplanation(0), /no apples.*0/)
+  assert.match(bn.countExplanation(0), /কোনো আপেল নেই.*0/)
+  assert.match(en.completed(0, 8), /0 of 8 questions completed/)
+  assert.match(bn.completed(0, 8), /8.*0.*শেষ/)
 })

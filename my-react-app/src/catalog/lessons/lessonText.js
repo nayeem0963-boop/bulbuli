@@ -1,6 +1,7 @@
 export const LESSON_TEXT = {
   en: {
     map: 'Back to the learning map',
+    backToPractice: 'Back to Number World Challenge',
     stages: ['Discover', 'Understand', 'Guided practice', 'Independent practice', 'Review'],
     step: (n) => `Step ${n} of 5`,
     question: (n, total) => `Question ${n} of ${total}`,
@@ -13,6 +14,7 @@ export const LESSON_TEXT = {
   },
   bn: {
     map: 'শেখার মানচিত্রে ফিরে যাও',
+    backToPractice: 'সংখ্যার জগতের চ্যালেঞ্জে ফিরে যাও',
     stages: ['দেখো', 'বোঝো', 'সহায়তা নিয়ে অনুশীলন', 'নিজে অনুশীলন', 'ফিরে দেখো'],
     step: (n) => `5 ধাপের মধ্যে ${n}`,
     question: (n, total) => `${total}টি প্রশ্নের মধ্যে ${n}`,

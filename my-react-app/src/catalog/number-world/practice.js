@@ -1,6 +1,6 @@
 import { createIndependentQuestions, isCountingAnswer } from '../counting/counting.js'
-import { digitsFor, expectedAnswer, isPlaceAnswer, PLACES } from '../place-value/placeValue.js'
-import { createComparisonQuestions, correctAnswer, isCorrectAnswer } from '../comparison/comparison.js'
+import { digitsFor, expectedAnswer, isPlaceAnswer, expandedForm, PLACES } from '../place-value/placeValue.js'
+import { createComparisonQuestions, correctAnswer, isCorrectAnswer, SYMBOLS } from '../comparison/comparison.js'
 import { createNumberLineQuestions, expectedNumber, isNumberLineAnswer } from '../number-lines/numberLines.js'
 
 export const LEVELS = ['foundation', 'growing', 'mixed']
@@ -82,6 +82,15 @@ export function practiceAnswer(question) {
   if (question.skill === 'sequence') return expectedNumber(question)
   if (question.kind === 'digit-value') return digitsFor(question.value)[question.place] * PLACES[question.place]
   return expectedAnswer(question)
+}
+
+export function practiceOptions({ kind, value }) {
+  if (kind === 'compare') return SYMBOLS
+  if (kind === 'count') return [0, 1, 3, 7].map((offset) => (offset + value) % 11).sort((a, b) => a - b)
+  if (kind === 'expanded') {
+    return [0, 1, 10, 12].map((offset) => (offset + value) % 1000).sort((a, b) => a % 13 - b % 13).map(expandedForm)
+  }
+  return []
 }
 
 export function scoreAnswer(question, answer) {
