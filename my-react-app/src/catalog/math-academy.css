@@ -69,3 +69,4 @@
 .math-map :focus-visible { outline: 3px solid var(--map-focus); outline-offset: 3px; }
 @media (max-width: 810px) { .math-unit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .math-unit-list { grid-template-columns: minmax(0, 1fr); } }
+.math-lesson-link { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding: .35rem .7rem; border-radius: 10px; background: var(--map-chip); color: var(--map-accent); font-weight: 800; }

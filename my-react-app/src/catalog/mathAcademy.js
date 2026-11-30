@@ -1,3 +1,4 @@
+import { COUNTING_LESSON } from './counting/counting.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -14,20 +15,22 @@ const master = { entryId: 'math-master', modeId: 'play', contentLanguage: 'en' }
 const shapes = { entryId: 'shape-explorer', modeId: 'play' }
 const hop = { entryId: 'adventure-run', modeId: 'multiplication-hop' }
 
-const unit = (skillId, band, title, objective, prerequisites, coverage, supported, missing, activities = []) => ({
+const unit = (skillId, band, title, objective, prerequisites, coverage, supported, missing, activities = [], lesson = null) => ({
   id: skillId,
   skillIds: [skillId],
-  band, title, objective, prerequisites, coverage, supported, missing, activities,
+  band, title, objective, prerequisites, coverage, supported, missing, activities, lesson,
 })
 
 // Coverage applies to the audited objective, including instruction and evidence.
 // Existing links open the whole activity at its supported route, with no level parameter.
 export const MATH_UNITS = [
-  unit('number.count-compare', 'foundation',
+  unit(COUNTING_LESSON.unitId, 'foundation',
     bilingual('Counting and Comparing', 'গোনা ও তুলনা'),
     bilingual('Match objects to numerals and compare groups even when their arrangement changes.', 'বস্তুর সঙ্গে সংখ্যা মেলাও আর সাজানো বদলালেও দলের সংখ্যা তুলনা করো।'),
-    [], 'coming-soon', null,
-    bilingual('Counting collections, matching numerals and comparing sets.', 'বস্তু গোনা, সংখ্যা মেলানো ও দলের সংখ্যা তুলনা করা।')),
+    [], 'partial',
+    bilingual('Learn what a quantity means and count collections from 0 to 10.', 'পরিমাণ কী বোঝায় তা শেখো আর 0 থেকে 10 পর্যন্ত জিনিস গোনো।'),
+    bilingual('Comparing groups and testing whether rearranging objects changes how many there are.', 'দলের মধ্যে তুলনা আর সাজানো বদলালে জিনিসের সংখ্যা বদলায় কি না যাচাই।'),
+    [], COUNTING_LESSON.slug),
   unit('number.place-value', 'foundation',
     bilingual('Place Value', 'স্থানীয় মান'),
     bilingual('Build and compare numbers using ones, tens and hundreds. Explain the role of zero.', 'একক, দশক ও শতক দিয়ে সংখ্যা গড়ো ও তুলনা করো। শূন্যের ভূমিকা বোঝাও।'),

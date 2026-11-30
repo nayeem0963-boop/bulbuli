@@ -42,18 +42,20 @@ test('the four flexible bands retain the twelve audited skills and valid prerequ
 
 test('verified scope determines availability and activity links resolve through the four primary cards', () => {
   const expectedCoverage = {
-    'coming-soon': ['number.count-compare', 'number.place-value'],
+    'coming-soon': ['number.place-value'],
     'learn-practice': ['geometry.shape-properties'],
     practice: ['algebra.advanced-models'],
-    partial: auditedIds.filter((id) => !['number.count-compare', 'number.place-value', 'geometry.shape-properties', 'algebra.advanced-models'].includes(id)),
+    partial: auditedIds.filter((id) => !['number.place-value', 'geometry.shape-properties', 'algebra.advanced-models'].includes(id)),
   }
   for (const [coverage, ids] of Object.entries(expectedCoverage)) {
     assert.deepEqual(MATH_UNITS.filter((unit) => unit.coverage === coverage).map((unit) => unit.id), ids)
   }
   const paths = new Set()
   for (const unit of MATH_UNITS) {
-    assert.equal(unit.activities.length > 0, unit.coverage !== 'coming-soon')
-    assert.equal(Boolean(unit.supported), unit.activities.length > 0)
+    const hasPractice = unit.activities.length > 0 || Boolean(unit.lesson)
+    assert.equal(hasPractice, unit.coverage !== 'coming-soon')
+    assert.equal(Boolean(unit.supported), hasPractice)
+    if (unit.lesson) assert.equal(unit.id, 'number.count-compare')
     for (const activity of unit.activities) {
       const target = resolveMathActivity(activity)
       const title = target?.mode.title ?? target?.entry.title

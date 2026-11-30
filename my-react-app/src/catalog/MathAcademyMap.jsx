@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import CountingLesson from './counting/CountingLesson.jsx'
+import { COUNTING_LESSON } from './counting/counting.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import './math-academy.css'
@@ -11,6 +13,7 @@ const COPY = {
     prerequisites: 'Suggested prerequisites',
     first: 'You can start here.',
     available: 'What you can practice now',
+    lesson: 'Start counting lesson',
     missing: 'Still to come',
     activities: 'Open an activity',
     bestAccuracy: (level, accuracy) => `Math Master personal best · Level ${level}, ${accuracy}% accuracy`,
@@ -24,6 +27,7 @@ const COPY = {
     prerequisites: 'আগে যা শিখে নিতে পারো',
     first: 'এখান থেকে শুরু করতে পারো।',
     available: 'এখন যা অনুশীলন করতে পারো',
+    lesson: 'গোনার পাঠ শুরু করো',
     missing: 'পরে যোগ হবে',
     activities: 'একটি কার্যক্রম খোলো',
     bestAccuracy: (level, accuracy) => `ম্যাথ মাস্টারে ব্যক্তিগত সেরা · লেভেল ${level}, ${accuracy}% সঠিক`,
@@ -34,7 +38,7 @@ const COPY = {
 
 const UNIT_TITLES = new Map(MATH_UNITS.map(({ id, title }) => [id, title]))
 
-function UnitCard({ unit, language, copy }) {
+function UnitCard({ unit, language, copy, search }) {
   return (
     <li data-math-unit={unit.id}>
       <details className="math-unit">
@@ -54,6 +58,7 @@ function UnitCard({ unit, language, copy }) {
           {unit.supported && <><h4>{copy.available}</h4><p>{unit.supported[language]}</p></>}
           <h4>{copy.missing}</h4>
           <p>{unit.missing[language]}</p>
+          {unit.lesson && <Link className="math-lesson-link" to={lessonLocation(search, unit.lesson)}>{copy.lesson}</Link>}
           {unit.activities.length > 0 && (
             <>
               <h4>{copy.activities}</h4>
@@ -83,7 +88,22 @@ function UnitCard({ unit, language, copy }) {
   )
 }
 
+function lessonLocation(search, lesson) {
+  const params = new URLSearchParams(search)
+  if (lesson) params.set('lesson', lesson)
+  else params.delete('lesson')
+  return { pathname: '/math', search: params.toString() }
+}
+
 export default function MathAcademyMap({ language, mathMasterRecord }) {
+  const { search } = useLocation()
+  if (new URLSearchParams(search).get('lesson') === COUNTING_LESSON.slug) {
+    return (
+      <div className="math-map" id="math-learning-map">
+        <CountingLesson language={language} backTo={lessonLocation(search)} />
+      </div>
+    )
+  }
   const copy = COPY[language]
   const best = mathMasterBestAccuracy(mathMasterRecord)
   return (
@@ -102,7 +122,7 @@ export default function MathAcademyMap({ language, mathMasterRecord }) {
           </header>
           <ul className="math-unit-list">
             {MATH_UNITS.filter((unit) => unit.band === band.id).map((unit) => (
-              <UnitCard key={unit.id} unit={unit} language={language} copy={copy} />
+              <UnitCard key={unit.id} unit={unit} language={language} copy={copy} search={search} />
             ))}
           </ul>
         </section>
