@@ -158,3 +158,6 @@
 ./assets/numberLinesText-CfuS8dvq.css
 ./assets/placeValueText-BS-3xtaS.css
 ./assets/placeValueText-W7UG3aLb.js
+./assets/JoinTakeAwayLesson-CH4OFRFN.js
+./assets/JoinTakeAwayLesson-uvOdruHl.css
+./assets/counting-BqogTLbG.js

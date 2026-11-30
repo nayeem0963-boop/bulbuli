@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -38,13 +38,13 @@ export const MATH_UNITS = [
     bilingual('Build numbers from 0 to 999, trade base-ten blocks and practice expanded form.', '0 থেকে 999 পর্যন্ত সংখ্যা গড়ো, একক-দশক-শতক বদলাও ও বিস্তৃত রূপ অনুশীলন করো।'),
     bilingual('Compare multi-digit numbers and explain which number is larger.', 'একাধিক অঙ্কের সংখ্যা তুলনা করো আর কোনটি বড় তা ব্যাখ্যা করো।'),
     [], [PLACE_VALUE_LESSON.slug]),
-  unit('arithmetic.add-subtract', 'foundation',
+  unit(JOIN_TAKE_LESSON.unitId, 'foundation',
     bilingual('Addition and Subtraction', 'যোগ ও বিয়োগ'),
     bilingual('Explain joining, taking away and finding the difference, including when you regroup.', 'একত্র করা, সরিয়ে নেওয়া আর পার্থক্য বের করা বোঝাও। প্রয়োজনে একক-দশক বদলাও।'),
     ['number.place-value'], 'partial',
-    bilingual('Symbolic sums and differences, number bonds and worked examples.', 'সংখ্যার যোগ-বিয়োগ, সংখ্যা জোড়া ও সমাধানসহ উদাহরণ।'),
+    bilingual('Join and take away with objects and equations up to 20 (suggested ages 6–8). Practice number bonds and symbolic arithmetic in the games.', 'বস্তু ও সমীকরণ দিয়ে 20 পর্যন্ত যোগ-বিয়োগ করো (প্রস্তাবিত বয়স 6–8)। খেলায় সংখ্যা জোড়া ও সংখ্যার হিসাব অনুশীলন করো।'),
     bilingual('Hands-on regrouping and explaining why an inverse operation checks an answer.', 'হাতে-কলমে একক-দশক বদলানো ও বিপরীত ক্রিয়ায় উত্তর যাচাইয়ের কারণ বোঝানো।'),
-    [hero('starter'), hero('challenge')]),
+    [hero('starter'), hero('challenge')], [JOIN_TAKE_LESSON.slug]),
   unit('arithmetic.multiply-divide', 'calculator',
     bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
     bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),

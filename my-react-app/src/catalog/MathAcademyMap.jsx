@@ -1,11 +1,12 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import './math-academy.css'
 
 const LESSONS = {
+  [JOIN_TAKE_LESSON.slug]: lazy(() => import('./join-take-away/JoinTakeAwayLesson.jsx')),
   [NUMBER_WORLD]: lazy(() => import('./number-world/NumberWorldPractice.jsx')),
   [COUNTING_LESSON.slug]: lazy(() => import('./counting/CountingLesson.jsx')),
   [NUMBER_LINES_LESSON.slug]: lazy(() => import('./number-lines/NumberLinesLesson.jsx')),
@@ -38,6 +39,7 @@ const COPY = {
       [PLACE_VALUE_LESSON.slug]: 'Start Place Value Lesson',
       [COMPARISON_LESSON.slug]: 'Start comparison lesson',
       [NUMBER_LINES_LESSON.slug]: 'Start Number Lines and Patterns',
+      [JOIN_TAKE_LESSON.slug]: 'Start Join and Take Away',
     },
     challenge: 'Number World Challenge',
     loading: 'Loading lesson…',
@@ -61,6 +63,7 @@ const COPY = {
       [PLACE_VALUE_LESSON.slug]: 'স্থানীয় মানের পাঠ শুরু করো',
       [COMPARISON_LESSON.slug]: 'সংখ্যা তুলনার পাঠ শুরু করো',
       [NUMBER_LINES_LESSON.slug]: 'সংখ্যারেখা ও ধারার পাঠ শুরু করো',
+      [JOIN_TAKE_LESSON.slug]: 'যোগ করো ও সরিয়ে নাও পাঠ শুরু করো',
     },
     challenge: 'সংখ্যার জগতের চ্যালেঞ্জ',
     loading: 'পাঠ খুলছে…',
