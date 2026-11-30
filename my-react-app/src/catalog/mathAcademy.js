@@ -1,0 +1,127 @@
+import { getCatalogEntry, playableModes } from './learningCatalog.js'
+
+const bilingual = (en, bn) => ({ en, bn })
+
+export const MATH_BANDS = [
+  { id: 'foundation', ages: '6–8', title: bilingual('Foundation Explorer', 'ভিত্তির অভিযাত্রী'), description: bilingual('Count, build numbers and make sense of addition and subtraction.', 'গোনো, সংখ্যা গড়ো আর যোগ-বিয়োগ বুঝে নাও।') },
+  { id: 'calculator', ages: '8–10', title: bilingual('Confident Calculator', 'আত্মবিশ্বাসী গণনাকারী'), description: bilingual('Work with equal groups, shapes, measurement, money and time.', 'সমান দল, আকার, পরিমাপ, টাকা আর সময় নিয়ে কাজ করো।') },
+  { id: 'thinker', ages: '10–12', title: bilingual('Mathematical Thinker', 'গাণিতিক চিন্তাবিদ'), description: bilingual('Compare parts of a whole and reason about how quantities change together.', 'পূর্ণের অংশ তুলনা করো আর দুটি রাশি কীভাবে একসঙ্গে বদলায় তা বোঝো।') },
+  { id: 'advanced', ages: '12–14', title: bilingual('Advanced Problem Solver', 'দক্ষ সমস্যা সমাধানকারী'), description: bilingual('Find rules, interpret data and use equations or graphs to solve problems.', 'নিয়ম খুঁজে বের করো, উপাত্ত বোঝো আর সমীকরণ বা লেখচিত্র দিয়ে সমস্যা সমাধান করো।') },
+]
+
+const hero = (modeId) => ({ entryId: 'math-hero', modeId })
+const master = { entryId: 'math-master', modeId: 'play', contentLanguage: 'en' }
+const shapes = { entryId: 'shape-explorer', modeId: 'play' }
+const hop = { entryId: 'adventure-run', modeId: 'multiplication-hop' }
+
+const unit = (skillId, band, title, objective, prerequisites, coverage, supported, missing, activities = []) => ({
+  id: skillId,
+  skillIds: [skillId],
+  band, title, objective, prerequisites, coverage, supported, missing, activities,
+})
+
+// Coverage applies to the audited objective, including instruction and evidence.
+// Existing links open the whole activity at its supported route, with no level parameter.
+export const MATH_UNITS = [
+  unit('number.count-compare', 'foundation',
+    bilingual('Counting and Comparing', 'গোনা ও তুলনা'),
+    bilingual('Match objects to numerals and compare groups even when their arrangement changes.', 'বস্তুর সঙ্গে সংখ্যা মেলাও আর সাজানো বদলালেও দলের সংখ্যা তুলনা করো।'),
+    [], 'coming-soon', null,
+    bilingual('Counting collections, matching numerals and comparing sets.', 'বস্তু গোনা, সংখ্যা মেলানো ও দলের সংখ্যা তুলনা করা।')),
+  unit('number.place-value', 'foundation',
+    bilingual('Place Value', 'স্থানীয় মান'),
+    bilingual('Build and compare numbers using ones, tens and hundreds. Explain the role of zero.', 'একক, দশক ও শতক দিয়ে সংখ্যা গড়ো ও তুলনা করো। শূন্যের ভূমিকা বোঝাও।'),
+    ['number.count-compare'], 'coming-soon', null,
+    bilingual('Trading ones for tens, building hundreds and explaining zero in a number.', 'একক বদলে দশক করা, শতক গড়া ও সংখ্যায় শূন্যের ভূমিকা বোঝানো।')),
+  unit('arithmetic.add-subtract', 'foundation',
+    bilingual('Addition and Subtraction', 'যোগ ও বিয়োগ'),
+    bilingual('Explain joining, taking away and finding the difference, including when you regroup.', 'একত্র করা, সরিয়ে নেওয়া আর পার্থক্য বের করা বোঝাও। প্রয়োজনে একক-দশক বদলাও।'),
+    ['number.place-value'], 'partial',
+    bilingual('Symbolic sums and differences, number bonds and worked examples.', 'সংখ্যার যোগ-বিয়োগ, সংখ্যা জোড়া ও সমাধানসহ উদাহরণ।'),
+    bilingual('Hands-on regrouping and explaining why an inverse operation checks an answer.', 'হাতে-কলমে একক-দশক বদলানো ও বিপরীত ক্রিয়ায় উত্তর যাচাইয়ের কারণ বোঝানো।'),
+    [hero('starter'), hero('challenge')]),
+  unit('arithmetic.multiply-divide', 'calculator',
+    bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
+    bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),
+    ['arithmetic.add-subtract'], 'partial',
+    bilingual('Skip counting, multiplication facts, arrays and exact sharing.', 'ধাপে গোনা, নামতা, সারি-কলাম ও নিঃশেষে ভাগ।'),
+    bilingual('Comparing grouping with sharing and interpreting remainders in stories.', 'দল বানানো ও ভাগ করে দেওয়ার তুলনা এবং গল্পের অঙ্কে ভাগশেষ বোঝা।'),
+    [hop, hero('challenge'), hero('starter')]),
+  unit('geometry.shape-properties', 'calculator',
+    bilingual('Shape Properties', 'আকারের বৈশিষ্ট্য'),
+    bilingual('Classify flat shapes by their properties, even after they turn. Explain symmetry.', 'সমতল আকার ঘুরলেও বৈশিষ্ট্য দেখে দলে সাজাও। প্রতিসাম্য বোঝাও।'),
+    ['number.count-compare'], 'learn-practice',
+    bilingual('Explore, rotate and sort familiar shapes, then try a vertices question.', 'পরিচিত আকার দেখো, ঘোরাও ও সাজাও, তারপর শীর্ষবিন্দু নিয়ে একটি প্রশ্নের উত্তর দাও।'),
+    bilingual('Varied shapes and counterexamples, explaining symmetry, and independent checks. Some shape terms need educator review.', 'নানা আকার ও পাল্টা উদাহরণ, প্রতিসাম্য ব্যাখ্যা এবং নিজে যাচাই। আকারের কিছু পরিভাষা শিক্ষাবিদের পর্যালোচনা দরকার।'),
+    [shapes]),
+  unit('geometry.measure', 'calculator',
+    bilingual('Geometry and Measurement', 'জ্যামিতি ও পরিমাপ'),
+    bilingual('Measure length and tell perimeter, area and volume apart.', 'দৈর্ঘ্য মাপো এবং পরিসীমা, ক্ষেত্রফল ও আয়তনের পার্থক্য বোঝো।'),
+    ['geometry.shape-properties', 'arithmetic.multiply-divide'], 'partial',
+    bilingual('Area, perimeter, angles and advanced geometry questions with diagrams.', 'চিত্রসহ ক্ষেত্রফল, পরিসীমা, কোণ ও উচ্চতর জ্যামিতির প্রশ্ন।'),
+    bilingual('Using a ruler, choosing units and building area from tiles or volume from layers.', 'স্কেল দিয়ে মাপা, একক বেছে নেওয়া, আর টালি দিয়ে ক্ষেত্রফল বা স্তর দিয়ে আয়তন গড়া।'),
+    [hero('advanced'), master]),
+  unit('applied.money-time', 'calculator',
+    bilingual('Money and Time', 'টাকা ও সময়'),
+    bilingual('Calculate change and work out elapsed time across an hour boundary.', 'ফেরত টাকা হিসাব করো আর ঘণ্টা পেরিয়ে কত সময় কেটেছে বের করো।'),
+    ['arithmetic.add-subtract', 'arithmetic.multiply-divide'], 'partial',
+    bilingual('Coin and price stories; advanced problems use travel time.', 'মুদ্রা ও দাম নিয়ে গল্পের অঙ্ক। উচ্চতর অঙ্কে যাত্রার সময় ব্যবহৃত হয়।'),
+    bilingual('Making change with denominations, reading clocks and comparing schedules.', 'বিভিন্ন মূল্যের মুদ্রা দিয়ে ফেরত টাকা বানানো, ঘড়ি পড়া ও সময়সূচি তুলনা।'),
+    [hero('challenge'), hero('advanced'), master]),
+  unit('number.fraction-decimal', 'thinker',
+    bilingual('Fractions and Decimals', 'ভগ্নাংশ ও দশমিক'),
+    bilingual('Compare fractions, build equivalent fractions and connect tenths and hundredths to decimals.', 'ভগ্নাংশ তুলনা করো, সমতুল্য ভগ্নাংশ বানাও আর দশমাংশ ও শতাংশের সঙ্গে দশমিকের যোগ দেখো।'),
+    ['number.place-value', 'arithmetic.multiply-divide'], 'partial',
+    bilingual('Shaded fractions, comparisons, conversions and selected decimal calculations.', 'রঙ করা ভগ্নাংশ, তুলনা, রূপান্তর ও কিছু দশমিক হিসাব।'),
+    bilingual('A sequenced treatment of equal wholes, equivalence and decimal place value.', 'সমান পূর্ণ, সমতুল্যতা ও দশমিকের স্থানীয় মান শেখার ধারাবাহিক পাঠ।'),
+    [hero('challenge'), hero('advanced'), master]),
+  unit('applied.proportion', 'thinker',
+    bilingual('Percentages, Ratios and Rates', 'শতকরা, অনুপাত ও হার'),
+    bilingual('Explain unit rates, percent change and proportional relationships.', 'একক হার, শতকরা পরিবর্তন ও সমানুপাতিক সম্পর্ক বোঝাও।'),
+    ['number.fraction-decimal', 'applied.money-time'], 'partial',
+    bilingual('Discounts, recipes, map scale, unit rates and comparing prices.', 'ছাড়, রেসিপি, মানচিত্রের স্কেল, একক হার ও দাম তুলনা।'),
+    bilingual('Building ratio tables and explaining when a situation is proportional.', 'অনুপাতের সারণি গড়া ও কোন পরিস্থিতি সমানুপাতিক তা বোঝানো।'),
+    [hero('advanced'), master]),
+  unit('algebra.pattern-equation', 'advanced',
+    bilingual('Patterns and Equations', 'ধারা ও সমীকরণ'),
+    bilingual('Describe patterns, solve equations and explain why a move preserves equality.', 'ধারার নিয়ম বলো, সমীকরণ সমাধান করো আর কোন ধাপে সমতা বজায় থাকে তা বোঝাও।'),
+    ['arithmetic.multiply-divide', 'number.fraction-decimal'], 'partial',
+    bilingual('Number patterns, missing values, order of operations and equations.', 'সংখ্যার ধারা, অজানা মান, ক্রিয়ার ক্রম ও সমীকরণ।'),
+    bilingual('Building patterns and balancing both sides in an interactive model.', 'ধারা গড়া ও হাতে-কলমে সমীকরণের দুই পাশের সমতা রাখা।'),
+    [hero('challenge'), hero('advanced'), master]),
+  unit('data.interpret-reason', 'advanced',
+    bilingual('Data, Statistics and Reasoning', 'উপাত্ত, পরিসংখ্যান ও যুক্তি'),
+    bilingual('Read and build charts, test claims and distinguish frequency from probability.', 'চার্ট পড়ো ও বানাও, দাবি যাচাই করো আর ঘটনার সংখ্যা ও সম্ভাবনা আলাদা করো।'),
+    ['number.count-compare', 'arithmetic.add-subtract'], 'partial',
+    bilingual('Chart reading, averages, probability and evaluating claims in prepared problems.', 'দেওয়া অঙ্কে চার্ট পড়া, গড়, সম্ভাবনা ও দাবি বিচার।'),
+    bilingual('Collecting data, building charts, and using fractions for more advanced probability.', 'উপাত্ত সংগ্রহ, চার্ট বানানো ও উচ্চতর সম্ভাবনার জন্য ভগ্নাংশ ব্যবহার।'),
+    [master]),
+  unit('algebra.advanced-models', 'advanced',
+    bilingual('Algebraic Models and Graphs', 'বীজগাণিতিক মডেল ও লেখচিত্র'),
+    bilingual('Connect equations, tables and graphs and choose a method for a multi-step problem.', 'সমীকরণ, সারণি ও লেখচিত্রের যোগসূত্র খুঁজে বহু ধাপের অঙ্কের পদ্ধতি বেছে নাও।'),
+    ['algebra.pattern-equation', 'applied.proportion', 'data.interpret-reason'], 'practice',
+    bilingual('Functions, coordinates, linear graphs and mixed challenges.', 'ফাংশন, স্থানাঙ্ক, সরলরেখার লেখচিত্র ও মিশ্র সমস্যা।'),
+    bilingual('A guided sequence for building and checking models across representations.', 'বিভিন্ন উপস্থাপনায় মডেল গড়া ও যাচাইয়ের ধাপে ধাপে পাঠ।'),
+    [master]),
+]
+
+export function resolveMathActivity({ entryId, modeId }) {
+  const entry = getCatalogEntry(entryId)
+  if (entry?.primaryDiscipline !== 'math') return null
+  const mode = playableModes(entry).find((item) => item.id === modeId)
+  return mode?.gameId ? { mode, entry } : null
+}
+
+export const standardMathDigits = (value) => String(value).replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - '০'.charCodeAt(0)))
+
+export function mathMasterBestAccuracy(record) {
+  const levels = record?.levels
+  if (!levels || typeof levels !== 'object' || Array.isArray(levels)) return null
+  const results = Object.entries(levels).flatMap(([level, result]) => {
+    const accuracy = result?.bestAccuracy
+    return /^(?:[1-9]|10)$/.test(level) && Number.isInteger(accuracy) && accuracy >= 0 && accuracy <= 100
+      ? [{ level: Number(level), accuracy }]
+      : []
+  })
+  return results.sort((a, b) => b.accuracy - a.accuracy || a.level - b.level)[0] ?? null
+}

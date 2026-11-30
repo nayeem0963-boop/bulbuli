@@ -55,7 +55,23 @@ test('I1: the production build is identical in file list to the baseline and con
     }
     assert.equal(run.status, 0, `vite build failed:\n${run.stderr}`)
     const files = readdirSync(out, { recursive: true }).map((f) => `./${String(f).split('\\').join('/')}`).filter((f) => statSync(join(out, f)).isFile()).sort()
-    const baseline = readFileSync(resolve(REPO_ROOT, 'docs/qa/dist-baseline.txt'), 'utf8').split(/\r?\n/).filter(Boolean).sort()
+    let baseline = readFileSync(resolve(REPO_ROOT, 'docs/qa/dist-baseline.txt'), 'utf8').split(/\r?\n/).filter(Boolean).sort()
+    // This SVG crosses Vite's 4 KiB inlining threshold depending on checkout line endings.
+    // When inlined, verify the same SVG is present in the output and keep all other inventory checks exact.
+    const robotEntry = './assets/learning-robot-[hash].svg'
+    if (!files.map(maskHash).includes(robotEntry)) {
+      const robot = readFileSync(resolve(REPO_ROOT, 'src/assets/learning-robot.svg'), 'utf8')
+      assert.ok(Buffer.byteLength(robot) < 4096, 'only the inline-size robot SVG may omit its separate file')
+      const normalizeSvg = (text) => text.trim().replace(/>\s+</g, '><').replace(/["']/g, '"').replace(/\s+/g, ' ')
+      const expectedSvg = normalizeSvg(robot)
+      const embeddedRobots = files.filter((file) => file.endsWith('.js')).flatMap((file) => {
+        const javascript = readFileSync(join(out, file), 'utf8')
+        const urls = javascript.matchAll(/data:image\/svg\+xml,(%3csvg[^"`]+?%3c\/svg%3e)/gi)
+        return Array.from(urls, ([, svg]) => normalizeSvg(decodeURIComponent(svg)))
+      })
+      assert.ok(embeddedRobots.includes(expectedSvg), 'the inlined SVG must match the existing robot asset')
+      baseline = baseline.filter((file) => maskHash(file) !== robotEntry)
+    }
     assert.deepEqual(files.map(maskHash).sort(), baseline.map(maskHash).sort(), 'dist/ file list (hashes masked) must equal the baseline exactly')
     for (const f of files) {
       if (!/\.(js|css|html|json|webmanifest|svg|txt|xml)$/.test(f)) continue

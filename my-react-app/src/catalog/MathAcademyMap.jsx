@@ -1,0 +1,112 @@
+import { Link } from 'react-router-dom'
+import { gamePath, getGame } from '../games/registry.js'
+import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
+import './math-academy.css'
+
+const COPY = {
+  en: {
+    title: 'Math learning map',
+    intro: 'Explore 12 units. The age ranges and prerequisites are suggestions. You can open any unit.',
+    ages: (range) => `Ages ${range}`,
+    prerequisites: 'Suggested prerequisites',
+    first: 'You can start here.',
+    available: 'What you can practice now',
+    missing: 'Still to come',
+    activities: 'Open an activity',
+    bestAccuracy: (level, accuracy) => `Math Master personal best · Level ${level}, ${accuracy}% accuracy`,
+    english: 'Questions and explanations in English',
+    status: { 'learn-practice': 'Learn & Practice', practice: 'Practice Available', partial: 'Partial Coverage', 'coming-soon': 'Coming Soon' },
+  },
+  bn: {
+    title: 'গণিত শেখার মানচিত্র',
+    intro: '12টি ইউনিট ঘুরে দেখো। বয়স ও আগে কী শিখবে তা কেবল পরামর্শ। যেকোনো ইউনিট খুলতে পারো।',
+    ages: (range) => `বয়স ${range}`,
+    prerequisites: 'আগে যা শিখে নিতে পারো',
+    first: 'এখান থেকে শুরু করতে পারো।',
+    available: 'এখন যা অনুশীলন করতে পারো',
+    missing: 'পরে যোগ হবে',
+    activities: 'একটি কার্যক্রম খোলো',
+    bestAccuracy: (level, accuracy) => `ম্যাথ মাস্টারে ব্যক্তিগত সেরা · লেভেল ${level}, ${accuracy}% সঠিক`,
+    english: 'প্রশ্ন ও ব্যাখ্যা ইংরেজিতে',
+    status: { 'learn-practice': 'শেখো ও অনুশীলন করো', practice: 'অনুশীলন আছে', partial: 'কিছু অংশ আছে', 'coming-soon': 'শীঘ্রই আসছে' },
+  },
+}
+
+const UNIT_TITLES = new Map(MATH_UNITS.map(({ id, title }) => [id, title]))
+
+function UnitCard({ unit, language, copy }) {
+  return (
+    <li data-math-unit={unit.id}>
+      <details className="math-unit">
+        <summary>
+          <span className="math-unit-title">{unit.title[language]}</span>
+          <span className="math-unit-status" data-coverage={unit.coverage}>{copy.status[unit.coverage]}</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+        <div className="math-unit-body">
+          <p>{unit.objective[language]}</p>
+          <h4>{copy.prerequisites}</h4>
+          {unit.prerequisites.length ? (
+            <ul>{unit.prerequisites.map((id) => <li key={id}>{UNIT_TITLES.get(id)[language]}</li>)}</ul>
+          ) : <p>{copy.first}</p>}
+          {unit.supported && <><h4>{copy.available}</h4><p>{unit.supported[language]}</p></>}
+          <h4>{copy.missing}</h4>
+          <p>{unit.missing[language]}</p>
+          {unit.activities.length > 0 && (
+            <>
+              <h4>{copy.activities}</h4>
+              <ul className="math-unit-links">
+                {unit.activities.map((activity) => {
+                  const target = resolveMathActivity(activity)
+                  const game = target && getGame(target.mode.gameId)
+                  if (!game) return null
+                  const { mode, entry } = target
+                  const path = gamePath(game) + (mode.search ?? '')
+                  return (
+                    <li key={path}>
+                      <Link to={path}>
+                        {mode.title && <span>{standardMathDigits(entry.title[language])} · </span>}
+                        {standardMathDigits((mode.title ?? entry.title)[language])}
+                      </Link>
+                      {activity.contentLanguage === 'en' && <small>{copy.english}</small>}
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+      </details>
+    </li>
+  )
+}
+
+export default function MathAcademyMap({ language, mathMasterRecord }) {
+  const copy = COPY[language]
+  const best = mathMasterBestAccuracy(mathMasterRecord)
+  return (
+    <section className="math-map" aria-labelledby="math-learning-map" data-math-map>
+      <header className="math-map-heading">
+        <h2 id="math-learning-map" tabIndex={-1}>{copy.title}</h2>
+        <p>{copy.intro}</p>
+        {best && <p>{copy.bestAccuracy(best.level, best.accuracy)}</p>}
+      </header>
+      {MATH_BANDS.map((band) => (
+        <section className="math-band" key={band.id} data-math-band={band.id} aria-labelledby={`math-band-${band.id}`}>
+          <header>
+            <h3 id={`math-band-${band.id}`}>{band.title[language]}</h3>
+            <span className="math-band-age">{copy.ages(band.ages)}</span>
+            <p>{band.description[language]}</p>
+          </header>
+          <ul className="math-unit-list">
+            {MATH_UNITS.filter((unit) => unit.band === band.id).map((unit) => (
+              <UnitCard key={unit.id} unit={unit} language={language} copy={copy} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </section>
+  )
+}

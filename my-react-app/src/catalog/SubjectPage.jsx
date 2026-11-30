@@ -18,10 +18,12 @@ export default function SubjectPage({ discipline, theme, onToggleTheme, playerId
   const text = ARCADE_TEXT[language]
   if (!SUBJECT_IDS.includes(discipline)) return <Navigate to="/" replace />
   const id = discipline
-  const title = DISCIPLINE_LABELS[language][id]
+  const title = id === 'math'
+    ? (language === 'bn' ? 'গণিত একাডেমি' : 'Math Academy')
+    : DISCIPLINE_LABELS[language][id]
   const entries = entriesForDiscipline(id)
   const linkedModes = linkedModesForDiscipline(id)
-  const count = formatDigits(String(disciplineCounts()[id]), language)
+  const count = String(disciplineCounts()[id])
 
   return (
     <div className="arcade subject-page" lang={language} data-subject={id}>
@@ -31,7 +33,7 @@ export default function SubjectPage({ discipline, theme, onToggleTheme, playerId
           <p className="landing-eyebrow">{text.subjectPageEyebrow}</p>
           <h1>{title}</h1>
           <p>{DISCIPLINE_DESCRIPTIONS[language][id]}</p>
-          <span className="subject-count" aria-live="polite">{text.activityCount(count)}</span>
+          <span className="subject-count" aria-live="polite">{text.activityCount(id === 'math' ? count : formatDigits(count, language))}</span>
         </header>
         {id === DISCOVERY && (
           <p className="subject-exploration-note" role="note">{text.discoveryNoXp}</p>

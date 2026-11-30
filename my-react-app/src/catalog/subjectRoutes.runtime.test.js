@@ -7,6 +7,7 @@ import { createServer } from 'vite'
 import { DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS } from './learningCatalog.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 import { SUBJECT_GROUPS, totalKeyQuestLessons } from './subjectDashboardData.js'
+import { MATH_BANDS, MATH_UNITS } from './mathAcademy.js'
 
 const expectedSubjects = [
   { path: '/math', id: 'math', count: 4, entries: ['math-hero', 'shape-explorer', 'adventure-run', 'math-master'] },
@@ -84,10 +85,13 @@ test('subject routes render their own localized catalog on direct load and refre
         } : null
         const markup = renderAt(subject.path, typingFixture)
         const titles = [...markup.matchAll(/<h3>(.*?)<\/h3>/g)].map((match) => match[1])
-        const countText = ARCADE_TEXT[language].activityCount(formatDigits(String(subject.count), language))
+        const countText = ARCADE_TEXT[language].activityCount(subject.id === 'math' ? String(subject.count) : formatDigits(String(subject.count), language))
 
         assert.match(markup, new RegExp(`data-subject="${subject.id}"`), `${subject.path}: correct route discipline in ${language}`)
-        assert.match(markup, new RegExp(`<h1>${DISCIPLINE_LABELS[language][subject.id]}</h1>`), `${subject.path}: localized heading`)
+        const heading = subject.id === 'math'
+          ? (language === 'bn' ? 'গণিত একাডেমি' : 'Math Academy')
+          : DISCIPLINE_LABELS[language][subject.id]
+        assert.match(markup, new RegExp(`<h1>${heading}</h1>`), `${subject.path}: localized heading`)
         assert.ok(markup.includes(DISCIPLINE_DESCRIPTIONS[language][subject.id]), `${subject.path}: localized description`)
         assert.ok(markup.includes(countText), `${subject.path}: localized count ${countText}`)
         assert.deepEqual([...markup.matchAll(/data-entry="([^"]+)"/g)].map((match) => match[1]), subject.entries, `${subject.path}: exact primary activity identities`)
@@ -99,6 +103,23 @@ test('subject routes render their own localized catalog on direct load and refre
           const hint = ARCADE_TEXT[language].subjectDashboard.groupHint[group.id]
           if (hint) assert.ok(markup.includes(hint), `${subject.path}: localized ${group.id} section guidance`)
         }
+        if (subject.id === 'math') {
+          assert.equal((markup.match(/<details class="math-unit">/g) ?? []).length, 12)
+          assert.equal((markup.match(/<summary>/g) ?? []).length, 12, 'all units have an enabled native disclosure')
+          assert.match(markup, /href="#math-learning-map"/)
+          const mapMarkup = markup.split('data-math-map="true"')[1].split('<div class="subject-groups">')[0]
+          assert.doesNotMatch(mapMarkup, /[০-৯]/u, 'the learning map uses standard numerals in both languages')
+          for (const band of MATH_BANDS) assert.ok(markup.includes(band.title[language]))
+          for (const unit of MATH_UNITS) {
+            assert.ok(markup.includes(unit.title[language]))
+            assert.ok(markup.includes(unit.objective[language]))
+            assert.ok(markup.includes(unit.missing[language]))
+          }
+          for (const href of ['/games/math-hero', '/games/math-hero-pro', '/games/math-hero-pro-plus', '/games/math-master', '/games/shape-explorer', '/games/bouncy-hop?track=count']) {
+            assert.ok(markup.includes(`href="${href}"`))
+          }
+          assert.ok(markup.includes(language === 'en' ? 'Questions and explanations in English' : 'প্রশ্ন ও ব্যাখ্যা ইংরেজিতে'))
+        } else assert.doesNotMatch(markup, /data-math-map/)
         if (subject.id === 'typing') {
           assert.ok(markup.includes(language === 'en' ? 'Continue Learning' : 'শেখা চালিয়ে যাও'), markup)
           if (language === 'en') {
@@ -117,7 +138,20 @@ test('subject routes render their own localized catalog on direct load and refre
       }
     }
 
-    assert.deepEqual(storageWrites.filter(([key]) => key.includes('tutorial-progress') || key.toLowerCase().includes('xp')), [], 'dashboard renders do not write game progress or XP')
+    languagePreference.set('en')
+    const run = {
+      level: 1, questionNumber: 1, totalXp: 0, lives: 1, correctAnswers: 0,
+      question: { left: 1, right: 2, operator: '+', answer: 3, options: [1, 2, 3, 4] },
+      gameOver: null, deadline: null, feedback: null,
+    }
+    for (const mathHeroProgress of [null, { level: 1, questionNumber: 1 }, {
+      ...run, gameOver: { finalScore: 0, finalLevel: 1, correctAnswers: 0 },
+    }]) {
+      assert.match(renderAt('/math', { mathHeroProgress, gamification: { totalXp: 400 } }), /Start Learning/)
+    }
+    const savedMath = renderAt('/math', { mathHeroProgress: run, games: { 'math-master': { levels: { 2: { bestAccuracy: 80 } } } } })
+    assert.match(savedMath, /Continue Learning/)
+    assert.match(savedMath, /Math Master personal best · Level 2, 80% accuracy/)
 
     // Navigate through the shared route elements using one in-memory router instance; this checks
     // the same React Router transition path without requiring a browser DOM or a page reload.
@@ -131,6 +165,8 @@ test('subject routes render their own localized catalog on direct load and refre
       assert.match(markup, new RegExp(`data-subject="${subject.id}"`), `SPA navigation to ${subject.path} updates its discipline`)
       assert.deepEqual([...markup.matchAll(/data-entry="([^"]+)"/g)].map((match) => match[1]), subject.entries, `SPA navigation to ${subject.path} replaces stale cards`)
     }
+
+    assert.deepEqual(storageWrites.filter(([key]) => key.includes('tutorial-progress') || key.toLowerCase().includes('xp')), [], 'rendering and subject navigation do not write game progress or XP')
 
     // An invalid/missing route discipline must not masquerade as Discovery.
     const missingDiscipline = renderToStaticMarkup(React.createElement(

@@ -99,8 +99,8 @@ function cardTarget(entry, category, search) {
   return { to: `${gamePath(game)}${mode?.search ?? ''}` }
 }
 
-export default function CatalogTile({ entry, language, text, category, search, index }) {
-  const title = entry.title[language]
+export default function CatalogTile({ entry, language, text, category, search, index, formatDisplay = String }) {
+  const title = formatDisplay(entry.title[language])
   const target = cardTarget(entry, category, search)
   const tool = entry.kind === 'tool'
   const multi = hasModePicker(entry)
@@ -112,21 +112,21 @@ export default function CatalogTile({ entry, language, text, category, search, i
     <>
       <div className="game-tile-art">
         <CatalogArt entry={entry} />
-        {multi && <span className="game-tile-badge is-modes">{text.modesBadge(formatDigits(ready, language))}</span>}
+        {multi && <span className="game-tile-badge is-modes">{formatDisplay(text.modesBadge(formatDigits(ready, language)))}</span>}
         {tool && <span className="game-tile-badge is-tool">{text.studioCard.badge}</span>}
       </div>
       <div className="game-tile-body">
         <h3>{title}</h3>
-        <p>{taglineFor(entry, language)}</p>
+        <p>{formatDisplay(taglineFor(entry, language))}</p>
         <p className="catalog-learn">
-          <span className="catalog-learn-label">🎓 {text.learnLabel}:</span> {entry.learn[language]}
+          <span className="catalog-learn-label">🎓 {text.learnLabel}:</span> {formatDisplay(entry.learn[language])}
         </p>
         <p className="game-tile-meta catalog-meta">
           <span className={`catalog-chip is-${entry.category}`}>
             <i className="catalog-chip-icon" aria-hidden="true">{CATEGORY_ICONS[entry.category]} </i>{categoryName}
           </span>
           <span className="catalog-chip is-level">{text.levelLabel(entry.level[language])}</span>
-          <span>{text.ages(formatDigits(entry.ages, language))}</span>
+          <span>{formatDisplay(text.ages(formatDigits(entry.ages, language)))}</span>
         </p>
       </div>
       <span className={`game-tile-play${tool ? ' is-create' : ''}`} aria-hidden="true">

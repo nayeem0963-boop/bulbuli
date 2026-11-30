@@ -2,13 +2,17 @@ import { Link } from 'react-router-dom'
 import { useSubjectProgress } from './useSubjectProgress.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 import CatalogTile from './CatalogTile.jsx'
+import MathAcademyMap from './MathAcademyMap.jsx'
+import { standardMathDigits } from './mathAcademy.js'
 import { groupCatalogEntries, subjectProgressSnapshot, subjectStartPath } from './subjectDashboardData.js'
 
 export default function SubjectDashboard({ discipline, entries, playerId, language, text, search }) {
   const { games, mathHeroProgress } = useSubjectProgress(playerId)
   const copy = text.subjectDashboard
   const groups = groupCatalogEntries(discipline, entries)
-  const progress = subjectProgressSnapshot(discipline, games, mathHeroProgress)
+  const isMath = discipline === 'math'
+  const progress = subjectProgressSnapshot(discipline, games, isMath && mathHeroProgress?.gameOver ? null : mathHeroProgress)
+  const progressNumber = (value) => isMath ? standardMathDigits(value) : formatDigits(value, language)
   const startPath = subjectStartPath(discipline)
   const actionLabel = progress.continue ? copy.continue : copy.start
 
@@ -16,9 +20,9 @@ export default function SubjectDashboard({ discipline, entries, playerId, langua
     <div className="subject-dashboard">
       <section className={`subject-learning-start is-${discipline}`} aria-labelledby="subject-start-title">
         <div>
-          <p className="subject-section-kicker">{progress.continue ? copy.continue : copy.start}</p>
+          {!isMath && <p className="subject-section-kicker">{actionLabel}</p>}
           <h2 id="subject-start-title">{actionLabel}</h2>
-          {progress.kind === 'math-hero-run' && <p>{copy.mathRun(formatDigits(progress.level, language), formatDigits(progress.questionNumber, language))}</p>}
+          {progress.kind === 'math-hero-run' && <p>{copy.mathRun(progressNumber(progress.level), progressNumber(progress.questionNumber))}</p>}
           {progress.kind === 'key-quest' && (
             <div className="subject-progress-details">
               <p>{copy.keyQuestLessons(formatDigits(progress.completedLessons, language), formatDigits(progress.totalLessons, language))}</p>
@@ -26,12 +30,18 @@ export default function SubjectDashboard({ discipline, entries, playerId, langua
             </div>
           )}
         </div>
-        <Link className="subject-start-button" to={progress.continue && discipline === 'math' ? '/games/math-hero' : startPath}>
-          {actionLabel}<span aria-hidden="true"> →</span>
-        </Link>
+        {isMath && !progress.continue ? (
+          <a className="subject-start-button" href="#math-learning-map">{actionLabel}<span aria-hidden="true"> →</span></a>
+        ) : (
+          <Link className="subject-start-button" to={isMath ? '/games/math-hero' : startPath}>
+            {actionLabel}<span aria-hidden="true"> →</span>
+          </Link>
+        )}
       </section>
 
       {progress.continue && <p className="subject-progress-label">{copy.progress}</p>}
+
+      {isMath && <MathAcademyMap language={language} mathMasterRecord={games['math-master']} />}
 
       <div className="subject-groups">
         {groups.map((group) => (
@@ -53,6 +63,7 @@ export default function SubjectDashboard({ discipline, entries, playerId, langua
                   category={entry.category}
                   search={search}
                   index={index}
+                  formatDisplay={isMath ? standardMathDigits : undefined}
                 />
               ))}
             </ul>
