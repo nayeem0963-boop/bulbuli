@@ -9,8 +9,8 @@ export const MATH_PARENT_NOTES = {
     ['দশটি একক একসঙ্গে বাঁধলে প্রতিটি অঙ্কের মান বোঝা যায়।', 'দশটি কাঠি একসঙ্গে বেঁধে খোলা কাঠি আর আঁটি মিলিয়ে গোনো।'],
   ],
   'arithmetic.add-subtract': [
-    ['Joining, removing and trading connect written equations to changes children can see.', 'Use a bundle of ten pencils and loose pencils to model taking some away.'],
-    ['একসঙ্গে করা, সরানো ও বদলের মাধ্যমে সমীকরণের মানে চোখে দেখা যায়।', 'দশটি পেনসিলের আঁটি আর খোলা পেনসিল দিয়ে কয়েকটি সরিয়ে দেখো।'],
+    ['Joining, removing and trading connect written equations to changes children can see.', 'Add loose pencils to a small pile, then bundle ten and count the same total again.'],
+    ['একসঙ্গে করা, সরানো ও বদলের মাধ্যমে সমীকরণের মানে চোখে দেখা যায়।', 'কয়েকটি পেনসিল যোগ করো, তারপর দশটি বেঁধে আবার মোট গোনো।'],
   ],
   'arithmetic.multiply-divide': [
     ['Equal groups connect repeated counting to multiplication and fair sharing.', 'Share twelve snacks equally between three plates.'],

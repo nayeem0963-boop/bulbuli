@@ -1,26 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import LessonFrame from '../lessons/LessonFrame.jsx'
-import { BaseTenBlock } from '../lessons/BaseTenBlock.jsx'
+import TensAndOnes from '../lessons/TensAndOnes.jsx'
 import { digitsFor, totalValue } from '../place-value/placeValue.js'
 import { EXAMPLES, GUIDED, tradeTen, removeOnes, expectedAnswer, createQuestions, answerOptions, isCorrect, summarize } from './exchange.js'
 import { EXCHANGE_TEXT } from './exchangeText.js'
-import './exchange-a-ten.css'
-
-function Blocks({ value, copy }) {
-  const [, tens, ones] = value
-  return (
-    <div className="exchange-blocks" role="img" aria-label={copy.blocks(tens, ones, totalValue(value))}>
-      {[[10, tens, copy.tens], [1, ones, copy.ones]].map(([denomination, count, label]) => (
-        <div key={denomination} aria-hidden="true">
-          <strong>{label} · {count}</strong>
-          <div className={`exchange-tiles is-${denomination}`}>
-            {Array.from({ length: count }, (_, index) => <BaseTenBlock key={index} place={denomination} />)}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 function Workspace({ copy }) {
   const [example, setExample] = useState(0)
@@ -40,7 +23,7 @@ function Workspace({ copy }) {
           <span className="exchange-sr-only">{copy.blocks(active[1], active[2], totalValue(active))}</span>
         </div>
         <div className="exchange-workspace-model">
-          <Blocks value={active} copy={copy} />
+          <TensAndOnes value={active} copy={copy} />
         </div>
         <div className="exchange-workspace-controls">
           <label className="exchange-select">{copy.chooseProblem}
@@ -159,9 +142,9 @@ export default function ExchangeLesson({ language, backTo }) {
         <>
           <p>{copy.intro}</p>
           <div className="exchange-examples">
-            <section><h4>{copy.before}</h4><Blocks value={example} copy={copy} /></section>
-            <section><h4>{copy.trade}</h4><Blocks value={traded} copy={copy} /></section>
-            <section><h4>{copy.after}</h4><Blocks value={removeOnes(traded, 7)} copy={copy} /></section>
+            <section><h4>{copy.before}</h4><TensAndOnes value={example} copy={copy} /></section>
+            <section><h4>{copy.trade}</h4><TensAndOnes value={traded} copy={copy} /></section>
+            <section><h4>{copy.after}</h4><TensAndOnes value={removeOnes(traded, 7)} copy={copy} /></section>
           </div>
           <p>{copy.example}</p>
           <strong className="exchange-equation">32 − 7 = 25</strong>
@@ -173,7 +156,7 @@ export default function ExchangeLesson({ language, backTo }) {
         <form className="exchange-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
           <p>{copy.prompt[question.kind](question.start, question.remove)}</p>
-          {guided && <Blocks value={digitsFor(question.start)} copy={copy} />}
+          {guided && <TensAndOnes value={digitsFor(question.start)} copy={copy} />}
           <fieldset className="exchange-choices" disabled={locked}>
             <legend>{copy.answer}</legend>
             {answerOptions(question).map((option) => (

@@ -162,5 +162,7 @@
 ./assets/JoinTakeAwayLesson-uvOdruHl.css
 ./assets/counting-BqogTLbG.js
 ./assets/ExchangeLesson-B3KpK3gv.js
-./assets/ExchangeLesson-gGfzYIPv.css
 ./assets/placeValue-D6SI3m73.js
+./assets/MakeTenLesson-BNC3nfNn.js
+./assets/TensAndOnes-BNKamyRF.css
+./assets/TensAndOnes-D63pTDO_.js
