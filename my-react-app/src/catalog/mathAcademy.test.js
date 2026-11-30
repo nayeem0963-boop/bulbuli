@@ -82,7 +82,7 @@ test('the map eagerly imports neither game engines nor renderers or progress wri
   const { files, packages } = walkImports(entry, { includeDynamic: false })
   assert.ok(files.includes('src/catalog/MathAcademyMap.jsx'))
   assert.ok(files.includes('src/catalog/useSubjectProgress.js'))
-  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines)\//.test(file)), [])
+  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines|number-world)\//.test(file)), [])
   assert.deepEqual(files.filter((file) => (
     /\/games\/.*\/(engine|index)\.[jt]sx?$/.test(file)
     || /\/games\/.*(?:Scene|Canvas)\.[jt]sx?$/.test(file)

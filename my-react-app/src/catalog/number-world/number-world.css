@@ -1,0 +1,28 @@
+.number-world-practice progress { width: 100%; min-height: 12px; accent-color: var(--map-accent); }
+.practice-form, .practice-mode, .practice-input { display: grid; gap: .65rem; }
+.practice-mode, .practice-input { justify-items: start; }
+.practice-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.practice-levels section, .practice-comparable section { min-width: 0; background: var(--map-card); border: 1px solid var(--map-border); border-radius: 12px; padding: .7rem; }
+.practice-levels section { display: grid; gap: .65rem; align-content: space-between; }
+.practice-comparable { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.practice-comparable strong { font-size: 1.6rem; }
+.practice-choices, .practice-actions, .practice-recommendations { display: flex; flex-wrap: wrap; gap: .45rem; }
+.practice-choices { padding: 0; margin: 0; border: 0; }
+.practice-choices legend { font-weight: 750; padding: 0 0 .4rem; }
+.practice-choices label { position: relative; cursor: pointer; }
+.practice-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.practice-choices span, .practice-actions button, .practice-mode select, .practice-input input, .practice-recommendations a {
+  min-height: 44px; min-width: 44px; border: 1px solid var(--map-border); border-radius: 9px;
+  padding: .35rem .65rem; background: var(--map-card); color: var(--map-ink); font: inherit;
+}
+.practice-choices span, .practice-recommendations a { display: inline-grid; place-items: center; }
+.practice-recommendations { list-style: none; padding-inline-start: 0; }
+.practice-choices input:checked + span { box-shadow: inset 0 0 0 2px var(--map-accent); text-decoration: underline; }
+.practice-choices input:focus-visible + span { outline: 3px solid var(--map-focus); outline-offset: 2px; }
+.practice-input input { width: 7rem; }
+.practice-form button:disabled { opacity: .65; }
+.practice-summary { font-weight: 850; }
+.practice-responses li { margin-bottom: .65rem; }
+@media (max-width: 700px) { .practice-levels { grid-template-columns: 1fr; } }
+.practice-mode { min-width: 0; }
+.practice-mode select { max-width: 100%; }

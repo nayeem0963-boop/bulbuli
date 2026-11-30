@@ -7,3 +7,11 @@ export function activeMathLesson(search) {
   const slug = new URLSearchParams(search).get('lesson')
   return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON].find((lesson) => lesson.slug === slug)?.slug
 }
+
+export const NUMBER_WORLD = 'number-world'
+
+export function activeMathExperience(search) {
+  return new URLSearchParams(search).get('practice') === NUMBER_WORLD
+    ? NUMBER_WORLD
+    : activeMathLesson(search)
+}

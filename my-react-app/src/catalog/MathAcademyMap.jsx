@@ -1,11 +1,12 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathLesson, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import './math-academy.css'
 
 const LESSONS = {
+  [NUMBER_WORLD]: lazy(() => import('./number-world/NumberWorldPractice.jsx')),
   [COUNTING_LESSON.slug]: lazy(() => import('./counting/CountingLesson.jsx')),
   [NUMBER_LINES_LESSON.slug]: lazy(() => import('./number-lines/NumberLinesLesson.jsx')),
   [COMPARISON_LESSON.slug]: lazy(() => import('./comparison/ComparisonLesson.jsx')),
@@ -38,6 +39,7 @@ const COPY = {
       [COMPARISON_LESSON.slug]: 'Start comparison lesson',
       [NUMBER_LINES_LESSON.slug]: 'Start Number Lines and Patterns',
     },
+    challenge: 'Number World Challenge',
     loading: 'Loading lesson…',
     lessonError: 'The lesson could not load. Return to the map or refresh this page to try again.',
     back: 'Back to the learning map',
@@ -60,6 +62,7 @@ const COPY = {
       [COMPARISON_LESSON.slug]: 'সংখ্যা তুলনার পাঠ শুরু করো',
       [NUMBER_LINES_LESSON.slug]: 'সংখ্যারেখা ও ধারার পাঠ শুরু করো',
     },
+    challenge: 'সংখ্যার জগতের চ্যালেঞ্জ',
     loading: 'পাঠ খুলছে…',
     lessonError: 'পাঠটি খোলা যায়নি। মানচিত্রে ফিরে যাও বা আবার চেষ্টা করতে পৃষ্ঠাটি রিফ্রেশ করো।',
     back: 'শেখার মানচিত্রে ফিরে যাও',
@@ -128,14 +131,17 @@ function UnitCard({ unit, language, copy, search }) {
 function lessonLocation(search, lesson) {
   const params = new URLSearchParams(search)
   if (lesson) params.set('lesson', lesson)
-  else params.delete('lesson')
+  else {
+    params.delete('lesson')
+    params.delete('practice')
+  }
   return { pathname: '/math', search: params.toString() }
 }
 
 export default function MathAcademyMap({ language, mathMasterRecord }) {
   const { search } = useLocation()
   const copy = COPY[language]
-  const slug = activeMathLesson(search)
+  const slug = activeMathExperience(search)
   if (slug) {
     const Lesson = LESSONS[slug]
     const backTo = lessonLocation(search)
@@ -157,6 +163,7 @@ export default function MathAcademyMap({ language, mathMasterRecord }) {
         <p>{copy.intro}</p>
         {best && <p>{copy.bestAccuracy(best.level, best.accuracy)}</p>}
       </header>
+      <Link className="math-lesson-link" to="/math?practice=number-world">{copy.challenge}</Link>
       {MATH_BANDS.map((band) => (
         <section className="math-band" key={band.id} data-math-band={band.id} aria-labelledby={`math-band-${band.id}`}>
           <header>

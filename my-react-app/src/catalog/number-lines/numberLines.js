@@ -12,8 +12,8 @@ export function sequenceFrom(start, delta, count = 4) {
   return Array.from({ length: count }, (_, index) => start + index * delta)
 }
 
-export function previewSequence(start, delta, max = LINE_MAX) {
-  return sequenceFrom(start, delta).filter((value) => value >= 0 && value <= max)
+export function previewSequence(start, delta, max = LINE_MAX, count = 4) {
+  return sequenceFrom(start, delta, count).filter((value) => value >= 0 && value <= max)
 }
 
 const find = (target) => ({ kind: 'find', target })

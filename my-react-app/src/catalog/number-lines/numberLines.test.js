@@ -31,6 +31,7 @@ test('steps in both directions move the full selected amount or stay at a bounda
 
 test('patterns reflect increasing or decreasing steps and include zero when in range', () => {
   assert.deepEqual(previewSequence(20, -10), [20, 10, 0])
+  assert.deepEqual(previewSequence(0, 2, LINE_MAX, 5), [0, 2, 4, 6, 8])
   assert.deepEqual(previewSequence(0, 5), [0, 5, 10, 15])
   assert.deepEqual(previewSequence(0, -1), [0])
   assert.deepEqual(sequenceFrom(15, -5), [15, 10, 5, 0])
