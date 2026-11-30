@@ -5,9 +5,11 @@ export const PLACE_VALUE_LESSON = { unitId: 'number.place-value', slug: 'place-v
 
 export const JOIN_TAKE_LESSON = { unitId: 'arithmetic.add-subtract', slug: 'join-take-away' }
 
+export const EXCHANGE_LESSON = { unitId: JOIN_TAKE_LESSON.unitId, slug: 'exchange-a-ten' }
+
 export function activeMathLesson(search) {
   const slug = new URLSearchParams(search).get('lesson')
-  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON].find((lesson) => lesson.slug === slug)?.slug
+  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON].find((lesson) => lesson.slug === slug)?.slug
 }
 
 export const NUMBER_WORLD = 'number-world'

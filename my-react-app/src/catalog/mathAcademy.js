@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -42,9 +42,9 @@ export const MATH_UNITS = [
     bilingual('Addition and Subtraction', 'যোগ ও বিয়োগ'),
     bilingual('Explain joining, taking away and finding the difference, including when you regroup.', 'একত্র করা, সরিয়ে নেওয়া আর পার্থক্য বের করা বোঝাও। প্রয়োজনে একক-দশক বদলাও।'),
     ['number.place-value'], 'partial',
-    bilingual('Join and take away with objects and equations up to 20 (suggested ages 6–8). Practice number bonds and symbolic arithmetic in the games.', 'বস্তু ও সমীকরণ দিয়ে 20 পর্যন্ত যোগ-বিয়োগ করো (প্রস্তাবিত বয়স 6–8)। খেলায় সংখ্যা জোড়া ও সংখ্যার হিসাব অনুশীলন করো।'),
-    bilingual('Hands-on regrouping and explaining why an inverse operation checks an answer.', 'হাতে-কলমে একক-দশক বদলানো ও বিপরীত ক্রিয়ায় উত্তর যাচাইয়ের কারণ বোঝানো।'),
-    [hero('starter'), hero('challenge')], [JOIN_TAKE_LESSON.slug]),
+    bilingual('Join and take away with objects and equations up to 20 (suggested ages 6–8). Trade a ten for ten ones when subtracting two-digit numbers.', 'বস্তু ও সমীকরণ দিয়ে 20 পর্যন্ত যোগ-বিয়োগ করো (প্রস্তাবিত বয়স 6–8)। দুই অঙ্কের সংখ্যা থেকে বিয়োগ করতে এক দশক বদলে দশ একক নাও।'),
+    bilingual('Addition regrouping, exchanges across hundreds, and using inverse operations to check answers.', 'যোগে একক থেকে দশক করা, শতক বদলানো ও বিপরীত ক্রিয়া দিয়ে উত্তর যাচাই।'),
+    [hero('starter'), hero('challenge')], [JOIN_TAKE_LESSON.slug, EXCHANGE_LESSON.slug]),
   unit('arithmetic.multiply-divide', 'calculator',
     bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
     bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),

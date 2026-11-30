@@ -161,3 +161,6 @@
 ./assets/JoinTakeAwayLesson-CH4OFRFN.js
 ./assets/JoinTakeAwayLesson-uvOdruHl.css
 ./assets/counting-BqogTLbG.js
+./assets/ExchangeLesson-B3KpK3gv.js
+./assets/ExchangeLesson-gGfzYIPv.css
+./assets/placeValue-D6SI3m73.js
