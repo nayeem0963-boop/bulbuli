@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import LessonFrame from '../lessons/LessonFrame.jsx'
 import TensAndOnes from '../lessons/TensAndOnes.jsx'
-import { totalValue } from '../place-value/placeValue.js'
+import { exchangeBlocks, totalValue } from '../place-value/placeValue.js'
 import { EXAMPLES, GUIDED, makeTenModel, generateMakeTen, makeTenAnswer, makeTenOptions } from './makeTen.js'
+import { REGROUP_TEXT } from '../lessons/regroupText.js'
 import { MAKE_TEN_TEXT } from './makeTenText.js'
 
 function Workspace({ copy }) {
@@ -10,7 +11,9 @@ function Workspace({ copy }) {
   const [phase, setPhase] = useState(0)
   const problem = EXAMPLES[example]
   const { initial, joined, grouped } = makeTenModel(problem)
-  const blocks = [initial, joined, grouped][phase]
+  const tens = exchangeBlocks(joined, 2)
+  const needsHundred = tens[1] === 10
+  const blocks = [initial, joined, tens, grouped][phase]
   const total = totalValue(blocks)
 
   return (
@@ -21,9 +24,10 @@ function Workspace({ copy }) {
           <p>{copy.total} <strong data-make-ten-total>{total}</strong></p>
           {phase > 0 && <p><strong>{problem.start} + {problem.add} = {total}</strong></p>}
           {phase === 2 && <p>{copy.note}</p>}
-          <span className="exchange-sr-only">{copy.blocks(blocks[1], blocks[2], total)}</span>
+          {phase === 3 && <p>{copy.bundled}</p>}
+          <span className="exchange-sr-only">{needsHundred ? copy.allBlocks(blocks, total) : copy.blocks(blocks[1], blocks[2], total)}</span>
         </div>
-        <div className="exchange-workspace-model"><TensAndOnes value={blocks} copy={copy} /></div>
+        <div className="exchange-workspace-model"><TensAndOnes value={blocks} copy={copy} showHundreds={needsHundred} /></div>
         <div className="exchange-workspace-controls">
           <label className="exchange-select">{copy.choose}
             <select value={example} onChange={(event) => { setExample(Number(event.target.value)); setPhase(0) }}>
@@ -33,6 +37,7 @@ function Workspace({ copy }) {
           <div className="exchange-actions">
             <button type="button" aria-disabled={phase !== 0} onClick={() => { if (phase === 0) setPhase(1) }}>{copy.add(problem.add)}</button>
             <button type="button" aria-disabled={phase !== 1} onClick={() => { if (phase === 1) setPhase(2) }}>{copy.bundle}</button>
+            {needsHundred && <button type="button" aria-disabled={phase !== 2} onClick={() => { if (phase === 2) setPhase(3) }}>{copy.bundleHundred}</button>}
             <button type="button" onClick={() => setPhase(0)}>{copy.restart}</button>
           </div>
         </div>
@@ -41,7 +46,16 @@ function Workspace({ copy }) {
   )
 }
 
+function questionPrompt(question, copy) {
+  const { start, add, kind } = question
+  if (kind === 'hundreds') return copy.addPrompt(start, add)
+  if (kind === 'inverse') return copy.checkPrompt(`${start + add} − ${add} = ?`)
+  return copy.prompt[kind](start, add)
+}
+
 function explanation(question, copy) {
+  const { start, add } = question
+  if (start >= 100) return copy.addWorked(start, add, start + add)
   const { joined, grouped } = makeTenModel(question)
   return copy.explanation(joined[2], grouped[1], grouped[2], totalValue(grouped))
 }
@@ -55,7 +69,7 @@ function Review({ answers, title, guided, copy }) {
       <ol>
         {answers.map(({ question, first, answer }, index) => (
           <li key={index}>
-            <p>{copy.prompt[question.kind](question.start, question.add)}</p>
+            <p>{questionPrompt(question, copy)}</p>
             <p>{copy.response(first, answer, makeTenAnswer(question))}</p>
             <p>{explanation(question, copy)}</p>
           </li>
@@ -66,7 +80,7 @@ function Review({ answers, title, guided, copy }) {
 }
 
 export default function MakeTenLesson({ language, backTo }) {
-  const copy = MAKE_TEN_TEXT[language]
+  const copy = { ...MAKE_TEN_TEXT[language], ...REGROUP_TEXT[language] }
   const [step, setStep] = useState(0)
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState(null)
@@ -143,6 +157,7 @@ export default function MakeTenLesson({ language, backTo }) {
             ))}
           </div>
           <strong className="exchange-equation">27 + 5 = 32</strong>
+          <p>{copy.addWorked(198, 6, 204)}</p>
         </>
       )}
       {step === 1 && <Workspace copy={copy} />}
@@ -150,8 +165,8 @@ export default function MakeTenLesson({ language, backTo }) {
       {practice && (
         <form className="exchange-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
-          <p>{copy.prompt[question.kind](question.start, question.add)}</p>
-          {guided && <TensAndOnes value={makeTenModel(question).initial} copy={copy} />}
+          <p>{questionPrompt(question, copy)}</p>
+          {guided && <TensAndOnes value={makeTenModel(question).initial} copy={copy} showHundreds={question.start >= 100} />}
           <fieldset className="exchange-choices" disabled={locked}>
             <legend>{copy.answer}</legend>
             {makeTenOptions(question).map((option) => (
@@ -161,7 +176,7 @@ export default function MakeTenLesson({ language, backTo }) {
               </label>
             ))}
           </fieldset>
-          {guided && <p role="status">{locked ? `${copy.correct} ${explanation(question, copy)}` : feedback === 'hint' ? copy.hint[question.kind] : ''}</p>}
+          {guided && <p role="status">{locked ? `${copy.correct} ${explanation(question, copy)}` : feedback === 'hint' ? (question.kind === 'hundreds' ? copy.addHint : copy.hint[question.kind]) : ''}</p>}
           {locked
             ? <button type="button" ref={next} className="lesson-primary" onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button>
             : <button type="submit" className="lesson-primary" disabled={answer === null}>{guided ? copy.check : copy.submit}</button>}

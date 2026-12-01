@@ -192,3 +192,4 @@
 ./assets/PercentLesson-BjgnKFRj.js
 ./assets/LinearLesson-D2wg5dSu.css
 ./assets/LinearLesson-hYbDncwJ.js
+./assets/regroupText-BZbu7-zS.js

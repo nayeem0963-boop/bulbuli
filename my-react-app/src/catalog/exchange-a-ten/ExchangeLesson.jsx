@@ -2,28 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import LessonFrame from '../lessons/LessonFrame.jsx'
 import TensAndOnes from '../lessons/TensAndOnes.jsx'
 import { digitsFor, totalValue } from '../place-value/placeValue.js'
-import { EXAMPLES, GUIDED, tradeTen, removeOnes, expectedAnswer, createQuestions, answerOptions, isCorrect, summarize } from './exchange.js'
+import { EXAMPLES, GUIDED, exchangeModel, tradeTen, removeOnes, expectedAnswer, createQuestions, answerOptions, isCorrect, summarize } from './exchange.js'
+import { REGROUP_TEXT } from '../lessons/regroupText.js'
 import { EXCHANGE_TEXT } from './exchangeText.js'
 
 function Workspace({ copy }) {
   const [example, setExample] = useState(0)
   const [phase, setPhase] = useState(0)
   const { start, remove } = EXAMPLES[example]
-  const original = digitsFor(start)
-  const traded = tradeTen(original)
-  const active = phase === 0 ? original : phase === 1 ? traded : removeOnes(traded, remove)
+  const { original, hundredsTrade, tensTrade, result } = exchangeModel({ start, remove })
+  const stages = hundredsTrade ? [original, hundredsTrade, tensTrade, result] : [original, tensTrade, result]
+  const active = stages[phase]
+  const beforeRemove = stages.length - 2
+  const total = totalValue(active)
   return (
     <>
       <p>{copy.workspace}</p>
       <div className="exchange-workspace">
         <div className="exchange-workspace-total" role="status">
-          <p>{copy.totalLabel} <strong data-exchange-total>{totalValue(active)}</strong></p>
-          {phase === 1 && <p>{copy.traded}</p>}
-          {phase === 2 && <p>{copy.removed(remove)} <strong>{start} − {remove} = {totalValue(active)}</strong></p>}
-          <span className="exchange-sr-only">{copy.blocks(active[1], active[2], totalValue(active))}</span>
+          <p>{copy.totalLabel} <strong data-exchange-total>{total}</strong></p>
+          {hundredsTrade && phase === 1 && <p>{copy.tradedHundred}</p>}
+          {phase === beforeRemove && <p>{copy.traded}</p>}
+          {phase === beforeRemove + 1 && <p>{copy.removed(remove)} <strong>{start} − {remove} = {total}</strong></p>}
+          <span className="exchange-sr-only">{hundredsTrade ? copy.allBlocks(active, total) : copy.blocks(active[1], active[2], total)}</span>
         </div>
         <div className="exchange-workspace-model">
-          <TensAndOnes value={active} copy={copy} />
+          <TensAndOnes value={active} copy={copy} showHundreds={Boolean(hundredsTrade)} />
         </div>
         <div className="exchange-workspace-controls">
           <label className="exchange-select">{copy.chooseProblem}
@@ -32,8 +36,9 @@ function Workspace({ copy }) {
             </select>
           </label>
           <div className="exchange-actions">
-            <button type="button" aria-disabled={phase !== 0} onClick={() => { if (phase === 0) setPhase(1) }}>{copy.trade}</button>
-            <button type="button" aria-disabled={phase !== 1} onClick={() => { if (phase === 1) setPhase(2) }}>{copy.remove(remove)}</button>
+            {hundredsTrade && <button type="button" aria-disabled={phase !== 0} onClick={() => { if (phase === 0) setPhase(1) }}>{copy.tradeHundred}</button>}
+            <button type="button" aria-disabled={phase !== beforeRemove - 1} onClick={() => { if (phase === beforeRemove - 1) setPhase(beforeRemove) }}>{copy.trade}</button>
+            <button type="button" aria-disabled={phase !== beforeRemove} onClick={() => { if (phase === beforeRemove) setPhase(beforeRemove + 1) }}>{copy.remove(remove)}</button>
             <button type="button" onClick={() => setPhase(0)}>{copy.restart}</button>
           </div>
         </div>
@@ -42,7 +47,16 @@ function Workspace({ copy }) {
   )
 }
 
+function questionPrompt(question, copy) {
+  const { start, remove, kind } = question
+  if (kind === 'hundreds') return copy.subtractPrompt(start, remove)
+  if (kind === 'inverse') return copy.checkPrompt(`${start - remove} + ${remove} = ?`)
+  return copy.prompt[kind](start, remove)
+}
+
 function explain(question, copy) {
+  const { start, remove } = question
+  if (start >= 100) return copy.subtractWorked(start, remove, start - remove)
   const [, tens, ones] = digitsFor(question.start)
   const traded = ones + 10
   return question.kind === 'ones'
@@ -59,7 +73,7 @@ function Review({ answers, title, copy, guided }) {
       <ol>
         {answers.map(({ question, first, answer }, index) => (
           <li key={index}>
-            <p>{copy.prompt[question.kind](question.start, question.remove)}</p>
+            <p>{questionPrompt(question, copy)}</p>
             <p>{copy.response(first, answer, expectedAnswer(question))}</p>
             <p>{explain(question, copy)}</p>
           </li>
@@ -70,7 +84,7 @@ function Review({ answers, title, copy, guided }) {
 }
 
 export default function ExchangeLesson({ language, backTo }) {
-  const copy = EXCHANGE_TEXT[language]
+  const copy = { ...EXCHANGE_TEXT[language], ...REGROUP_TEXT[language] }
   const [step, setStep] = useState(0)
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState(null)
@@ -148,6 +162,7 @@ export default function ExchangeLesson({ language, backTo }) {
           </div>
           <p>{copy.example}</p>
           <strong className="exchange-equation">32 − 7 = 25</strong>
+          <p>{copy.subtractWorked(302, 7, 295)}</p>
         </>
       )}
       {step === 1 && <Workspace copy={copy} />}
@@ -155,8 +170,8 @@ export default function ExchangeLesson({ language, backTo }) {
       {practice && (
         <form className="exchange-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
-          <p>{copy.prompt[question.kind](question.start, question.remove)}</p>
-          {guided && <TensAndOnes value={digitsFor(question.start)} copy={copy} />}
+          <p>{questionPrompt(question, copy)}</p>
+          {guided && <TensAndOnes value={digitsFor(question.start)} copy={copy} showHundreds={question.start >= 100} />}
           <fieldset className="exchange-choices" disabled={locked}>
             <legend>{copy.answer}</legend>
             {answerOptions(question).map((option) => (
@@ -166,7 +181,7 @@ export default function ExchangeLesson({ language, backTo }) {
               </label>
             ))}
           </fieldset>
-          {guided && <p role="status">{locked ? `${copy.correct} ${explain(question, copy)}` : feedback === 'hint' ? copy.hint[question.kind] : ''}</p>}
+          {guided && <p role="status">{locked ? `${copy.correct} ${explain(question, copy)}` : feedback === 'hint' ? (question.kind === 'hundreds' ? copy.subtractHint : copy.hint[question.kind]) : ''}</p>}
           {locked
             ? <button type="button" ref={next} className="lesson-primary" onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button>
             : <button type="submit" className="lesson-primary" disabled={answer === null}>{guided ? copy.check : copy.submit}</button>}

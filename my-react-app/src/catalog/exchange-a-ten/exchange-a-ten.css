@@ -46,3 +46,6 @@
 @media (max-width: 680px) {
   .exchange-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'total' 'model' 'controls'; }
 }
+
+.exchange-blocks.has-hundreds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.exchange-blocks.has-hundreds .base-ten-block { max-width: 100%; height: auto; }

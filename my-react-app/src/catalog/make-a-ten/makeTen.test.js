@@ -28,7 +28,7 @@ test('bundling conserves the sum and every legal question has one correct choice
   }
 })
 
-test('independent practice is seeded, varied, within two digits and balanced', () => {
+test('independent practice is seeded, varied, progresses from two digits to hundreds and inverse checking', () => {
   const seeded = (initial) => {
     let value = initial
     return () => (value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 2 ** 32
@@ -37,10 +37,20 @@ test('independent practice is seeded, varied, within two digits and balanced', (
   for (let seed = 0; seed < 80; seed += 1) {
     const rows = generateMakeTen(seeded(seed))
     assert.deepEqual(rows, generateMakeTen(seeded(seed)))
-    assert.equal(rows.length, 6)
+    assert.equal(rows.length, 8)
     assert.equal(rows.filter(({ kind }) => kind === 'ones').length, 3)
     assert.equal(new Set(rows.map(({ start }) => start)).size, rows.length)
-    assert.ok(rows.every(({ start, add }) => start + add < 100 && start % 10 + add >= 10 && add < 10))
+    assert.ok(rows.slice(0, 6).every(({ start, add }) => start + add < 100 && start % 10 + add >= 10 && add < 10))
+    assert.deepEqual(rows.slice(6).map(({ kind }) => kind), ['hundreds', 'inverse'])
+    for (const row of rows.slice(6)) {
+      const { joined, grouped } = makeTenModel(row)
+      assert.equal(joined[1], 9)
+      assert.equal(totalValue(joined), row.start + row.add)
+      assert.equal(grouped[0], Math.floor(row.start / 100) + 1)
+      assert.equal(totalValue(grouped), row.start + row.add)
+      assert.equal(makeTenAnswer(row), row.kind === 'inverse' ? row.start : row.start + row.add)
+      assert.equal(new Set(makeTenOptions(row)).size, 4)
+    }
     sets.add(JSON.stringify(rows))
   }
   assert.ok(sets.size > 1)
