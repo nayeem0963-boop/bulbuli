@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import { MathJourneyContext } from './mathJourney.js'
@@ -9,6 +9,8 @@ import './math-academy.css'
 import './math-academy-utilities.css'
 
 const LESSONS = {
+  [ELAPSED_LESSON.slug]: lazy(() => import('./time/ElapsedLesson.jsx')),
+  [CHANGE_LESSON.slug]: lazy(() => import('./money/ChangeLesson.jsx')),
   [CLOCK_LESSON.slug]: lazy(() => import('./time/ClockLesson.jsx')),
   [FRACTION_AMOUNTS_LESSON.slug]: lazy(() => import('./fractions/FractionAmountsLesson.jsx')),
   [DECIMALS_LESSON.slug]: lazy(() => import('./fractions/DecimalsLesson.jsx')),
@@ -62,6 +64,8 @@ const COPY = {
       [SYMMETRY_LESSON.slug]: 'Start Find the Mirror Line',
       [RULER_LESSON.slug]: 'Start Measure with a Ruler',
       [FRACTION_AMOUNTS_LESSON.slug]: 'Start Fractions of Different Wholes',
+      [ELAPSED_LESSON.slug]: 'Start How Long Did It Take?',
+      [CHANGE_LESSON.slug]: 'Start Make the Change',
       [CLOCK_LESSON.slug]: 'Start Read the Clock',
       [DECIMALS_LESSON.slug]: 'Start Build a Decimal',
       [FRACTIONS_LESSON.slug]: 'Start Same Whole, Equal Parts',
@@ -103,6 +107,8 @@ const COPY = {
       [SYMMETRY_LESSON.slug]: 'প্রতিসাম্যের রেখার পাঠ শুরু করো',
       [RULER_LESSON.slug]: 'স্কেল দিয়ে মাপার পাঠ শুরু করো',
       [FRACTION_AMOUNTS_LESSON.slug]: 'ভিন্ন মাপের ভগ্নাংশের পাঠ শুরু করো',
+      [ELAPSED_LESSON.slug]: 'কত সময় লাগল পাঠ শুরু করো',
+      [CHANGE_LESSON.slug]: 'ফেরত টাকার পাঠ শুরু করো',
       [CLOCK_LESSON.slug]: 'ঘড়ি পড়ার পাঠ শুরু করো',
       [DECIMALS_LESSON.slug]: 'দশমিক গড়ার পাঠ শুরু করো',
       [FRACTIONS_LESSON.slug]: 'সমান অংশের পাঠ শুরু করো',

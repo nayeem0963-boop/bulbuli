@@ -1,0 +1,31 @@
+.change-receipt {
+  width: min(100%, 20rem);
+  margin-block: .75rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--map-border);
+  border-radius: .6rem;
+  background: var(--map-card);
+}
+
+.change-receipt div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.change-receipt dd { margin: 0; font-weight: 700; }
+
+.change-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.change-pieces li {
+  padding: .25rem .5rem;
+  border: 1px solid var(--map-border);
+  border-radius: .5rem;
+  background: var(--map-card);
+}

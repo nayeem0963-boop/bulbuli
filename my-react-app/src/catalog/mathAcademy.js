@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -70,9 +70,9 @@ export const MATH_UNITS = [
     bilingual('Money and Time', 'টাকা ও সময়'),
     bilingual('Calculate change and work out elapsed time across an hour boundary.', 'ফেরত টাকা হিসাব করো আর ঘণ্টা পেরিয়ে কত সময় কেটেছে বের করো।'),
     ['arithmetic.add-subtract', 'arithmetic.multiply-divide'], 'partial',
-    bilingual('Read analog clocks in five-minute steps. Practice coin, price and travel-time stories in games.', '5 মিনিটের ধাপে কাঁটার ঘড়ি পড়ো। খেলায় মুদ্রা, দাম ও যাত্রার সময়ের গল্পের অঙ্ক করো।'),
-    bilingual('Making change with denominations, reading to the minute and comparing schedules.', 'বিভিন্ন মূল্যের মুদ্রা দিয়ে ফেরত টাকা বানানো, মিনিট পর্যন্ত ঘড়ি পড়া ও সময়সূচি তুলনা।'),
-    [hero('challenge'), hero('advanced'), master], [CLOCK_LESSON.slug]),
+    bilingual('Read analog clocks, count elapsed minutes across an hour, and make change in taka.', 'কাঁটার ঘড়ি পড়ো, ঘণ্টা পেরিয়ে কত মিনিট কেটেছে গোনো আর ফেরত টাকা বের করো।'),
+    bilingual('Reading to the minute, comparing schedules, and finding change for several purchases.', 'মিনিট পর্যন্ত ঘড়ি পড়া, সময়সূচি তুলনা করা আর একাধিক কেনাকাটার ফেরত টাকা বের করা।'),
+    [hero('challenge'), hero('advanced'), master], [CLOCK_LESSON.slug, ELAPSED_LESSON.slug, CHANGE_LESSON.slug]),
   unit(FRACTIONS_LESSON.unitId, 'thinker',
     bilingual('Fractions and Decimals', 'ভগ্নাংশ ও দশমিক'),
     bilingual('Compare fractions, build equivalent fractions and connect tenths and hundredths to decimals.', 'ভগ্নাংশ তুলনা করো, সমতুল্য ভগ্নাংশ বানাও আর দশমাংশ ও শতাংশের সঙ্গে দশমিকের যোগ দেখো।'),

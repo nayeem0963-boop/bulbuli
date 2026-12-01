@@ -178,3 +178,7 @@
 ./assets/FractionAmountsLesson-2uiqBKYn.js
 ./assets/fractions-B8J4danc.js
 ./assets/ClockLesson-BrsOlLyf.js
+./assets/ChangeLesson-DKfpvVSs.css
+./assets/ChangeLesson-COS9hyLW.js
+./assets/ElapsedLesson-ByubH15_.js
+./assets/clock-BHQlvf-4.js
