@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { LessonActionsContext } from './lessonActionsContext.js'
 import { MochiArt } from '../../avatars/BirdArt.jsx'
 import { useLanguage, useMuted } from '../../arcade/preferences.js'
+import { mochiVoice, MOCHI_PITCH } from '../../arcade/mochiVoice.js'
 import './lesson-frame.css'
 
 /* Renders its children into the pinned action bar. Pair a submit button with its form via the `form` attribute. */
@@ -27,10 +28,11 @@ function speak(text, language, onEnd) {
   const Utterance = globalThis.window?.SpeechSynthesisUtterance
   if (!synth || !Utterance || !text) return false
   const utterance = new Utterance(text)
-  const voice = synth.getVoices().find((entry) => entry.lang.toLowerCase().startsWith(language))
+  const voice = mochiVoice(language)
   if (voice) utterance.voice = voice
-  utterance.lang = language === 'bn' ? 'bn-BD' : 'en-US'
+  utterance.lang = voice?.lang ?? (language === 'bn' ? 'bn-BD' : 'en-US')
   utterance.rate = 0.9
+  utterance.pitch = MOCHI_PITCH
   utterance.onend = onEnd
   utterance.onerror = onEnd
   synth.cancel()
