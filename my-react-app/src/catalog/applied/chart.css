@@ -12,3 +12,10 @@
 }
 
 .chart-table caption { font-weight: 700; text-align: start; }
+
+.lesson-chart-model {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: start;
+  gap: .65rem;
+}

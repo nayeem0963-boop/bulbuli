@@ -1,3 +1,4 @@
+import LessonWorkspace from '../lessons/LessonWorkspace.jsx'
 import { useRef, useState } from 'react'
 import { Apple } from './Basket.jsx'
 
@@ -38,31 +39,35 @@ export default function CountingPlayground({ copy, quantity, changeQuantity }) {
 
   return (
     <>
-      <div className="counting-playground">
-        <button className="counting-source" type="button" aria-disabled={quantity >= 5}
-          onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={finishDrag}
-          onPointerCancel={(event) => finishDrag(event, true)}
-          onClick={(event) => {
-            if (event.detail === 0 || !suppressClick.current) { setArranged(false); changeQuantity(1) }
-            suppressClick.current = false
-          }}>
-          <Apple /> <span>{copy.dragApple}</span>
-        </button>
-        <div ref={basket} className={className} role="group" aria-label={copy.collection}>
-          {quantity === 0 ? <p>{copy.empty}</p> : Array.from({ length: quantity }, (_, index) => (
-            <span key={index} className="counting-piece" data-counting-object style={{ '--piece-index': index }}>
-              <Apple label={copy.apple} />
-            </span>
-          ))}
-        </div>
-      </div>
+      <LessonWorkspace
+        model={(
+          <div ref={basket} className={className} role="group" aria-label={copy.collection}>
+            {quantity === 0 ? <p>{copy.empty}</p> : Array.from({ length: quantity }, (_, index) => (
+              <span key={index} className="counting-piece" data-counting-object style={{ '--piece-index': index }}>
+                <Apple label={copy.apple} />
+              </span>
+            ))}
+          </div>
+        )}
+        controls={<>
+          <button className="counting-source" type="button" aria-disabled={quantity >= 5}
+            onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={finishDrag}
+            onPointerCancel={(event) => finishDrag(event, true)}
+            onClick={(event) => {
+              if (event.detail === 0 || !suppressClick.current) { setArranged(false); changeQuantity(1) }
+              suppressClick.current = false
+            }}>
+            <Apple /> <span>{copy.dragApple}</span>
+          </button>
+          <div className="counting-controls">
+            <button type="button" aria-disabled={quantity === 0} onClick={() => { setArranged(false); changeQuantity(-1) }}>− {copy.remove}</button>
+            <button type="button" aria-disabled={quantity === 5} onClick={() => { setArranged(false); changeQuantity(1) }}>+ {copy.add}</button>
+            <button type="button" aria-pressed={spread} onClick={() => { setSpread(!spread); setArranged(true) }}>{copy.rearrange}</button>
+          </div>
+        </>}
+        result={<span className="counting-total">{arranged ? copy.sameTotal(quantity) : copy.total(quantity)}</span>}
+      />
       {ghost && <div className="counting-drag-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden="true"><Apple /></div>}
-      <p className="counting-total" role="status">{arranged ? copy.sameTotal(quantity) : copy.total(quantity)}</p>
-      <div className="counting-controls">
-        <button type="button" aria-disabled={quantity === 0} onClick={() => { setArranged(false); changeQuantity(-1) }}>− {copy.remove}</button>
-        <button type="button" aria-disabled={quantity === 5} onClick={() => { setArranged(false); changeQuantity(1) }}>+ {copy.add}</button>
-        <button type="button" aria-pressed={spread} onClick={() => { setSpread(!spread); setArranged(true) }}>{copy.rearrange}</button>
-      </div>
     </>
   )
 }

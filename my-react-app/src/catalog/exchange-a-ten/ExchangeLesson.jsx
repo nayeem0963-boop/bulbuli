@@ -18,16 +18,16 @@ function Workspace({ copy }) {
   return (
     <>
       <p>{copy.workspace}</p>
-      <div className="exchange-workspace">
+      <div className="exchange-workspace exchange-workspace-pilot">
+        <div className="exchange-workspace-model">
+          <TensAndOnes value={active} copy={copy} showHundreds={Boolean(hundredsTrade)} />
+        </div>
         <div className="exchange-workspace-total" role="status">
           <p>{copy.totalLabel} <strong data-exchange-total>{total}</strong></p>
           {hundredsTrade && phase === 1 && <p>{copy.tradedHundred}</p>}
           {phase === beforeRemove && <p>{copy.traded}</p>}
           {phase === beforeRemove + 1 && <p>{copy.removed(remove)} <strong>{start} − {remove} = {total}</strong></p>}
           <span className="exchange-sr-only">{hundredsTrade ? copy.allBlocks(active, total) : copy.blocks(active[1], active[2], total)}</span>
-        </div>
-        <div className="exchange-workspace-model">
-          <TensAndOnes value={active} copy={copy} showHundreds={Boolean(hundredsTrade)} />
         </div>
         <div className="exchange-workspace-controls">
           <label className="exchange-select">{copy.chooseProblem}
@@ -70,7 +70,9 @@ function Review({ answers, title, copy, guided }) {
     <section className="exchange-review">
       <h4>{title}</h4>
       <p>{copy.first(score.first, score.total)} {guided && copy.final(score.final, score.total)}</p>
-      <ol>
+      <details className="lesson-review-details">
+        <summary>{title}</summary>
+        <ol>
         {answers.map(({ question, first, answer }, index) => (
           <li key={index}>
             <p>{questionPrompt(question, copy)}</p>
@@ -78,7 +80,8 @@ function Review({ answers, title, copy, guided }) {
             <p>{explain(question, copy)}</p>
           </li>
         ))}
-      </ol>
+        </ol>
+      </details>
     </section>
   )
 }

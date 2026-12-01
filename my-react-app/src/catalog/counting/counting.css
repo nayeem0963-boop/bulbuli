@@ -40,8 +40,7 @@
 .counting-lesson button:disabled, .counting-lesson button[aria-disabled='true'], .counting-lesson fieldset:disabled label { opacity: .65; cursor: default; }
 .counting-lesson .counting-feedback { margin-bottom: .6rem; }
 .counting-review { margin: 0; padding-inline-start: 1.25rem; }
-.counting-playground { display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
-.counting-playground .counting-source { display: inline-flex; justify-self: start; align-items: center; gap: .55rem; touch-action: none; }
+.lesson-workspace-controls .counting-source { display: inline-flex; justify-self: start; align-items: center; gap: .55rem; touch-action: none; }
 .counting-source svg, .counting-drag-ghost svg { width: 2.1rem; height: auto; }
 .counting-drag-ghost { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -50%); }
 .counting-drop {

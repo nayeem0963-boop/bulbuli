@@ -204,3 +204,4 @@
 ./assets/EverydayTransfer-dUVIxygY.js
 ./assets/ProbabilityLesson-BuKvT5Ce.css
 ./assets/ProbabilityLesson-5w4sFVTa.js
+./assets/LessonWorkspace-BbZuU_n8.js

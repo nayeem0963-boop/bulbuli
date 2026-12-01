@@ -49,3 +49,32 @@
 
 .exchange-blocks.has-hundreds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .exchange-blocks.has-hundreds .base-ten-block { max-width: 100%; height: auto; }
+
+.exchange-workspace-pilot {
+  grid-template-areas: 'model controls' 'total controls';
+  grid-template-rows: 1fr auto;
+  background: var(--map-panel);
+}
+
+.exchange-workspace-pilot .exchange-workspace-total {
+  padding: .55rem .75rem;
+  border-radius: .65rem;
+  background: var(--map-chip);
+}
+
+.exchange-workspace-pilot .exchange-workspace-controls {
+  padding: .65rem;
+  border: 1px solid var(--map-border);
+  border-radius: .75rem;
+  background: var(--map-card);
+}
+
+.exchange-workspace-pilot .exchange-select select { width: 100%; }
+.exchange-workspace-pilot .exchange-actions button[aria-disabled='false'] {
+  background: var(--lesson-action);
+  color: var(--lesson-action-ink);
+}
+
+@media (max-width: 680px) {
+  .exchange-workspace-pilot { grid-template-areas: 'model' 'total' 'controls'; grid-template-rows: auto; }
+}

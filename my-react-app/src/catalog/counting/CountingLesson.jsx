@@ -169,13 +169,18 @@ export default function CountingLesson({ language, backTo }) {
 
       {step === 4 && (
         <>
-          <p>{copy.guidedResult(guidedResult.correct, guidedResult.total)}</p>
-          <p>{copy.independentResult(independentResult.correct, independentResult.total)}</p>
-          <ol className="counting-review">
-            {independentAnswers.map(({ count: actual, answer }, question) => (
-              <li key={question}>{copy.answerReview(question + 1, answer, actual)}</li>
-            ))}
-          </ol>
+          <div className="lesson-review-scores">
+            <p>{copy.guidedResult(guidedResult.correct, guidedResult.total)}</p>
+            <p>{copy.independentResult(independentResult.correct, independentResult.total)}</p>
+          </div>
+          <details className="lesson-review-details">
+            <summary>{copy.stages[3]}</summary>
+            <ol className="counting-review">
+              {independentAnswers.map(({ count: actual, answer }, question) => (
+                <li key={question}>{copy.answerReview(question + 1, answer, actual)}</li>
+              ))}
+            </ol>
+          </details>
           {independentResult.correct < independentResult.total && <p>{copy.reviewTip}</p>}
           <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>

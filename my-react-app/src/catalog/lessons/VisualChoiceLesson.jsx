@@ -23,10 +23,10 @@ function Question({ lesson, problem, copy, guided, last, record }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form className="lesson-question" onSubmit={submit}>
       <p>{lesson.prompt(problem, copy)}</p>
-      <lesson.Diagram problem={problem} copy={copy} />
-      <fieldset className="array-controls geometry-options" disabled={solved}>
+      <div className="lesson-question-model"><lesson.Diagram problem={problem} copy={copy} /></div>
+      <fieldset className="array-controls geometry-options lesson-question-options" disabled={solved}>
         <legend>{copy.answerLabel}</legend>
         {lesson.choices(problem).map((choice) => (
           <label key={choice}>
@@ -35,22 +35,22 @@ function Question({ lesson, problem, copy, guided, last, record }) {
           </label>
         ))}
       </fieldset>
-      {guided && <div role="status">{solved
-        ? <p>{copy.correct} {lesson.explain(problem, copy)}</p>
-        : feedback === 'retry' && lesson.hint(problem, copy)}</div>}
-      {solved
-        ? <button type="button" ref={next} className="lesson-primary" onClick={() => record(problem, first)}>{last ? copy.continue : copy.next}</button>
-        : <button type="submit" className="lesson-primary" disabled={selection === null}>{guided ? copy.check : copy.submit}</button>}
+      <div className="lesson-action-row">
+        {guided && <div className="lesson-feedback" role="status">{solved
+          ? <p>{copy.correct} {lesson.explain(problem, copy)}</p>
+          : feedback === 'retry' && lesson.hint(problem, copy)}</div>}
+        {solved
+          ? <button type="button" ref={next} className="lesson-primary" onClick={() => record(problem, first)}>{last ? copy.continue : copy.next}</button>
+          : <button type="submit" className="lesson-primary" disabled={selection === null}>{guided ? copy.check : copy.submit}</button>}
+      </div>
     </form>
   )
 }
 
 function Review({ lesson, answers, title, copy }) {
-  const correct = answers.filter(({ problem, response }) => lesson.answer(problem) === response).length
   return (
-    <section className="array-review">
-      <h4>{title}</h4>
-      <p>{copy.score(correct, answers.length)}</p>
+    <details className="array-review lesson-review-details">
+      <summary>{title}</summary>
       <ol>
         {answers.map(({ problem, response }, index) => (
           <li key={index}>
@@ -61,7 +61,7 @@ function Review({ lesson, answers, title, copy }) {
           </li>
         ))}
       </ol>
-    </section>
+    </details>
   )
 }
 
@@ -103,6 +103,14 @@ export default function VisualChoiceLesson({ language, backTo, lesson }) {
       {step === 3 && <p>{copy.independent}</p>}
       {practice && <Question key={`${step}-${index}`} lesson={lesson} problem={deck[index]} copy={copy} guided={guided} last={index + 1 === deck.length} record={record} />}
       {step === 4 && <>
+        <div className="lesson-review-scores">
+          {[[guidedAnswers, 2], [independentAnswers, 3]].map(([answers, stage]) => (
+            <div key={stage}>
+              <h4>{copy.stages[stage]}</h4>
+              <p>{copy.score(answers.filter(({ problem, response }) => lesson.answer(problem) === response).length, answers.length)}</p>
+            </div>
+          ))}
+        </div>
         <Review lesson={lesson} title={copy.stages[2]} answers={guidedAnswers} copy={copy} />
         <Review lesson={lesson} title={copy.stages[3]} answers={independentAnswers} copy={copy} />
         <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>

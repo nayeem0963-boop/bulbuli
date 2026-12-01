@@ -1,3 +1,4 @@
+import LessonWorkspace from '../lessons/LessonWorkspace.jsx'
 import ModelCheck from './ModelCheck.jsx'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
@@ -77,18 +78,22 @@ function Workspace({ copy, language }) {
   const [problem, setProblem] = useState(LINEAR_EXAMPLE)
   return <>
     <p>{copy.explore}</p>
-    <div className="array-controls">
-      {Object.entries(CONTROLS).map(([field, options]) => <label key={field}>{copy[field]}
-        <select value={problem[field]} onChange={(event) => {
-          const value = Number(event.target.value)
-          setProblem((previous) => ({ ...previous, [field]: value }))
-        }}>
-          {options.map((value) => <option key={value}>{value}</option>)}
-        </select>
-      </label>)}
-    </div>
-    <Diagram problem={problem} copy={copy} reveal />
-    <p role="status">{explain(problem, copy)}</p>
+    <LessonWorkspace
+      model={<Diagram problem={problem} copy={copy} reveal />}
+      controls={(
+        <div className="array-controls">
+          {Object.entries(CONTROLS).map(([field, options]) => <label key={field}>{copy[field]}
+            <select value={problem[field]} onChange={(event) => {
+              const value = Number(event.target.value)
+              setProblem((previous) => ({ ...previous, [field]: value }))
+            }}>
+              {options.map((value) => <option key={value}>{value}</option>)}
+            </select>
+          </label>)}
+        </div>
+      )}
+      result={explain(problem, copy)}
+    />
     <ModelCheck language={language}/>
   </>
 }

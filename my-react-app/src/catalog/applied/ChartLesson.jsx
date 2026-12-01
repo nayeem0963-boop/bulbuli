@@ -1,3 +1,4 @@
+import LessonWorkspace from '../lessons/LessonWorkspace.jsx'
 import '../geometry/measurement-extensions.css'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
@@ -120,13 +121,17 @@ function Workspace({ copy }) {
   const problem = { ...CHART_EXAMPLE, counts: [4, 6, mango], kind: 'total' }
   return <>
     <p>{copy.explore}</p>
-    <div className="array-controls">
-      <label>{copy.mango}<select value={mango} onChange={(e) => setMango(Number(e.target.value))}>
-        {Array.from({ length: CHART_MAX + 1 }, (_, value) => <option key={value}>{value}</option>)}
-      </select></label>
-    </div>
-    <Diagram problem={problem} copy={copy} />
-    <p role="status">{explain(problem, copy)}</p>
+    <LessonWorkspace
+      model={<div className="lesson-chart-model"><Diagram problem={problem} copy={copy} /></div>}
+      controls={(
+        <div className="array-controls">
+          <label>{copy.mango}<select value={mango} onChange={(e) => setMango(Number(e.target.value))}>
+            {Array.from({ length: CHART_MAX + 1 }, (_, value) => <option key={value}>{value}</option>)}
+          </select></label>
+        </div>
+      )}
+      result={explain(problem, copy)}
+    />
     <BuildChart copy={copy}/>
   </>
 }
