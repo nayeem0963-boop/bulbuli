@@ -167,3 +167,10 @@
 ./assets/division-BhPHov5F.js
 ./assets/ShapePropertiesLesson-5pY9Etzc.css
 ./assets/ShapePropertiesLesson-B77ak6i9.js
+./assets/AreaLesson-ChYVPFYr.js
+./assets/FractionsLesson-6_fov9pp.js
+./assets/RulerLesson-DwbQhfey.js
+./assets/SymmetryLesson-Dr_-Mstj.js
+./assets/geometryModel-DNeqkIfy.js
+./assets/visualChoiceText-BgtOW4hj.css
+./assets/visualChoiceText-C7jdvyEb.js

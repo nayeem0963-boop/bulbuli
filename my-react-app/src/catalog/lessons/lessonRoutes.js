@@ -19,9 +19,15 @@ export const REMAINDERS_LESSON = { unitId: ARRAYS_LESSON.unitId, slug: 'decide-w
 
 export const SHAPE_LESSON = { unitId: 'geometry.shape-properties', slug: 'turn-and-sort-shapes' }
 
+export const SYMMETRY_LESSON = { unitId: SHAPE_LESSON.unitId, slug: 'find-the-mirror-line' }
+export const RULER_LESSON = { unitId: 'geometry.measure', slug: 'measure-with-a-ruler' }
+export const AREA_LESSON = { unitId: RULER_LESSON.unitId, slug: 'around-or-inside' }
+
+export const FRACTIONS_LESSON = { unitId: 'number.fraction-decimal', slug: 'same-whole-equal-parts' }
+
 export function activeMathLesson(search) {
   const slug = new URLSearchParams(search).get('lesson')
-  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON].find((lesson) => lesson.slug === slug)?.slug
+  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON].find((lesson) => lesson.slug === slug)?.slug
 }
 
 export const NUMBER_WORLD = 'number-world'

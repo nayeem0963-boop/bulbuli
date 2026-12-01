@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import { MathJourneyContext } from './mathJourney.js'
@@ -9,6 +9,10 @@ import './math-academy.css'
 import './math-academy-utilities.css'
 
 const LESSONS = {
+  [FRACTIONS_LESSON.slug]: lazy(() => import('./fractions/FractionsLesson.jsx')),
+  [SYMMETRY_LESSON.slug]: lazy(() => import('./geometry/SymmetryLesson.jsx')),
+  [RULER_LESSON.slug]: lazy(() => import('./geometry/RulerLesson.jsx')),
+  [AREA_LESSON.slug]: lazy(() => import('./geometry/AreaLesson.jsx')),
   [SHAPE_LESSON.slug]: lazy(() => import('./shape-properties/ShapePropertiesLesson.jsx')),
   [REMAINDERS_LESSON.slug]: lazy(() => import('./remainders/RemaindersLesson.jsx')),
   [DIVISION_LESSON.slug]: lazy(() => import('./division/DivisionLesson.jsx')),
@@ -52,6 +56,10 @@ const COPY = {
       [JOIN_TAKE_LESSON.slug]: 'Start Join and Take Away',
       [EXCHANGE_LESSON.slug]: 'Start Exchange a Ten',
       [MAKE_TEN_LESSON.slug]: 'Start Make a Ten',
+      [SYMMETRY_LESSON.slug]: 'Start Find the Mirror Line',
+      [RULER_LESSON.slug]: 'Start Measure with a Ruler',
+      [FRACTIONS_LESSON.slug]: 'Start Same Whole, Equal Parts',
+      [AREA_LESSON.slug]: 'Start Around or Inside?',
       [SHAPE_LESSON.slug]: 'Start Turn and Sort Shapes',
       [REMAINDERS_LESSON.slug]: 'Start What Do We Do with the Leftovers?',
       [DIVISION_LESSON.slug]: 'Start Share and Group',
@@ -86,6 +94,10 @@ const COPY = {
       [JOIN_TAKE_LESSON.slug]: 'যোগ করো ও সরিয়ে নাও পাঠ শুরু করো',
       [EXCHANGE_LESSON.slug]: 'এক দশক বদলানোর পাঠ শুরু করো',
       [MAKE_TEN_LESSON.slug]: 'দশক বানানোর পাঠ শুরু করো',
+      [SYMMETRY_LESSON.slug]: 'প্রতিসাম্যের রেখার পাঠ শুরু করো',
+      [RULER_LESSON.slug]: 'স্কেল দিয়ে মাপার পাঠ শুরু করো',
+      [FRACTIONS_LESSON.slug]: 'সমান অংশের পাঠ শুরু করো',
+      [AREA_LESSON.slug]: 'চারপাশ ও ভেতরের পাঠ শুরু করো',
       [SHAPE_LESSON.slug]: 'আকার ঘোরানো ও সাজানোর পাঠ শুরু করো',
       [REMAINDERS_LESSON.slug]: 'বাকি জিনিসের পাঠ শুরু করো',
       [DIVISION_LESSON.slug]: 'ভাগ করা ও দল বানানোর পাঠ শুরু করো',
