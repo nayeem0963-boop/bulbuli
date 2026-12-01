@@ -1,3 +1,4 @@
+import ModelCheck from './ModelCheck.jsx'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
 import { VISUAL_CHOICE_TEXT } from '../lessons/visualChoiceText.js'
@@ -72,7 +73,7 @@ function Discover({ copy }) {
 
 const CONTROLS = { rate: [0, 1, 2, 3], start: [0, 1, 2, 3], input: INPUTS }
 
-function Workspace({ copy }) {
+function Workspace({ copy, language }) {
   const [problem, setProblem] = useState(LINEAR_EXAMPLE)
   return <>
     <p>{copy.explore}</p>
@@ -88,6 +89,7 @@ function Workspace({ copy }) {
     </div>
     <Diagram problem={problem} copy={copy} reveal />
     <p role="status">{explain(problem, copy)}</p>
+    <ModelCheck language={language}/>
   </>
 }
 

@@ -201,3 +201,6 @@
 ./assets/measurement-extensions-CFNpI1XY.css
 ./assets/number-extensions-CQaJw_7i.css
 ./assets/number-extensions-BIveXe4V.js
+./assets/EverydayTransfer-dUVIxygY.js
+./assets/ProbabilityLesson-BuKvT5Ce.css
+./assets/ProbabilityLesson-5w4sFVTa.js

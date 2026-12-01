@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON, PARTIAL_DIVISION_LESSON, VOLUME_LESSON, MIXED_FRACTIONS_LESSON, DECIMAL_OPERATIONS_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON, PARTIAL_DIVISION_LESSON, VOLUME_LESSON, MIXED_FRACTIONS_LESSON, DECIMAL_OPERATIONS_LESSON, PROBABILITY_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import { MathJourneyContext } from './mathJourney.js'
@@ -9,6 +9,7 @@ import './math-academy.css'
 import './math-academy-utilities.css'
 
 const LESSONS = {
+  [PROBABILITY_LESSON.slug]: lazy(() => import('./applied/ProbabilityLesson.jsx')),
   [DECIMAL_OPERATIONS_LESSON.slug]: lazy(() => import('./applied/DecimalOperationsLesson.jsx')),
   [MIXED_FRACTIONS_LESSON.slug]: lazy(() => import('./applied/MixedFractionsLesson.jsx')),
   [VOLUME_LESSON.slug]: lazy(() => import('./applied/VolumeLesson.jsx')),
@@ -64,6 +65,7 @@ const COPY = {
     first: 'You can start here.',
     available: 'What you can practice now',
     lessonLabels: {
+      [PROBABILITY_LESSON.slug]: 'Start Predict and Draw',
       [DECIMAL_OPERATIONS_LESSON.slug]: 'Start Add and Subtract Decimals',
       [MIXED_FRACTIONS_LESSON.slug]: 'Start Fractions Beyond One',
       [VOLUME_LESSON.slug]: 'Start Build Volume in Layers',
@@ -117,6 +119,7 @@ const COPY = {
     first: 'এখান থেকে শুরু করতে পারো।',
     available: 'এখন যা অনুশীলন করতে পারো',
     lessonLabels: {
+      [PROBABILITY_LESSON.slug]: 'অনুমান করো ও তুলে দেখো',
       [DECIMAL_OPERATIONS_LESSON.slug]: 'দশমিকের যোগ ও বিয়োগ',
       [MIXED_FRACTIONS_LESSON.slug]: 'এক পূর্ণের বেশি ভগ্নাংশ',
       [VOLUME_LESSON.slug]: 'স্তর দিয়ে আয়তন গড়ো',

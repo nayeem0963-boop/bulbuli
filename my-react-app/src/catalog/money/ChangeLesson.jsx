@@ -1,3 +1,4 @@
+import EverydayTransfer from '../applied/EverydayTransfer.jsx'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
 import { VISUAL_CHOICE_TEXT } from '../lessons/visualChoiceText.js'
@@ -66,7 +67,7 @@ function Discover({ copy }) {
   </>
 }
 
-function Workspace({ copy }) {
+function Workspace({ copy, language }) {
   const [price, setPrice] = useState(27)
   const problem = { price, paid: 50 }
   return <>
@@ -78,6 +79,7 @@ function Workspace({ copy }) {
     </label></div>
     <Diagram problem={problem} copy={copy} />
     <Worked problem={problem} copy={copy} />
+    <EverydayTransfer kind="basket" language={language} />
   </>
 }
 

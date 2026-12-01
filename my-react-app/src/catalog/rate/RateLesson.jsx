@@ -1,3 +1,4 @@
+import EverydayTransfer from '../applied/EverydayTransfer.jsx'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
 import { VISUAL_CHOICE_TEXT } from '../lessons/visualChoiceText.js'
@@ -64,7 +65,7 @@ function Discover({ copy }) {
   </>
 }
 
-function Workspace({ copy }) {
+function Workspace({ copy, language }) {
   const [count, setCount] = useState(5)
   const [rate, setRate] = useState(5)
   const problem = { first: RATE_EXAMPLE.first, second: offer(count, rate) }
@@ -81,6 +82,7 @@ function Workspace({ copy }) {
     <Diagram problem={problem} copy={copy} />
     <RatioTable pack={problem.second} copy={copy} />
     <p role="status">{explain(problem, copy)}</p>
+    <EverydayTransfer kind="rate" language={language} />
   </>
 }
 
