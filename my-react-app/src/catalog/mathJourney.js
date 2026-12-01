@@ -19,14 +19,32 @@ export function recordMathLesson(journey, slug, completed) {
   return { last: slug, completed: completed && !finished ? [...journey.completed, slug] : journey.completed }
 }
 
-function readJourney(playerId) {
+const sanitize = (value) => (!value || !Array.isArray(value.completed)
+  ? empty
+  : { last: supported(value.last) ? value.last : null, completed: [...new Set(value.completed.filter(supported))] })
+
+function readStored(storage, playerId) {
   try {
-    const value = JSON.parse(globalThis.window?.sessionStorage?.getItem(keyFor(playerId)) ?? 'null')
-    if (!value || !Array.isArray(value.completed)) return empty
-    return { last: supported(value.last) ? value.last : null, completed: [...new Set(value.completed.filter(supported))] }
+    return sanitize(JSON.parse(storage?.getItem(keyFor(playerId)) ?? 'null'))
   } catch {
     return empty
   }
+}
+
+/** Combine two journeys: every finished lesson from both, and the more recent `last` (the first argument wins). */
+export function mergeJourneys(preferred, other) {
+  const completed = [...new Set([...preferred.completed, ...other.completed])]
+  const last = preferred.last ?? other.last
+  return completed.length === preferred.completed.length && last === preferred.last ? preferred : { last, completed }
+}
+
+/*
+ * Stars are kept on this device (localStorage), so they survive closing the tab.
+ * Progress an earlier version kept only for the tab (sessionStorage) is picked up too.
+ */
+function readJourney(playerId) {
+  const win = globalThis.window
+  return mergeJourneys(readStored(win?.localStorage, playerId), readStored(win?.sessionStorage, playerId))
 }
 
 export function useMathJourney(playerId, enabled) {
@@ -49,7 +67,9 @@ export function useMathJourney(playerId, enabled) {
 export function saveMathJourney(playerId, journey) {
   if (!journey.last) return
   try {
-    globalThis.window?.sessionStorage?.setItem(keyFor(playerId), JSON.stringify(journey))
+    // Merge with what is already stored, so a second open tab never erases lessons finished in this one.
+    const merged = mergeJourneys(journey, readStored(globalThis.window?.localStorage, playerId))
+    globalThis.window?.localStorage?.setItem(keyFor(playerId), JSON.stringify(merged))
   } catch {
     // In-memory navigation still works when browser storage is disabled.
   }

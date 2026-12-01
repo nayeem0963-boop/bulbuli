@@ -25,6 +25,10 @@ Two ways to use the shell:
 
 The hero is a continue card with an animated Mochi and a large Start button; the parent summary is a text link. Each age band is a lane with an icon, title and age chip. Units are numbered tiles (1–12) with a star count and progress bar; an opened unit spans the row. The markup that `subjectRoutes.runtime.test.js` checks (`<details class="math-unit">`, `<summary>`, `aria-controls="math-parent-summary"`) is unchanged.
 
+## Progress on the device
+
+Lesson stars and "Continue" (`src/catalog/mathJourney.js`) are now kept in `localStorage` under the same per-player key (`bulbuli.math-journey.v1.<player>`), so they survive closing the tab and the browser. Progress that an earlier version kept only for the tab (`sessionStorage`) is still read, so nothing a player already earned is lost. Each save merges with what is stored, so a second open tab never erases lessons finished in the first. Signed-out players share the `guest` entry on a device; signed-in players keep their own. The Academy hero wording changed from "in this tab" to "on this device" (English and Bangla). Nothing is sent to a server, and XP, the database and the learning-event policy are untouched. Chromium check: finishing Counting, then opening a new tab, still shows "1/3 stars" and "Continue: Place Value".
+
 ## Audio
 
 - **Tap to listen** is in every lesson. It reads the coach text first, then the stage text, and never the controls, answer options or feedback. Tap again to stop.
@@ -76,5 +80,4 @@ Lesson and Academy routes, measured earlier with another process running (noisy,
 ## Pending
 
 - Hosted visual acceptance and checks on physical Android, iPhone and Windows devices, English and Bangla, with real voices.
-- Lesson progress still lives in `sessionStorage` (stars are per tab). Unchanged by this work.
 - Whether lesson completion should award XP is untouched and needs owner authorization.
