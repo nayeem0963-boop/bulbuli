@@ -186,3 +186,7 @@
 ./assets/RatioLesson-Cri8YPgS.js
 ./assets/RateLesson-CCd5Z7q5.css
 ./assets/RateLesson-UKlmWXcA.js
+./assets/BalanceLesson-CWmbsjX9.js
+./assets/ChartLesson-DE6CnB0L.css
+./assets/ChartLesson-B0T8r-Sp.js
+./assets/PercentLesson-BjgnKFRj.js

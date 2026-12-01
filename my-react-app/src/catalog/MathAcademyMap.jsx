@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import { MathJourneyContext } from './mathJourney.js'
@@ -9,6 +9,9 @@ import './math-academy.css'
 import './math-academy-utilities.css'
 
 const LESSONS = {
+  [CHART_LESSON.slug]: lazy(() => import('./applied/ChartLesson.jsx')),
+  [BALANCE_LESSON.slug]: lazy(() => import('./applied/BalanceLesson.jsx')),
+  [PERCENT_LESSON.slug]: lazy(() => import('./applied/PercentLesson.jsx')),
   [RATE_LESSON.slug]: lazy(() => import('./rate/RateLesson.jsx')),
   [RATIO_LESSON.slug]: lazy(() => import('./ratio/RatioLesson.jsx')),
   [ELAPSED_LESSON.slug]: lazy(() => import('./time/ElapsedLesson.jsx')),
@@ -56,6 +59,9 @@ const COPY = {
     first: 'You can start here.',
     available: 'What you can practice now',
     lessonLabels: {
+      [CHART_LESSON.slug]: 'Start Read the Bar Chart',
+      [BALANCE_LESSON.slug]: 'Start Balance Both Sides',
+      [PERCENT_LESSON.slug]: 'Start Percent Off',
       [COUNTING_LESSON.slug]: 'Start counting lesson',
       [PLACE_VALUE_LESSON.slug]: 'Start Place Value Lesson',
       [COMPARISON_LESSON.slug]: 'Start comparison lesson',
@@ -101,6 +107,9 @@ const COPY = {
     first: 'এখান থেকে শুরু করতে পারো।',
     available: 'এখন যা অনুশীলন করতে পারো',
     lessonLabels: {
+      [CHART_LESSON.slug]: 'স্তম্ভচিত্র পড়ো',
+      [BALANCE_LESSON.slug]: 'দুই পাশের সমতা রাখো',
+      [PERCENT_LESSON.slug]: 'শতকরা ছাড়',
       [COUNTING_LESSON.slug]: 'গোনার পাঠ শুরু করো',
       [PLACE_VALUE_LESSON.slug]: 'স্থানীয় মানের পাঠ শুরু করো',
       [COMPARISON_LESSON.slug]: 'সংখ্যা তুলনার পাঠ শুরু করো',
