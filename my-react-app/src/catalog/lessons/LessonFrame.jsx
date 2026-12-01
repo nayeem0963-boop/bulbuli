@@ -10,14 +10,14 @@ import './lesson-frame.css'
  * Lessons that pass `stage` / `coach` / `actions` get the zoned layout. Lessons that
  * still pass only `children` keep their own content flow under the new top bar.
  */
-export default function LessonFrame({ backTo, copy, step, children, className = '', stage, coach, actions, ...attributes }) {
+export default function LessonFrame({ backTo, copy, step, children, className = '', stage, coach, actions, coachFirst = false, ...attributes }) {
   const { state } = useLocation()
   const { slug, record } = useContext(MathJourneyContext) ?? {}
   const completed = step === 4
   const zoned = stage !== undefined
   useEffect(() => { if (slug && record) record(slug, completed) }, [slug, record, completed])
   return (
-    <section className={`lesson-frame ${zoned ? 'lesson-frame-zoned' : ''} ${className}`} aria-labelledby="lesson-title" {...attributes}>
+    <section className={`lesson-frame ${zoned ? 'lesson-frame-zoned' : 'lesson-frame-flow'} ${className}`} aria-labelledby="lesson-title" {...attributes}>
       <header className="lesson-header">
         <div className="lesson-topbar">
           <div className="lesson-navigation">
@@ -43,7 +43,7 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
       </header>
       {completed && <p className="lesson-celebration" role="status"><span aria-hidden="true">★</span> {copy.lessonComplete}</p>}
       {zoned ? (
-        <div className="lesson-zones">
+        <div className={coachFirst ? 'lesson-zones lesson-zones-banner' : 'lesson-zones'}>
           <div className="lesson-stage">{stage}</div>
           <aside className="lesson-coach">
             <img className="lesson-coach-mascot" src={mascot} width="72" height="72" alt="" />
@@ -51,7 +51,7 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
           </aside>
           {actions && <div className="lesson-actions">{actions}</div>}
         </div>
-      ) : children}
+      ) : <div className="lesson-stage lesson-flow">{children}</div>}
       {completed && <Link className="lesson-back lesson-review-back" to={backTo}>{copy.map}</Link>}
     </section>
   )
