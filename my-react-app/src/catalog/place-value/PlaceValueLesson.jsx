@@ -111,24 +111,29 @@ export default function PlaceValueLesson({ language, backTo }) {
     setAnswers([])
   }
 
+  const flowActions = step < 2 ? (
+    <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>
+  ) : practice ? (
+    feedback === 'correct' ? <button type="button" className="lesson-primary" ref={next} onClick={advance}>{index === deck.length - 1 ? copy.continue : copy.next}</button> : <button type="submit" form="lesson-form" className="lesson-primary" disabled={question.kind !== 'build' && !input}>{guided ? copy.check : copy.submit}</button>
+  ) : step === 4 ? (
+    <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame backTo={backTo} copy={copy} step={step} data-place-value-lesson>
+    <LessonFrame backTo={backTo} copy={copy} step={step} data-place-value-lesson
+      actions={flowActions}>
       <h3 ref={heading} tabIndex={-1} data-place-step={step}>
         {copy.stages[step]}{practice && <span> · {copy.question(index + 1, deck.length)}</span>}
       </h3>
       {step === 0 && <><p>{copy.discover}</p><Blocks blocks={[1, 1, 1]} copy={copy} /><p>{copy.example}</p></>}
       {step === 1 && <><p>{copy.understand}</p><Blocks blocks={blocks} copy={copy} setBlocks={setBlocks} /></>}
-      {step < 2 && <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>}
       {practice && (
-        <form onSubmit={submit} className="place-form">
+        <form id="lesson-form" onSubmit={submit} className="place-form">
           {independent && <p>{copy.independent}</p>}
           <Question question={question} copy={copy} blocks={blocks} setBlocks={setBlocks} input={input} setInput={setInput} feedback={feedback === 'correct'} independent={independent} />
           {guided && (
             <p role="status">{feedback === 'correct' ? `${copy.correct} ${explanation(question, copy)}` : feedback === 'retry' ? copy.retry[question.kind] : ''}</p>
           )}
-          {feedback === 'correct'
-            ? <button type="button" className="lesson-primary" ref={next} onClick={advance}>{index === deck.length - 1 ? copy.continue : copy.next}</button>
-            : <button type="submit" className="lesson-primary" disabled={question.kind !== 'build' && !input}>{guided ? copy.check : copy.submit}</button>}
         </form>
       )}
       {step === 4 && (
@@ -138,7 +143,6 @@ export default function PlaceValueLesson({ language, backTo }) {
           <ol className="place-review">{answers.map(({ question: item, answer }, i) => (
             <li key={item.kind}>{copy.answerReview(i + 1, answer, expectedAnswer(item))} {explanation(item, copy)}</li>
           ))}</ol>
-          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>
       )}
     </LessonFrame>

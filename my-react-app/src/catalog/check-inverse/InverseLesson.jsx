@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import LessonFrame from '../lessons/LessonFrame.jsx'
+import LessonFrame, { LessonAction } from '../lessons/LessonFrame.jsx'
 import TensAndOnes from '../lessons/TensAndOnes.jsx'
 import { digitsFor } from '../place-value/placeValue.js'
 import { correctAnswer, generateInverseQuestions, GUIDED, inverse, result } from './inverse.js'
@@ -90,7 +90,7 @@ function Practice({ problem, copy, guided, last, complete }) {
   }
 
   return (
-    <form className="exchange-form" onSubmit={submit}>
+    <form id="lesson-form" className="exchange-form" onSubmit={submit}>
       <p>{copy.story(problem)}</p>
       {guided && <TensAndOnes value={digitsFor(problem.start)} copy={copy} />}
       <div className="inverse-fields" inert={solved}>
@@ -102,9 +102,7 @@ function Practice({ problem, copy, guided, last, complete }) {
         <OperationChoices field="check" label={copy.checkWith} value={answer.check} change={change} copy={copy} />
       </div>
       {guided && <div role="status">{solved ? <><p>{copy.correct}</p><Equations problem={problem} copy={copy} /></> : feedback}</div>}
-      {solved
-        ? <button type="button" ref={next} className="lesson-primary" onClick={() => complete(problem, first)}>{last ? copy.continue : copy.next}</button>
-        : <button type="submit" className="lesson-primary" disabled={!answer.operation || !answer.check || answer.total === ''}>{guided ? copy.check : copy.submit}</button>}
+      <LessonAction>{solved ? <button type="button" ref={next} className="lesson-primary" onClick={() => complete(problem, first)}>{last ? copy.continue : copy.next}</button> : <button type="submit" form="lesson-form" className="lesson-primary" disabled={!answer.operation || !answer.check || answer.total === ''}>{guided ? copy.check : copy.submit}</button>}</LessonAction>
     </form>
   )
 }
@@ -157,19 +155,24 @@ export default function InverseLesson({ language, backTo }) {
     setQuestions([])
   }
 
+  const flowActions = step < 2 ? (
+    <button type="button" className="lesson-primary" onClick={() => setStep(step + 1)}>{copy.continue}</button>
+  ) : step === 4 ? (
+    <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} data-inverse-lesson>
+    <LessonFrame copy={copy} step={step} backTo={backTo} data-inverse-lesson
+      actions={flowActions}>
       <h3 ref={heading} tabIndex={-1}>{copy.stages[step]}{practice && ` · ${copy.question(index + 1, deck.length)}`}</h3>
       {step === 0 && <><p>{copy.intro}</p><TensAndOnes value={digitsFor(27)} copy={copy} /><Equations problem={GUIDED[0]} copy={copy} /></>}
       {step === 1 && <Workspace copy={copy} />}
-      {step < 2 && <button type="button" className="lesson-primary" onClick={() => setStep(step + 1)}>{copy.continue}</button>}
       {step === 3 && <p>{copy.independent}</p>}
       {practice && <Practice key={`${step}-${index}-${language}`} problem={deck[index]} copy={copy} guided={guided} last={index + 1 === deck.length} complete={complete} />}
       {step === 4 && (
         <>
           <Review answers={guidedAnswers} title={copy.stages[2]} copy={copy} />
           <Review answers={independentAnswers} title={copy.stages[3]} copy={copy} />
-          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>
       )}
     </LessonFrame>

@@ -147,8 +147,17 @@ export default function ComparisonLesson({ language, backTo }) {
     setResults([])
   }
 
+  const flowActions = step < 2 ? (
+    <button type="button" className="lesson-primary" onClick={advance}>{copy.continue}</button>
+  ) : practice ? (
+    locked ? <button type="button" className="lesson-primary" ref={nextButton} onClick={advance}>{index === deck.length - 1 ? copy.continue : copy.next}</button> : <button type="submit" form="lesson-form" className="lesson-primary" disabled={isOrder ? selection.length !== question.values.length : !symbol}>{guided ? copy.check : copy.submit}</button>
+  ) : step === 4 ? (
+    <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} className="compare-lesson" data-comparison-lesson>
+    <LessonFrame copy={copy} step={step} backTo={backTo} className="compare-lesson" data-comparison-lesson
+      actions={flowActions}>
       <h3 ref={heading} tabIndex={-1} data-compare-step={step}>
         {copy.stages[step]}{practice && <span> · {copy.question(index + 1, deck.length)}</span>}
       </h3>
@@ -200,9 +209,8 @@ export default function ComparisonLesson({ language, backTo }) {
           </div>
         </>
       )}
-      {step < 2 && <button type="button" className="lesson-primary" onClick={advance}>{copy.continue}</button>}
       {practice && (
-        <form className="compare-form" onSubmit={submit}>
+        <form id="lesson-form" className="compare-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
           {isOrder ? (
             <OrderChoices question={question} selection={selection} update={setSelection} locked={locked} copy={copy} />
@@ -223,9 +231,6 @@ export default function ComparisonLesson({ language, backTo }) {
             </>
           )}
           {guided && <p role="status">{locked ? `${copy.correct} ${explain(question, copy)}` : feedback === 'retry' ? retry : ''}</p>}
-          {locked
-            ? <button type="button" className="lesson-primary" ref={nextButton} onClick={advance}>{index === deck.length - 1 ? copy.continue : copy.next}</button>
-            : <button type="submit" className="lesson-primary" disabled={isOrder ? selection.length !== question.values.length : !symbol}>{guided ? copy.check : copy.submit}</button>}
         </form>
       )}
       {step === 4 && (
@@ -234,7 +239,6 @@ export default function ComparisonLesson({ language, backTo }) {
           <p>{copy.independentResult(results.filter((item) => item.correct).length, results.length)}</p>
           <ResponseList results={guidedResults} title={copy.guidedReview} copy={copy} />
           <ResponseList results={results} title={copy.independentReview} copy={copy} />
-          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>
       )}
     </LessonFrame>

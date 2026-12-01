@@ -1,8 +1,16 @@
-import { useContext, useEffect } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { MathJourneyContext } from '../mathJourney.js'
 import { Link, useLocation } from 'react-router-dom'
+import { createPortal } from 'react-dom'
+import { LessonActionsContext } from './lessonActionsContext.js'
 import mascot from '../../assets/avatars/bulbuli-mascot.webp'
 import './lesson-frame.css'
+
+/* Renders its children into the pinned action bar. Pair a submit button with its form via the `form` attribute. */
+export function LessonAction({ children }) {
+  const node = useContext(LessonActionsContext)
+  return node ? createPortal(children, node) : null
+}
 
 /*
  * Lesson shell. Four zones:
@@ -13,6 +21,7 @@ import './lesson-frame.css'
 export default function LessonFrame({ backTo, copy, step, children, className = '', stage, coach, actions, coachFirst = false, ...attributes }) {
   const { state } = useLocation()
   const { slug, record } = useContext(MathJourneyContext) ?? {}
+  const [actionNode, setActionNode] = useState(null)
   const completed = step === 4
   const zoned = stage !== undefined
   useEffect(() => { if (slug && record) record(slug, completed) }, [slug, record, completed])
@@ -51,7 +60,12 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
           </aside>
           {actions && <div className="lesson-actions">{actions}</div>}
         </div>
-      ) : <div className="lesson-stage lesson-flow">{children}</div>}
+      ) : (
+        <LessonActionsContext.Provider value={actionNode}>
+          <div className="lesson-stage lesson-flow">{children}</div>
+          <div className="lesson-actions lesson-actions-flow" ref={setActionNode}>{actions}</div>
+        </LessonActionsContext.Provider>
+      )}
       {completed && <Link className="lesson-back lesson-review-back" to={backTo}>{copy.map}</Link>}
     </section>
   )

@@ -315,3 +315,7 @@
   min-width: 10rem;
   box-shadow: 0 6px 18px rgb(0 0 0 / .18);
 }
+.lesson-actions-flow { grid-area: auto; position: sticky; bottom: .5rem; z-index: 2; display: flex; flex-wrap: wrap; gap: .65rem; justify-content: flex-end; }
+.lesson-actions-flow:empty { display: none; }
+.lesson-actions-flow > .lesson-primary { min-width: 10rem; }
+@media (max-width: 680px) { .lesson-actions-flow > .lesson-primary { flex: 1 1 100%; } }

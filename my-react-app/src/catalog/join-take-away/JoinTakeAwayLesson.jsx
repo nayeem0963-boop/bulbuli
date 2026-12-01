@@ -164,8 +164,17 @@ export default function JoinTakeAwayLesson({ language, backTo }) {
     : question?.operation === 'take' && question.start === question.change ? 'all'
       : question?.operation
 
+  const flowActions = step < 2 ? (
+    <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>
+  ) : practice ? (
+    locked ? <button className="lesson-primary" type="button" ref={next} onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button> : <button className="lesson-primary" type="submit" form="lesson-form" disabled={answer === null}>{guided ? copy.check : copy.submit}</button>
+  ) : step === 4 ? (
+    <button className="lesson-primary" type="button" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} className="arithmetic-lesson" data-join-take-away>
+    <LessonFrame copy={copy} step={step} backTo={backTo} className="arithmetic-lesson" data-join-take-away
+      actions={flowActions}>
       <h3 ref={heading} data-arithmetic-step={step} tabIndex={-1}>
         {copy.stages[step]}{practice && <span> · {copy.question(index + 1, deck.length)}</span>}
       </h3>
@@ -184,9 +193,8 @@ export default function JoinTakeAwayLesson({ language, backTo }) {
         </>
       )}
       {step === 1 && <Workspace copy={copy} language={language} />}
-      {step < 2 && <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>}
       {practice && (
-        <form className="arithmetic-form" onSubmit={submit}>
+        <form id="lesson-form" className="arithmetic-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
           <p>{promptFor(question, copy)}</p>
           {question.kind === 'symbolic' && <div className="arithmetic-equation">{equation(question, '?')}</div>}
@@ -205,9 +213,6 @@ export default function JoinTakeAwayLesson({ language, backTo }) {
               {locked ? `${copy.correct} ${equation(question)}. ${explanation(question, copy)}` : feedback === 'retry' ? copy.hint[hint] : ''}
             </p>
           )}
-          {locked
-            ? <button className="lesson-primary" type="button" ref={next} onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button>
-            : <button className="lesson-primary" type="submit" disabled={answer === null}>{guided ? copy.check : copy.submit}</button>}
         </form>
       )}
       {step === 4 && (
@@ -218,7 +223,6 @@ export default function JoinTakeAwayLesson({ language, backTo }) {
             .filter(({ firstCorrect, total }) => firstCorrect < total)
             .map(({ operation }) => <p key={operation}>{copy.recommend[operation]}</p>)}
           <p>{copy.keep}</p>
-          <button className="lesson-primary" type="button" onClick={restart}>{copy.restart}</button>
         </>
       )}
     </LessonFrame>

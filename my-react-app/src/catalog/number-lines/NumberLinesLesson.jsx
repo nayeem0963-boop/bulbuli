@@ -175,8 +175,17 @@ export default function NumberLinesLesson({ language, backTo }) {
 
   const retry = question?.kind === 'find' ? copy.retryFind : question?.kind === 'move' ? copy.retryMove : copy.retryPattern
 
+  const flowActions = step < 2 ? (
+    <button type="button" className="lesson-primary" onClick={advance}>{copy.continue}</button>
+  ) : practice ? (
+    locked ? <button type="button" ref={next} className="lesson-primary" onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button> : <button type="submit" form="lesson-form" className="lesson-primary" disabled={!answer}>{guided ? copy.check : copy.submit}</button>
+  ) : step === 4 ? (
+    <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} className="number-lines-lesson" data-number-lines-lesson>
+    <LessonFrame copy={copy} step={step} backTo={backTo} className="number-lines-lesson" data-number-lines-lesson
+      actions={flowActions}>
       <h3 tabIndex={-1} ref={heading} data-number-step={step}>
         {copy.stages[step]}{practice && <span> · {copy.question(index + 1, deck.length)}</span>}
       </h3>
@@ -188,9 +197,8 @@ export default function NumberLinesLesson({ language, backTo }) {
         </>
       )}
       {step === 1 && <Explorer copy={copy} />}
-      {step < 2 && <button type="button" className="lesson-primary" onClick={advance}>{copy.continue}</button>}
       {practice && (
-        <form className="number-form" onSubmit={submit}>
+        <form id="lesson-form" className="number-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
           <p>{promptFor(question, copy)}</p>
           <QuestionVisual question={question} copy={copy} />
@@ -199,9 +207,6 @@ export default function NumberLinesLesson({ language, backTo }) {
               required disabled={locked} onChange={(event) => setAnswer(event.target.value)} />
           </label>
           {guided && <p role="status">{locked ? `${copy.right} ${explanation(question, copy)}` : feedback === 'retry' ? retry : ''}</p>}
-          {locked
-            ? <button type="button" ref={next} className="lesson-primary" onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button>
-            : <button type="submit" className="lesson-primary" disabled={!answer}>{guided ? copy.check : copy.submit}</button>}
         </form>
       )}
       {step === 4 && (
@@ -210,7 +215,6 @@ export default function NumberLinesLesson({ language, backTo }) {
           <p>{copy.independentResult(results.filter((item) => item.correct).length, results.length)}</p>
           <Responses title={copy.guidedReview} results={guidedResults} copy={copy} />
           <Responses title={copy.independentReview} results={results} copy={copy} />
-          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>
       )}
     </LessonFrame>

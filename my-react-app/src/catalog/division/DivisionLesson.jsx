@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import LessonFrame from '../lessons/LessonFrame.jsx'
+import LessonFrame, { LessonAction } from '../lessons/LessonFrame.jsx'
 import { correctDivision, divide, divisionRound, generateDivision, GUIDED } from './division.js'
 import { DIVISION_TEXT } from './divisionText.js'
 import '../arrays/arrays.css'
@@ -83,7 +83,7 @@ function Question({ problem, copy, guided, last, onAnswer }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form id="lesson-form" onSubmit={submit}>
       <p>{copy.prompt[problem.kind](problem)}</p>
       {guided && <div className="division-pool" aria-hidden="true"><Counters count={problem.total} /></div>}
       <fieldset className="array-controls" disabled={solved}>
@@ -100,9 +100,7 @@ function Question({ problem, copy, guided, last, onAnswer }) {
         {solved ? <><p>{copy.correct}</p><Worked problem={problem} copy={copy} /></>
           : feedback === 'hintQuotient' ? copy.hintQuotient[problem.kind] : copy[feedback]}
       </div>}
-      {solved
-        ? <button ref={next} className="lesson-primary" type="button" onClick={() => onAnswer(problem, first)}>{last ? copy.continue : copy.next}</button>
-        : <button className="lesson-primary" type="submit">{guided ? copy.check : copy.submit}</button>}
+      <LessonAction>{solved ? <button ref={next} className="lesson-primary" type="button" onClick={() => onAnswer(problem, first)}>{last ? copy.continue : copy.next}</button> : <button className="lesson-primary" type="submit" form="lesson-form">{guided ? copy.check : copy.submit}</button>}</LessonAction>
     </form>
   )
 }
@@ -154,8 +152,15 @@ export default function DivisionLesson({ language, backTo }) {
     setQuestions([])
   }
 
+  const flowActions = step < 2 ? (
+    <button className="lesson-primary" type="button" onClick={() => setStep(step + 1)}>{copy.continue}</button>
+  ) : step === 4 ? (
+    <button className="lesson-primary" type="button" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} data-division-lesson>
+    <LessonFrame copy={copy} step={step} backTo={backTo} data-division-lesson
+      actions={flowActions}>
       <h3 ref={heading} tabIndex={-1}>{copy.stages[step]}{practice && ` · ${copy.question(index + 1, deck.length)}`}</h3>
       {step === 0 && <>
         <p>{copy.intro}</p>
@@ -170,13 +175,11 @@ export default function DivisionLesson({ language, backTo }) {
         })}
       </>}
       {step === 1 && <Workspace copy={copy} />}
-      {step < 2 && <button className="lesson-primary" type="button" onClick={() => setStep(step + 1)}>{copy.continue}</button>}
       {step === 3 && <p>{copy.independent}</p>}
       {practice && <Question key={`${step}-${index}`} problem={deck[index]} copy={copy} guided={guided} last={index + 1 === deck.length} onAnswer={record} />}
       {step === 4 && <>
         <Review answers={guidedAnswers} title={copy.stages[2]} copy={copy} />
         <Review answers={independentAnswers} title={copy.stages[3]} copy={copy} />
-        <button className="lesson-primary" type="button" onClick={restart}>{copy.restart}</button>
       </>}
     </LessonFrame>
   )

@@ -140,8 +140,17 @@ export default function MakeTenLesson({ language, backTo }) {
     setQuestions([])
   }
 
+  const flowActions = step < 2 ? (
+    <button type="button" className="lesson-primary" onClick={advance}>{copy.continue}</button>
+  ) : practice ? (
+    locked ? <button type="button" ref={next} className="lesson-primary" onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button> : <button type="submit" form="lesson-form" className="lesson-primary" disabled={answer === null}>{guided ? copy.check : copy.submit}</button>
+  ) : step === 4 ? (
+    <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} data-make-ten-lesson>
+    <LessonFrame copy={copy} step={step} backTo={backTo} data-make-ten-lesson
+      actions={flowActions}>
       <h3 ref={heading} tabIndex={-1} data-make-ten-step={step}>
         {copy.stages[step]}{practice && <span> · {copy.question(index + 1, deck.length)}</span>}
       </h3>
@@ -161,9 +170,8 @@ export default function MakeTenLesson({ language, backTo }) {
         </>
       )}
       {step === 1 && <Workspace copy={copy} />}
-      {step < 2 && <button type="button" className="lesson-primary" onClick={advance}>{copy.continue}</button>}
       {practice && (
-        <form className="exchange-form" onSubmit={submit}>
+        <form id="lesson-form" className="exchange-form" onSubmit={submit}>
           {!guided && <p>{copy.independent}</p>}
           <p>{questionPrompt(question, copy)}</p>
           {guided && <TensAndOnes value={makeTenModel(question).initial} copy={copy} showHundreds={question.start >= 100} />}
@@ -177,16 +185,12 @@ export default function MakeTenLesson({ language, backTo }) {
             ))}
           </fieldset>
           {guided && <p role="status">{locked ? `${copy.correct} ${explanation(question, copy)}` : feedback === 'hint' ? (question.kind === 'hundreds' ? copy.addHint : copy.hint[question.kind]) : ''}</p>}
-          {locked
-            ? <button type="button" ref={next} className="lesson-primary" onClick={advance}>{index + 1 === deck.length ? copy.continue : copy.next}</button>
-            : <button type="submit" className="lesson-primary" disabled={answer === null}>{guided ? copy.check : copy.submit}</button>}
         </form>
       )}
       {step === 4 && (
         <>
           <Review answers={guidedAnswers} title={copy.guidedReview} copy={copy} guided />
           <Review answers={independentAnswers} title={copy.independentReview} copy={copy} />
-          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
         </>
       )}
     </LessonFrame>

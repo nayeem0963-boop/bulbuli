@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import LessonFrame from '../lessons/LessonFrame.jsx'
+import LessonFrame, { LessonAction } from '../lessons/LessonFrame.jsx'
 import { classify, countRightCorners, generateShapeQuestions, GUIDED, SHAPES } from './shapes.js'
 import { SHAPE_TEXT } from './shapeText.js'
 import '../arrays/arrays.css'
@@ -61,7 +61,7 @@ function Question({ problem, copy, guided, last, onAnswer }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form id="lesson-form" onSubmit={submit}>
       <p>{copy.prompt}</p>
       <ShapeDiagram {...problem} copy={copy} />
       <fieldset className="array-controls shape-lesson-options" disabled={solved}>
@@ -76,9 +76,7 @@ function Question({ problem, copy, guided, last, onAnswer }) {
       {guided && <div role="status">
         {solved ? <><p>{copy.correct}</p><Explanation shape={problem.shape} copy={copy} /></> : feedback === 'hint' && copy.hint}
       </div>}
-      {solved
-        ? <button ref={next} className="lesson-primary" type="button" onClick={() => onAnswer(problem, first)}>{last ? copy.continue : copy.next}</button>
-        : <button className="lesson-primary" type="submit" disabled={!answer}>{guided ? copy.check : copy.submit}</button>}
+      <LessonAction>{solved ? <button ref={next} className="lesson-primary" type="button" onClick={() => onAnswer(problem, first)}>{last ? copy.continue : copy.next}</button> : <button className="lesson-primary" type="submit" form="lesson-form" disabled={!answer}>{guided ? copy.check : copy.submit}</button>}</LessonAction>
     </form>
   )
 }
@@ -131,8 +129,15 @@ export default function ShapePropertiesLesson({ language, backTo }) {
     setQuestions([])
   }
 
+  const flowActions = step < 2 ? (
+    <button className="lesson-primary" type="button" onClick={() => setStep(step + 1)}>{copy.continue}</button>
+  ) : step === 4 ? (
+    <button className="lesson-primary" type="button" onClick={restart}>{copy.restart}</button>
+  ) : null
+
   return (
-    <LessonFrame copy={copy} step={step} backTo={backTo} data-shape-lesson>
+    <LessonFrame copy={copy} step={step} backTo={backTo} data-shape-lesson
+      actions={flowActions}>
       <h3 ref={heading} tabIndex={-1}>{copy.stages[step]}{practice && ` · ${copy.question(index + 1, deck.length)}`}</h3>
       {step === 0 && <>
         <p>{copy.intro}</p>
@@ -148,13 +153,11 @@ export default function ShapePropertiesLesson({ language, backTo }) {
         <p>{copy.square}</p>
       </>}
       {step === 1 && <Workspace copy={copy} />}
-      {step < 2 && <button className="lesson-primary" type="button" onClick={() => setStep(step + 1)}>{copy.continue}</button>}
       {step === 3 && <p>{copy.independent}</p>}
       {practice && <Question key={`${step}-${index}`} problem={deck[index]} copy={copy} guided={guided} last={index + 1 === deck.length} onAnswer={record} />}
       {step === 4 && <>
         <Review answers={guidedAnswers} title={copy.stages[2]} copy={copy} />
         <Review answers={independentAnswers} title={copy.stages[3]} copy={copy} />
-        <button className="lesson-primary" type="button" onClick={restart}>{copy.restart}</button>
       </>}
     </LessonFrame>
   )
