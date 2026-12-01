@@ -113,14 +113,6 @@ export default function CountingLesson({ language, backTo }) {
 
   const audioControls = (
     <div className="counting-controls">
-      <button className="counting-listen" type="button" onClick={() => say(narration)}>
-        <span className="counting-listen-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
-          </svg>
-        </span>
-        {copy.listen}
-      </button>
       {step === 1 && <button type="button" aria-pressed={speakCounts} onClick={() => setSpeakCounts(!speakCounts)}>{copy.sound}</button>}
       {audioError && <p role="status">{copy.soundUnavailable}</p>}
     </div>
