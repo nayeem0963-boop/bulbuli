@@ -162,3 +162,6 @@
 ./assets/DivisionLesson-Blctiztg.css
 ./assets/DivisionLesson-D-JqahsI.js
 ./assets/arrays-B9Q1gT6N.css
+./assets/RemaindersLesson-Cl2mPbJA.css
+./assets/RemaindersLesson-V6Bd3rXg.js
+./assets/division-BhPHov5F.js

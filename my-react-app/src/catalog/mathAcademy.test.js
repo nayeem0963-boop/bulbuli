@@ -58,7 +58,7 @@ test('verified scope determines availability and activity links resolve through 
     assert.deepEqual(unit.lessons, {
       'number.count-compare': ['counting', 'compare', 'number-lines'],
       'number.place-value': ['place-value'],
-      'arithmetic.multiply-divide': ['equal-groups', 'share-and-group'],
+      'arithmetic.multiply-divide': ['equal-groups', 'share-and-group', 'decide-with-remainders'],
       'arithmetic.add-subtract': ['join-take-away', 'exchange-a-ten', 'make-a-ten', 'check-with-the-inverse'],
       'algebra.pattern-equation': ['number-lines'],
     }[unit.id] ?? [])
@@ -84,7 +84,7 @@ test('the map eagerly imports neither game engines nor renderers or progress wri
   const { files, packages } = walkImports(entry, { includeDynamic: false })
   assert.ok(files.includes('src/catalog/MathAcademyMap.jsx'))
   assert.ok(files.includes('src/catalog/useSubjectProgress.js'))
-  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines|number-world|join-take-away|exchange-a-ten|make-a-ten|check-inverse|arrays|division)\//.test(file)), [])
+  assert.deepEqual(files.filter((file) => /src\/catalog\/(counting|place-value|comparison|number-lines|number-world|join-take-away|exchange-a-ten|make-a-ten|check-inverse|arrays|division|remainders)\//.test(file)), [])
   assert.deepEqual(files.filter((file) => (
     /\/games\/.*\/(engine|index)\.[jt]sx?$/.test(file)
     || /\/games\/.*(?:Scene|Canvas)\.[jt]sx?$/.test(file)

@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -49,9 +49,9 @@ export const MATH_UNITS = [
     bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
     bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),
     ['arithmetic.add-subtract'], 'partial',
-    bilingual('Build equal rows, write repeated addition and multiplication, and explore sharing, grouping and leftovers.', 'সমান সারি বানাও, বারবার যোগ ও গুণ লেখো, আর সমান ভাগ, দল বানানো ও ভাগশেষ বোঝো।'),
-    bilingual('Deciding whether to round up or leave a remainder in a real-world problem.', 'বাস্তব সমস্যায় ভাগশেষ রেখে দিতে হবে, নাকি আরও একটি দল ধরতে হবে, তা ঠিক করা।'),
-    [hop, hero('challenge'), hero('starter')], [ARRAYS_LESSON.slug, DIVISION_LESSON.slug]),
+    bilingual('Build equal rows, write repeated addition and multiplication, explore sharing and grouping, and decide when leftovers need another group.', 'সমান সারি বানাও, বারবার যোগ ও গুণ লেখো, সমান ভাগ আর দল বানানো বোঝো, এবং ভাগশেষের জন্য বাড়তি দল কখন লাগবে ঠিক করো।'),
+    bilingual('Multi-digit division and problems where a leftover quantity can be split into equal parts.', 'একাধিক অঙ্কের ভাগ আর বাকি পরিমাণকে সমান অংশে ভাগ করার সমস্যা।'),
+    [hop, hero('challenge'), hero('starter')], [ARRAYS_LESSON.slug, DIVISION_LESSON.slug, REMAINDERS_LESSON.slug]),
   unit('geometry.shape-properties', 'calculator',
     bilingual('Shape Properties', 'আকারের বৈশিষ্ট্য'),
     bilingual('Classify flat shapes by their properties, even after they turn. Explain symmetry.', 'সমতল আকার ঘুরলেও বৈশিষ্ট্য দেখে দলে সাজাও। প্রতিসাম্য বোঝাও।'),

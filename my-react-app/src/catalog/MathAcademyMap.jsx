@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import { MathJourneyContext } from './mathJourney.js'
@@ -9,6 +9,7 @@ import './math-academy.css'
 import './math-academy-utilities.css'
 
 const LESSONS = {
+  [REMAINDERS_LESSON.slug]: lazy(() => import('./remainders/RemaindersLesson.jsx')),
   [DIVISION_LESSON.slug]: lazy(() => import('./division/DivisionLesson.jsx')),
   [ARRAYS_LESSON.slug]: lazy(() => import('./arrays/ArraysLesson.jsx')),
   [INVERSE_LESSON.slug]: lazy(() => import('./check-inverse/InverseLesson.jsx')),
@@ -50,6 +51,7 @@ const COPY = {
       [JOIN_TAKE_LESSON.slug]: 'Start Join and Take Away',
       [EXCHANGE_LESSON.slug]: 'Start Exchange a Ten',
       [MAKE_TEN_LESSON.slug]: 'Start Make a Ten',
+      [REMAINDERS_LESSON.slug]: 'Start What Do We Do with the Leftovers?',
       [DIVISION_LESSON.slug]: 'Start Share and Group',
       [ARRAYS_LESSON.slug]: 'Start Build Equal Groups',
       [INVERSE_LESSON.slug]: 'Start Check with the Inverse',
@@ -82,6 +84,7 @@ const COPY = {
       [JOIN_TAKE_LESSON.slug]: 'যোগ করো ও সরিয়ে নাও পাঠ শুরু করো',
       [EXCHANGE_LESSON.slug]: 'এক দশক বদলানোর পাঠ শুরু করো',
       [MAKE_TEN_LESSON.slug]: 'দশক বানানোর পাঠ শুরু করো',
+      [REMAINDERS_LESSON.slug]: 'বাকি জিনিসের পাঠ শুরু করো',
       [DIVISION_LESSON.slug]: 'ভাগ করা ও দল বানানোর পাঠ শুরু করো',
       [ARRAYS_LESSON.slug]: 'সমান দল বানানোর পাঠ শুরু করো',
       [INVERSE_LESSON.slug]: 'বিপরীত ক্রিয়া দিয়ে যাচাইয়ের পাঠ শুরু করো',
