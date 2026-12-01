@@ -4,13 +4,13 @@ import { mathLessonCount, nextMathLesson } from './mathJourney.js'
 
 const COPY = {
   en: {
-    topics: { counting: 'Count the Apples', 'place-value': 'Place Value', compare: 'Compare and Order', 'number-lines': 'Number Lines and Patterns', 'join-take-away': 'Join and Take Away', 'exchange-a-ten': 'Exchange a Ten', 'make-a-ten': 'Make a Ten', 'check-with-the-inverse': 'Check with the Inverse', 'equal-groups': 'Build Equal Groups' },
+    topics: { counting: 'Count the Apples', 'place-value': 'Place Value', compare: 'Compare and Order', 'number-lines': 'Number Lines and Patterns', 'join-take-away': 'Join and Take Away', 'exchange-a-ten': 'Exchange a Ten', 'make-a-ten': 'Make a Ten', 'check-with-the-inverse': 'Check with the Inverse', 'equal-groups': 'Build Equal Groups', 'share-and-group': 'Share and Group' },
     start: 'Start', resume: 'Continue', revisit: 'Revisit', parent: 'Parent / Educator Summary', hero: 'Math Hero',
     completed: (n, total) => `${n} of ${total} lessons reached review in this tab.`,
     about: 'Stars mark lesson reviews reached in this tab. Open a unit for its learning goal, a parent note, and an offline activity.',
   },
   bn: {
-    topics: { counting: 'আপেল গোনো', 'place-value': 'স্থানীয় মান', compare: 'সংখ্যা তুলনা ও সাজানো', 'number-lines': 'সংখ্যারেখা ও ধারা', 'join-take-away': 'যোগ করো ও সরিয়ে নাও', 'exchange-a-ten': 'এক দশক বদলাও', 'make-a-ten': 'দশক বানাও', 'check-with-the-inverse': 'বিপরীত ক্রিয়া দিয়ে যাচাই করো', 'equal-groups': 'সমান দল বানাও' },
+    topics: { counting: 'আপেল গোনো', 'place-value': 'স্থানীয় মান', compare: 'সংখ্যা তুলনা ও সাজানো', 'number-lines': 'সংখ্যারেখা ও ধারা', 'join-take-away': 'যোগ করো ও সরিয়ে নাও', 'exchange-a-ten': 'এক দশক বদলাও', 'make-a-ten': 'দশক বানাও', 'check-with-the-inverse': 'বিপরীত ক্রিয়া দিয়ে যাচাই করো', 'equal-groups': 'সমান দল বানাও', 'share-and-group': 'ভাগ করো ও দল বানাও' },
     start: 'শুরু করো', resume: 'চালিয়ে যাও', revisit: 'আবার দেখো', parent: 'অভিভাবক ও শিক্ষকের জন্য', hero: 'ম্যাথ হিরো',
     completed: (n, total) => `এই ট্যাবে ${total}টি পাঠের মধ্যে ${n}টির ফিরে দেখা ধাপে পৌঁছেছ।`,
     about: 'এই ট্যাবে ফিরে দেখা ধাপে পৌঁছালে তারকা দেখা যায়। লক্ষ্য, অভিভাবকের জন্য তথ্য আর বাড়ির কাজ দেখতে একটি ইউনিট খোলো।',
