@@ -82,14 +82,7 @@
   --counting-audio-edge: #d3a756;
 }
 
-.counting-lesson .lesson-steps { border-color: var(--counting-edge); background: var(--counting-paper); }
-.counting-lesson .lesson-steps li { border-radius: 2rem; }
-.counting-lesson .lesson-steps li[aria-current='step'] { border-radius: 2rem; }
-.counting-lesson .lesson-current-step { text-align: center; }
 .counting-lesson #lesson-title { letter-spacing: -.018em; }
-.counting-discover { display: grid; gap: .85rem; min-width: 0; }
-
-.counting-instructions,
 .counting-showcase {
   display: grid;
   align-content: center;
@@ -160,7 +153,19 @@
 .counting-lesson .lesson-workspace-model,
 .counting-lesson .counting-drop { background: var(--counting-field); }
 
-@media (min-width: 840px) {
-  .counting-discover { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
-  .counting-lesson > button.lesson-primary { justify-self: end; min-width: 10rem; }
+/* answer tiles live in the action bar: big, thumb-sized */
+.counting-lesson .lesson-actions .counting-options { gap: .6rem; }
+.counting-lesson .lesson-actions .counting-options span {
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  border-radius: 1rem;
+  font-size: 1.4rem;
 }
+.counting-lesson .lesson-actions fieldset { margin-bottom: .5rem; }
+.counting-lesson .lesson-stage { background: var(--counting-field); border-color: var(--counting-edge); }
+.counting-lesson .lesson-stage .counting-showcase { background: transparent; border: 0; padding: 0; }
+.counting-lesson .lesson-stage .counting-basket { min-height: 7rem; justify-content: center; }
+.counting-lesson .lesson-stage .lesson-workspace { grid-template-columns: minmax(0, 1fr); }
+.counting-lesson .lesson-coach { background: var(--counting-paper); border-color: var(--counting-edge); }
+.counting-lesson .lesson-actions { background: var(--counting-paper); border-color: var(--counting-edge); }
+.counting-lesson .lesson-stage .lesson-workspace-model { padding: 0; border: 0; background: transparent; }

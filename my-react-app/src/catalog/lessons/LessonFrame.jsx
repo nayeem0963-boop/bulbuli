@@ -1,27 +1,40 @@
 import { useContext, useEffect } from 'react'
 import { MathJourneyContext } from '../mathJourney.js'
 import { Link, useLocation } from 'react-router-dom'
+import mascot from '../../assets/avatars/bulbuli-mascot.webp'
 import './lesson-frame.css'
 
-export default function LessonFrame({ backTo, copy, step, children, className = '', ...attributes }) {
+/*
+ * Lesson shell. Four zones:
+ *   top bar + progress track  ·  stage (the activity)  ·  coach (words + audio)  ·  action bar
+ * Lessons that pass `stage` / `coach` / `actions` get the zoned layout. Lessons that
+ * still pass only `children` keep their own content flow under the new top bar.
+ */
+export default function LessonFrame({ backTo, copy, step, children, className = '', stage, coach, actions, ...attributes }) {
   const { state } = useLocation()
   const { slug, record } = useContext(MathJourneyContext) ?? {}
   const completed = step === 4
+  const zoned = stage !== undefined
   useEffect(() => { if (slug && record) record(slug, completed) }, [slug, record, completed])
   return (
-    <section className={`lesson-frame ${className}`} aria-labelledby="lesson-title" {...attributes}>
+    <section className={`lesson-frame ${zoned ? 'lesson-frame-zoned' : ''} ${className}`} aria-labelledby="lesson-title" {...attributes}>
       <header className="lesson-header">
-        <div className="lesson-navigation">
-          <Link className="lesson-back" to={backTo}>{copy.map}</Link>
-          {state?.fromNumberWorld && <Link className="lesson-back" to="/math?practice=number-world">{copy.backToPractice}</Link>}
+        <div className="lesson-topbar">
+          <div className="lesson-navigation">
+            <Link className="lesson-back" to={backTo}>
+              <span className="lesson-back-icon" aria-hidden="true">‹</span>
+              <span className="lesson-back-text">{copy.map}</span>
+            </Link>
+            {state?.fromNumberWorld && <Link className="lesson-back" to="/math?practice=number-world"><span className="lesson-back-text">{copy.backToPractice}</span></Link>}
+          </div>
+          <h2 id="lesson-title">{copy.title}</h2>
         </div>
-        <h2 id="lesson-title">{copy.title}</h2>
         {step !== null && <div className="lesson-progress">
           <ol className="lesson-steps" aria-label={copy.step(step + 1)} role="list">
-            {copy.stages.map((stage, index) => (
-              <li key={stage} aria-current={step === index ? 'step' : undefined}>
-                <span className="lesson-step-number" aria-hidden="true">{index + 1}</span>
-                <span className="lesson-step-name">{stage}</span>
+            {copy.stages.map((stageName, index) => (
+              <li key={stageName} aria-current={step === index ? 'step' : undefined} data-done={index < step ? '' : undefined}>
+                <span className="lesson-step-number" aria-hidden="true">{index < step ? '✓' : index + 1}</span>
+                <span className="lesson-step-name">{stageName}</span>
               </li>
             ))}
           </ol>
@@ -29,7 +42,16 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
         </div>}
       </header>
       {completed && <p className="lesson-celebration" role="status"><span aria-hidden="true">★</span> {copy.lessonComplete}</p>}
-      {children}
+      {zoned ? (
+        <div className="lesson-zones">
+          <div className="lesson-stage">{stage}</div>
+          <aside className="lesson-coach">
+            <img className="lesson-coach-mascot" src={mascot} width="72" height="72" alt="" />
+            <div className="lesson-coach-body">{coach}</div>
+          </aside>
+          {actions && <div className="lesson-actions">{actions}</div>}
+        </div>
+      ) : children}
       {completed && <Link className="lesson-back lesson-review-back" to={backTo}>{copy.map}</Link>}
     </section>
   )

@@ -119,94 +119,95 @@ export default function CountingLesson({ language, backTo }) {
     </div>
   )
 
+  const feedbackLine = guided ? (correct ? copy.right(count) : feedback === 'retry' ? (mistakes >= 2 ? copy.stepsHint : copy.tip) : '') : ''
+
+  const title = (
+    <h3 tabIndex={-1} ref={heading} data-counting-step={step}>
+      {copy.stages[step]}
+      {practice && <span className="counting-question-number"> · {copy.question(index + 1, questionSet.length)}</span>}
+    </h3>
+  )
+
+  const stage = step === 0 ? (
+    <div className="counting-showcase">
+      <Basket count={quantity} copy={copy} numbered />
+      <p className="counting-total">{copy.total(quantity)}</p>
+    </div>
+  ) : step === 1 ? (
+    <CountingPlayground copy={copy} quantity={quantity} changeQuantity={changeQuantity} />
+  ) : practice ? (
+    <div className={guided && feedback === 'retry' ? 'counting-hint-glow' : undefined}>
+      <Basket count={count} copy={copy} />
+      {guided && feedback === 'retry' && mistakes >= 2 && (
+        <ol className="counting-hint-steps" aria-label={copy.stepsHint}>
+          {Array.from({ length: count }, (_, index) => <li key={index}>{index + 1}</li>)}
+        </ol>
+      )}
+    </div>
+  ) : (
+    <>
+      <div className="lesson-review-scores">
+        <p>{copy.guidedResult(guidedResult.correct, guidedResult.total)}</p>
+        <p>{copy.independentResult(independentResult.correct, independentResult.total)}</p>
+      </div>
+      <details className="lesson-review-details">
+        <summary>{copy.stages[3]}</summary>
+        <ol className="counting-review">
+          {independentAnswers.map(({ count: actual, answer }, question) => (
+            <li key={question}>{copy.answerReview(question + 1, answer, actual)}</li>
+          ))}
+        </ol>
+      </details>
+    </>
+  )
+
+  const coach = (
+    <>
+      {title}
+      {step < 4 && <p>{narration}</p>}
+      {step === 2 && <p>{copy.choose}</p>}
+      {step === 3 && <p>{copy.independent}</p>}
+      {step === 4 && independentResult.correct < independentResult.total && <p>{copy.reviewTip}</p>}
+      {step < 4 && audioControls}
+    </>
+  )
+
+  const actions = step < 2 ? (
+    <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>
+  ) : practice ? (
+    <>
+      <form onSubmit={submit}>
+        <fieldset disabled={correct}>
+          <legend>{copy.howMany}</legend>
+          <div className="counting-options">
+            {Array.from({ length: guided ? 5 : MAX_COUNT + 1 }, (_, offset) => {
+              const value = guided ? offset + 1 : offset
+              return (
+                <label key={value}>
+                  <input type="radio" name="counting-answer" value={value} checked={choice === value}
+                    ref={offset === 0 ? retryOption : undefined}
+                    onChange={() => { setChoice(value); setFeedback(null) }} />
+                  <span>{value}</span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+        {guided && <p className="counting-feedback" role="status">{feedbackLine}</p>}
+        {!correct && <button type="submit" className="lesson-primary" disabled={choice === null}>{guided ? copy.check : copy.submit}</button>}
+      </form>
+      {correct && (
+        <button ref={nextAction} type="button" className="lesson-primary" onClick={advance}>
+          {index === questionSet.length - 1 ? copy.continue : copy.next}
+        </button>
+      )}
+    </>
+  ) : (
+    <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
+  )
+
   return (
-    <LessonFrame backTo={backTo} copy={copy} step={step} className="counting-lesson" data-counting-lesson>
-      <h3 tabIndex={-1} ref={heading} data-counting-step={step}>
-        {copy.stages[step]}
-        {practice && <span className="counting-question-number"> · {copy.question(index + 1, questionSet.length)}</span>}
-      </h3>
-
-      {step > 0 && step < 4 && audioControls}
-
-      {step === 0 && (
-        <div className="counting-discover">
-          <div className="counting-instructions">
-            <p>{copy.discover}</p>
-            {audioControls}
-          </div>
-          <div className="counting-showcase">
-            <Basket count={quantity} copy={copy} numbered />
-            <p className="counting-total">{copy.total(quantity)}</p>
-          </div>
-        </div>
-      )}
-
-      {step === 1 && (
-        <>
-          <p>{copy.understand}</p>
-          <CountingPlayground copy={copy} quantity={quantity} changeQuantity={changeQuantity} />
-        </>
-      )}
-
-      {step < 2 && <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>}
-
-      {practice && (
-        <>
-          <p>{guided ? copy.choose : copy.independent}</p>
-          <div className={guided && feedback === 'retry' ? 'counting-hint-glow' : undefined}>
-            <Basket count={count} copy={copy} />
-            {guided && feedback === 'retry' && mistakes >= 2 && (
-              <ol className="counting-hint-steps" aria-label={copy.stepsHint}>
-                {Array.from({ length: count }, (_, index) => <li key={index}>{index + 1}</li>)}
-              </ol>
-            )}
-          </div>
-          <form onSubmit={submit}>
-            <fieldset disabled={correct}>
-              <legend>{copy.howMany}</legend>
-              <div className="counting-options">
-                {Array.from({ length: guided ? 5 : MAX_COUNT + 1 }, (_, offset) => {
-                  const value = guided ? offset + 1 : offset
-                  return (
-                    <label key={value}>
-                      <input type="radio" name="counting-answer" value={value} checked={choice === value}
-                        ref={offset === 0 ? retryOption : undefined}
-                        onChange={() => { setChoice(value); setFeedback(null) }} />
-                      <span>{value}</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </fieldset>
-            {guided && <p className="counting-feedback" role="status">{correct ? copy.right(count) : feedback === 'retry' ? (mistakes >= 2 ? copy.stepsHint : copy.tip) : ''}</p>}
-            {!correct && <button type="submit" className="lesson-primary" disabled={choice === null}>{guided ? copy.check : copy.submit}</button>}
-          </form>
-          {correct && (
-            <button ref={nextAction} type="button" className="lesson-primary" onClick={advance}>
-              {index === questionSet.length - 1 ? copy.continue : copy.next}
-            </button>
-          )}
-        </>
-      )}
-
-      {step === 4 && (
-        <>
-          <div className="lesson-review-scores">
-            <p>{copy.guidedResult(guidedResult.correct, guidedResult.total)}</p>
-            <p>{copy.independentResult(independentResult.correct, independentResult.total)}</p>
-          </div>
-          <details className="lesson-review-details">
-            <summary>{copy.stages[3]}</summary>
-            <ol className="counting-review">
-              {independentAnswers.map(({ count: actual, answer }, question) => (
-                <li key={question}>{copy.answerReview(question + 1, answer, actual)}</li>
-              ))}
-            </ol>
-          </details>
-          {independentResult.correct < independentResult.total && <p>{copy.reviewTip}</p>}
-          <button type="button" className="lesson-primary" onClick={restart}>{copy.restart}</button>
-        </>
-      )}
-    </LessonFrame>
+    <LessonFrame backTo={backTo} copy={copy} step={step} className="counting-lesson" data-counting-lesson
+      stage={stage} coach={coach} actions={actions} />
   )
 }
