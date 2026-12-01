@@ -1,0 +1,24 @@
+.measurement-extension {
+  margin-block: 1rem;
+  padding: .8rem;
+  border: 1px solid var(--map-border);
+  border-radius: .75rem;
+}
+.volume-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-block: .75rem;
+}
+.volume-layer {
+  display: grid;
+  gap: .15rem;
+  padding: .35rem;
+  border: 1px solid var(--map-border);
+}
+.volume-layer span {
+  width: .85rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--map-ink);
+  background: #56c9b5;
+}

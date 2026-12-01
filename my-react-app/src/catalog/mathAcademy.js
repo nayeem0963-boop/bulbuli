@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON, PARTIAL_DIVISION_LESSON, VOLUME_LESSON, MIXED_FRACTIONS_LESSON, DECIMAL_OPERATIONS_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -49,9 +49,9 @@ export const MATH_UNITS = [
     bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
     bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),
     ['arithmetic.add-subtract'], 'partial',
-    bilingual('Build equal rows, write repeated addition and multiplication, explore sharing and grouping, and decide when leftovers need another group.', 'সমান সারি বানাও, বারবার যোগ ও গুণ লেখো, সমান ভাগ আর দল বানানো বোঝো, এবং ভাগশেষের জন্য বাড়তি দল কখন লাগবে ঠিক করো।'),
-    bilingual('Multi-digit division and problems where a leftover quantity can be split into equal parts.', 'একাধিক অঙ্কের ভাগ আর বাকি পরিমাণকে সমান অংশে ভাগ করার সমস্যা।'),
-    [hop, hero('challenge'), hero('starter')], [ARRAYS_LESSON.slug, DIVISION_LESSON.slug, REMAINDERS_LESSON.slug]),
+    bilingual('Build arrays, share and group, and use partial quotients for multi-digit division.', 'সারি বানাও, সমান ভাগ ও দল বানানো বোঝো, আর ধাপে ধাপে বড় সংখ্যা ভাগ করো।'),
+    bilingual('Problems where a leftover quantity can be split into equal parts.', 'বাকি পরিমাণকে সমান অংশে ভাগ করার সমস্যা।'),
+    [hop, hero('challenge'), hero('starter')], [ARRAYS_LESSON.slug, DIVISION_LESSON.slug, REMAINDERS_LESSON.slug, PARTIAL_DIVISION_LESSON.slug]),
   unit(SHAPE_LESSON.unitId, 'calculator',
     bilingual('Shape Properties', 'আকারের বৈশিষ্ট্য'),
     bilingual('Classify flat shapes by their properties, even after they turn. Explain symmetry.', 'সমতল আকার ঘুরলেও বৈশিষ্ট্য দেখে দলে সাজাও। প্রতিসাম্য বোঝাও।'),
@@ -63,9 +63,9 @@ export const MATH_UNITS = [
     bilingual('Geometry and Measurement', 'জ্যামিতি ও পরিমাপ'),
     bilingual('Measure length and tell perimeter, area and volume apart.', 'দৈর্ঘ্য মাপো এবং পরিসীমা, ক্ষেত্রফল ও আয়তনের পার্থক্য বোঝো।'),
     ['geometry.shape-properties', 'arithmetic.multiply-divide'], 'partial',
-    bilingual('Measure with a ruler, and compare rectangle perimeter and area using unit edges and squares.', 'স্কেল দিয়ে মাপো এবং একক দৈর্ঘ্য ও একক বর্গ দিয়ে আয়তক্ষেত্রের পরিসীমা ও ক্ষেত্রফল তুলনা করো।'),
-    bilingual('Choosing measurement units, exploring irregular areas and building volume from layers.', 'পরিমাপের একক বেছে নেওয়া, অনিয়মিত আকারের ক্ষেত্রফল বোঝা এবং স্তর দিয়ে আয়তন গড়া।'),
-    [hero('advanced'), master], [RULER_LESSON.slug, AREA_LESSON.slug]),
+    bilingual('Choose ruler units, compare perimeter and area, split composite shapes, and build volume in layers.', 'দৈর্ঘ্যের একক বাছাই করো, পরিসীমা ও ক্ষেত্রফল তুলনা করো, যৌগিক আকার ভাগ করো আর স্তর দিয়ে আয়তন গড়ো।'),
+    bilingual('Selecting units in unfamiliar contexts and measuring curved or non-grid figures.', 'নতুন পরিস্থিতিতে একক বাছাই এবং বাঁকা বা ছক ছাড়া আকার মাপা।'),
+    [hero('advanced'), master], [RULER_LESSON.slug, AREA_LESSON.slug, VOLUME_LESSON.slug]),
   unit(CLOCK_LESSON.unitId, 'calculator',
     bilingual('Money and Time', 'টাকা ও সময়'),
     bilingual('Calculate change and work out elapsed time across an hour boundary.', 'ফেরত টাকা হিসাব করো আর ঘণ্টা পেরিয়ে কত সময় কেটেছে বের করো।'),
@@ -77,9 +77,9 @@ export const MATH_UNITS = [
     bilingual('Fractions and Decimals', 'ভগ্নাংশ ও দশমিক'),
     bilingual('Compare fractions, build equivalent fractions and connect tenths and hundredths to decimals.', 'ভগ্নাংশ তুলনা করো, সমতুল্য ভগ্নাংশ বানাও আর দশমাংশ ও শতাংশের সঙ্গে দশমিকের যোগ দেখো।'),
     ['number.place-value', 'arithmetic.multiply-divide'], 'partial',
-    bilingual('Build and compare equivalent fractions using same-size bars, compare fractions of different-size wholes, and model decimals on a grid.', 'একই মাপের দণ্ডকে সমান অংশে ভাগ করে সমতুল্য ভগ্নাংশ বানাও ও তুলনা করো। ভিন্ন মাপের পূর্ণ জিনিসের অংশ তুলনা করো। ছক দিয়ে দশমাংশ ও শতকাংশ বোঝো।'),
-    bilingual('Decimal calculations and fractions beyond one whole.', 'দশমিক দিয়ে হিসাব করো এবং এক পূর্ণের বেশি ভগ্নাংশ বোঝো।'),
-    [hero('challenge'), hero('advanced'), master], [FRACTIONS_LESSON.slug, FRACTION_AMOUNTS_LESSON.slug, DECIMALS_LESSON.slug]),
+    bilingual('Compare fractions, build mixed numbers, and model decimal addition and subtraction.', 'ভগ্নাংশ তুলনা করো, মিশ্র সংখ্যা বানাও, আর দশমিকের যোগ ও বিয়োগ মডেলে দেখো।'),
+    bilingual('Fraction operations and decimal multiplication and division.', 'ভগ্নাংশ দিয়ে হিসাব করো এবং দশমিকের গুণ ও ভাগ শেখো।'),
+    [hero('challenge'), hero('advanced'), master], [FRACTIONS_LESSON.slug, FRACTION_AMOUNTS_LESSON.slug, DECIMALS_LESSON.slug, MIXED_FRACTIONS_LESSON.slug, DECIMAL_OPERATIONS_LESSON.slug]),
   unit(RATIO_LESSON.unitId, 'thinker',
     bilingual('Percentages, Ratios and Rates', 'শতকরা, অনুপাত ও হার'),
     bilingual('Explain unit rates, percent change and proportional relationships.', 'একক হার, শতকরা পরিবর্তন ও সমানুপাতিক সম্পর্ক বোঝাও।'),

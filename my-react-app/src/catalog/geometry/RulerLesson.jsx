@@ -1,3 +1,4 @@
+import { UnitChoice } from './MeasurementExtensions.jsx'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
 import { VISUAL_CHOICE_TEXT } from '../lessons/visualChoiceText.js'
@@ -54,7 +55,7 @@ function Discover({ copy }) {
   </>
 }
 
-function Workspace({ copy }) {
+function Workspace({ copy, language }) {
   const [start, setStart] = useState(0)
   const problem = { start, end: start + 4 }
   return <>
@@ -66,6 +67,7 @@ function Workspace({ copy }) {
     </label></div>
     <Diagram problem={problem} copy={copy} />
     <p role="status">{explain(problem, copy)}</p>
+    <UnitChoice language={language} />
   </>
 }
 

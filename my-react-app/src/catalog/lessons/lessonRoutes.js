@@ -46,9 +46,17 @@ export const CHART_LESSON = { unitId: 'data.interpret-reason', slug: 'read-the-b
 
 export const LINEAR_LESSON = { unitId: 'algebra.advanced-models', slug: 'from-rule-to-graph' }
 
+export const PARTIAL_DIVISION_LESSON = { unitId: 'arithmetic.multiply-divide', slug: 'divide-in-chunks' }
+
+export const VOLUME_LESSON = { unitId: 'geometry.measure', slug: 'build-volume-in-layers' }
+
+export const MIXED_FRACTIONS_LESSON = { unitId: 'number.fraction-decimal', slug: 'fractions-beyond-one' }
+
+export const DECIMAL_OPERATIONS_LESSON = { unitId: 'number.fraction-decimal', slug: 'add-and-subtract-decimals' }
+
 export function activeMathLesson(search) {
   const slug = new URLSearchParams(search).get('lesson')
-  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, FRACTION_AMOUNTS_LESSON, DECIMALS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON].find((lesson) => lesson.slug === slug)?.slug
+  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, FRACTION_AMOUNTS_LESSON, DECIMALS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON, PARTIAL_DIVISION_LESSON, VOLUME_LESSON, MIXED_FRACTIONS_LESSON, DECIMAL_OPERATIONS_LESSON].find((lesson) => lesson.slug === slug)?.slug
 }
 
 export const NUMBER_WORLD = 'number-world'

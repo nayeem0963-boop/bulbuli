@@ -98,7 +98,7 @@ export default function VisualChoiceLesson({ language, backTo, lesson }) {
     <LessonFrame copy={copy} step={step} backTo={backTo} data-visual-choice-lesson={lesson.slug}>
       <h3 ref={heading} tabIndex={-1}>{copy.stages[step]}{practice && ` · ${copy.question(index + 1, deck.length)}`}</h3>
       {step === 0 && <lesson.Discover copy={copy} />}
-      {step === 1 && <lesson.Workspace copy={copy} />}
+      {step === 1 && <lesson.Workspace copy={copy} language={language} />}
       {step < 2 && <button type="button" className="lesson-primary" onClick={() => setStep(step + 1)}>{copy.continue}</button>}
       {step === 3 && <p>{copy.independent}</p>}
       {practice && <Question key={`${step}-${index}`} lesson={lesson} problem={deck[index]} copy={copy} guided={guided} last={index + 1 === deck.length} record={record} />}

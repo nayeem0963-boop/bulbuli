@@ -193,3 +193,11 @@
 ./assets/LinearLesson-D2wg5dSu.css
 ./assets/LinearLesson-hYbDncwJ.js
 ./assets/regroupText-BZbu7-zS.js
+./assets/DecimalOperationsLesson-CpWPbOYn.js
+./assets/MeasurementExtensions-BiBgqNTI.js
+./assets/MixedFractionsLesson-DPdihIaK.js
+./assets/PartialQuotientsLesson-DPBssvDP.js
+./assets/VolumeLesson-B-NEwyw3.js
+./assets/measurement-extensions-CFNpI1XY.css
+./assets/number-extensions-CQaJw_7i.css
+./assets/number-extensions-BIveXe4V.js

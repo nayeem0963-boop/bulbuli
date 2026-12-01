@@ -1,0 +1,36 @@
+.mixed-bars {
+  display: grid;
+  gap: .5rem;
+  max-width: 24rem;
+  margin-block: .7rem;
+}
+
+.mixed-bar {
+  display: flex;
+  border: 1px solid var(--map-ink);
+}
+
+.mixed-bar span {
+  flex: 1;
+  min-height: 1.5rem;
+}
+
+.mixed-bar span + span { border-inline-start: 1px solid var(--map-ink); }
+.mixed-bar [data-filled='true'] {
+  background: repeating-linear-gradient(45deg, #56c9b5 0 5px, #154741 5px 6px);
+}
+
+.decimal-operations {
+  width: min(100%, 30rem);
+  border-collapse: collapse;
+  margin-block: .7rem;
+  font-size: clamp(.8rem, 2.8vw, 1rem);
+}
+
+.decimal-operations th,
+.decimal-operations td {
+  padding: .35rem .3rem;
+  border: 1px solid var(--map-border);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

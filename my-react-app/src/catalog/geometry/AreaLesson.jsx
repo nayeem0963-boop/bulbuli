@@ -1,3 +1,4 @@
+import { CompositeArea } from './MeasurementExtensions.jsx'
 import { useState } from 'react'
 import VisualChoiceLesson from '../lessons/VisualChoiceLesson.jsx'
 import { VISUAL_CHOICE_TEXT } from '../lessons/visualChoiceText.js'
@@ -70,7 +71,7 @@ function Discover({ copy }) {
   </>
 }
 
-function Workspace({ copy }) {
+function Workspace({ copy, language }) {
   const [size, setSize] = useState({ width: 4, height: 2 })
   const [kind, setKind] = useState('perimeter')
   const problem = { ...size, kind }
@@ -88,6 +89,7 @@ function Workspace({ copy }) {
     </div>
     <Diagram problem={problem} copy={copy} highlight={kind} />
     <p role="status">{explain(problem, copy)}</p>
+    <CompositeArea language={language} />
   </>
 }
 
