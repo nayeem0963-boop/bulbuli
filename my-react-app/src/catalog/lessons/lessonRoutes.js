@@ -25,9 +25,15 @@ export const AREA_LESSON = { unitId: RULER_LESSON.unitId, slug: 'around-or-insid
 
 export const FRACTIONS_LESSON = { unitId: 'number.fraction-decimal', slug: 'same-whole-equal-parts' }
 
+export const DECIMALS_LESSON = { unitId: FRACTIONS_LESSON.unitId, slug: 'build-a-decimal' }
+
+export const FRACTION_AMOUNTS_LESSON = { unitId: FRACTIONS_LESSON.unitId, slug: 'fractions-of-different-wholes' }
+
+export const CLOCK_LESSON = { unitId: 'applied.money-time', slug: 'read-the-clock' }
+
 export function activeMathLesson(search) {
   const slug = new URLSearchParams(search).get('lesson')
-  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON].find((lesson) => lesson.slug === slug)?.slug
+  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, FRACTION_AMOUNTS_LESSON, DECIMALS_LESSON, CLOCK_LESSON].find((lesson) => lesson.slug === slug)?.slug
 }
 
 export const NUMBER_WORLD = 'number-world'

@@ -174,3 +174,7 @@
 ./assets/geometryModel-DNeqkIfy.js
 ./assets/visualChoiceText-BgtOW4hj.css
 ./assets/visualChoiceText-C7jdvyEb.js
+./assets/DecimalsLesson-h1Q5VE7f.js
+./assets/FractionAmountsLesson-2uiqBKYn.js
+./assets/fractions-B8J4danc.js
+./assets/ClockLesson-BrsOlLyf.js

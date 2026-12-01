@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -66,20 +66,20 @@ export const MATH_UNITS = [
     bilingual('Measure with a ruler, and compare rectangle perimeter and area using unit edges and squares.', 'স্কেল দিয়ে মাপো এবং একক দৈর্ঘ্য ও একক বর্গ দিয়ে আয়তক্ষেত্রের পরিসীমা ও ক্ষেত্রফল তুলনা করো।'),
     bilingual('Choosing measurement units, exploring irregular areas and building volume from layers.', 'পরিমাপের একক বেছে নেওয়া, অনিয়মিত আকারের ক্ষেত্রফল বোঝা এবং স্তর দিয়ে আয়তন গড়া।'),
     [hero('advanced'), master], [RULER_LESSON.slug, AREA_LESSON.slug]),
-  unit('applied.money-time', 'calculator',
+  unit(CLOCK_LESSON.unitId, 'calculator',
     bilingual('Money and Time', 'টাকা ও সময়'),
     bilingual('Calculate change and work out elapsed time across an hour boundary.', 'ফেরত টাকা হিসাব করো আর ঘণ্টা পেরিয়ে কত সময় কেটেছে বের করো।'),
     ['arithmetic.add-subtract', 'arithmetic.multiply-divide'], 'partial',
-    bilingual('Coin and price stories; advanced problems use travel time.', 'মুদ্রা ও দাম নিয়ে গল্পের অঙ্ক। উচ্চতর অঙ্কে যাত্রার সময় ব্যবহৃত হয়।'),
-    bilingual('Making change with denominations, reading clocks and comparing schedules.', 'বিভিন্ন মূল্যের মুদ্রা দিয়ে ফেরত টাকা বানানো, ঘড়ি পড়া ও সময়সূচি তুলনা।'),
-    [hero('challenge'), hero('advanced'), master]),
+    bilingual('Read analog clocks in five-minute steps. Practice coin, price and travel-time stories in games.', '5 মিনিটের ধাপে কাঁটার ঘড়ি পড়ো। খেলায় মুদ্রা, দাম ও যাত্রার সময়ের গল্পের অঙ্ক করো।'),
+    bilingual('Making change with denominations, reading to the minute and comparing schedules.', 'বিভিন্ন মূল্যের মুদ্রা দিয়ে ফেরত টাকা বানানো, মিনিট পর্যন্ত ঘড়ি পড়া ও সময়সূচি তুলনা।'),
+    [hero('challenge'), hero('advanced'), master], [CLOCK_LESSON.slug]),
   unit(FRACTIONS_LESSON.unitId, 'thinker',
     bilingual('Fractions and Decimals', 'ভগ্নাংশ ও দশমিক'),
     bilingual('Compare fractions, build equivalent fractions and connect tenths and hundredths to decimals.', 'ভগ্নাংশ তুলনা করো, সমতুল্য ভগ্নাংশ বানাও আর দশমাংশ ও শতাংশের সঙ্গে দশমিকের যোগ দেখো।'),
     ['number.place-value', 'arithmetic.multiply-divide'], 'partial',
-    bilingual('Build and compare equivalent fractions using equally partitioned, same-size bars.', 'একই মাপের দণ্ডকে সমান অংশে ভাগ করে সমতুল্য ভগ্নাংশ বানাও ও তুলনা করো।'),
-    bilingual('Compare amounts from different-size wholes and explore decimal place value.', 'আলাদা মাপের পূর্ণ জিনিসের অংশ তুলনা করো এবং দশমিকের স্থানীয় মান বোঝো।'),
-    [hero('challenge'), hero('advanced'), master], [FRACTIONS_LESSON.slug]),
+    bilingual('Build and compare equivalent fractions using same-size bars, compare fractions of different-size wholes, and model decimals on a grid.', 'একই মাপের দণ্ডকে সমান অংশে ভাগ করে সমতুল্য ভগ্নাংশ বানাও ও তুলনা করো। ভিন্ন মাপের পূর্ণ জিনিসের অংশ তুলনা করো। ছক দিয়ে দশমাংশ ও শতকাংশ বোঝো।'),
+    bilingual('Decimal calculations and fractions beyond one whole.', 'দশমিক দিয়ে হিসাব করো এবং এক পূর্ণের বেশি ভগ্নাংশ বোঝো।'),
+    [hero('challenge'), hero('advanced'), master], [FRACTIONS_LESSON.slug, FRACTION_AMOUNTS_LESSON.slug, DECIMALS_LESSON.slug]),
   unit('applied.proportion', 'thinker',
     bilingual('Percentages, Ratios and Rates', 'শতকরা, অনুপাত ও হার'),
     bilingual('Explain unit rates, percent change and proportional relationships.', 'একক হার, শতকরা পরিবর্তন ও সমানুপাতিক সম্পর্ক বোঝাও।'),
