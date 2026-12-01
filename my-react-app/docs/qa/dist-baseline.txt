@@ -184,3 +184,5 @@
 ./assets/clock-BHQlvf-4.js
 ./assets/RatioLesson-C8ZS6VBI.css
 ./assets/RatioLesson-Cri8YPgS.js
+./assets/RateLesson-CCd5Z7q5.css
+./assets/RateLesson-UKlmWXcA.js

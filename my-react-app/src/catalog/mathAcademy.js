@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -84,9 +84,9 @@ export const MATH_UNITS = [
     bilingual('Percentages, Ratios and Rates', 'শতকরা, অনুপাত ও হার'),
     bilingual('Explain unit rates, percent change and proportional relationships.', 'একক হার, শতকরা পরিবর্তন ও সমানুপাতিক সম্পর্ক বোঝাও।'),
     ['number.fraction-decimal', 'applied.money-time'], 'partial',
-    bilingual('Build equal batches and test equivalent ratios. Practice discounts, recipes, map scale and unit rates in games.', 'একই রকম প্যাকেট বানিয়ে সমতুল্য অনুপাত যাচাই করো। খেলায় ছাড়, রেসিপি, মানচিত্রের স্কেল ও একক হার অনুশীলন করো।'),
-    bilingual('Use ratio tables to compare unit rates and connect ratios to percentages.', 'অনুপাতের সারণি দিয়ে একক হার তুলনা করো ও অনুপাতের সঙ্গে শতকরার সম্পর্ক দেখো।'),
-    [hero('advanced'), master], [RATIO_LESSON.slug]),
+    bilingual('Build equal batches, test equivalent ratios, and compare unit prices using ratio tables.', 'একই রকম প্যাকেট বানিয়ে সমতুল্য অনুপাত যাচাই করো আর অনুপাতের সারণি দিয়ে একক দাম তুলনা করো।'),
+    bilingual('Connect ratios to percentages and explore unit rates in other contexts.', 'অনুপাতের সঙ্গে শতকরার সম্পর্ক দেখো আর অন্য পরিস্থিতিতে একক হার বোঝো।'),
+    [hero('advanced'), master], [RATIO_LESSON.slug, RATE_LESSON.slug]),
   unit(NUMBER_LINES_LESSON.unitIds[1], 'advanced',
     bilingual('Patterns and Equations', 'ধারা ও সমীকরণ'),
     bilingual('Describe patterns, solve equations and explain why a move preserves equality.', 'ধারার নিয়ম বলো, সমীকরণ সমাধান করো আর কোন ধাপে সমতা বজায় থাকে তা বোঝাও।'),

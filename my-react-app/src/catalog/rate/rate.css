@@ -1,0 +1,20 @@
+.rate-table {
+  width: min(100%, 25rem);
+  margin-block: .8rem;
+  border-collapse: collapse;
+  background: var(--map-card);
+  text-align: start;
+}
+
+.rate-table th,
+.rate-table td {
+  padding: .4rem .55rem;
+  border: 1px solid var(--map-border);
+  text-align: start;
+}
+
+.rate-table caption {
+  margin-bottom: .3rem;
+  text-align: start;
+  font-weight: 700;
+}
