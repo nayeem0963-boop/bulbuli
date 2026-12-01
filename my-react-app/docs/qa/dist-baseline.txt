@@ -190,3 +190,5 @@
 ./assets/ChartLesson-DE6CnB0L.css
 ./assets/ChartLesson-B0T8r-Sp.js
 ./assets/PercentLesson-BjgnKFRj.js
+./assets/LinearLesson-D2wg5dSu.css
+./assets/LinearLesson-hYbDncwJ.js

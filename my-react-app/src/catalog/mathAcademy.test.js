@@ -66,6 +66,7 @@ test('verified scope determines availability and activity links resolve through 
       'geometry.measure': ['measure-with-a-ruler', 'around-or-inside'],
       'arithmetic.add-subtract': ['join-take-away', 'exchange-a-ten', 'make-a-ten', 'check-with-the-inverse'],
       'algebra.pattern-equation': ['number-lines', 'balance-both-sides'],
+      'algebra.advanced-models': ['from-rule-to-graph'],
       'data.interpret-reason': ['read-the-bar-chart'],
     }[unit.id] ?? [])
     for (const activity of unit.activities) {

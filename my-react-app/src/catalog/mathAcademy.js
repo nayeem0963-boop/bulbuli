@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON, SYMMETRY_LESSON, RULER_LESSON, AREA_LESSON, FRACTIONS_LESSON, DECIMALS_LESSON, FRACTION_AMOUNTS_LESSON, CLOCK_LESSON, ELAPSED_LESSON, CHANGE_LESSON, RATIO_LESSON, RATE_LESSON, PERCENT_LESSON, BALANCE_LESSON, CHART_LESSON, LINEAR_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -101,13 +101,13 @@ export const MATH_UNITS = [
     bilingual('Read a bar chart and its matching table, then find differences and totals.', 'স্তম্ভচিত্র ও তার সারণি পড়ো, তারপর পার্থক্য ও মোট বের করো।'),
     bilingual('Collecting data, choosing chart scales and using fractions for probability.', 'উপাত্ত সংগ্রহ, চার্টের স্কেল বাছাই ও সম্ভাবনার জন্য ভগ্নাংশ ব্যবহার।'),
     [master], [CHART_LESSON.slug]),
-  unit('algebra.advanced-models', 'advanced',
+  unit(LINEAR_LESSON.unitId, 'advanced',
     bilingual('Algebraic Models and Graphs', 'বীজগাণিতিক মডেল ও লেখচিত্র'),
     bilingual('Connect equations, tables and graphs and choose a method for a multi-step problem.', 'সমীকরণ, সারণি ও লেখচিত্রের যোগসূত্র খুঁজে বহু ধাপের অঙ্কের পদ্ধতি বেছে নাও।'),
     ['algebra.pattern-equation', 'applied.proportion', 'data.interpret-reason'], 'practice',
-    bilingual('Functions, coordinates, linear graphs and mixed challenges.', 'ফাংশন, স্থানাঙ্ক, সরলরেখার লেখচিত্র ও মিশ্র সমস্যা।'),
-    bilingual('A guided sequence for building and checking models across representations.', 'বিভিন্ন উপস্থাপনায় মডেল গড়া ও যাচাইয়ের ধাপে ধাপে পাঠ।'),
-    [master]),
+    bilingual('Connect a linear rule to its table and graph, then predict a missing output.', 'সরলরৈখিক নিয়মের সঙ্গে সারণি ও লেখচিত্র মিলিয়ে অজানা মান বের করো।'),
+    bilingual('Choose a model for a real-world situation and test its limits.', 'বাস্তব পরিস্থিতির জন্য মডেল বেছে নিয়ে তার সীমা যাচাই করো।'),
+    [master], [LINEAR_LESSON.slug]),
 ]
 
 export function resolveMathActivity({ entryId, modeId }) {

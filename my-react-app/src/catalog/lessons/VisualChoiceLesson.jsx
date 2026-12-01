@@ -55,7 +55,7 @@ function Review({ lesson, answers, title, copy }) {
         {answers.map(({ problem, response }, index) => (
           <li key={index}>
             <p>{lesson.prompt(problem, copy)}</p>
-            <lesson.Diagram problem={problem} copy={copy} />
+            <lesson.Diagram problem={problem} copy={copy} reveal />
             <p>{copy.response(lesson.label(response, copy), lesson.label(lesson.answer(problem), copy))}</p>
             <p>{lesson.explain(problem, copy)}</p>
           </li>
