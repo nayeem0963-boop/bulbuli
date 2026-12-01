@@ -84,7 +84,7 @@
 }
 .math-academy-hero h1 { margin: 0 0 .45rem; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; }
 .math-academy-hero p { margin: 0; line-height: 1.55; }
-.math-academy-hero img { width: clamp(4.5rem, 16vw, 10rem); height: auto; object-fit: contain; }
+.math-academy-hero .math-hero-mochi { width: clamp(4.5rem, 16vw, 10rem); height: auto; }
 .math-hero-actions { margin-top: 1rem; align-items: center; }
 .math-hero-actions button {
   min-height: 44px; border: 1px solid #668e86; border-radius: 10px; padding: .45rem .8rem;
@@ -117,7 +117,7 @@
 .math-visually-hidden { position: absolute; overflow: hidden; margin: 0; width: 1px; height: 1px; clip-path: inset(50%); }
 @media (max-width: 540px) {
   .math-academy-hero { grid-template-columns: minmax(0, 1fr); }
-  .math-academy-hero img { grid-row: 1; }
+  .math-academy-hero .math-hero-mochi { grid-row: 1; }
 }
 
 /* ===== Academy home redesign: continue card, lanes, unit path tiles ===== */
@@ -129,7 +129,7 @@
   overflow: hidden;
 }
 .math-academy-hero > div { grid-area: copy; }
-.math-academy-hero img { grid-area: art; width: clamp(5rem, 18vw, 11rem); border-radius: 1.5rem; }
+.math-academy-hero .math-hero-mochi { grid-area: art; width: clamp(5rem, 18vw, 11rem); height: auto; }
 .math-academy-hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); }
 .math-hero-actions { gap: .65rem 1rem; }
 .math-academy-hero .math-lesson-link {
@@ -190,7 +190,7 @@
 
 @media (max-width: 540px) {
   .math-academy-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'art' 'copy'; text-align: center; }
-  .math-academy-hero img { justify-self: center; width: 6.5rem; }
+  .math-academy-hero .math-hero-mochi { justify-self: center; width: 6.5rem; }
   .math-hero-actions { justify-content: center; }
   .math-band header { grid-template-columns: auto minmax(0, 1fr); }
   .math-band-age { grid-column: 2; grid-row: 2; justify-self: start; }

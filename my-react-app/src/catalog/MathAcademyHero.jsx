@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import mochi from '../assets/avatars/bulbuli-mascot.webp'
+import { MochiArt } from '../avatars/BirdArt.jsx'
 import { mathLessonCount, nextMathLesson } from './mathJourney.js'
 
 const COPY = {
@@ -41,7 +41,7 @@ export default function MathAcademyHero({ heading, language, journey, gameResume
           <p>{copy.about}</p>
         </div>
       </div>
-      <img src={mochi} width="160" height="160" alt="" />
+      <MochiArt className="math-hero-mochi" animated />
     </header>
   )
 }

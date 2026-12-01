@@ -10,8 +10,6 @@
 ./assets/buddies-Btg1U_qq.css
 ./assets/buddy-zRazN_gZ.webp
 ./assets/BuddyShareDialog-DL6zb6jT.js
-./assets/bulbuli-CqBxsUAM.webp
-./assets/bulbuli-mascot-SRKhd_WU.webp
 ./assets/buzzy-Cfkfw5X4.webp
 ./assets/categories-DofnFgO0.js
 ./assets/chunk-OB3PAWPO-CeLPXvWD.js

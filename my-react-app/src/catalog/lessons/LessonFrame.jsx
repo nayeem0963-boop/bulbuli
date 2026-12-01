@@ -3,7 +3,7 @@ import { MathJourneyContext } from '../mathJourney.js'
 import { Link, useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { LessonActionsContext } from './lessonActionsContext.js'
-import mascot from '../../assets/avatars/bulbuli-mascot.webp'
+import { MochiArt } from '../../avatars/BirdArt.jsx'
 import './lesson-frame.css'
 
 /* Renders its children into the pinned action bar. Pair a submit button with its form via the `form` attribute. */
@@ -18,7 +18,7 @@ export function LessonAction({ children }) {
  * Lessons that pass `stage` / `coach` / `actions` get the zoned layout. Lessons that
  * still pass only `children` keep their own content flow under the new top bar.
  */
-export default function LessonFrame({ backTo, copy, step, children, className = '', stage, coach, actions, coachFirst = false, ...attributes }) {
+export default function LessonFrame({ backTo, copy, step, children, className = '', stage, coach, actions, coachFirst = false, speaking = false, ...attributes }) {
   const { state } = useLocation()
   const { slug, record } = useContext(MathJourneyContext) ?? {}
   const [actionNode, setActionNode] = useState(null)
@@ -55,7 +55,7 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
         <div className={coachFirst ? 'lesson-zones lesson-zones-banner' : 'lesson-zones'}>
           <div className="lesson-stage">{stage}</div>
           <aside className="lesson-coach">
-            <img className="lesson-coach-mascot" src={mascot} width="72" height="72" alt="" />
+            <MochiArt className="lesson-coach-mascot" animated speaking={speaking} />
             <div className="lesson-coach-body">{coach}</div>
           </aside>
           {actions && <div className="lesson-actions">{actions}</div>}

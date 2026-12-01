@@ -13,6 +13,9 @@ export default function CountingLesson({ language, backTo }) {
   const { muted } = useMuted()
   const [speakCounts, setSpeakCounts] = useState(false)
   const [audioError, setAudioError] = useState(false)
+  const [talking, setTalking] = useState(false)
+  const talkTimer = useRef(0)
+  useEffect(() => () => clearTimeout(talkTimer.current), [])
   const [mistakes, setMistakes] = useState(0)
   const [step, setStep] = useState(0)
   const [quantity, setQuantity] = useState(3)
@@ -35,6 +38,10 @@ export default function CountingLesson({ language, backTo }) {
   const say = (line) => {
     setAudioError(false)
     speakCounting(line, language, () => setAudioError(true))
+    // Mochi moves her beak for about as long as the line takes to say
+    setTalking(true)
+    clearTimeout(talkTimer.current)
+    talkTimer.current = setTimeout(() => setTalking(false), 700 + line.length * 65)
   }
   function changeQuantity(delta) {
     const amount = Math.max(0, Math.min(5, quantity + delta))
@@ -208,6 +215,6 @@ export default function CountingLesson({ language, backTo }) {
 
   return (
     <LessonFrame backTo={backTo} copy={copy} step={step} className="counting-lesson" data-counting-lesson
-      stage={stage} coach={coach} actions={actions} />
+      stage={stage} coach={coach} actions={actions} speaking={talking} />
   )
 }
