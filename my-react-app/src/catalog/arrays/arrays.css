@@ -1,0 +1,44 @@
+.lesson-array {
+  display: grid;
+  grid-template-columns: repeat(var(--array-columns), minmax(0, 1fr));
+  gap: .65rem;
+  width: min(100%, calc(var(--array-columns) * 3rem));
+  margin-block: 1rem;
+  padding: .85rem;
+  border: 1px solid var(--map-border);
+  border-radius: 12px;
+  background: var(--map-card);
+}
+
+.lesson-array span {
+  aspect-ratio: 1;
+  border: 2px solid var(--map-ink);
+  border-radius: 50%;
+  background: #56c9b5;
+}
+
+.array-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.array-controls label { display: grid; gap: .3rem; }
+
+.array-controls :is(select, input, button) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: .35rem .65rem;
+  border: 1px solid var(--map-border);
+  border-radius: 9px;
+  background: var(--map-card);
+  color: var(--map-ink);
+  font: inherit;
+}
+
+.array-controls input { width: 5rem; }
+.array-review li { margin-block: .75rem; }

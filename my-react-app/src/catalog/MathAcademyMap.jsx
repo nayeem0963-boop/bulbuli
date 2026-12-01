@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON } from './lessons/lessonRoutes.js'
+import { activeMathExperience, NUMBER_WORLD, COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON } from './lessons/lessonRoutes.js'
 import { gamePath, getGame } from '../games/registry.js'
 import { MATH_BANDS, MATH_UNITS, mathMasterBestAccuracy, resolveMathActivity, standardMathDigits } from './mathAcademy.js'
 import { MathJourneyContext } from './mathJourney.js'
@@ -9,6 +9,7 @@ import './math-academy.css'
 import './math-academy-utilities.css'
 
 const LESSONS = {
+  [ARRAYS_LESSON.slug]: lazy(() => import('./arrays/ArraysLesson.jsx')),
   [INVERSE_LESSON.slug]: lazy(() => import('./check-inverse/InverseLesson.jsx')),
   [MAKE_TEN_LESSON.slug]: lazy(() => import('./make-a-ten/MakeTenLesson.jsx')),
   [EXCHANGE_LESSON.slug]: lazy(() => import('./exchange-a-ten/ExchangeLesson.jsx')),
@@ -48,6 +49,7 @@ const COPY = {
       [JOIN_TAKE_LESSON.slug]: 'Start Join and Take Away',
       [EXCHANGE_LESSON.slug]: 'Start Exchange a Ten',
       [MAKE_TEN_LESSON.slug]: 'Start Make a Ten',
+      [ARRAYS_LESSON.slug]: 'Start Build Equal Groups',
       [INVERSE_LESSON.slug]: 'Start Check with the Inverse',
     },
     challenge: 'Number World Challenge',
@@ -78,6 +80,7 @@ const COPY = {
       [JOIN_TAKE_LESSON.slug]: 'যোগ করো ও সরিয়ে নাও পাঠ শুরু করো',
       [EXCHANGE_LESSON.slug]: 'এক দশক বদলানোর পাঠ শুরু করো',
       [MAKE_TEN_LESSON.slug]: 'দশক বানানোর পাঠ শুরু করো',
+      [ARRAYS_LESSON.slug]: 'সমান দল বানানোর পাঠ শুরু করো',
       [INVERSE_LESSON.slug]: 'বিপরীত ক্রিয়া দিয়ে যাচাইয়ের পাঠ শুরু করো',
     },
     challenge: 'সংখ্যার জগতের চ্যালেঞ্জ',

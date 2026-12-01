@@ -158,3 +158,5 @@
 ./assets/TensAndOnes-D63pTDO_.js
 ./assets/InverseLesson-Ctier0ka.css
 ./assets/InverseLesson-BvWZtqzf.js
+./assets/ArraysLesson-B9Q1gT6N.css
+./assets/ArraysLesson-B1eGmCxE.js

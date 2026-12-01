@@ -11,9 +11,11 @@ export const MAKE_TEN_LESSON = { unitId: JOIN_TAKE_LESSON.unitId, slug: 'make-a-
 
 export const INVERSE_LESSON = { unitId: JOIN_TAKE_LESSON.unitId, slug: 'check-with-the-inverse' }
 
+export const ARRAYS_LESSON = { unitId: 'arithmetic.multiply-divide', slug: 'equal-groups' }
+
 export function activeMathLesson(search) {
   const slug = new URLSearchParams(search).get('lesson')
-  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON].find((lesson) => lesson.slug === slug)?.slug
+  return [COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON].find((lesson) => lesson.slug === slug)?.slug
 }
 
 export const NUMBER_WORLD = 'number-world'

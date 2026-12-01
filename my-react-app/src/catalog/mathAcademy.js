@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -45,13 +45,13 @@ export const MATH_UNITS = [
     bilingual('Join and take away with objects and equations up to 20 (suggested ages 6–8). Regroup ones and tens when adding or subtracting with two-digit numbers. Check answers with the inverse operation.', 'বস্তু ও সমীকরণ দিয়ে 20 পর্যন্ত যোগ-বিয়োগ করো (প্রস্তাবিত বয়স 6–8)। দুই অঙ্কের সংখ্যা দিয়ে যোগ-বিয়োগে একক আর দশক বদলাও। বিপরীত ক্রিয়া দিয়ে উত্তর যাচাই করো।'),
     bilingual('Exchanges across hundreds.', 'শতক বদলানো।'),
     [hero('starter'), hero('challenge')], [JOIN_TAKE_LESSON.slug, EXCHANGE_LESSON.slug, MAKE_TEN_LESSON.slug, INVERSE_LESSON.slug]),
-  unit('arithmetic.multiply-divide', 'calculator',
+  unit(ARRAYS_LESSON.unitId, 'calculator',
     bilingual('Multiplication and Division', 'গুণ ও ভাগ'),
     bilingual('Connect skip counting, arrays and fair shares. Explain what a remainder means.', 'ধাপে গোনা, সারি-কলাম আর সমান ভাগের সম্পর্ক দেখো। ভাগশেষের অর্থ বোঝাও।'),
     ['arithmetic.add-subtract'], 'partial',
-    bilingual('Skip counting, multiplication facts, arrays and exact sharing.', 'ধাপে গোনা, নামতা, সারি-কলাম ও নিঃশেষে ভাগ।'),
+    bilingual('Build equal rows, write repeated addition and multiplication, and practice exact sharing in games.', 'সমান সারি বানাও, বারবার যোগ ও গুণ লেখো, আর খেলায় নিঃশেষে ভাগ অনুশীলন করো।'),
     bilingual('Comparing grouping with sharing and interpreting remainders in stories.', 'দল বানানো ও ভাগ করে দেওয়ার তুলনা এবং গল্পের অঙ্কে ভাগশেষ বোঝা।'),
-    [hop, hero('challenge'), hero('starter')]),
+    [hop, hero('challenge'), hero('starter')], [ARRAYS_LESSON.slug]),
   unit('geometry.shape-properties', 'calculator',
     bilingual('Shape Properties', 'আকারের বৈশিষ্ট্য'),
     bilingual('Classify flat shapes by their properties, even after they turn. Explain symmetry.', 'সমতল আকার ঘুরলেও বৈশিষ্ট্য দেখে দলে সাজাও। প্রতিসাম্য বোঝাও।'),
