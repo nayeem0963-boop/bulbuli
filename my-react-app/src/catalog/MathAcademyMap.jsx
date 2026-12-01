@@ -171,19 +171,21 @@ const UNIT_TITLES = new Map(MATH_UNITS.map(({ id, title }) => [id, title]))
 
 const BAND_ICONS = ['🌱', '🧩', '🔍', '🚀']
 
-function UnitCard({ unit, language, copy, search, parent, completed }) {
+function UnitCard({ unit, number, language, copy, search, parent, completed }) {
   const progress = unit.lessons.filter((slug) => completed.includes(slug)).length
   const [why, home] = MATH_PARENT_NOTES[unit.id][language === 'bn' ? 1 : 0]
   return (
     <li data-math-unit={unit.id}>
       <details className="math-unit">
         <summary>
+          <span className="math-unit-badge" aria-hidden="true">{number}</span>
           <span className="math-unit-title">{unit.title[language]}</span>
           {unit.lessons.length ? (
             <span className="math-unit-progress">
               <span aria-hidden="true">{'★'.repeat(progress)}{'☆'.repeat(unit.lessons.length - progress)}</span> {copy.stars(progress, unit.lessons.length)}
             </span>
           ) : <span className="math-unit-progress">{copy.gamesOnly}</span>}
+          <span className="math-unit-bar" aria-hidden="true"><span style={{ width: `${unit.lessons.length ? (progress / unit.lessons.length) * 100 : 0}%` }} /></span>
           <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
             <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -281,7 +283,7 @@ export default function MathAcademyMap({ language, mathMasterRecord, journey, pa
           </header>
           <ul className="math-unit-list">
             {MATH_UNITS.filter((unit) => unit.band === band.id).map((unit) => (
-              <UnitCard key={unit.id} unit={unit} language={language} copy={copy} search={search} parent={parent} completed={journey?.completed ?? []} />
+              <UnitCard key={unit.id} number={MATH_UNITS.indexOf(unit) + 1} unit={unit} language={language} copy={copy} search={search} parent={parent} completed={journey?.completed ?? []} />
             ))}
           </ul>
         </section>
