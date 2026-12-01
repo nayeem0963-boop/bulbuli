@@ -144,8 +144,7 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
       {completed && <p className="lesson-celebration" role="status"><span aria-hidden="true">★</span> {copy.lessonComplete}</p>}
       {zoned ? (
         <div className={coachFirst ? 'lesson-zones lesson-zones-banner' : 'lesson-zones'}>
-          <div className="lesson-stage">{stage}</div>
-          <aside className="lesson-coach">
+          <div className="lesson-coach">
             <MochiArt className="lesson-coach-mascot" animated speaking={talking} />
             <div className="lesson-coach-body">{coach}
     <button type="button" className="lesson-listen" onClick={listen} aria-pressed={reading}>
@@ -155,7 +154,8 @@ export default function LessonFrame({ backTo, copy, step, children, className = 
       <span className="lesson-listen-text">{reading ? audio.stop : audio.listen}</span>
     </button>
     {noVoice && <p className="lesson-listen-note" role="status">{audio.unavailable}</p>}</div>
-          </aside>
+          </div>
+          <div className="lesson-stage">{stage}</div>
           {actions && <div className="lesson-actions">{actions}</div>}
         </div>
       ) : (
