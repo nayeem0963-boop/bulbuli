@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gamePath, getGame } from '../games/registry.js'
 import { COURSE_CATALOG } from '../courses/catalog.js'
+import { withCourseModes } from '../courses/courseModes.js'
 import { QuizArt } from '../arcade/QuizTile.jsx'
 import { StudioArt } from '../arcade/StudioTile.jsx'
 import { preloadVoxelCraftStudio } from '../features/voxelcraft/lazy.js'
@@ -26,7 +27,8 @@ import { CATEGORY_ICONS, CATEGORY_LABELS, hasModePicker, playableModes } from '.
  *   the studio         → /game (starts downloading on hover/focus)
  */
 
-const HTML_COURSE = COURSE_CATALOG.find((course) => course.id === 'html')
+const COURSE_QUESTIONS = COURSE_CATALOG.reduce((sum, course) => sum + course.questionCount, 0)
+const COURSE_LEVELS = COURSE_CATALOG.reduce((sum, course) => sum + course.levelCount, 0)
 
 /** The card's picture: a registry game's tile art, or the course / studio art. */
 export function CatalogArt({ entry }) {
@@ -36,12 +38,12 @@ export function CatalogArt({ entry }) {
   return Art ? <Art /> : null
 }
 
-/** The course card counts its questions and levels from the course data (kept in step by courses.test.js). */
+/** The course card counts its questions and levels across all Pro Coder courses (kept in step by courses.test.js). */
 function taglineFor(entry, language) {
-  if (entry.kind !== 'course' || !HTML_COURSE) return entry.tagline[language]
+  if (entry.kind !== 'course') return entry.tagline[language]
   return language === 'bn'
-    ? `<html> থেকে ফর্ম, সেমান্টিক HTML আর অ্যাক্সেসিবিলিটি পর্যন্ত ${formatDigits(String(HTML_COURSE.levelCount), 'bn')}টি লেভেলে ${formatDigits(String(HTML_COURSE.questionCount), 'bn')}টি প্রশ্ন, প্রতিটির সাথে ছোট্ট পাঠ (ইংরেজিতে)।`
-    : `${HTML_COURSE.questionCount} questions in ${HTML_COURSE.levelCount} levels, from <html> to forms, semantic HTML and accessibility. Each has a mini-lesson.`
+    ? `HTML, CSS ও JavaScript জুড়ে ${formatDigits(String(COURSE_LEVELS), 'bn')}টি লেভেলে ${formatDigits(String(COURSE_QUESTIONS), 'bn')}টি প্রশ্ন, প্রতিটির সাথে ছোট্ট পাঠ (ইংরেজিতে)।`
+    : `${COURSE_QUESTIONS} questions in ${COURSE_LEVELS} levels across HTML, CSS and JavaScript. Each has a mini-lesson.`
 }
 
 /**
@@ -99,7 +101,8 @@ function cardTarget(entry, category, search) {
   return { to: `${gamePath(game)}${mode?.search ?? ''}` }
 }
 
-export default function CatalogTile({ entry, language, text, category, search, index, formatDisplay = String }) {
+export default function CatalogTile({ entry: catalogEntry, language, text, category, search, index, formatDisplay = String }) {
+  const entry = withCourseModes(catalogEntry)
   const title = formatDisplay(entry.title[language])
   const target = cardTarget(entry, category, search)
   const tool = entry.kind === 'tool'

@@ -47,6 +47,7 @@ const htmlCourse = {
     'and the timer pauses while you read. Work through all ten levels, from your first tag to forms, semantic HTML and accessibility.',
   levels,
   questions,
+  nextStep: 'Next on Pro Coder: the CSS course, then JavaScript.',
   // Mastery badges, by percentage of the maximum score (checked top-down)
   badges: [
     { min: 90, icon: '🏆', title: 'HTML Junior Dev', color: '#22c55e', desc: "Outstanding! You're ready to build real pages. CSS is the next step on your Pro Coder path." },

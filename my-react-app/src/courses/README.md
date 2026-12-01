@@ -48,8 +48,18 @@ src/courses/
 Questions play in array order, level by level. Spread `correctIndex` across 0–3; a test
 fails if one letter holds more than 35% of the answers.
 
-## Adding a course (e.g. CSS)
+## The CSS course (36 questions)
 
-1. Copy `html/` to `css/`, give it `id: 'css'`, its own `levels`, `questions` and `badges`.
-2. Register it in `index.js` (`COURSES`) and add a summary to `catalog.js`.
-3. Run `npm test`. The course plays at `/quiz/?course=css`.
+`css/`, id `css`, question ids `css-<level>-<nn>`. Six levels of six questions: CSS Basics, Selectors, Colours & Text, The Box Model, Layout, Responsive & Practical CSS. Plays at `/quiz/?course=css`.
+
+## The JavaScript course (36 questions)
+
+`javascript/`, id `javascript`, question ids `js-<level>-<nn>`. Six levels of six questions: First Steps, Values & Operators, Control Flow, Functions, Arrays & Objects, JavaScript in the Browser. Plays at `/quiz/?course=javascript`.
+
+## Adding a course
+
+1. Copy a course folder (for example `css/`) and give it its own `id`, `levels`, `questions`, `badges` and `nextStep` (the line the results page shows).
+2. Register it in `index.js` (`COURSES`) and add a summary to `catalog.js`, including `short` (the button name) and `learn` (one line for the mode picker).
+3. Run `npm test`. The course plays at `/quiz/?course=<id>`.
+
+The home-page **Pro Coder** card opens a picker with one button per entry of `catalog.js` (`courseModes.js` builds it), so a new course appears there without touching `learningCatalog.js`.

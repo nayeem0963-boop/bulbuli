@@ -88,3 +88,47 @@ test('validateCourse catches broken questions', () => {
   assert.match(validateCourse(course([{ ...base, hint: '' }])).join(), /missing hint/)
   assert.match(validateCourse(course([{ ...base, options: ['a', 'a', 'c', 'd'] }])).join(), /repeated option/)
 })
+
+// ---- the CSS and JavaScript courses ----
+import { withCourseModes } from './courseModes.js'
+import { getCatalogEntry } from '../catalog/learningCatalog.js'
+
+const EXTRA = [
+  { id: 'css', prefix: 'css', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
+  { id: 'javascript', prefix: 'js', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
+]
+
+for (const { id, prefix, sizes } of EXTRA) {
+  test(`the ${id} course follows its curriculum, ids and answer spread`, () => {
+    const course = COURSES[id]
+    assert.ok(course, `${id} is registered`)
+    assert.equal(getCourse(id), course)
+    assert.deepEqual(course.levels.map((l) => l.number), Object.keys(sizes).map(Number))
+    const counts = {}
+    const letters = [0, 0, 0, 0]
+    for (const q of course.questions) {
+      counts[q.level] = (counts[q.level] ?? 0) + 1
+      letters[q.correctIndex] += 1
+      const match = new RegExp(`^${prefix}-(\\d+)-(\\d{2})$`).exec(q.id)
+      assert.ok(match, `${q.id} has the wrong id format`)
+      assert.equal(Number(match[1]), q.level, `${q.id} is in level ${q.level}`)
+      for (const field of ['question', 'lesson']) {
+        assert.ok(!/<code>[^<]*<(?!\/code>)[a-z!/]/i.test(q[field]), `${q.id} ${field} has an unescaped tag inside <code>`)
+      }
+    }
+    assert.deepEqual(counts, sizes)
+    for (const n of letters) assert.ok(n / course.questions.length >= 0.15 && n / course.questions.length <= 0.35, `answer-letter spread is lopsided: ${letters}`)
+    assert.ok(course.nextStep, 'the results page says what comes next')
+    assert.equal(course.badges.at(-1).min, 0)
+  })
+}
+
+test('the Pro Coder card offers one mode per course, in catalogue order', () => {
+  const entry = withCourseModes(getCatalogEntry('pro-coder'))
+  assert.deepEqual(entry.modes.map((mode) => mode.id), COURSE_CATALOG.map((course) => course.id))
+  assert.deepEqual(entry.modes.map((mode) => mode.href), COURSE_CATALOG.map((course) => course.href))
+  for (const mode of entry.modes) assert.ok(mode.title.en && mode.title.bn && mode.learn.en && mode.learn.bn, mode.id)
+  // other cards are untouched, and the stored catalogue entry itself is not changed
+  assert.equal(withCourseModes(getCatalogEntry('math-master')), getCatalogEntry('math-master'))
+  assert.equal(getCatalogEntry('pro-coder').modes.length, 1)
+})

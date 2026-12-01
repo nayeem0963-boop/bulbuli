@@ -19,6 +19,7 @@ import RoboStudioHub from './RoboStudioHub.jsx'
 import { playToySound } from '../utils/toyAudio.js'
 import { homeModePreference, useHomeMode, useLanguage, useMuted } from './preferences.js'
 import { MOCHI_LINES, speakAsMochi } from './mochiVoice.js'
+import { withCourseModes } from '../courses/courseModes.js'
 import { homeCounts, modeWithFilter } from './homeCatalog.js'
 import { ARCADE_TEXT } from './text.js'
 import {
@@ -58,7 +59,7 @@ function Launcher({ language, text, playerId, category }) {
 function LearnDialog({ language, text, category }) {
   const { search, state } = useLocation()
   const navigate = useNavigate()
-  const entry = getCatalogEntry(learnEntryFromSearch(search))
+  const entry = withCourseModes(getCatalogEntry(learnEntryFromSearch(search)))
   const close = useCallback(() => {
     if (state?.fromTile) navigate(-1)
     else navigate(playPath(category, search), { replace: true })
