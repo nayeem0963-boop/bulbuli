@@ -1,4 +1,4 @@
-import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON } from './lessons/lessonRoutes.js'
+import { COUNTING_LESSON, PLACE_VALUE_LESSON, COMPARISON_LESSON, NUMBER_LINES_LESSON, JOIN_TAKE_LESSON, EXCHANGE_LESSON, MAKE_TEN_LESSON, INVERSE_LESSON, ARRAYS_LESSON, DIVISION_LESSON, REMAINDERS_LESSON, SHAPE_LESSON } from './lessons/lessonRoutes.js'
 import { getCatalogEntry, playableModes } from './learningCatalog.js'
 
 const bilingual = (en, bn) => ({ en, bn })
@@ -52,13 +52,13 @@ export const MATH_UNITS = [
     bilingual('Build equal rows, write repeated addition and multiplication, explore sharing and grouping, and decide when leftovers need another group.', 'সমান সারি বানাও, বারবার যোগ ও গুণ লেখো, সমান ভাগ আর দল বানানো বোঝো, এবং ভাগশেষের জন্য বাড়তি দল কখন লাগবে ঠিক করো।'),
     bilingual('Multi-digit division and problems where a leftover quantity can be split into equal parts.', 'একাধিক অঙ্কের ভাগ আর বাকি পরিমাণকে সমান অংশে ভাগ করার সমস্যা।'),
     [hop, hero('challenge'), hero('starter')], [ARRAYS_LESSON.slug, DIVISION_LESSON.slug, REMAINDERS_LESSON.slug]),
-  unit('geometry.shape-properties', 'calculator',
+  unit(SHAPE_LESSON.unitId, 'calculator',
     bilingual('Shape Properties', 'আকারের বৈশিষ্ট্য'),
     bilingual('Classify flat shapes by their properties, even after they turn. Explain symmetry.', 'সমতল আকার ঘুরলেও বৈশিষ্ট্য দেখে দলে সাজাও। প্রতিসাম্য বোঝাও।'),
     ['number.count-compare'], 'learn-practice',
-    bilingual('Explore, rotate and sort familiar shapes, then try a vertices question.', 'পরিচিত আকার দেখো, ঘোরাও ও সাজাও, তারপর শীর্ষবিন্দু নিয়ে একটি প্রশ্নের উত্তর দাও।'),
-    bilingual('Varied shapes and counterexamples, explaining symmetry, and independent checks. Some shape terms need educator review.', 'নানা আকার ও পাল্টা উদাহরণ, প্রতিসাম্য ব্যাখ্যা এবং নিজে যাচাই। আকারের কিছু পরিভাষা শিক্ষাবিদের পর্যালোচনা দরকার।'),
-    [shapes]),
+    bilingual('Rotate and classify triangles, rectangles and other quadrilaterals by sides and corners.', 'বাহু ও কোণ দেখে ত্রিভুজ, আয়তক্ষেত্র আর অন্য চতুর্ভুজ ঘোরাও ও সাজাও।'),
+    bilingual('Explain line symmetry and explore more polygon families.', 'রেখা প্রতিসাম্য ব্যাখ্যা করো আর আরও ধরনের বহুভুজ দেখো।'),
+    [shapes], [SHAPE_LESSON.slug]),
   unit('geometry.measure', 'calculator',
     bilingual('Geometry and Measurement', 'জ্যামিতি ও পরিমাপ'),
     bilingual('Measure length and tell perimeter, area and volume apart.', 'দৈর্ঘ্য মাপো এবং পরিসীমা, ক্ষেত্রফল ও আয়তনের পার্থক্য বোঝো।'),

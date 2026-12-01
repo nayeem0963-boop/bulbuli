@@ -165,3 +165,5 @@
 ./assets/RemaindersLesson-Cl2mPbJA.css
 ./assets/RemaindersLesson-V6Bd3rXg.js
 ./assets/division-BhPHov5F.js
+./assets/ShapePropertiesLesson-5pY9Etzc.css
+./assets/ShapePropertiesLesson-B77ak6i9.js
