@@ -61,3 +61,106 @@
   .counting-hint-glow { animation: count-retry-glow .7s ease-in-out 2 alternate; }
 }
 @keyframes count-retry-glow { to { box-shadow: 0 0 0 5px var(--map-chip); } }
+
+.counting-lesson {
+  --counting-paper: #fffefd;
+  --counting-field: #eaf9ef;
+  --counting-edge: #b9d8c7;
+  --counting-audio: #fff1d5;
+  --counting-audio-ink: #633c0e;
+  --counting-audio-edge: #af751d;
+  background: #f4fbf6;
+  border-color: var(--counting-edge);
+}
+
+.app-shell[data-theme='dark'] .counting-lesson {
+  --counting-paper: #223a54;
+  --counting-field: #173f3c;
+  --counting-edge: #4f827b;
+  --counting-audio: #47391e;
+  --counting-audio-ink: #ffe3a3;
+  --counting-audio-edge: #d3a756;
+}
+
+.counting-lesson .lesson-steps { border-color: var(--counting-edge); background: var(--counting-paper); }
+.counting-lesson .lesson-steps li { border-radius: 2rem; }
+.counting-lesson .lesson-steps li[aria-current='step'] { border-radius: 2rem; }
+.counting-lesson .lesson-current-step { text-align: center; }
+.counting-lesson #lesson-title { letter-spacing: -.018em; }
+.counting-discover { display: grid; gap: .85rem; min-width: 0; }
+
+.counting-instructions,
+.counting-showcase {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(.85rem, 2.5vw, 1.45rem);
+  border: 1px solid var(--counting-edge);
+  border-radius: 1rem;
+  background: var(--counting-paper);
+}
+
+.counting-showcase {
+  background: var(--counting-field);
+  text-align: center;
+}
+
+.counting-showcase .counting-basket-numbered {
+  justify-content: space-evenly;
+  gap: clamp(.2rem, 2vw, 1rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.counting-basket-numbered li {
+  display: grid;
+  justify-items: center;
+  gap: .1rem;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 8rem;
+}
+
+.counting-basket-numbered svg { width: min(100%, 7.25rem); }
+.counting-apple-number {
+  line-height: 1;
+  font-weight: 850;
+  font-size: clamp(1.35rem, 4vw, 2.2rem);
+}
+
+.counting-showcase .counting-total {
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+}
+
+.counting-lesson .counting-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding-inline: .7rem 1rem;
+  border-color: var(--counting-audio-edge);
+  border-radius: 2rem;
+  background: var(--counting-audio);
+  color: var(--counting-audio-ink);
+  text-align: start;
+}
+
+.counting-listen-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #995b12;
+  color: white;
+}
+
+.counting-lesson .lesson-workspace-model,
+.counting-lesson .counting-drop { background: var(--counting-field); }
+
+@media (min-width: 840px) {
+  .counting-discover { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+  .counting-lesson > button.lesson-primary { justify-self: end; min-width: 10rem; }
+}

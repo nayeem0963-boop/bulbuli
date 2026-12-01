@@ -104,6 +104,21 @@ export default function CountingLesson({ language, backTo }) {
   const guidedResult = summarizeCounting(guidedAnswers)
   const independentResult = summarizeCounting(independentAnswers)
 
+  const audioControls = (
+    <div className="counting-controls">
+      <button className="counting-listen" type="button" onClick={() => say(narration)}>
+        <span className="counting-listen-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+          </svg>
+        </span>
+        {copy.listen}
+      </button>
+      {step === 1 && <button type="button" aria-pressed={speakCounts} onClick={() => setSpeakCounts(!speakCounts)}>{copy.sound}</button>}
+      {audioError && <p role="status">{copy.soundUnavailable}</p>}
+    </div>
+  )
+
   return (
     <LessonFrame backTo={backTo} copy={copy} step={step} className="counting-lesson" data-counting-lesson>
       <h3 tabIndex={-1} ref={heading} data-counting-step={step}>
@@ -111,22 +126,29 @@ export default function CountingLesson({ language, backTo }) {
         {practice && <span className="counting-question-number"> · {copy.question(index + 1, questionSet.length)}</span>}
       </h3>
 
-      {step < 4 && (
-        <div className="counting-controls">
-          <button type="button" onClick={() => say(narration)}>{copy.listen}</button>
-          {step === 1 && <button type="button" aria-pressed={speakCounts} onClick={() => setSpeakCounts(!speakCounts)}>{copy.sound}</button>}
-          {audioError && <p role="status">{copy.soundUnavailable}</p>}
+      {step > 0 && step < 4 && audioControls}
+
+      {step === 0 && (
+        <div className="counting-discover">
+          <div className="counting-instructions">
+            <p>{copy.discover}</p>
+            {audioControls}
+          </div>
+          <div className="counting-showcase">
+            <Basket count={quantity} copy={copy} numbered />
+            <p className="counting-total">{copy.total(quantity)}</p>
+          </div>
         </div>
       )}
 
-      {step < 2 && (
+      {step === 1 && (
         <>
-          <p>{step === 0 ? copy.discover : copy.understand}</p>
-          {step === 0 ? <><Basket count={quantity} copy={copy} /><p className="counting-total">{copy.total(quantity)}</p></>
-            : <CountingPlayground copy={copy} quantity={quantity} changeQuantity={changeQuantity} />}
-          <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>
+          <p>{copy.understand}</p>
+          <CountingPlayground copy={copy} quantity={quantity} changeQuantity={changeQuantity} />
         </>
       )}
+
+      {step < 2 && <button className="lesson-primary" type="button" onClick={advance}>{copy.continue}</button>}
 
       {practice && (
         <>
