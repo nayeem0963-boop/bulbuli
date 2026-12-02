@@ -9,6 +9,7 @@ Bulbuli Buddies lets players invite a friend. Sharing is always optional. Every 
 | `shareMessages.js` | Every invitation message (General, Play & Learn, Build & Create, Game) in English and Bangla. Edit the wording only here. |
 | `shareLinks.js` | Builds the shared links. They always point to the public site (`SHARE_URL` = `https://bulbuli.org`, in `src/promo/shareData.js`), never to the running address (localhost, a preview deploy), and only to same-site paths. |
 | `shareActions.js` | `navigator.share` where the browser has it (closing the sheet counts as *cancelled*), and the clipboard with an `execCommand` fallback. Results report only what really happened. |
+| `BuddyArt.jsx` | The invite card's picture: Mochi waving beside a pink friend, with floating toys (SVG + CSS, no image files). |
 | `BuddyInviteCard.jsx` | The home page card "Play better together!". It replaced the old Math Hero share strip and still links to `/share/math-hero`. |
 | `BuddyShareDialog.jsx` | The accessible share dialog: a native `<dialog>` with options, a message preview, a read-only link field, Share / Copy message / Copy link / Close, and a live status line. |
 | `ShareGameButton.jsx` | "Share this game". Used in the game bar (`ArcadeHeader.jsx`) and on Ball Dash's results card. |

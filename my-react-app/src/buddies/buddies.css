@@ -7,30 +7,68 @@
 /* ---------- invite card (home page) ---------- */
 
 .buddy-card {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.75rem 1.25rem;
+  gap: 0.75rem 1.5rem;
   width: 100%;
   margin-top: clamp(1.5rem, 4vw, 2.25rem);
   border: var(--toy-border);
-  border-radius: var(--radius-panel);
-  padding: 1rem 1.4rem;
+  border-radius: 2.2rem;
+  padding: 0.9rem 1.6rem 0.9rem 0.8rem;
+  overflow: hidden;
   color: var(--text);
   background:
-    radial-gradient(circle at 92% 18%, rgb(255 255 255 / 55%) 0 2.2rem, transparent 2.3rem),
-    linear-gradient(120deg, var(--sun-soft), var(--sky-soft, #dff1ff));
+    radial-gradient(circle at 100% 100%, rgb(160 235 200 / 75%) 0 9rem, transparent 9.1rem),
+    linear-gradient(100deg, #c9ecff 0%, #fff3c4 52%, #d9f8e6 100%);
   box-shadow: 0 6px 0 var(--ink);
 }
 
 .app-shell[data-theme='dark'] .buddy-card {
-  background: linear-gradient(120deg, var(--surface), var(--sky-soft));
+  background:
+    radial-gradient(circle at 100% 100%, rgb(60 140 110 / 55%) 0 9rem, transparent 9.1rem),
+    linear-gradient(100deg, #1f3a5c 0%, #3a3a52 55%, #1f4a43 100%);
 }
 
-.buddy-card-mascot { width: 72px; height: auto; margin: -1.6rem 0 -0.6rem; }
-.buddy-card-copy { min-width: 0; }
-.buddy-card h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.35rem, 3vw, 1.6rem); line-height: 1.15; }
-.buddy-card p { margin: 0.2rem 0 0; max-width: 44ch; }
+.buddy-card-copy { min-width: 0; text-align: center; }
+.buddy-card h2 {
+  margin: 0;
+  color: #2f78d6;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  -webkit-text-stroke: 0.35rem #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgb(20 50 110 / 22%);
+}
+.buddy-card p { color: inherit; }
+.app-shell[data-theme='dark'] .buddy-card { color: #eef3ff; }
+.app-shell[data-theme='dark'] .arcade .buddy-card-secondary, .app-shell[data-theme='dark'] .buddy-card-secondary { color: #c9d9f7; }
+.app-shell[data-theme='dark'] .buddy-card h2 { color: #8fc7ff; -webkit-text-stroke-color: #14263f; text-shadow: none; }
+.buddy-card p { margin: 0.35rem auto 0; max-width: 46ch; font-size: 0.98rem; font-weight: 600; line-height: 1.35; }
+
+/* the picture: Mochi and a pink friend, with toys floating around them */
+.buddy-art { position: relative; width: 12.5rem; height: 8.6rem; flex: none; }
+.buddy-art-mochi { position: absolute; left: 2.4rem; bottom: -0.2rem; width: 6.9rem; height: auto; z-index: 2; }
+.buddy-art-pip { position: absolute; left: 0; bottom: -0.1rem; width: 4.4rem; height: auto; z-index: 3; }
+.buddy-art-bit { position: absolute; z-index: 1; display: block; }
+.buddy-art-book { left: 0.1rem; top: 0.2rem; width: 2rem; height: 2.4rem; border-radius: 0.3rem 0.5rem 0.5rem 0.3rem; background: linear-gradient(90deg, #b2323f 0 22%, #e4533f 22%); box-shadow: 0 2px 0 rgb(0 0 0 / 18%); transform: rotate(-10deg); }
+.buddy-art-math { right: 0.2rem; top: 0.1rem; padding: 0.1rem 0.45rem; border-radius: 0.6rem; background: #fff; color: #2f78d6; font: 800 1.1rem/1.2 var(--font-display); box-shadow: 0 2px 0 rgb(0 0 0 / 14%); transform: rotate(8deg); }
+.buddy-art-palette { right: 0.5rem; bottom: 0.9rem; width: 1.9rem; height: 1.5rem; border-radius: 55% 45% 55% 45%; background: radial-gradient(circle at 30% 40%, #ff6b6b 0 18%, transparent 20%), radial-gradient(circle at 55% 30%, #ffd34d 0 18%, transparent 20%), radial-gradient(circle at 75% 55%, #4ecdc4 0 18%, transparent 20%), #f0cf9b; transform: rotate(-12deg); }
+.buddy-art-note { right: 0; top: 2.6rem; color: #7b6cff; font: 800 1.5rem/1 var(--font-display); }
+.buddy-art-spark-a { left: 3.4rem; top: -0.1rem; width: 1.1rem; height: 1.1rem; }
+.buddy-art-spark-b { right: 2rem; bottom: 0; width: 0.8rem; height: 0.8rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .buddy-art-mochi .mochi-wing-right { transform-box: fill-box; transform-origin: 40% 85%; animation: buddy-wave 1.5s ease-in-out infinite; }
+  .buddy-art-bit { animation: buddy-float 3.4s ease-in-out infinite; }
+  .buddy-art-math, .buddy-art-spark-b { animation-delay: -1.2s; }
+  .buddy-art-palette, .buddy-art-note { animation-delay: -2.1s; }
+}
+@keyframes buddy-wave { 50% { transform: rotate(-38deg); } }
+@keyframes buddy-float { 50% { translate: 0 -0.3rem; } }
 
 .arcade .buddy-card-secondary {
   display: inline-block;
@@ -84,8 +122,13 @@
 }
 
 @media (max-width: 640px) {
-  .buddy-card { grid-template-columns: auto 1fr; padding: 1rem; }
-  .buddy-card-mascot { width: 56px; margin: -1.2rem 0 0; align-self: start; }
+  .buddy-card { grid-template-columns: auto 1fr; padding: 0.8rem 1rem 1rem 0.6rem; border-radius: 1.8rem; gap: 0.5rem 0.75rem; }
+  .buddy-art { width: 8.4rem; height: 6.2rem; }
+  .buddy-art-mochi { left: 1.6rem; width: 4.9rem; }
+  .buddy-art-pip { width: 3.1rem; }
+  .buddy-art-book, .buddy-art-palette, .buddy-art-note { display: none; }
+  .buddy-art-math { right: 0; font-size: 0.9rem; }
+  .buddy-card-copy { text-align: start; }
   .buddy-card-button { grid-column: 1 / -1; width: 100%; }
 }
 

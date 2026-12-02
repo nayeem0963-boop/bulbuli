@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
-import buddyMascot from '../assets/math-hero-mascot-cutout.webp'
+import BuddyArt from './BuddyArt.jsx'
 import { BUDDIES_TEXT } from './text.js'
 import './buddies.css'
 
@@ -19,7 +19,7 @@ export default function BuddyInviteCard({ language = 'en' }) {
 
   return (
     <section className="buddy-card" aria-labelledby="buddy-card-title">
-      <img className="buddy-card-mascot" src={buddyMascot} alt="" width="72" height="88" loading="lazy" />
+      <BuddyArt />
       <div className="buddy-card-copy">
         <h2 id="buddy-card-title">{text.cardTitle}</h2>
         <p>{text.cardText}</p>
