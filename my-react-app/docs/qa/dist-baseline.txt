@@ -1,7 +1,7 @@
 ./assets/3d_procedural_driving_game-dmzUhuCx.js
 ./assets/BirdArt-CHUbZlgR.js
-./assets/IqTestPage-BGU70SaH.js
-./assets/IqTestPage-CfwYqNUG.css
+./assets/BrainChallengePage-Brx4zObG.js
+./assets/BrainChallengePage-C_7KerbF.css
 ./assets/arcade-entry-CT1TlFjk.css
 ./assets/arcade-entry-N3VbCNbt.js
 ./assets/arrow-right-Cz3Qpkch.js

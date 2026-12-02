@@ -6,12 +6,12 @@ const BUILD_CREATE = 'build-create'
 
 export const EXTRA_ENTRIES = Object.freeze([
   {
-    id: 'iq-test',
+    id: 'brain-challenge',
     primaryDiscipline: 'creative-design',
     zone: BUILD_CREATE,
     kind: 'tool',
     category: 'create',
-    title: { en: 'IQ Test', bn: 'আইকিউ টেস্ট' },
+    title: { en: 'Brain Challenge', bn: 'ব্রেন চ্যালেঞ্জ' },
     tagline: {
       en: 'Twenty brain puzzles: number patterns, picture grids, odd one out, words and turning shapes.',
       bn: 'বিশটি মাথা খাটানো ধাঁধা: সংখ্যার ছক, ছবির ছক, বেমানান কোনটি, শব্দ আর আকার ঘোরানো।',
@@ -22,7 +22,7 @@ export const EXTRA_ENTRIES = Object.freeze([
     color: 'grape',
     art: 'studio',
     favoriteIds: [],
-    modes: [{ id: 'open', to: '/play/iq-test' }],
+    modes: [{ id: 'open', to: '/play/brain-challenge' }],
   },
 ])
 

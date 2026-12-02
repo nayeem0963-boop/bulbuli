@@ -1,4 +1,4 @@
-// The puzzles of the IQ Test: five kinds, each built at four levels of difficulty.
+// The puzzles of the Brain Challenge: five kinds, each built at four levels of difficulty.
 //   numbers  what number comes next in the pattern
 //   matrix   which picture fills the empty square of a 3 x 3 grid
 //   odd      which one does not belong

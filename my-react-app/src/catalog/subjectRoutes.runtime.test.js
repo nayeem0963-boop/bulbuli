@@ -13,7 +13,7 @@ const expectedSubjects = [
   { path: '/math', id: 'math', count: 4, entries: ['math-hero', 'shape-explorer', 'adventure-run', 'math-master'] },
   { path: '/coding', id: 'coding', count: 3, entries: ['html-architect', 'pro-coder', 'roboforge-3d'] },
   { path: '/typing', id: 'typing', count: 2, entries: ['key-quest', 'sky-typewriter'] },
-  { path: '/creative-design', id: 'creative-design', count: 2, entries: ['game-studio', 'iq-test'] }, // the IQ Test card comes from catalog/extraEntries.js
+  { path: '/creative-design', id: 'creative-design', count: 2, entries: ['game-studio', 'brain-challenge'] }, // the Brain Challenge card comes from catalog/extraEntries.js
 ]
 
 test('subject routes render their own localized catalog on direct load and refresh', { timeout: 120000 }, async () => {

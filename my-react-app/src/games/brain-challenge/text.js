@@ -1,9 +1,9 @@
 export const TEXT = {
   en: {
-    title: 'IQ Test', tagline: 'Twenty brain puzzles: patterns, shapes, logic and words.',
+    title: 'Brain Challenge', tagline: 'Twenty brain puzzles: patterns, shapes, logic and words.',
     introTitle: 'Ready for a brain workout?',
     points: ['20 puzzles, from easy to tricky', 'No timer: think as long as you like', 'Harder puzzles are worth more points', 'You find out your puzzle power at the end'],
-    disclaimer: 'This is a fun puzzle challenge. It is not a real IQ test and it does not measure how smart you are. Everyone finds some puzzles hard, and that is how brains grow.',
+    disclaimer: 'This is a fun puzzle challenge. It is not an IQ test and it does not measure how smart you are. Everyone finds some puzzles hard, and that is how brains grow.',
     start: 'Start the test', best: (band) => `Your best so far: ${band}`,
     progress: (n, total) => `Puzzle ${n} of ${total}`, level: (n) => `Level ${n}`,
     chooseOne: 'Choose one answer', choice: (letter) => `Choice ${letter}`, next: 'Next puzzle', finish: 'See my results', back: 'Back',
@@ -29,10 +29,10 @@ export const TEXT = {
     skipped: 'You skipped it',
   },
   bn: {
-    title: 'আইকিউ টেস্ট', tagline: 'বিশটি মাথা খাটানো ধাঁধা: ছক, আকার, যুক্তি ও শব্দ।',
+    title: 'ব্রেন চ্যালেঞ্জ', tagline: 'বিশটি মাথা খাটানো ধাঁধা: ছক, আকার, যুক্তি ও শব্দ।',
     introTitle: 'মাথা খাটানোর জন্য তৈরি?',
     points: ['২০টি ধাঁধা, সহজ থেকে কঠিন', 'ঘড়ি নেই: যত খুশি ভাবো', 'কঠিন ধাঁধার নম্বর বেশি', 'শেষে জানবে তোমার ধাঁধা-শক্তি'],
-    disclaimer: 'এটা মজার ধাঁধার চ্যালেঞ্জ। এটা আসল আইকিউ পরীক্ষা নয়, আর এতে তুমি কতটা বুদ্ধিমান তা মাপা হয় না। সবারই কিছু ধাঁধা কঠিন লাগে, আর এভাবেই মস্তিষ্ক বড় হয়।',
+    disclaimer: 'এটা মজার ধাঁধার চ্যালেঞ্জ। এটা আইকিউ পরীক্ষা নয়, আর এতে তুমি কতটা বুদ্ধিমান তা মাপা হয় না। সবারই কিছু ধাঁধা কঠিন লাগে, আর এভাবেই মস্তিষ্ক বড় হয়।',
     start: 'টেস্ট শুরু করো', best: (band) => `এখন পর্যন্ত সেরা: ${band}`,
     progress: (n, total) => `ধাঁধা ${n} / ${total}`, level: (n) => `স্তর ${n}`,
     chooseOne: 'একটি উত্তর বেছে নাও', choice: (letter) => `উত্তর ${letter}`, next: 'পরের ধাঁধা', finish: 'আমার ফলাফল দেখো', back: 'পেছনে',

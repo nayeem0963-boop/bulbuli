@@ -1,5 +1,5 @@
-// The IQ Test: a test of 20 puzzles (five kinds at four levels), scoring, and the "puzzle power" result.
-// It is a fun puzzle challenge. It is not a clinical or standardised IQ test and it never gives an "IQ number".
+// The Brain Challenge: 20 puzzles (five kinds at four levels), scoring, and the "puzzle power" result.
+// It is a fun puzzle challenge, not an IQ test: it is not standardised and it never gives an "IQ number".
 import { KINDS, LEVELS, buildQuestion } from './questions.js'
 import { mulberry32 } from './random.js'
 
