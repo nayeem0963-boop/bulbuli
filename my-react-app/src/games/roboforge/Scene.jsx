@@ -203,18 +203,18 @@ function FollowRig({ controls, position, active }) {
   return null
 }
 
-export default function Scene({ build, round, onLost, fallback }) {
+export default function Scene({ build, round, dark = false, onLost, fallback }) {
   const position = round ?? { ...build.start, direction: 0 }
   const controls = useRef(null)
   const ramp = useMemo(() => rampGeometry(), [])
   useEffect(() => () => ramp.dispose(), [ramp])
   return (
     <Canvas shadows camera={{ position: [8, 9, 10], fov: 40 }} dpr={[1, 1.5]} fallback={fallback} aria-hidden="true">
-      <color attach="background" args={['#e7f6fb']} />
-      <ambientLight intensity={1.5} />
+      <color attach="background" args={[dark ? '#14202e' : '#e7f6fb']} />
+      <ambientLight intensity={dark ? 1.05 : 1.5} />
       <directionalLight
         position={[5, 10, 5]}
-        intensity={2}
+        intensity={dark ? 1.6 : 2}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-7}
@@ -227,7 +227,7 @@ export default function Scene({ build, round, onLost, fallback }) {
       <FollowRig controls={controls} position={position} active={Boolean(round)} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.7, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />
-        <shadowMaterial opacity={0.16} />
+        <shadowMaterial opacity={dark ? 0.4 : 0.16} />
       </mesh>
       {Object.entries(build.grid).map(([key, type]) => {
         const [x, z] = key.split(',').map(Number)

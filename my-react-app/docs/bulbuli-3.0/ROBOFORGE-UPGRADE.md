@@ -37,3 +37,14 @@ ledges, program endings and wins. Works in English and Bangla (Bangla needs a Ba
 - Tests: `engine.test.js` covers par, stars, XP rules, move counting and the program model. A browser run on a production build
   confirmed 45 XP on the first clear, 0 on the replay, nothing for a custom build, program runs, the fall animation, the spoken lines
   (stubbed engine) and the phone layout. Real-device voices are not verified.
+
+## Round 2: challenges, saved builds, sound, dark theme
+- **Four new challenges** (7 blueprints in all): *Loop Lane* (a long lane: a Repeat block earns 3 stars with two blocks, six separate
+  Move blocks earn 1), *Zig-Zag Path* (turning), *Gap Jumper* (walk, then jump gaps) and *Three Cores* (plan a route). Each shows a goal
+  line and its star target. Every blueprint pays XP once, as before, so more blueprints means more total XP can be earned (up to 45 each).
+- **Saved builds:** "Save this build" keeps up to 6 custom builds on the device (per player, guests share one list). They are checked
+  when loaded (`parseBuild`), so damaged storage is ignored. Opened builds are practice builds (no stars/XP).
+- **Sound effects** (`sound.js`, Web Audio, no files): step, turn, jump, bonk, core chime, fall slide, win jingle. They follow the site
+  mute switch and start only after the first tap.
+- **Dark theme:** the page, grid, program editor, Mochi's bubble and the 3D view (sky, lights, shadows) follow the app's dark theme.
+- In program mode the result says "Done with N blocks" (blocks, not moves).

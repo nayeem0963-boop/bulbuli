@@ -2,14 +2,17 @@ import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, use
 import { Link } from 'react-router-dom'
 import { MochiArt } from '../../avatars/BirdArt.jsx'
 import { GameFullscreenButton } from '../../arcade/GameFullscreen.jsx'
+import { useMuted } from '../../arcade/preferences.js'
 import { useMochiSpeech } from '../../arcade/useMochiSpeech.js'
 import { useGameProgress } from '../../hooks/useGameProgress.js'
 import { useLatest } from '../../shared/hooks/useLatest.js'
 import { formatDigits } from '../../utils/mathHeroText.js'
 import {
   BLUEPRINTS, COMMANDS, MAX_BLOCKS, SIZE, TOOLS, addBlock, blueprint, changeRepeat, clearBuild, command, editBuild, flatten, keyOf, parMoves,
-  programSize, removeBlock, rewardXp, startTest, starsFor,
+  SAVED_LIMIT, programSize, removeBlock, rewardXp, startTest, starsFor,
 } from './engine.js'
+import { loadSavedBuilds, storeSavedBuilds } from './savedBuilds.js'
+import { createSound, soundFor } from './sound.js'
 import { TEXT } from './text.js'
 import './roboforge.css'
 
@@ -22,6 +25,22 @@ const DIRECTIONS = ['north', 'east', 'south', 'west']
 const STEP_MS = 700
 const SPEAKS = ['intro', 'start', 'fallen', 'needsRamp', 'collected', 'done', 'ended', 'blocked']
 const label = (text, action) => text[action === 'jump' ? 'jumpAction' : action]
+
+// true while the app is in its dark theme (the shell element carries data-theme)
+function useDarkTheme() {
+  const read = () => globalThis.document?.querySelector('.app-shell')?.getAttribute('data-theme') === 'dark'
+  const [dark, setDark] = useState(read)
+  useEffect(() => {
+    const shell = document.querySelector('.app-shell')
+    if (!shell) return undefined
+    const update = () => setDark(read())
+    update()
+    const watcher = new MutationObserver(update)
+    watcher.observe(shell, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => watcher.disconnect()
+  }, [])
+  return dark
+}
 
 class PreviewBoundary extends Component {
   state = { failed: false }
@@ -73,6 +92,11 @@ export default function RoboForge3D({ playerId, language }) {
   const text = TEXT[language] ?? TEXT.en
   const { games, saveGameResult, storageError } = useGameProgress(playerId)
   const voice = useMochiSpeech(language)
+  const dark = useDarkTheme()
+  const { muted } = useMuted()
+  const [sound] = useState(createSound)
+  const [saved, setSaved] = useState(() => loadSavedBuilds(playerId))
+  const beep = (name) => { if (!muted) sound.play(name) }
   const [build, setBuild] = useState(() => blueprint('step'))
   const [tool, setTool] = useState('cube')
   const [mode, setMode] = useState('step')
@@ -112,6 +136,7 @@ export default function RoboForge3D({ playerId, language }) {
     setMessage(outcome.error ?? '')
   }
   const startRound = () => {
+    sound.unlock()
     const next = startTest(build)
     if (!next) { setMessage('noCores'); return null }
     roundRef.current = next
@@ -144,6 +169,7 @@ export default function RoboForge3D({ playerId, language }) {
     const next = command(build, current, action)
     roundRef.current = next
     setRound(next)
+    beep(soundFor(action, next))
     if (next.status === 'complete') finish(next)
   }
   const stepProgram = () => {
@@ -152,6 +178,7 @@ export default function RoboForge3D({ playerId, language }) {
     const index = pcRef.current
     if (index >= flat.length) { setRunning(false); setNote('ended'); return }
     const next = command(build, current, flat[index].action)
+    beep(soundFor(flat[index].action, next))
     roundRef.current = next
     pcRef.current = index + 1
     setRound(next)
@@ -172,7 +199,7 @@ export default function RoboForge3D({ playerId, language }) {
     const current = roundRef.current
     return current && current.status === 'playing' && pcRef.current < flat.length && !note ? current : startRound()
   }
-  const run = () => { if (flat.length && freshRound()) setRunning(true) }
+  const run = () => { sound.unlock(); if (flat.length && freshRound()) setRunning(true) }
   const stepOnce = () => { if (flat.length && freshRound()) { setRunning(false); stepProgram() } }
   const editProgram = (change) => { if (round) resetRun(); setProgram(change) }
   const onAdd = (type) => {
@@ -181,6 +208,22 @@ export default function RoboForge3D({ playerId, language }) {
     setMessage('')
     editProgram(next)
     if (type === 'repeat') setTarget(next[next.length - 1].id)
+  }
+  const saveCurrent = () => {
+    if (saved.length >= SAVED_LIMIT) { setMessage('savedFull'); return }
+    const used = new Set(saved.map((item) => item.name))
+    let number = saved.length + 1
+    while (used.has(`${text.myBuild} ${number}`)) number += 1
+    const list = [...saved, { id: `b${Date.now()}`, name: `${text.myBuild} ${number}`, build: { ...build, id: 'custom' } }]
+    setSaved(list)
+    setMessage(storeSavedBuilds(playerId, list) ? 'savedOk' : 'savedFail')
+  }
+  const openSaved = (item) => { setBuild({ ...item.build, id: 'custom' }); resetRun(); setMessage('') }
+  const deleteSaved = (id) => {
+    const list = saved.filter((item) => item.id !== id)
+    setSaved(list)
+    storeSavedBuilds(playerId, list)
+    setMessage('')
   }
   const nextBlueprint = () => {
     const ids = Object.keys(BLUEPRINTS)
@@ -226,7 +269,7 @@ export default function RoboForge3D({ playerId, language }) {
           <div className="forge-preview">
             {lost ? fallback : <PreviewBoundary fallback={<div className="forge-preview-fallback" role="status">{text.previewError}</div>}>
               <Suspense fallback={<div className="forge-preview-fallback">{text.loading}</div>}>
-                <Scene build={build} round={round} onLost={onLost} fallback={fallback} />
+                <Scene build={build} round={round} dark={dark} onLost={onLost} fallback={fallback} />
               </Suspense>
             </PreviewBoundary>}
           </div>
@@ -257,6 +300,17 @@ export default function RoboForge3D({ playerId, language }) {
               {TOOLS.map((id) => <button key={id} type="button" className={tool === id ? 'is-selected' : ''} aria-pressed={tool === id} onClick={() => setTool(id)}><span aria-hidden="true">{ICONS[id]}</span> {text[id]}</button>)}
             </div>
             <p className="forge-hint">{text.editHint}</p>
+            <h2>{text.savedTitle}</h2>
+            <div className="forge-saved">
+              {saved.length === 0 && <p className="forge-hint">{text.savedNone}</p>}
+              {saved.map((item) => (
+                <div key={item.id} className="forge-saved-item">
+                  <button type="button" onClick={() => openSaved(item)}>{text.loadBuild}: {item.name}</button>
+                  <button type="button" className="forge-block-x" aria-label={text.deleteBuild(item.name)} onClick={() => deleteSaved(item.id)}>×</button>
+                </div>
+              ))}
+              <button type="button" onClick={saveCurrent}>＋ {text.saveBuild}</button>
+            </div>
           </>}
           <div className="forge-grid" role="group" aria-label={text.grid}>
             {Array.from({ length: SIZE * SIZE }, (_, index) => {
@@ -272,6 +326,7 @@ export default function RoboForge3D({ playerId, language }) {
             })}
           </div>
           <p className="forge-hint">{text.rules}</p>
+          {starter && <p className="forge-hint forge-goal">🎯 {text.goals[build.id]}</p>}
           {starter && par && <p className="forge-hint">{number(text.starGoal(par))}</p>}
           {!starter && <p className="forge-hint">{text.practice}</p>}
           <div className="forge-feedback" role="status" aria-live="polite">
@@ -280,7 +335,7 @@ export default function RoboForge3D({ playerId, language }) {
             {note === 'ended' && <p>{text.programEnded(number(round?.collected.length ?? 0), number(round?.cores ?? 0))}</p>}
             {note === 'blocked' && <p>{text.programBlocked}</p>}
             {result && <>
-              {result.starter && par ? <p>{number(text.resultMoves(result.moves, par))}</p> : null}
+              {result.starter && par ? <p>{number(mode === 'program' ? text.resultBlocks(result.moves, par) : text.resultMoves(result.moves, par))}</p> : null}
               {result.starter && <p className="forge-reward" aria-label={`${text.stars}: ${number(result.stars)}, ${text.xp}: ${number(result.xp)}`}>{'★'.repeat(result.stars)}{'☆'.repeat(3 - result.stars)}{result.xp > 0 ? ` · +${number(result.xp)} XP` : ''}</p>}
               {result.starter && result.xp === 0 && <p className="forge-hint">{text.replayXp}</p>}
             </>}

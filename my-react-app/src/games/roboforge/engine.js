@@ -16,6 +16,23 @@ export const BLUEPRINTS = {
     grid: makeGrid([[3, 5, 'cube'], [3, 4, 'cube'], [3, 3, 'core'], [4, 3, 'cube'], [5, 3, 'core']]),
     start: { x: 3, z: 5 },
   },
+  // Challenges: each one practises an idea (repeating, turning, jumping gaps, planning a route).
+  loop: {
+    grid: makeGrid([[3, 6, 'cube'], [3, 5, 'cube'], [3, 4, 'cube'], [3, 3, 'cube'], [3, 2, 'cube'], [3, 1, 'cube'], [3, 0, 'core']]),
+    start: { x: 3, z: 6 },
+  },
+  zigzag: {
+    grid: makeGrid([[1, 6, 'cube'], [1, 5, 'cube'], [1, 4, 'cube'], [2, 4, 'cube'], [3, 4, 'cube'], [3, 3, 'cube'], [3, 2, 'cube'], [4, 2, 'cube'], [5, 2, 'core']]),
+    start: { x: 1, z: 6 },
+  },
+  gap: {
+    grid: makeGrid([[3, 6, 'cube'], [3, 5, 'cube'], [3, 3, 'cube'], [3, 1, 'core']]),
+    start: { x: 3, z: 6 },
+  },
+  trio: {
+    grid: makeGrid([[3, 5, 'cube'], [3, 4, 'cube'], [3, 3, 'core'], [2, 3, 'cube'], [1, 3, 'core'], [1, 4, 'cube'], [1, 5, 'core']]),
+    start: { x: 3, z: 5 },
+  },
 }
 
 export function blueprint(id) {
@@ -164,4 +181,30 @@ export function flatten(program) {
     }
   }
   return out
+}
+
+/* ---------- saved builds ---------- */
+
+export const SAVED_LIMIT = 6
+const BUILD_TYPES = ['cube', 'ramp', 'bridge', 'bounce', 'core']
+
+/** A plain copy of a build that is safe to store. */
+export function serializeBuild(build) {
+  return { grid: { ...build.grid }, start: { x: build.start.x, z: build.start.z } }
+}
+
+/** Checks something read from storage and returns a playable "custom" build, or null if it is not one. */
+export function parseBuild(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.grid || typeof raw.grid !== 'object' || !raw.start) return null
+  const { x, z } = raw.start
+  if (!Number.isInteger(x) || !Number.isInteger(z)) return null
+  const grid = {}
+  for (const [key, type] of Object.entries(raw.grid)) {
+    const match = /^(\d),(\d)$/.exec(key)
+    if (!match || Number(match[1]) >= SIZE || Number(match[2]) >= SIZE || !BUILD_TYPES.includes(type)) return null
+    grid[key] = type
+  }
+  const under = grid[keyOf(x, z)]
+  if (!under || under === 'core') return null
+  return { grid, start: { x, z }, id: 'custom' }
 }

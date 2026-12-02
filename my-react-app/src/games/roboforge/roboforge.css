@@ -94,3 +94,59 @@
 @media (min-width: 901px) {
   .forge-stage { position: sticky; top: 4.5rem; }
 }
+
+/* ---------- saved builds ---------- */
+.forge-saved { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+.forge-saved .forge-hint { flex: 1 1 100%; margin: 0; }
+.forge-saved-item { display: inline-flex; align-items: center; gap: 0.25rem; }
+.forge-saved > button, .forge-saved-item > button:not(.forge-block-x) {
+  min-height: 2.5rem; padding: 0.5rem 0.75rem; border: 1px solid #cfe2e3; border-radius: 0.7rem;
+  color: #244356; background: #f7fbfc; font-weight: 700; cursor: pointer;
+}
+.forge-goal { margin: 0.2rem 0 0.4rem; color: #1f4f55; font-weight: 700; }
+
+/* ---------- dark theme ---------- */
+.app-shell[data-theme='dark'] .forge { color: #e2e8f0; background: linear-gradient(145deg, #0f1b2b, #1b1f33); }
+.app-shell[data-theme='dark'] .forge-header h1 { color: #f1f5f9; }
+.app-shell[data-theme='dark'] .forge-header p { color: #b6c3d4; }
+.app-shell[data-theme='dark'] .forge-header .forge-eyebrow { color: #5fd6d0; }
+.app-shell[data-theme='dark'] .forge-panel { border-color: #2b4258; background: #16263a; box-shadow: 0 8px 24px #00000050; }
+.app-shell[data-theme='dark'] .forge-panel h2 { color: #f1f5f9; }
+.app-shell[data-theme='dark'] .forge-preview { background: #14202e; }
+.app-shell[data-theme='dark'] .forge-preview-fallback { color: #b6c3d4; }
+.app-shell[data-theme='dark'] .forge-learn { background: #173a38; color: #bfe7df; }
+.app-shell[data-theme='dark'] .forge-options button,
+.app-shell[data-theme='dark'] .forge-actions button,
+.app-shell[data-theme='dark'] .forge-back,
+.app-shell[data-theme='dark'] .forge-saved > button,
+.app-shell[data-theme='dark'] .forge-saved-item > button:not(.forge-block-x) { border-color: #33506a; color: #dbe7f3; background: #1d3249; }
+.app-shell[data-theme='dark'] .forge-options button.is-selected { border-color: #4fd1c5; background: #17454a; box-shadow: inset 0 0 0 1px #4fd1c5; }
+.app-shell[data-theme='dark'] .forge-actions .forge-primary { border-color: #ff9a6b; background: #e0592a; color: #fff; }
+.app-shell[data-theme='dark'] .forge-options small { color: #f5c26b; }
+.app-shell[data-theme='dark'] .forge-hint, .app-shell[data-theme='dark'] .forge-coach-bubble small { color: #aab9ca; }
+.app-shell[data-theme='dark'] .forge-goal { color: #9be7e0; }
+.app-shell[data-theme='dark'] .forge-cell { border-color: #35536c; background: #1a2e42; color: #8fa6bb; }
+.app-shell[data-theme='dark'] .forge-cell.is-cube { background: #1d5a4c; color: #9be7cf; }
+.app-shell[data-theme='dark'] .forge-cell.is-ramp { background: #6b4a12; color: #ffd98a; }
+.app-shell[data-theme='dark'] .forge-cell.is-bridge { background: #204a74; color: #9cc8f5; }
+.app-shell[data-theme='dark'] .forge-cell.is-bounce { background: #4a2c63; color: #ddb4f2; }
+.app-shell[data-theme='dark'] .forge-cell.is-core { background: #5c4a14; color: #ffd36b; }
+.app-shell[data-theme='dark'] .forge-cell.is-collected { background: #1d4a34; }
+.app-shell[data-theme='dark'] .forge-cell.has-robot { border-color: #4fd1c5; }
+.app-shell[data-theme='dark'] .forge-feedback { color: #9be0e0; }
+.app-shell[data-theme='dark'] .forge-reward { color: #ffc857; }
+.app-shell[data-theme='dark'] .forge-error { color: #ff9aa2; }
+.app-shell[data-theme='dark'] .forge-modes { background: #1a2e42; }
+.app-shell[data-theme='dark'] .forge-modes button { color: #cfe0f0; }
+.app-shell[data-theme='dark'] .forge-modes button.is-selected { color: #e8fffd; background: #26485f; box-shadow: none; }
+.app-shell[data-theme='dark'] .forge-program { border-color: #2b4258; background: #12202f; }
+.app-shell[data-theme='dark'] .forge-program h2 small { color: #9fb2c6; }
+.app-shell[data-theme='dark'] .forge-block { border-color: #33506a; background: #1d3249; color: #e2e8f0; }
+.app-shell[data-theme='dark'] .forge-block.is-next { border-color: #4fd1c5; background: #17454a; box-shadow: 0 0 0 3px #4fd1c540; }
+.app-shell[data-theme='dark'] .forge-repeat { border-color: #5b4fa8; background: #2a2448; }
+.app-shell[data-theme='dark'] .forge-repeat.is-target { border-color: #9a8cff; box-shadow: 0 0 0 3px #9a8cff40; }
+.app-shell[data-theme='dark'] .forge-repeat-head button:not(.forge-block-x) { border-color: #5b4fa8; color: #d8d0ff; background: #1d1a38; }
+.app-shell[data-theme='dark'] .forge-block-x { color: #ffb4c0; background: #4a2530; }
+.app-shell[data-theme='dark'] .forge-target, .app-shell[data-theme='dark'] .forge-link { color: #c3b8ff; }
+.app-shell[data-theme='dark'] .forge-coach-bubble { border-color: #6b4a45; background: #3a2a2c; color: #f3e4e0; }
+.app-shell[data-theme='dark'] .forge-coach-actions button { border-color: #8a5f58; color: #f3e4e0; background: #4a3335; }

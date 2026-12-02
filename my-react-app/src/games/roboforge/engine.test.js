@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   BLUEPRINTS, MAX_BLOCKS, MAX_REPEAT, addBlock, blueprint, changeRepeat, clearBuild, command, editBuild, flatten, parMoves, programSize,
-  removeBlock, rewardXp, startTest, starsFor,
+  SAVED_LIMIT, parseBuild, removeBlock, rewardXp, serializeBuild, startTest, starsFor,
 } from './engine.js'
 
 const run = (build, actions) => actions.reduce((state, action) => command(build, state, action), startTest(build))
@@ -52,7 +52,7 @@ test('missing tiles cause a fall, ramps bridge elevations and jump crosses gaps'
 })
 
 test('the shortest route for each starter blueprint is found, and stars follow the moves used', () => {
-  assert.deepEqual(Object.keys(BLUEPRINTS).map((id) => parMoves(blueprint(id))), [2, 2, 3])
+  assert.deepEqual(Object.keys(BLUEPRINTS).slice(0, 3).map((id) => parMoves(blueprint(id))), [2, 2, 3])
   assert.equal(parMoves(clearBuild()), null)
   assert.deepEqual([4, 5, 6, 7, 20].map((moves) => starsFor(moves, 4)), [3, 2, 2, 1, 1])
   assert.equal(starsFor(2, 4), 3)
@@ -98,4 +98,34 @@ test('a program cannot grow past the block limit, and a program can finish a blu
   const steps = flatten([{ id: 1, type: 'repeat', times: 4, body: [{ id: 2, type: 'forward' }] }])
   const result = steps.reduce((state, step) => command(blueprint('step'), state, step.action), startTest(blueprint('step')))
   assert.equal(result.status, 'complete')
+})
+
+test('every challenge can be completed, and the loop lane rewards a repeat block', () => {
+  for (const id of Object.keys(BLUEPRINTS)) {
+    const par = parMoves(blueprint(id))
+    assert.ok(Number.isInteger(par) && par >= 2, `${id} has a shortest route`)
+  }
+  assert.equal(Object.keys(BLUEPRINTS).length, 7)
+  const steps = flatten([{ id: 1, type: 'repeat', times: 6, body: [{ id: 2, type: 'forward' }] }])
+  const done = steps.reduce((state, step) => command(blueprint('loop'), state, step.action), startTest(blueprint('loop')))
+  assert.equal(done.status, 'complete')
+  assert.equal(starsFor(2, parMoves(blueprint('loop'))), 3) // a repeat block is two blocks
+  assert.equal(starsFor(6, parMoves(blueprint('loop'))), 1) // six separate forward blocks are not
+  const gap = ['forward', 'jump', 'jump'].reduce((state, action) => command(blueprint('gap'), state, action), startTest(blueprint('gap')))
+  assert.equal(gap.status, 'complete')
+  const trio = startTest(blueprint('trio'))
+  assert.equal(trio.cores, 3)
+})
+
+test('saved builds are checked before they are loaded', () => {
+  const saved = serializeBuild(blueprint('twin'))
+  assert.deepEqual(parseBuild(JSON.parse(JSON.stringify(saved))).grid, blueprint('twin').grid)
+  assert.equal(parseBuild(saved).id, 'custom')
+  assert.equal(parseBuild(null), null)
+  assert.equal(parseBuild({ grid: { '9,9': 'cube' }, start: { x: 9, z: 9 } }), null)
+  assert.equal(parseBuild({ grid: { '1,1': 'lava' }, start: { x: 1, z: 1 } }), null)
+  assert.equal(parseBuild({ grid: { '1,1': 'core' }, start: { x: 1, z: 1 } }), null)
+  assert.equal(parseBuild({ grid: { '1,1': 'cube' }, start: { x: 2, z: 2 } }), null)
+  assert.equal(parseBuild({ grid: { '1,1': 'cube' }, start: { x: '1', z: 1 } }), null)
+  assert.equal(SAVED_LIMIT, 6)
 })
