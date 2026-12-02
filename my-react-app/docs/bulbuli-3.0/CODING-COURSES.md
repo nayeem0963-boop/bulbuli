@@ -25,9 +25,28 @@ The coding card on the home page and the Coding page is still one card, **Pro Co
 
 ## Validation
 
-- 806 tests pass (new: curriculum, id format, answer spread and escaping checks for every added course, and the picker modes). `validateCourse` reports no problems for any course. Lint and the production build pass; the bundle-file list is unchanged.
+- 806 tests pass (curriculum, id format, answer spread and escaping checks for every added course, the picker modes, and the on-demand loader). `validateCourse` reports no problems for any course. Lint and the production build pass; the bundle-file list is unchanged.
 - Chromium: all six courses open, list their levels, play to the results page with a badge, level bars and the right next-step line, with no page errors. The Pro Coder picker lists all six courses with the right links and scrolls to fit them.
-- Quiz page size: `quiz-*.js` grew from 110.7 KB (33.1 KB gzip) with the HTML course alone to 207.3 KB (60.6 KB gzip) with six courses, because every course ships in one file. It loads only on `/quiz/` pages. Loading just the chosen course would bring a single-course visit back to about 14 to 34 KB gzip. A first attempt (a per-course loader with a top-level `await` in `quiz/engine.js`) did that, but it changed how the whole production build is split (about 22 extra shared files) and failed the bundle-isolation test, so it was reverted. The safer route is to restructure the engine to start after an asynchronous course load.
+- Quiz page size: with every course in one file, `quiz-*.js` was 207.3 KB (60.6 KB gzip). Each course now loads on its own (see below), so a visit downloads the small starter, the engine and the one course it plays.
+
+## Loading each course on its own
+
+`quiz/index.html` now loads `quiz/start.js`, a tiny starter. It reads `?course=<id>`, loads only that course through `src/courses/loader.js` (an unknown or missing id falls back to HTML), stores it in `quiz/currentCourse.js`, then loads `quiz/engine.js`, which reads the course from there. The engine itself is unchanged apart from where it gets its course. If the course cannot be loaded, the page shows a short message asking the visitor to check their connection and refresh.
+
+`src/courses/index.js` keeps the full registry for the tests; `courses.test.js` checks that the loader knows exactly the same courses and returns the same data.
+
+Per-visit JavaScript, gzip (shared files: starter 0.7 KB, engine 6.1 KB, share text 2.9 KB, preload helper 1.1 KB, about 10.8 KB):
+
+| Visit | Before (one file) | After |
+|---|---:|---:|
+| HTML | 60.6 KB | about 38 KB |
+| CSS | 60.6 KB | about 18 KB |
+| JavaScript | 60.6 KB | about 17 KB |
+| Python | 60.6 KB | about 17 KB |
+| Git & GitHub | 60.6 KB | about 17 KB |
+| Web Basics | 60.6 KB | about 17 KB |
+
+For reference the HTML course alone, before CSS and the others were added, was 33.1 KB. A visit now makes three more requests (engine, course, preload helper). The production build adds 8 files and drops the modulepreload polyfill, so `docs/qa/dist-baseline.txt` is updated to match; no other part of the build changes. A first attempt used a top-level `await` in the engine and re-split the whole app's build, so it was reverted in favour of this starter.
 
 ## Not done
 

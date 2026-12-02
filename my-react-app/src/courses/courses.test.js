@@ -135,3 +135,13 @@ test('the Pro Coder card offers one mode per course, in catalogue order', () => 
   assert.equal(withCourseModes(getCatalogEntry('math-master')), getCatalogEntry('math-master'))
   assert.equal(getCatalogEntry('pro-coder').modes.length, 1)
 })
+
+test('the on-demand loader knows every registered course and returns the same data', async () => {
+  const { LOADABLE_COURSE_IDS, loadCourse } = await import('./loader.js')
+  assert.deepEqual([...LOADABLE_COURSE_IDS].sort(), Object.keys(COURSES).sort())
+  for (const id of LOADABLE_COURSE_IDS) assert.equal(await loadCourse(id), COURSES[id])
+  assert.equal(await loadCourse('nope'), COURSES.html)
+  assert.equal(await loadCourse(undefined), COURSES.html)
+  assert.equal(await loadCourse(null), COURSES.html)
+  assert.equal(await loadCourse('constructor'), COURSES.html)
+})

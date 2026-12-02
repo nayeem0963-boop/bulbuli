@@ -1,10 +1,11 @@
 /* =========================================================
    PRO CODER QUIZ ENGINE
-   Plays any course from src/courses (HTML today; CSS and JavaScript later).
-   The course is picked with ?course=<id> and defaults to HTML.
+   Plays any course from src/courses (HTML, CSS, JavaScript, Python, Git and Web Basics).
+   quiz/start.js loads the course named by ?course=<id> (HTML by default), puts it in
+   currentCourse.js, then loads this file.
    Markup and styles live in quiz/index.html; this file only drives them.
    ========================================================= */
-import { getCourse } from '../src/courses/index.js'
+import { current } from './currentCourse.js'
 import { OPTION_COUNT, validateCourse } from '../src/courses/validate.js'
 import { fullInvitation, shareMessage, shareTitle } from '../src/buddies/shareMessages.js'
 import { SHARE_PATHS, shareUrl } from '../src/buddies/shareLinks.js'
@@ -12,7 +13,7 @@ import { canNativeShare, copyText, nativeShare } from '../src/buddies/shareActio
 import { BUDDIES_TEXT } from '../src/buddies/text.js'
 
 const BRAND = 'Pro Coder'
-const course = getCourse(new URLSearchParams(window.location.search).get('course'))
+const course = current.course
 const ALL_QUESTIONS = course.questions
 const LEVELS = new Map(course.levels.map((level) => [level.number, level]))
 

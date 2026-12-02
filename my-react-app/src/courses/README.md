@@ -72,6 +72,7 @@ fails if one letter holds more than 35% of the answers.
 
 1. Copy a course folder (for example `css/`) and give it its own `id`, `levels`, `questions`, `badges` and `nextStep` (the line the results page shows).
 2. Register it in `index.js` (`COURSES`) and add a summary to `catalog.js`, including `short` (the button name) and `learn` (one line for the mode picker).
-3. Run `npm test`. The course plays at `/quiz/?course=<id>`.
+3. Add it to `loader.js` too (the quiz page loads one course at a time; `courses.test.js` fails if the lists differ).
+4. Run `npm test`. The course plays at `/quiz/?course=<id>`.
 
 The home-page **Pro Coder** card opens a picker with one button per entry of `catalog.js` (`courseModes.js` builds it), so a new course appears there without touching `learningCatalog.js`.
