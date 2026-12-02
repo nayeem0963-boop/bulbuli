@@ -65,3 +65,37 @@ test('turning right goes clockwise on the screen, turning left goes the other wa
   assert.equal(ARROWS[left.direction], '↑') // east -> north
   assert.equal(stepMission(mission, { position: right, gem: false }, 'move', 'move').position.y, 4) // south is down the screen
 })
+
+import { BEAT_PRESETS, TEMPOS, countNotes, emptyBeat, escapeHtml, hasPixels, pageHtml, pageRewards, paintPixels, parseBeat } from './roboStudioLogic.js'
+
+test('the page builder escapes words and earns each reward for the right page', () => {
+  assert.equal(escapeHtml('<b>"Hi" & bye</b>'), '&lt;b&gt;&quot;Hi&quot; &amp; bye&lt;/b&gt;')
+  assert.equal(pageHtml([]), '<body>\n</body>')
+  assert.equal(pageHtml([{ tag: 'h1', text: 'A <b>' }, { tag: 'p', text: 'x' }]), '<body>\n  <h1>A &lt;b&gt;</h1>\n  <p>x</p>\n</body>')
+  assert.deepEqual(pageRewards([{ tag: 'p', text: 'hi' }]), [])
+  assert.deepEqual(pageRewards([{ tag: 'h1', text: '   ' }]), [])
+  assert.deepEqual(pageRewards([{ tag: 'h1', text: 'Hi' }]).map((r) => r.key), ['web-builder'])
+  assert.deepEqual(pageRewards([{ tag: 'h1', text: 'Hi' }, { tag: 'p', text: 'a' }, { tag: 'button', text: 'Go' }]).map((r) => [r.key, r.xp]), [['web-builder', 10], ['web-builder-page', 15]])
+})
+
+test('beats: presets are 4 x 8, storage is checked, and speeds get faster', () => {
+  Object.values(BEAT_PRESETS).forEach((beat) => { assert.equal(parseBeat(beat) !== null, true); assert.ok(countNotes(beat) > 6) })
+  assert.equal(countNotes(emptyBeat()), 0)
+  assert.equal(parseBeat([[true]]), null)
+  assert.equal(parseBeat(null), null)
+  assert.equal(parseBeat(emptyBeat().map((row) => row.map(() => 1))), null)
+  assert.ok(TEMPOS.slow > TEMPOS.normal && TEMPOS.normal > TEMPOS.fast)
+})
+
+test('pixel mirror paints both sides of the face, and erase clears them', () => {
+  const blank = Array.from({ length: 8 }, () => Array(8).fill(false))
+  const one = paintPixels(blank, 1, 2, 'draw', false)
+  assert.equal(one[2][1], true)
+  assert.equal(one[2][6], false)
+  const both = paintPixels(blank, 1, 2, 'draw', true)
+  assert.deepEqual([both[2][1], both[2][6]], [true, true])
+  assert.deepEqual([paintPixels(both, 1, 2, 'draw', true)[2][1], paintPixels(both, 1, 2, 'draw', true)[2][6]], [false, false])
+  assert.deepEqual([paintPixels(both, 6, 2, 'erase', true)[2][1], paintPixels(both, 6, 2, 'erase', true)[2][6]], [false, false])
+  assert.equal(hasPixels(blank), false)
+  assert.equal(hasPixels(both), true)
+})

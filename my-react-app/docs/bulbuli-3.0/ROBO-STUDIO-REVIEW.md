@@ -21,4 +21,18 @@ and more content. Their rules now live in `src/arcade/roboStudioLogic.js` (teste
   nobody is paid twice).
 - XP is unchanged otherwise: 50 per mission, once. A browser run confirmed the mission pays once and a repeated puzzle answer pays nothing.
 
-Not changed: the Maker Lab (pixel face, beat bot) and the HTML bot builder.
+
+
+## Round 2: the Maker Lab and the web builder
+Found:
+- The HTML builder said "Nice page! +10 XP" every time, even for `<p>` and `<button>` and for repeats, when it paid nothing (XP only came
+  for the first `<h1>`). Messages now say what was really earned.
+- It built one element at a time, so there was no page to look at; the beat bot lost your beat on reload and had one fixed speed.
+
+Changed:
+- **Page builder:** add up to 6 elements (`<h1>`, `<p>`, `<button>`), remove any, see the page and its generated HTML (your words are
+  escaped, so a typed `<b>` stays text). XP, each once: 10 for a heading (the old reward key) and 15 for a page with a heading, text and a button.
+- **Beat bot:** your beat is saved on the device, three speeds (Slow, Normal, Fast), two beat ideas (Rock, Disco), and 10 XP once for
+  playing a beat with at least 6 notes.
+- **Pixel face:** a Mirror switch paints both halves of the face together; sending a non-empty face to the visor earns 5 XP once.
+- Rules for all three are in `roboStudioLogic.js` and tested (`roboStudioLogic.test.js`).

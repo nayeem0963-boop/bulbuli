@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGameProgress } from '../hooks/useGameProgress.js'
 import { playToySound } from '../utils/toyAudio.js'
-import { ARROWS, COMMANDS, MAX_COMMANDS, MISSIONS, PUZZLES, initialPosition, puzzleKey, stepMission } from './roboStudioLogic.js'
+import {
+  ARROWS, BEAT_PRESETS, COMMANDS, MAX_COMMANDS, MAX_PAGE_ITEMS, MISSIONS, PUZZLES, TEMPOS, countNotes, emptyBeat, hasPixels, initialPosition,
+  pageHtml, pageRewards, paintPixels, parseBeat, puzzleKey, stepMission,
+} from './roboStudioLogic.js'
 import robotMascot from '../assets/learning-robot.svg'
 import './robo-studio.css'
 
@@ -11,6 +14,8 @@ const COPY = {
     arena: 'Program Bibo!', mission: 'Mission', missions: ['Find the star', 'Go around the wall', 'Collect the gem', 'Zig-zag', 'Gem on the way', 'The gem maze'], start: 'Start', goal: 'Goal', obstacle: 'Wall', gem: 'Gem', command: 'Add a command', move: 'Move forward', left: 'Turn left', right: 'Turn right', jump: 'Jump & spin', beep: 'Beep melody', flash: 'Flash rainbow', repeat: 'Repeat previous 2×', run: 'Run program', step: 'Step', reset: 'Reset', clear: 'Clear code', remove: 'Undo last block', code: 'Live JavaScript', ready: 'Build a route to the star.', won: 'Mission complete! +50 XP', blocked: 'Bibo found a wall. Try another route.',
     maker: 'Maker Lab', pixel: 'LED pixel face designer', draw: 'Draw', erase: 'Erase', presets: 'Presets', smile: 'Smile', heartPreset: 'Heart', kitty: 'Kitty', robot: 'Robot', clearPixels: 'Clear', sendVisor: "Send to Bibo’s visor", sent: 'Your pixel art is on Bibo’s visor!', beat: 'Synth Beat Bot', playBeat: 'Play beat', stopBeat: 'Stop beat', clearBeat: 'Clear beat',
     web: 'HTML & Web Bot Builder', tag: 'Choose a tag', text: 'Your words', render: 'Build page', preview: 'Safe preview', built: 'Nice page! +10 XP', logic: 'Robo Logic Puzzle', puzzle: '🌱  🌿  🌱  ?', solve: 'Pick what comes next', correct: 'That’s the pattern! +10 XP', tryAgain: 'Try another answer.', games: 'More things to build', maxBlocks: 'The code is full. Run or remove a block.',
+    mirror: 'Mirror', sentXp: 'Your pixel art is on Bibo’s visor! +5 XP', speed: 'Speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', beatPresets: 'Beat ideas', rock: 'Rock', disco: 'Disco', beatXp: 'Nice beat! +10 XP',
+    addToPage: 'Add to page', clearPage: 'Clear page', pageEmpty: 'Add a tag to start your page.', pageCode: 'Your HTML', removeItem: 'Remove', pageAdded: 'Added to your page!', fullPage: 'A full page with a heading, text and a button! +15 XP',
     needGem: 'Grab the 💎 first, then reach the ⭐!', gemGot: 'You got the 💎!', gemRule: 'Collect the 💎 first, then reach the ⭐.', gemBonus: 'Bonus: stop on the 💎 for +5 XP.',
     programEnded: 'The program ended before the ⭐. Add blocks or press Reset to try again.', nextPuzzle: 'Next puzzle', puzzleOf: (n, total) => `${n} of ${total}`,
   },
@@ -19,6 +24,8 @@ const COPY = {
     arena: 'বিবোকে প্রোগ্রাম করো!', mission: 'মিশন', missions: ['তারাটি খুঁজে নাও', 'দেয়াল ঘুরে যাও', 'রত্নটি নাও', 'আঁকাবাঁকা পথ', 'পথে রত্ন', 'রত্নের গোলকধাঁধা'], start: 'শুরু', goal: 'লক্ষ্য', obstacle: 'দেয়াল', gem: 'রত্ন', command: 'নির্দেশ যোগ করো', move: 'সামনে যাও', left: 'বাঁয়ে ঘোরো', right: 'ডানে ঘোরো', jump: 'লাফ ও ঘূর্ণি', beep: 'বিপ সুর', flash: 'রংধনু আলো', repeat: 'আগেরটি ২ বার', run: 'প্রোগ্রাম চালাও', step: 'এক ধাপ', reset: 'আবার শুরু', clear: 'কোড মুছো', remove: 'শেষ ব্লক ফেরাও', code: 'জাভাস্ক্রিপ্ট কোড', ready: 'তারার দিকে পথ বানাও।', won: 'মিশন শেষ! +৫০ XP', blocked: 'বিবোর সামনে দেয়াল। অন্য পথ চেষ্টা করো।',
     maker: 'মেকার ল্যাব', pixel: 'এলইডি পিক্সেল মুখ', draw: 'আঁকো', erase: 'মোছো', presets: 'নকশা', smile: 'হাসি', heartPreset: 'হৃদয়', kitty: 'বিড়াল', robot: 'রোবট', clearPixels: 'মুছো', sendVisor: 'বিবোর ভিসরে পাঠাও', sent: 'নকশাটি বিবোর ভিসরে দেখা যাচ্ছে!', beat: 'সিন্থ বিট বট', playBeat: 'বিট চালাও', stopBeat: 'বিট থামাও', clearBeat: 'বিট মুছো',
     web: 'HTML ওয়েব বট', tag: 'ট্যাগ বেছে নাও', text: 'তোমার লেখা', render: 'পাতা বানাও', preview: 'নিরাপদ প্রিভিউ', built: 'সুন্দর পাতা! +১০ XP', logic: 'রোবো লজিক ধাঁধা', puzzle: '🌱  🌿  🌱  ?', solve: 'পরেরটি বেছে নাও', correct: 'ধারাটি ঠিক! +১০ XP', tryAgain: 'অন্য উত্তর চেষ্টা করো।', games: 'আরও তৈরি করো', maxBlocks: 'কোড ভরে গেছে। চালাও বা একটি ব্লক ফেরাও।',
+    mirror: 'আয়না', sentXp: 'নকশাটি বিবোর ভিসরে দেখা যাচ্ছে! +৫ XP', speed: 'গতি', slow: 'ধীরে', normal: 'মাঝারি', fast: 'দ্রুত', beatPresets: 'বিটের আইডিয়া', rock: 'রক', disco: 'ডিস্কো', beatXp: 'দারুণ বিট! +১০ XP',
+    addToPage: 'পাতায় যোগ করো', clearPage: 'পাতা মুছো', pageEmpty: 'পাতা শুরু করতে একটি ট্যাগ যোগ করো।', pageCode: 'তোমার HTML', removeItem: 'সরাও', pageAdded: 'তোমার পাতায় যোগ হয়েছে!', fullPage: 'শিরোনাম, লেখা আর বোতামসহ পুরো পাতা! +১৫ XP',
     needGem: 'আগে 💎 নাও, তারপর ⭐-এ যাও!', gemGot: 'তুমি 💎 পেয়েছ!', gemRule: 'আগে 💎 নাও, তারপর ⭐-এ পৌঁছাও।', gemBonus: 'বোনাস: 💎-এর ওপর থামলে +৫ XP।',
     programEnded: 'প্রোগ্রাম ⭐-এ পৌঁছানোর আগেই শেষ। ব্লক যোগ করো বা আবার শুরু চাপো।', nextPuzzle: 'পরের ধাঁধা', puzzleOf: (n, total) => `${n} / ${total}`,
   },
@@ -40,6 +47,14 @@ function safePixels() {
     if (Array.isArray(saved) && saved.length === 8 && saved.every((row) => Array.isArray(row) && row.length === 8 && row.every((cell) => typeof cell === 'boolean'))) return saved
   } catch { /* storage is optional */ }
   return PIXEL_PRESETS.Smile.map((row) => [...row].map((cell) => cell === '1'))
+}
+
+function safeBeat() {
+  try {
+    const saved = parseBeat(JSON.parse(localStorage.getItem('bulbuli.bibo-beat.v1') ?? 'null'))
+    if (saved) return saved
+  } catch { /* storage is optional */ }
+  return emptyBeat()
 }
 
 function PixelFace({ pixels, glow, className = '', x, y, width, height }) {
@@ -95,15 +110,21 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
   const [pixels, setPixels] = useState(safePixels)
   const [sentPixels, setSentPixels] = useState(() => safePixels())
   const [tool, setTool] = useState('draw')
-  const [beat, setBeat] = useState(() => BEAT_ROWS.map(() => Array(8).fill(false)))
+  const [beat, setBeat] = useState(safeBeat)
+  const [tempo, setTempo] = useState('normal')
+  const [mirror, setMirror] = useState(false)
+  const [pixelStatus, setPixelStatus] = useState('')
+  const [beatStatus, setBeatStatus] = useState('')
   const [playingBeat, setPlayingBeat] = useState(false)
   const [activeBeat, setActiveBeat] = useState(-1)
   const [tag, setTag] = useState('h1')
   const [webText, setWebText] = useState('Hello, Bulbuli!')
-  const [webBuilt, setWebBuilt] = useState(false)
+  const [page, setPage] = useState([])
+  const [pageStatus, setPageStatus] = useState('')
   const [logicAnswer, setLogicAnswer] = useState('')
   const [logicStatus, setLogicStatus] = useState('')
   const runTimer = useRef(null)
+  const pageIds = useRef(0)
   const beatIndex = useRef(0)
   const beatRef = useRef(beat)
 
@@ -122,6 +143,9 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
   }, [pixels])
 
   useEffect(() => { beatRef.current = beat }, [beat])
+  useEffect(() => {
+    try { localStorage.setItem('bulbuli.bibo-beat.v1', JSON.stringify(beat)) } catch { /* the beat stays on screen this visit */ }
+  }, [beat])
 
   useEffect(() => () => clearTimeout(runTimer.current), [])
 
@@ -132,9 +156,9 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
       setActiveBeat(index)
       BEAT_ROWS.forEach((row, rowIndex) => { if (beatRef.current[rowIndex][index]) playToySound(row) })
       beatIndex.current += 1
-    }, 230)
+    }, TEMPOS[tempo])
     return () => clearInterval(timer)
-  }, [playingBeat])
+  }, [playingBeat, tempo])
 
   const codePreview = useMemo(() => commands.map((command, index) => {
     const line = {
@@ -227,14 +251,29 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
   }
 
   const setPreset = (name) => setPixels(PIXEL_PRESETS[name].map((row) => [...row].map((cell) => cell === '1')))
-  const togglePixel = (x, y) => setPixels((current) => current.map((row, rowIndex) => row.map((cell, colIndex) => (
-    rowIndex === y && colIndex === x ? (tool === 'erase' ? false : !cell) : cell
-  ))))
+  const togglePixel = (x, y) => setPixels((current) => paintPixels(current, x, y, tool, mirror))
 
-  const runWebBuilder = () => {
-    setWebBuilt(true)
-    if (tag === 'h1' && webText.trim()) awardOnce('web-builder', 10)
+  const addToPage = () => {
+    if (!webText.trim()) return
+    if (page.length >= MAX_PAGE_ITEMS) { setPageStatus(t.maxBlocks); return }
+    const items = [...page, { id: `page-${pageIds.current += 1}`, tag, text: webText.trim() }]
+    setPage(items)
+    const earned = pageRewards(items).filter((reward) => awardOnce(reward.key, reward.xp))
+    setPageStatus(earned.some((reward) => reward.key === 'web-builder-page') ? t.fullPage : earned.length ? t.built : t.pageAdded)
     playToySound('chime')
+  }
+
+  const toggleBeat = () => {
+    beatIndex.current = 0
+    setBeatStatus('')
+    if (!playingBeat && countNotes(beat) >= 6 && awardOnce('beat-maker', 10)) setBeatStatus(t.beatXp)
+    setPlayingBeat((value) => !value)
+  }
+
+  const sendPixels = () => {
+    setSentPixels(pixels)
+    playToySound('chime')
+    setPixelStatus(hasPixels(pixels) && awardOnce('pixel-face', 5) ? t.sentXp : t.sent)
   }
 
   const puzzle = PUZZLES[puzzleIndex]
@@ -317,23 +356,33 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
         <div className="robo-maker-grid">
           <div className="robo-tool-card">
             <h3>{t.pixel}</h3>
-            <div className="robo-pixel-tools"><button type="button" aria-pressed={tool === 'draw'} onClick={() => setTool('draw')}>{t.draw}</button><button type="button" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}>{t.erase}</button></div>
+            <div className="robo-pixel-tools"><button type="button" aria-pressed={tool === 'draw'} onClick={() => setTool('draw')}>{t.draw}</button><button type="button" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}>{t.erase}</button><button type="button" aria-pressed={mirror} onClick={() => setMirror((value) => !value)}>↔ {t.mirror}</button></div>
             <div className="robo-pixel-grid" role="grid" aria-label={t.pixel}>{pixels.flatMap((row, y) => row.map((cell, x) => <button key={`${x}-${y}`} type="button" role="gridcell" aria-label={`${x + 1}, ${y + 1}: ${cell ? 'on' : 'off'}`} aria-pressed={cell} style={{ '--pixel-color': glow }} className={cell ? 'is-on' : ''} onClick={() => togglePixel(x, y)} />))}</div>
             <p className="robo-label">{t.presets}</p><div className="robo-preset-row">{['Smile', 'Heart', 'Kitty', 'Robot'].map((name) => <button key={name} type="button" onClick={() => setPreset(name)}>{t[name === 'Heart' ? 'heartPreset' : name.toLowerCase()]}</button>)}</div>
-            <div className="robo-action-row"><button type="button" onClick={() => setPixels(EMPTY_PIXELS.map((row) => [...row]))}>{t.clearPixels}</button><button type="button" onClick={() => { setSentPixels(pixels); playToySound('chime'); setStatus(t.sent) }}>{t.sendVisor}</button></div>
-            <p role="status" className="robo-status">{status === t.sent ? status : ''}</p>
+            <div className="robo-action-row"><button type="button" onClick={() => setPixels(EMPTY_PIXELS.map((row) => [...row]))}>{t.clearPixels}</button><button type="button" onClick={sendPixels}>{t.sendVisor}</button></div>
+            <p role="status" className="robo-status">{pixelStatus}</p>
           </div>
           <div className="robo-tool-card robo-beat-card">
             <h3>{t.beat}</h3><div className="robo-beat-board" aria-label={t.beat}>
               {BEAT_ROWS.map((row, rowIndex) => <div className="robo-beat-row" key={row}><span>{['🥁', '👏', '♬', '🎹'][rowIndex]}</span>{beat[rowIndex].map((active, colIndex) => <button key={colIndex} type="button" aria-label={`${row} ${colIndex + 1}`} aria-pressed={active} className={`${active ? 'is-on' : ''}${activeBeat === colIndex ? ' is-playing' : ''}`} onClick={() => setBeat((current) => current.map((values, y) => values.map((value, x) => y === rowIndex && x === colIndex ? !value : value)))} />)}</div>)}
             </div>
-            <div className="robo-action-row"><button type="button" onClick={() => { beatIndex.current = 0; setPlayingBeat((value) => !value) }}>{playingBeat ? t.stopBeat : t.playBeat}</button><button type="button" onClick={() => { setPlayingBeat(false); setBeat(BEAT_ROWS.map(() => Array(8).fill(false))) }}>{t.clearBeat}</button></div>
+            <div className="robo-action-row"><button type="button" onClick={toggleBeat}>{playingBeat ? t.stopBeat : t.playBeat}</button><button type="button" onClick={() => { setPlayingBeat(false); setBeat(emptyBeat()) }}>{t.clearBeat}</button></div>
+            <p className="robo-label">{t.beatPresets}</p>
+            <div className="robo-preset-row">{Object.keys(BEAT_PRESETS).map((name) => <button key={name} type="button" onClick={() => setBeat(BEAT_PRESETS[name].map((row) => [...row]))}>{t[name]}</button>)}</div>
+            <div className="robo-preset-row" role="group" aria-label={t.speed}>{Object.keys(TEMPOS).map((name) => <button key={name} type="button" aria-pressed={tempo === name} onClick={() => setTempo(name)}>{t[name]}</button>)}</div>
+            <p role="status" className="robo-status">{beatStatus}</p>
           </div>
         </div>
       </section>
 
       <section className="robo-panel robo-mini-labs">
-        <div className="robo-tool-card"><h2>{t.web}</h2><label>{t.tag}<select value={tag} onChange={(event) => setTag(event.target.value)}><option value="h1">&lt;h1&gt;</option><option value="p">&lt;p&gt;</option><option value="button">&lt;button&gt;</option></select></label><label>{t.text}<input maxLength={48} value={webText} onChange={(event) => setWebText(event.target.value)} /></label><button type="button" onClick={runWebBuilder}>{t.render}</button>{webBuilt && <div className="robo-web-preview"><strong>{t.preview}</strong>{tag === 'h1' ? <h3>{webText}</h3> : tag === 'p' ? <p>{webText}</p> : <button type="button">{webText}</button>}<code>&lt;{tag}&gt;{webText}&lt;/{tag}&gt;</code></div>}{webBuilt && <p className="robo-status" role="status">{t.built}</p>}</div>
+        <div className="robo-tool-card"><h2>{t.web}</h2><label>{t.tag}<select value={tag} onChange={(event) => setTag(event.target.value)}><option value="h1">&lt;h1&gt;</option><option value="p">&lt;p&gt;</option><option value="button">&lt;button&gt;</option></select></label><label>{t.text}<input maxLength={48} value={webText} onChange={(event) => setWebText(event.target.value)} /></label>
+          <div className="robo-action-row"><button type="button" disabled={!webText.trim() || page.length >= MAX_PAGE_ITEMS} onClick={addToPage}>{t.addToPage}</button><button type="button" disabled={!page.length} onClick={() => { setPage([]); setPageStatus('') }}>{t.clearPage}</button></div>
+          <div className="robo-web-preview"><strong>{t.preview}</strong>{page.length === 0 && <small>{t.pageEmpty}</small>}{page.map((item) => (
+            <div key={item.id} className="robo-web-item">{item.tag === 'h1' ? <h3>{item.text}</h3> : item.tag === 'p' ? <p>{item.text}</p> : <button type="button">{item.text}</button>}<button type="button" className="robo-web-x" aria-label={`${t.removeItem}: ${item.text}`} onClick={() => setPage((items) => items.filter((entry) => entry.id !== item.id))}>×</button></div>
+          ))}</div>
+          <pre className="robo-code"><strong>{t.pageCode}</strong><code>{pageHtml(page)}</code></pre>
+          {pageStatus && <p className="robo-status" role="status">{pageStatus}</p>}</div>
         <div className="robo-tool-card"><h2>{t.logic} <small>{t.puzzleOf(puzzleIndex + 1, PUZZLES.length)}</small></h2><p className="robo-logic-sequence">{puzzle.sequence}</p><p>{t.solve}</p><div className="robo-logic-options">{puzzle.options.map((answer) => <button key={answer} type="button" aria-pressed={logicAnswer === answer} onClick={() => chooseLogic(answer)}>{answer}</button>)}</div><p className="robo-status" role="status" aria-live="polite">{logicStatus}</p>{logicAnswer === puzzle.answer && <button type="button" onClick={nextPuzzle}>{t.nextPuzzle}</button>}</div>
       </section>
     </section>

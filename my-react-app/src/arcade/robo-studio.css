@@ -116,3 +116,7 @@
 
 .robo-mini-bot { position: relative; display: inline-block; }
 .robo-facing { position: absolute; right: -0.55em; bottom: -0.35em; padding: 0 0.15em; border-radius: 0.4em; background: #fff; color: #1d6f73; font-size: 0.6em; font-style: normal; font-weight: 900; line-height: 1.2; box-shadow: 0 1px 3px #0004; }
+
+.robo-web-item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.robo-web-item > :first-child { margin: .2rem 0; min-width: 0; overflow-wrap: anywhere; }
+.robo-web-x { flex: none; width: 1.8rem; height: 1.8rem; padding: 0; border: 0; border-radius: 50%; background: #fde8ec; color: #7a2d3b; font-weight: 900; cursor: pointer; }

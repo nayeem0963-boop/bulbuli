@@ -100,3 +100,54 @@ export const PUZZLES = [
 ]
 /** The key used to remember that a puzzle's XP was paid (the first keeps its original name). */
 export const puzzleKey = (index) => (index === 0 ? 'logic-puzzle' : `logic-puzzle-${index}`)
+
+/* ---------- Maker Lab: web page builder, beat bot, pixel face ---------- */
+
+export const PAGE_TAGS = ['h1', 'p', 'button']
+export const MAX_PAGE_ITEMS = 6
+
+export const escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** The HTML of the page the player built (their words are escaped, so a typed "<b>" shows as text). */
+export function pageHtml(items) {
+  if (!items.length) return '<body>\n</body>'
+  return `<body>\n${items.map((item) => `  <${item.tag}>${escapeHtml(item.text)}</${item.tag}>`).join('\n')}\n</body>`
+}
+
+/** XP rewards a page has earned (each is paid once elsewhere): a heading, then a full page with a heading, text and a button. */
+export function pageRewards(items) {
+  const has = (tag) => items.some((item) => item.tag === tag && item.text.trim())
+  const rewards = []
+  if (has('h1')) rewards.push({ key: 'web-builder', xp: 10 })
+  if (has('h1') && has('p') && has('button')) rewards.push({ key: 'web-builder-page', xp: 15 })
+  return rewards
+}
+
+export const BEAT_STEPS = 8
+export const BEAT_ROW_COUNT = 4
+export const TEMPOS = { slow: 340, normal: 230, fast: 160 }
+const rows = (...patterns) => patterns.map((pattern) => [...pattern].map((cell) => cell === '1'))
+export const BEAT_PRESETS = {
+  rock: rows('10001000', '00100010', '11111111', '00000000'),
+  disco: rows('10101010', '00100010', '01010101', '10010010'),
+}
+export const emptyBeat = () => Array.from({ length: BEAT_ROW_COUNT }, () => Array(BEAT_STEPS).fill(false))
+export const countNotes = (beat) => beat.reduce((sum, row) => sum + row.filter(Boolean).length, 0)
+
+/** A beat read back from storage, or null if it is not a 4 x 8 board of on/off values. */
+export function parseBeat(raw) {
+  const ok = Array.isArray(raw) && raw.length === BEAT_ROW_COUNT
+    && raw.every((row) => Array.isArray(row) && row.length === BEAT_STEPS && row.every((cell) => typeof cell === 'boolean'))
+  return ok ? raw.map((row) => [...row]) : null
+}
+
+/** Draws or erases one pixel; with `mirror` the matching pixel on the other side of the face changes too. */
+export function paintPixels(pixels, x, y, tool, mirror) {
+  const targets = new Set([`${x},${y}`])
+  if (mirror) targets.add(`${pixels[0].length - 1 - x},${y}`)
+  return pixels.map((row, rowIndex) => row.map((cell, colIndex) => {
+    if (!targets.has(`${colIndex},${rowIndex}`)) return cell
+    return tool === 'erase' ? false : mirror ? !pixels[y][x] : !cell
+  }))
+}
+export const hasPixels = (pixels) => pixels.some((row) => row.some(Boolean))
