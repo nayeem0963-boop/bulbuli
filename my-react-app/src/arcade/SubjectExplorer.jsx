@@ -3,6 +3,7 @@ import { Braces, Calculator, Keyboard, Palette } from 'lucide-react'
 import {
   DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS, DISCIPLINES, disciplineCounts,
 } from '../catalog/learningCatalog.js'
+import { extraEntriesFor } from '../catalog/extraEntries.js'
 import { formatDigits } from '../utils/mathHeroText.js'
 
 const ICONS = {
@@ -13,7 +14,8 @@ const ICONS = {
 }
 
 export default function SubjectExplorer({ text, language }) {
-  const counts = disciplineCounts()
+  const base = disciplineCounts()
+  const counts = Object.fromEntries(Object.entries(base).map(([id, count]) => [id, count + extraEntriesFor(id).length])) // plus the cards added in catalog/extraEntries.js
 
   return (
     <section className="landing-subjects" id="subjects" aria-labelledby="subjects-title">

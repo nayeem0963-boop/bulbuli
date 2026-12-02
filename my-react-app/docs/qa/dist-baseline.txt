@@ -1,9 +1,13 @@
 ./assets/3d_procedural_driving_game-dmzUhuCx.js
+./assets/BirdArt-CHUbZlgR.js
+./assets/IqTestPage-BGU70SaH.js
+./assets/IqTestPage-CfwYqNUG.css
 ./assets/arcade-entry-CT1TlFjk.css
 ./assets/arcade-entry-N3VbCNbt.js
 ./assets/arrow-right-Cz3Qpkch.js
 ./assets/AvatarPreview-CddOOGo7.js
 ./assets/BlockLayer-C2YfsiMC.js
+./assets/avatarImages-C-AfiDiu.js
 ./assets/bouncy-hop-7CyACrYm.css
 ./assets/bouncy-hop-C-HYZYgQ.js
 ./assets/BouncyHopScene-sjjthvCD.js
@@ -83,6 +87,7 @@
 ./assets/RoundedBoxGeometry-r7D8j9C5.js
 ./assets/Scene-DOOma8bz.js
 ./assets/SceneReady-CrKTKUHL.js
+./assets/roundEvents-CzkKutq8.js
 ./assets/scheduler-pDGbHDo7.js
 ./assets/shape-explorer-CdwwYg4T.js
 ./assets/shape-explorer-D50vW0Y5.css
@@ -101,10 +106,12 @@
 ./assets/star-CUMWslrW.js
 ./assets/sun-DCEo2-he.js
 ./assets/supabaseClient-BvSeJAY9.js
+./assets/text-CRHCUZuX.js
 ./assets/text-C_FdxIyU.js
 ./assets/three.core-Dp-eO7LC.js
 ./assets/three.module-YpfcwfJj.js
 ./assets/useCountUp-kJxH5A2Y.js
+./assets/useFullscreen-Bcn1hUO8.js
 ./assets/useMochiSpeech-Bq2xW9nA.js
 ./assets/useScoreSync-DkIDUAy6.js
 ./assets/useStoredTheme-CszB3pym.js

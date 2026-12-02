@@ -9,6 +9,7 @@ import {
   disciplineCounts, entriesForDiscipline,
 } from './learningCatalog.js'
 import { formatDigits } from '../utils/mathHeroText.js'
+import { extraEntriesFor, withExtraEntries } from './extraEntries.js'
 import './subject-page.css'
 
 const SUBJECT_IDS = DISCIPLINES
@@ -22,8 +23,8 @@ export default function SubjectPage({ discipline, theme, onToggleTheme, playerId
   const title = id === 'math'
     ? (language === 'bn' ? 'গণিত একাডেমি' : 'Math Academy')
     : DISCIPLINE_LABELS[language][id]
-  const entries = entriesForDiscipline(id)
-  const count = String(disciplineCounts()[id])
+  const entries = withExtraEntries(id, entriesForDiscipline(id))
+  const count = String(disciplineCounts()[id] + extraEntriesFor(id).length)
 
   const mathHeading = id === 'math' ? { title, description: DISCIPLINE_DESCRIPTIONS[language][id], count: text.activityCount(count) } : null
 

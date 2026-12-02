@@ -19,6 +19,8 @@
 .subject-heading h1 { margin: 0.2rem 0 0.5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
 .subject-heading > p:not(.landing-eyebrow) { max-width: 52rem; margin: 0; line-height: 1.55; }
 .subject-heading .landing-eyebrow { margin: 0; font-weight: 800; letter-spacing: 0.08em; }
+.subject-heading .landing-eyebrow { color: #0e5f63; }
+.app-shell[data-theme='dark'] .subject-heading .landing-eyebrow { color: #7fe0da; }
 .subject-count {
   display: inline-flex;
   margin-top: 1rem;
@@ -46,6 +48,7 @@
 .subject-learning-start.is-typing { --subject-accent: #7a4b00; }
 .subject-learning-start.is-creative-design { --subject-accent: #65368e; }
 .subject-section-kicker { margin: 0 0 0.25rem; color: var(--subject-accent); font-size: 0.82rem; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; }
+.app-shell[data-theme='dark'] .subject-section-kicker { color: #cfe3ff; } /* the subject accents are dark colours: unreadable on the dark panel */
 .subject-learning-start h2 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.7rem); }
 .subject-learning-start p:not(.subject-section-kicker) { margin: 0.4rem 0 0; line-height: 1.5; }
 .subject-progress-details { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }

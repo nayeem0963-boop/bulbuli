@@ -14,7 +14,7 @@ const GROUPS = {
     { id: 'structured-typing', ids: ['key-quest'] },
     { id: 'optional-practice', ids: ['sky-typewriter'] },
   ],
-  'creative-design': [{ id: 'creative-activity', ids: ['game-studio'] }],
+  'creative-design': [{ id: 'creative-activity', ids: ['game-studio', 'iq-test'] }],
 }
 
 export const SUBJECT_GROUPS = Object.freeze(GROUPS)
