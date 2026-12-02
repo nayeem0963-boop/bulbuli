@@ -18,6 +18,10 @@ Branch `quiz-per-course-loading`. Presentation and audio only: scoring, XP, the 
 - New **Show corners** button marks each corner with a numbered dot, appearing one by one so a child can count them (not shown for the circle). The symmetry line draws in.
 - Shapes bob gently and wobble on hover. A correct sort flashes the group green and pops the shape; a wrong sort shakes the group and the shape. A right challenge answer pops with a sparkle; a wrong one shakes.
 
+## Night-sky (dark theme) fix
+
+The game's original styles used `--ink` (near-black in the dark theme, kept dark for outlines) for text, so on a phone in dark mode the title, tabs, labels and the new Mochi guide were dark on dark navy and the shapes' dark outlines sank into their cards, which looked blurry. Text now uses `--text`, the selected tab keeps dark ink on its bright blue, the symmetry note uses the success colour, and shapes get a thin light rim in the dark theme only. Measured contrast in dark mode on a 450 px phone: title 16.2, intro 9.7, tabs 13.3, guide text 19.3, shape labels 13.3, fact chips 19.3 (4.5 is the minimum). The light theme is unchanged.
+
 ## Files
 
 `src/games/shape-explorer/`: `index.jsx` (game), `shapes.js` (shapes, corner positions, spoken facts), `text.js` (English and Bangla copy, including the new spoken lines), `useShapeVoice.js` (voice and the audio setting), `shape-explorer.css`, `shapeExplorer.test.js`.
