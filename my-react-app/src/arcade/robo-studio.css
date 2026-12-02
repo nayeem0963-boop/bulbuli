@@ -113,3 +113,6 @@
 @media (prefers-reduced-motion: reduce) {
   .bibo-figure,.bibo-antenna,.bibo-orbit,.bibo-mini-bot,.bibo-arm,.bibo-thruster { animation: none !important; }
 }
+
+.robo-mini-bot { position: relative; display: inline-block; }
+.robo-facing { position: absolute; right: -0.55em; bottom: -0.35em; padding: 0 0.15em; border-radius: 0.4em; background: #fff; color: #1d6f73; font-size: 0.6em; font-style: normal; font-weight: 900; line-height: 1.2; box-shadow: 0 1px 3px #0004; }

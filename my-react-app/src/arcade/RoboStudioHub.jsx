@@ -1,30 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGameProgress } from '../hooks/useGameProgress.js'
 import { playToySound } from '../utils/toyAudio.js'
+import { ARROWS, COMMANDS, MAX_COMMANDS, MISSIONS, PUZZLES, initialPosition, puzzleKey, stepMission } from './roboStudioLogic.js'
 import robotMascot from '../assets/learning-robot.svg'
 import './robo-studio.css'
 
 const COPY = {
   en: {
     eyebrow: 'MAKE • CODE • PLAY', title: 'Meet Bibo, your build buddy!', subtitle: 'Program a tiny robot, make a glowing face, and invent a beat.', remote: 'Bibo remote', wave: 'Wave', dance: 'Dance', spin: '360° spin', heart: 'Heart eyes', turbo: 'Turbo boost', visor: 'Visor glow', interaction: 'Choose an emote or colour to wake Bibo up.',
-    arena: 'Program Bibo!', mission: 'Mission', missions: ['Find the star', 'Go around the wall', 'Collect the gem'], start: 'Start', goal: 'Goal', obstacle: 'Wall', gem: 'Gem', command: 'Add a command', move: 'Move forward', left: 'Turn left', right: 'Turn right', jump: 'Jump & spin', beep: 'Beep melody', flash: 'Flash rainbow', repeat: 'Repeat previous 2×', run: 'Run program', step: 'Step', reset: 'Reset', clear: 'Clear code', remove: 'Undo last block', code: 'Live JavaScript', ready: 'Build a route to the star.', won: 'Mission complete! +50 XP', blocked: 'Bibo found a wall. Try another route.',
+    arena: 'Program Bibo!', mission: 'Mission', missions: ['Find the star', 'Go around the wall', 'Collect the gem', 'Zig-zag', 'Gem on the way', 'The gem maze'], start: 'Start', goal: 'Goal', obstacle: 'Wall', gem: 'Gem', command: 'Add a command', move: 'Move forward', left: 'Turn left', right: 'Turn right', jump: 'Jump & spin', beep: 'Beep melody', flash: 'Flash rainbow', repeat: 'Repeat previous 2×', run: 'Run program', step: 'Step', reset: 'Reset', clear: 'Clear code', remove: 'Undo last block', code: 'Live JavaScript', ready: 'Build a route to the star.', won: 'Mission complete! +50 XP', blocked: 'Bibo found a wall. Try another route.',
     maker: 'Maker Lab', pixel: 'LED pixel face designer', draw: 'Draw', erase: 'Erase', presets: 'Presets', smile: 'Smile', heartPreset: 'Heart', kitty: 'Kitty', robot: 'Robot', clearPixels: 'Clear', sendVisor: "Send to Bibo’s visor", sent: 'Your pixel art is on Bibo’s visor!', beat: 'Synth Beat Bot', playBeat: 'Play beat', stopBeat: 'Stop beat', clearBeat: 'Clear beat',
     web: 'HTML & Web Bot Builder', tag: 'Choose a tag', text: 'Your words', render: 'Build page', preview: 'Safe preview', built: 'Nice page! +10 XP', logic: 'Robo Logic Puzzle', puzzle: '🌱  🌿  🌱  ?', solve: 'Pick what comes next', correct: 'That’s the pattern! +10 XP', tryAgain: 'Try another answer.', games: 'More things to build', maxBlocks: 'The code is full. Run or remove a block.',
+    needGem: 'Grab the 💎 first, then reach the ⭐!', gemGot: 'You got the 💎!', gemRule: 'Collect the 💎 first, then reach the ⭐.', gemBonus: 'Bonus: stop on the 💎 for +5 XP.',
+    programEnded: 'The program ended before the ⭐. Add blocks or press Reset to try again.', nextPuzzle: 'Next puzzle', puzzleOf: (n, total) => `${n} of ${total}`,
   },
   bn: {
     eyebrow: 'তৈরি • কোড • খেলা', title: 'বিবোর সাথে বানাও!', subtitle: 'রোবটকে নির্দেশ দাও, আলোওয়ালা মুখ আঁকো, আর বিট বানাও।', remote: 'বিবো রিমোট', wave: 'হাত নাড়ো', dance: 'নাচ', spin: '৩৬০° ঘোরো', heart: 'হৃদয় চোখ', turbo: 'টার্বো', visor: 'ভিসরের আলো', interaction: 'বিবোকে জাগাতে ভঙ্গি বা রঙ বেছে নাও।',
-    arena: 'বিবোকে প্রোগ্রাম করো!', mission: 'মিশন', missions: ['তারাটি খুঁজে নাও', 'দেয়াল ঘুরে যাও', 'রত্নটি নাও'], start: 'শুরু', goal: 'লক্ষ্য', obstacle: 'দেয়াল', gem: 'রত্ন', command: 'নির্দেশ যোগ করো', move: 'সামনে যাও', left: 'বাঁয়ে ঘোরো', right: 'ডানে ঘোরো', jump: 'লাফ ও ঘূর্ণি', beep: 'বিপ সুর', flash: 'রংধনু আলো', repeat: 'আগেরটি ২ বার', run: 'প্রোগ্রাম চালাও', step: 'এক ধাপ', reset: 'আবার শুরু', clear: 'কোড মুছো', remove: 'শেষ ব্লক ফেরাও', code: 'জাভাস্ক্রিপ্ট কোড', ready: 'তারার দিকে পথ বানাও।', won: 'মিশন শেষ! +৫০ XP', blocked: 'বিবোর সামনে দেয়াল। অন্য পথ চেষ্টা করো।',
+    arena: 'বিবোকে প্রোগ্রাম করো!', mission: 'মিশন', missions: ['তারাটি খুঁজে নাও', 'দেয়াল ঘুরে যাও', 'রত্নটি নাও', 'আঁকাবাঁকা পথ', 'পথে রত্ন', 'রত্নের গোলকধাঁধা'], start: 'শুরু', goal: 'লক্ষ্য', obstacle: 'দেয়াল', gem: 'রত্ন', command: 'নির্দেশ যোগ করো', move: 'সামনে যাও', left: 'বাঁয়ে ঘোরো', right: 'ডানে ঘোরো', jump: 'লাফ ও ঘূর্ণি', beep: 'বিপ সুর', flash: 'রংধনু আলো', repeat: 'আগেরটি ২ বার', run: 'প্রোগ্রাম চালাও', step: 'এক ধাপ', reset: 'আবার শুরু', clear: 'কোড মুছো', remove: 'শেষ ব্লক ফেরাও', code: 'জাভাস্ক্রিপ্ট কোড', ready: 'তারার দিকে পথ বানাও।', won: 'মিশন শেষ! +৫০ XP', blocked: 'বিবোর সামনে দেয়াল। অন্য পথ চেষ্টা করো।',
     maker: 'মেকার ল্যাব', pixel: 'এলইডি পিক্সেল মুখ', draw: 'আঁকো', erase: 'মোছো', presets: 'নকশা', smile: 'হাসি', heartPreset: 'হৃদয়', kitty: 'বিড়াল', robot: 'রোবট', clearPixels: 'মুছো', sendVisor: 'বিবোর ভিসরে পাঠাও', sent: 'নকশাটি বিবোর ভিসরে দেখা যাচ্ছে!', beat: 'সিন্থ বিট বট', playBeat: 'বিট চালাও', stopBeat: 'বিট থামাও', clearBeat: 'বিট মুছো',
     web: 'HTML ওয়েব বট', tag: 'ট্যাগ বেছে নাও', text: 'তোমার লেখা', render: 'পাতা বানাও', preview: 'নিরাপদ প্রিভিউ', built: 'সুন্দর পাতা! +১০ XP', logic: 'রোবো লজিক ধাঁধা', puzzle: '🌱  🌿  🌱  ?', solve: 'পরেরটি বেছে নাও', correct: 'ধারাটি ঠিক! +১০ XP', tryAgain: 'অন্য উত্তর চেষ্টা করো।', games: 'আরও তৈরি করো', maxBlocks: 'কোড ভরে গেছে। চালাও বা একটি ব্লক ফেরাও।',
+    needGem: 'আগে 💎 নাও, তারপর ⭐-এ যাও!', gemGot: 'তুমি 💎 পেয়েছ!', gemRule: 'আগে 💎 নাও, তারপর ⭐-এ পৌঁছাও।', gemBonus: 'বোনাস: 💎-এর ওপর থামলে +৫ XP।',
+    programEnded: 'প্রোগ্রাম ⭐-এ পৌঁছানোর আগেই শেষ। ব্লক যোগ করো বা আবার শুরু চাপো।', nextPuzzle: 'পরের ধাঁধা', puzzleOf: (n, total) => `${n} / ${total}`,
   },
 }
 
-const MISSIONS = [
-  { start: [0, 4], goal: [4, 4], walls: [[2, 2]], gem: [1, 1] },
-  { start: [0, 4], goal: [4, 0], walls: [[2, 4], [2, 3], [2, 2], [2, 1]], gem: [0, 1] },
-  { start: [0, 0], goal: [4, 4], walls: [[1, 0], [1, 1], [3, 3]], gem: [3, 1] },
-]
-const COMMANDS = ['move', 'left', 'right', 'jump', 'beep', 'flash', 'repeat']
 const GLOW = ['#62e6d0', '#ff9e82', '#ffc95c', '#b99cff']
 const PIXEL_PRESETS = {
   Smile: ['00000000', '01100110', '01100110', '00000000', '10000001', '01000010', '00111100', '00000000'],
@@ -75,32 +74,6 @@ function Bibo({ emote, glow, pixels }) {
   )
 }
 
-function initialPosition(mission) { return { x: mission.start[0], y: mission.start[1], direction: 0 } }
-function move(position, command, mission, previousCommand = 'move') {
-  if (command === 'repeat') {
-    let repeated = { position }
-    const safePrevious = previousCommand === 'repeat' ? 'move' : previousCommand
-    for (let i = 0; i < 2; i += 1) {
-      repeated = move(repeated.position, safePrevious, mission)
-      if (repeated.blocked) break
-    }
-    return repeated
-  }
-  if (command === 'left') return { position: { ...position, direction: (position.direction + 3) % 4 } }
-  if (command === 'right') return { position: { ...position, direction: (position.direction + 1) % 4 } }
-  if (command !== 'move' && command !== 'jump' && command !== 'repeat') return { position }
-  const delta = [[1, 0], [0, -1], [-1, 0], [0, 1]][position.direction]
-  let next = { ...position }
-  const steps = command === 'jump' ? 2 : 1
-  for (let i = 0; i < steps; i += 1) {
-    const x = next.x + delta[0]
-    const y = next.y + delta[1]
-    if (x < 0 || x > 4 || y < 0 || y > 4 || mission.walls.some(([wx, wy]) => wx === x && wy === y)) return { position: next, blocked: true }
-    next = { ...next, x, y }
-  }
-  return { position: next }
-}
-
 export default function RoboStudioHub({ playerId, language = 'en' }) {
   const t = COPY[language] ?? COPY.en
   const { games, saveGameResult } = useGameProgress(playerId)
@@ -116,6 +89,8 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
   const [activeIndex, setActiveIndex] = useState(-1)
   const [running, setRunning] = useState(false)
   const [complete, setComplete] = useState(false)
+  const [gemTaken, setGemTaken] = useState(false)
+  const [puzzleIndex, setPuzzleIndex] = useState(0)
   const [status, setStatus] = useState('')
   const [pixels, setPixels] = useState(safePixels)
   const [sentPixels, setSentPixels] = useState(() => safePixels())
@@ -169,50 +144,65 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
     return `${index + 1}. ${line}`
   }).join('\n'), [commands])
 
-  const checkGoal = (next) => {
-    if (next.x !== mission.goal[0] || next.y !== mission.goal[1]) return false
-    setComplete(true)
-    setStatus(t.won)
-    awardOnce(`mission-${missionIndex}`, 50)
-    playToySound('fanfare')
-    return true
+  // what happens on screen after one command (shared by Step and Run)
+  const finishMove = (result) => {
+    setPosition(result.position)
+    if (result.gemJustTaken) {
+      setGemTaken(true)
+      setStatus(t.gemGot)
+      if (!mission.needsGem) awardOnce(`gem-${missionIndex}`, 5)
+      playToySound('chime')
+    }
+    if (result.won) {
+      setComplete(true)
+      setStatus(t.won)
+      awardOnce(`mission-${missionIndex}`, 50)
+      playToySound('fanfare')
+    } else if (result.needGem) setStatus(t.needGem)
+    else if (result.blocked) setStatus(t.blocked)
+    else if (!result.gemJustTaken && !complete) setStatus(t.ready)
   }
 
-  const runStep = (command = commands[stepIndex]) => {
-    if (!command) return
+  const runStep = () => {
+    const command = commands[stepIndex]
+    if (!command) { setStatus(t.programEnded); return }
     setActiveIndex(stepIndex)
     if (command === 'beep') playToySound('chime')
     if (command === 'flash') setGlow(GLOW[(stepIndex + 1) % GLOW.length])
-    const result = move(position, command, mission, commands[stepIndex - 1])
-    setPosition(result.position)
+    finishMove(stepMission(mission, { position, gem: gemTaken }, command, commands[stepIndex - 1]))
     setStepIndex((index) => Math.min(commands.length, index + 1))
-    if (result.blocked) setStatus(t.blocked)
-    else if (!complete) setStatus(t.ready)
-    checkGoal(result.position)
   }
 
   const runProgram = () => {
-    if (running || complete) return
-    setRunning(true)
+    if (running || complete || !commands.length) return
     let index = stepIndex
-    let currentPosition = position
+    let state = { position, gem: gemTaken }
+    if (index >= commands.length) { // it already ran to the end: run it again from the start
+      index = 0
+      state = { position: initialPosition(mission), gem: false }
+      setPosition(state.position)
+      setGemTaken(false)
+    }
+    setRunning(true)
+    let told = false // a wall or a missing gem was already explained
     const tick = () => {
-      if (index >= commands.length) { setRunning(false); return }
+      if (index >= commands.length) {
+        setRunning(false)
+        if (!told) setStatus(t.programEnded)
+        return
+      }
       const command = commands[index]
+      const previous = commands[index - 1]
       setActiveIndex(index)
       index += 1
       setStepIndex(index)
       if (command === 'beep') playToySound('chime')
       if (command === 'flash') setGlow(GLOW[index % GLOW.length])
-      const result = move(currentPosition, command, mission, commands[index - 2])
-      currentPosition = result.position
-      setPosition(result.position)
-      if (result.blocked) setStatus(t.blocked)
-      if (result.position.x === mission.goal[0] && result.position.y === mission.goal[1]) {
-        checkGoal(result.position)
-        setRunning(false)
-        return
-      }
+      const result = stepMission(mission, state, command, previous)
+      state = { position: result.position, gem: result.gem }
+      told = result.blocked || result.needGem
+      finishMove(result)
+      if (result.won) { setRunning(false); return }
       runTimer.current = setTimeout(tick, 420)
     }
     runTimer.current = setTimeout(tick, 80)
@@ -226,11 +216,12 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
     setStepIndex(0)
     setActiveIndex(-1)
     setComplete(false)
+    setGemTaken(false)
     setStatus(t.ready)
   }
 
   const addCommand = (command) => {
-    if (commands.length >= 16) { setStatus(t.maxBlocks); return }
+    if (commands.length >= MAX_COMMANDS) { setStatus(t.maxBlocks); return }
     setCommands((current) => [...current, command])
     playToySound('pop')
   }
@@ -246,17 +237,19 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
     playToySound('chime')
   }
 
+  const puzzle = PUZZLES[puzzleIndex]
   const chooseLogic = (answer) => {
     setLogicAnswer(answer)
-    if (answer === '🌿') {
+    if (answer === puzzle.answer) {
       setLogicStatus(t.correct)
-      awardOnce('logic-puzzle', 10)
+      awardOnce(puzzleKey(puzzleIndex), 10)
       playToySound('chime')
     } else {
       setLogicStatus(t.tryAgain)
       playToySound('buzzer')
     }
   }
+  const nextPuzzle = () => { setPuzzleIndex((index) => (index + 1) % PUZZLES.length); setLogicAnswer(''); setLogicStatus('') }
 
   return (
     <section className="robo-studio-hub" aria-labelledby="robo-hub-title" lang={language}>
@@ -295,19 +288,20 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
               const wall = mission.walls.some(([wx, wy]) => wx === x && wy === y)
               const start = mission.start[0] === x && mission.start[1] === y
               const goal = mission.goal[0] === x && mission.goal[1] === y
-              const gem = mission.gem[0] === x && mission.gem[1] === y
+              const gem = !gemTaken && mission.gem[0] === x && mission.gem[1] === y
               const bot = position.x === x && position.y === y
               return <div key={index} role="gridcell" className={`robo-cell${wall ? ' is-wall' : ''}${goal ? ' is-goal' : ''}${start ? ' is-start' : ''}`} aria-label={wall ? t.obstacle : goal ? t.goal : gem ? t.gem : start ? t.start : ''}>
-                {wall ? '🧱' : bot ? <span className="robo-mini-bot">🤖</span> : goal ? '⭐' : gem ? '💎' : start ? 'S' : ''}
+                {wall ? '🧱' : bot ? <span className="robo-mini-bot">🤖<i className="robo-facing" aria-hidden="true">{ARROWS[position.direction]}</i></span> : goal ? '⭐' : gem ? '💎' : start ? 'S' : ''}
               </div>
             })}
           </div>
           <div className="robo-program-controls">
+            <p className="robo-status">{mission.needsGem ? t.gemRule : t.gemBonus}</p>
             <p className="robo-label">{t.command}</p>
-            <div className="robo-command-palette">{COMMANDS.map((command, index) => <button key={command} type="button" disabled={running || complete || commands.length >= 16} onClick={() => addCommand(command)}><span>{['⬆️', '↶', '↷', '🌀', '♪', '🌈', '⟳'][index]}</span>{t[command]}</button>)}</div>
+            <div className="robo-command-palette">{COMMANDS.map((command, index) => <button key={command} type="button" disabled={running || complete || commands.length >= MAX_COMMANDS} onClick={() => addCommand(command)}><span>{['⬆️', '↶', '↷', '🌀', '♪', '🌈', '⟳'][index]}</span>{t[command]}</button>)}</div>
             <ol className="robo-blocks" aria-label={t.code}>{commands.map((command, index) => <li key={`${command}-${index}`} className={activeIndex === index ? 'is-active' : ''}><span>{index + 1}</span>{t[command]}</li>)}</ol>
             <div className="robo-action-row">
-              <button type="button" disabled={running || complete} onClick={runStep}>{t.step}</button>
+              <button type="button" disabled={running || complete} onClick={() => runStep()}>{t.step}</button>
               <button type="button" disabled={running || complete} onClick={runProgram}>{t.run}</button>
               <button type="button" onClick={() => resetMission()}>{t.reset}</button>
             </div>
@@ -340,7 +334,7 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
 
       <section className="robo-panel robo-mini-labs">
         <div className="robo-tool-card"><h2>{t.web}</h2><label>{t.tag}<select value={tag} onChange={(event) => setTag(event.target.value)}><option value="h1">&lt;h1&gt;</option><option value="p">&lt;p&gt;</option><option value="button">&lt;button&gt;</option></select></label><label>{t.text}<input maxLength={48} value={webText} onChange={(event) => setWebText(event.target.value)} /></label><button type="button" onClick={runWebBuilder}>{t.render}</button>{webBuilt && <div className="robo-web-preview"><strong>{t.preview}</strong>{tag === 'h1' ? <h3>{webText}</h3> : tag === 'p' ? <p>{webText}</p> : <button type="button">{webText}</button>}<code>&lt;{tag}&gt;{webText}&lt;/{tag}&gt;</code></div>}{webBuilt && <p className="robo-status" role="status">{t.built}</p>}</div>
-        <div className="robo-tool-card"><h2>{t.logic}</h2><p className="robo-logic-sequence">{t.puzzle}</p><p>{t.solve}</p><div className="robo-logic-options">{['🌿', '🌳', '🌻'].map((answer) => <button key={answer} type="button" aria-pressed={logicAnswer === answer} onClick={() => chooseLogic(answer)}>{answer}</button>)}</div><p className="robo-status" role="status" aria-live="polite">{logicStatus}</p></div>
+        <div className="robo-tool-card"><h2>{t.logic} <small>{t.puzzleOf(puzzleIndex + 1, PUZZLES.length)}</small></h2><p className="robo-logic-sequence">{puzzle.sequence}</p><p>{t.solve}</p><div className="robo-logic-options">{puzzle.options.map((answer) => <button key={answer} type="button" aria-pressed={logicAnswer === answer} onClick={() => chooseLogic(answer)}>{answer}</button>)}</div><p className="robo-status" role="status" aria-live="polite">{logicStatus}</p>{logicAnswer === puzzle.answer && <button type="button" onClick={nextPuzzle}>{t.nextPuzzle}</button>}</div>
       </section>
     </section>
   )
