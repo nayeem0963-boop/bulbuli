@@ -50,3 +50,47 @@
   .forge-layout { grid-template-columns: 1fr; }
   .forge-preview { height: 260px; }
 }
+
+/* ---------- Mochi, the coach ---------- */
+.forge-coach { display: flex; gap: 0.75rem; align-items: flex-start; margin-top: 0.8rem; }
+.forge-coach-mochi { flex: none; width: 4.2rem; height: 4.2rem; }
+.forge-coach-bubble { position: relative; flex: 1; min-width: 0; padding: 0.7rem 0.9rem; border: 1px solid #f0c9c0; border-radius: 1rem 1rem 1rem 0.3rem; background: #fff3ee; }
+.forge-coach-bubble p { margin: 0; font-weight: 700; line-height: 1.4; }
+.forge-coach-bubble small { display: block; margin-top: 0.3rem; color: #6b7280; }
+.forge-coach-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.forge-coach-actions button { min-height: 2.2rem; padding: 0.25rem 0.7rem; border: 1px solid #e3b8ae; border-radius: 0.7rem; color: #5b3a33; background: #fff; font-weight: 800; cursor: pointer; }
+.forge-coach-actions button[aria-pressed='false'] { opacity: 0.75; }
+
+/* ---------- modes and the program editor ---------- */
+.forge-modes { display: flex; gap: 0.4rem; margin-bottom: 0.9rem; padding: 0.25rem; border-radius: 0.9rem; background: #eef6f8; }
+.forge-modes button { flex: 1; min-height: 2.5rem; border: 0; border-radius: 0.7rem; color: #244356; background: transparent; font-weight: 800; cursor: pointer; }
+.forge-modes button.is-selected { color: #0f4f53; background: #fff; box-shadow: 0 1px 4px #406a7a30; }
+.forge-program { margin: 0.5rem 0 0.8rem; padding: 0.8rem; border: 1px solid #d5e8e8; border-radius: 1rem; background: #fbfeff; }
+.forge-program h2 small { margin-inline-start: 0.4rem; color: #64748b; font-weight: 700; }
+.forge-blocks { display: grid; gap: 0.35rem; margin: 0 0 0.6rem; padding: 0; list-style: none; }
+.forge-block { display: flex; align-items: center; gap: 0.4rem; min-height: 2.4rem; padding: 0.25rem 0.5rem 0.25rem 0.7rem; border: 2px solid #cfe2e3; border-radius: 0.7rem; background: #fff; font-weight: 700; }
+.forge-block.is-next { border-color: #168b90; background: #d7f3ed; box-shadow: 0 0 0 3px #168b9033; }
+.forge-block-x { margin-inline-start: auto; width: 2rem; height: 2rem; border: 0; border-radius: 50%; color: #7a2d3b; background: #fde8ec; font-size: 1.1rem; font-weight: 900; cursor: pointer; }
+.forge-repeat { display: block; border-color: #c8b8eb; background: #f6f1ff; }
+.forge-repeat.is-target { border-color: #7b6cff; box-shadow: 0 0 0 3px #7b6cff33; }
+.forge-repeat-head { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; }
+.forge-repeat-head button:not(.forge-block-x) { width: 2rem; height: 2rem; border: 1px solid #c8b8eb; border-radius: 0.5rem; color: #4a3d99; background: #fff; font-weight: 900; cursor: pointer; }
+.forge-blocks-inner { margin: 0 0 0.4rem 0.8rem; }
+.forge-target, .forge-link { border: 0; background: none; color: #4a3d99; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.forge-target[aria-pressed='true'] { color: #2e2480; }
+.forge-add button { font-size: 0.85rem; }
+.forge-program button:disabled, .forge-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+.forge-reward { color: #8a5a00; font-weight: 900; font-size: 1.1rem; }
+
+/* on a phone the 3D view and Mochi stay in view while you steer */
+@media (max-width: 900px) {
+  .forge.is-playing .forge-stage { position: sticky; top: 0; z-index: 6; box-shadow: 0 8px 24px #406a7a30; }
+  .forge.is-playing .forge-preview { height: 32vh; min-height: 180px; }
+  .forge.is-playing .forge-learn, .forge.is-playing .forge-stage > h2 { display: none; }
+  .forge.is-playing .forge-coach-mochi { width: 3rem; height: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .forge-block, .forge-modes button { transition: none; } }
+
+@media (min-width: 901px) {
+  .forge-stage { position: sticky; top: 4.5rem; }
+}

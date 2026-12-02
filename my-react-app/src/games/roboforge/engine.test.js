@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blueprint, clearBuild, command, editBuild, startTest } from './engine.js'
+import {
+  BLUEPRINTS, MAX_BLOCKS, MAX_REPEAT, addBlock, blueprint, changeRepeat, clearBuild, command, editBuild, flatten, parMoves, programSize,
+  removeBlock, rewardXp, startTest, starsFor,
+} from './engine.js'
 
 const run = (build, actions) => actions.reduce((state, action) => command(build, state, action), startTest(build))
 
@@ -46,4 +49,53 @@ test('missing tiles cause a fall, ramps bridge elevations and jump crosses gaps'
   const gap = { ...empty, grid: { ...empty.grid, '3,3': 'core' } }
   assert.equal(run(gap, ['jump']).status, 'playing')
   assert.deepEqual(run(gap, ['jump']).collected, ['3,3'])
+})
+
+test('the shortest route for each starter blueprint is found, and stars follow the moves used', () => {
+  assert.deepEqual(Object.keys(BLUEPRINTS).map((id) => parMoves(blueprint(id))), [2, 2, 3])
+  assert.equal(parMoves(clearBuild()), null)
+  assert.deepEqual([4, 5, 6, 7, 20].map((moves) => starsFor(moves, 4)), [3, 2, 2, 1, 1])
+  assert.equal(starsFor(2, 4), 3)
+})
+
+test('XP is paid once per blueprint, then only for extra stars', () => {
+  assert.equal(rewardXp(0, 1), 25)
+  assert.equal(rewardXp(0, 3), 45)
+  assert.equal(rewardXp(3, 3), 0)
+  assert.equal(rewardXp(1, 3), 20)
+  assert.equal(rewardXp(2, 1), 0)
+  assert.equal(rewardXp(0, 0), 0)
+})
+
+test('moves are counted for every command, including turns and blocked moves', () => {
+  const build = blueprint('step')
+  const state = run(build, ['right', 'left', 'forward'])
+  assert.equal(state.moves, 3)
+  assert.equal(startTest(build).moves, 0)
+})
+
+test('programs: blocks go into the main list or a repeat block, and repeat unrolls', () => {
+  let program = addBlock([], 'forward')
+  program = addBlock(program, 'repeat')
+  const repeat = program[1]
+  program = addBlock(program, 'left', repeat.id)
+  program = addBlock(program, 'jump', repeat.id)
+  assert.equal(addBlock(program, 'repeat', repeat.id), program)
+  assert.equal(programSize(program), 4)
+  program = changeRepeat(program, repeat.id, 1)
+  assert.deepEqual(flatten(program).map((step) => step.action), ['forward', 'left', 'jump', 'left', 'jump', 'left', 'jump', 'left', 'jump'])
+  assert.equal(changeRepeat(changeRepeat(program, repeat.id, -9), repeat.id, -9)[1].times, 2)
+  assert.equal(changeRepeat(program, repeat.id, 50)[1].times, MAX_REPEAT)
+  const inner = program[1].body[0].id
+  assert.equal(removeBlock(program, inner)[1].body.length, 1)
+  assert.equal(removeBlock(program, repeat.id).length, 1)
+})
+
+test('a program cannot grow past the block limit, and a program can finish a blueprint', () => {
+  let program = []
+  for (let i = 0; i < MAX_BLOCKS + 5; i += 1) program = addBlock(program, 'forward')
+  assert.equal(programSize(program), MAX_BLOCKS)
+  const steps = flatten([{ id: 1, type: 'repeat', times: 4, body: [{ id: 2, type: 'forward' }] }])
+  const result = steps.reduce((state, step) => command(blueprint('step'), state, step.action), startTest(blueprint('step')))
+  assert.equal(result.status, 'complete')
 })
