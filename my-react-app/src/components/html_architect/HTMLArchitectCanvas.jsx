@@ -1,7 +1,7 @@
 /**
  * Bulbuli's HTML Architect 3D — 3D viewport
  *
- * A floating grassy plot where Bulbuli (a red-vented bulbul) lives. As the
+ * A floating grassy plot where Mochi, the Bulbuli mascot, lives. As the
  * player writes valid HTML, matching 3D objects pop into existence:
  *
  *   <html> + <body>      -> foundation grid lights up
@@ -322,101 +322,87 @@ function makeFireflies() {
 /* ================================================================== */
 
 function makeBulbuli() {
+  // Mochi, the Bulbuli mascot: a round coral bird with a mint face, rosy cheeks, a golden beak and a pastel scarf.
   const root = new THREE.Group();   // position / hop
   const body = new THREE.Group();   // breathing / turning
+  const unit = new THREE.Group();   // model units -> plot units, feet on the ground
+  unit.scale.setScalar(0.78);
+  unit.position.y = 0.71;
+  body.add(unit);
   root.add(body);
 
-  const brown = std(0x6b5a4c);
-  const belly = std(0xa8988a);
-  const black = std(0x1d1c22);
-  const red = std(0xe0283f);
-  const white = std(0xffffff, { roughness: 0.4 });
-  const legMat = std(0x3b2f2a);
+  const soft = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...extra });
+  const ball = (radius, material, [sx, sy, sz], [x, y, z], parent = unit, cast = true) => {
+    const m = mesh(new THREE.SphereGeometry(radius, 32, 24), material, { cast });
+    m.scale.set(sx, sy, sz);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  };
 
-  const torso = mesh(new THREE.SphereGeometry(0.6, 12, 10), brown);
-  torso.scale.set(1, 1.05, 1.25);
-  torso.position.y = 1.05;
-  body.add(torso);
+  const coral = soft(0xf58f7f);
+  const wingColor = soft(0xef8878);
+  const mint = soft(0xc9eee0);
 
-  const chest = mesh(new THREE.SphereGeometry(0.5, 12, 10), belly);
-  chest.scale.set(0.95, 1, 0.9);
-  chest.position.set(0, 0.98, 0.3);
-  body.add(chest);
+  // Body, tummy, collar
+  ball(0.78, coral, [0.79, 0.91, 0.62], [0, -0.17, 0]);
+  ball(0.65, mint, [0.55, 0.57, 0.18], [0, -0.27, 0.49], unit, false);
+  const collar = mesh(new THREE.TorusGeometry(0.54, 0.105, 14, 40), soft(0xf5d8e9));
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 0.025, 0.04);
+  unit.add(collar);
+  const tail = mesh(new THREE.BoxGeometry(0.19, 0.46, 0.11), soft(0xc9e8ec));
+  tail.position.set(0.36, -0.15, 0.49);
+  tail.rotation.z = -0.44;
+  unit.add(tail);
 
-  const vent = mesh(new THREE.SphereGeometry(0.24, 10, 8), red);
-  vent.position.set(0, 0.68, -0.5);
-  body.add(vent);
+  // Feet
+  [-1, 1].forEach((side) => ball(1, soft(0xf3c15e), [0.19, 0.105, 0.24], [side * 0.27, -0.91, 0.13]));
 
-  // Tail
-  const tail = mesh(new THREE.BoxGeometry(0.42, 0.08, 0.95), brown);
-  tail.position.set(0, 0.85, -1.05);
-  tail.rotation.x = -0.45;
-  body.add(tail);
-  const tailTip = mesh(new THREE.BoxGeometry(0.44, 0.09, 0.15), white);
-  tailTip.position.set(0, 0.62, -1.48);
-  tailTip.rotation.x = -0.45;
-  body.add(tailTip);
-
-  // Wings (pivot at shoulder so they can flap)
+  // Wings pivot at the shoulder
   const wings = [-1, 1].map((side) => {
     const pivot = new THREE.Group();
-    pivot.position.set(side * 0.55, 1.3, -0.05);
-    const wing = mesh(new THREE.SphereGeometry(0.45, 10, 8), std(0x564739));
-    wing.scale.set(0.25, 0.7, 1.15);
-    wing.position.set(side * 0.05, -0.25, -0.15);
-    pivot.add(wing);
-    body.add(pivot);
+    pivot.position.set(side * 0.66, 0.1, 0.04);
     pivot.userData.side = side;
+    ball(1, wingColor, [0.25, 0.43, 0.34], [side * 0.07, -0.28, 0], pivot);
+    unit.add(pivot);
     return pivot;
   });
 
-  // Head
+  // Head: tilts and turns on its own
   const head = new THREE.Group();
-  head.position.set(0, 1.75, 0.3);
-  body.add(head);
-  head.add(mesh(new THREE.SphereGeometry(0.42, 12, 10), black));
+  head.position.set(0, 0.56, 0.015);
+  unit.add(head);
+  ball(0.78, coral, [0.82, 0.75, 0.65], [0, 0, 0], head);
+  ball(0.68, soft(0xb8e8d7), [0.68, 0.47, 0.2], [0, -0.13, 0.445], head, false);
+  [-1, 1].forEach((side) => {
+    const cheek = ball(1, soft(0xff9fb0, { transparent: true, opacity: 0.7 }), [0.13, 0.075, 0.04], [side * 0.47, -0.14, 0.545], head, false);
+    cheek.rotation.y = side * 0.5;
+  });
+  [0, -0.14, 0.14].forEach((x, i) => {
+    const feather = mesh(new THREE.CapsuleGeometry(0.105, 0.19, 5, 10), soft(i === 0 ? 0xffac91 : 0xf79b87));
+    feather.position.set(x, 0.75 + (i === 0 ? 0.04 : 0), 0.005);
+    feather.rotation.z = (i === 0 ? 0 : i === 1 ? 0.28 : -0.28);
+    head.add(feather);
+  });
 
-  const crest = mesh(new THREE.ConeGeometry(0.2, 0.55, 6), black);
-  crest.position.set(0, 0.42, -0.12);
-  crest.rotation.x = -0.5;
-  head.add(crest);
-
-  const beak = mesh(new THREE.ConeGeometry(0.08, 0.3, 6), std(0x2b2b2b));
-  beak.rotation.x = Math.PI / 2;
-  beak.position.set(0, -0.05, 0.5);
-  head.add(beak);
-
+  // Eyes with catchlights (blink by squashing the group)
   const eyes = [-1, 1].map((side) => {
     const eye = new THREE.Group();
-    eye.position.set(side * 0.2, 0.08, 0.32);
-    eye.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), white, { cast: false }));
-    const pupil = mesh(new THREE.SphereGeometry(0.055, 8, 6), black, { cast: false });
-    pupil.position.set(side * 0.01, 0, 0.06);
-    eye.add(pupil);
-    const shine = mesh(new THREE.SphereGeometry(0.018, 6, 4), white, { cast: false });
-    shine.position.set(0.02, 0.03, 0.11);
+    eye.position.set(side * 0.27, 0.02, 0.595);
+    ball(1, new THREE.MeshStandardMaterial({ color: 0x263343, roughness: 0.3 }), [0.112, 0.145, 0.075], [0, 0, 0], eye, false);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.033, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfffdf5 }));
+    shine.position.set(-0.033, 0.055, 0.064);
     eye.add(shine);
     head.add(eye);
     return eye;
   });
 
-  // Rosy cheeks for extra cuteness
-  [-1, 1].forEach((side) => {
-    const cheek = mesh(new THREE.SphereGeometry(0.07, 8, 6), std(0xff7a8a), { cast: false });
-    cheek.scale.set(1, 0.6, 0.4);
-    cheek.position.set(side * 0.3, -0.1, 0.27);
-    head.add(cheek);
-  });
-
-  // Legs
-  [-1, 1].forEach((side) => {
-    const leg = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 5), legMat);
-    leg.position.set(side * 0.22, 0.3, 0.05);
-    body.add(leg);
-    const foot = mesh(new THREE.BoxGeometry(0.16, 0.05, 0.3), legMat);
-    foot.position.set(side * 0.22, 0.06, 0.15);
-    body.add(foot);
-  });
+  // Beak
+  const beak = mesh(new THREE.ConeGeometry(0.13, 0.22, 5), soft(0xf4bf52, { roughness: 0.7 }), { cast: false });
+  beak.rotation.x = Math.PI / 2;
+  beak.position.set(0, -0.22, 0.7);
+  head.add(beak);
 
   root.position.set(0, 0.3, 2.2);
 
@@ -433,27 +419,26 @@ function makeBulbuli() {
       const celebrating = since < 1.6;
 
       // Breathing
-      const breathe = 1 + Math.sin(t * 2.2) * 0.02;
-      body.scale.set(1, breathe, 1);
+      const breathe = Math.sin(t * 2.2) * 0.018;
+      body.scale.set(1 + breathe, 1 - breathe * 0.65, 1 + breathe);
 
       // Hops while celebrating
       root.position.y = 0.3 + (celebrating ? Math.abs(Math.sin(since * 9)) * 0.5 * (1 - since / 1.6) : 0);
 
-      // Wings: gentle idle, fast flap when celebrating
+      // Wings: gentle idle, quick flap when celebrating
       wings.forEach((w) => {
         const flap = celebrating ? Math.sin(since * 30) * 0.9 : Math.sin(t * 1.6) * 0.05;
-        w.rotation.z = w.userData.side * (0.1 + Math.abs(flap));
+        w.rotation.z = w.userData.side * -(0.18 + Math.abs(flap));
       });
 
-      // Bulbuli faces the camera (+z). When something new appears, turn partway
-      // toward it (staying mostly visible); otherwise glance around.
+      // Faces the camera; when something new appears she turns partway toward it, otherwise glances around
       const bodyYaw = celebrating && state.lookAt
         ? Math.atan2(state.lookAt.x - root.position.x, state.lookAt.z - root.position.z) * 0.5
         : 0;
       const headYaw = celebrating ? 0 : Math.sin(t * 0.5) * 0.45;
       body.rotation.y += (bodyYaw - body.rotation.y) * 0.08;
       head.rotation.y += (headYaw - head.rotation.y) * 0.06;
-      head.rotation.z = Math.sin(t * 0.9) * 0.08;
+      head.rotation.z = Math.sin(t * 0.9) * 0.06;
 
       // Blink
       if (t > state.nextBlink) {

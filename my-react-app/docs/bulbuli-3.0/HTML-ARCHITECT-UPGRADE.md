@@ -26,6 +26,11 @@ spoken coach, the 3D objects its levels already promised, and two new chapters.
 - 6 *Page Layout*: `<header> <nav> <main> <footer>` → roof banner, side pillars with one lamp per link, great hall stage, base slab.
 - New tags are in the palette (Tables, Layout groups), with tips and "insert example" snippets.
 
+## Mochi on the island
+The brown 3D bird (flat-shaded, plain) is replaced by a 3D Mochi built from the same shapes as the app's mascot: coral body, mint
+face and tummy, rosy cheeks, catchlight eyes that blink, golden beak, three crest feathers, scarf and soft round wings. She
+keeps the old bird's behaviour: breathes, glances around, turns toward each new object, hops and flaps when something is built.
+
 ## Review pass
 - **Tap a goal, hear about it:** the goal pills (`<table>`, `<tr>` …) are buttons. Tapping one makes Mochi explain that tag (spoken when
   spoken help is on, with an "Insert at cursor" example) until the code changes.
