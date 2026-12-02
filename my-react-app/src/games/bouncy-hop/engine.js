@@ -59,18 +59,29 @@ export const MODES = {
   by5: { kind: 'count', step: 5 },
   by10: { kind: 'count', step: 10 },
   vowels: { kind: 'letters' },
+  // Number Dash: number facts. Every row asks its own question (shown in the HUD badge), e.g. "7 + ? = 10".
+  bonds10: { kind: 'bond', total: 10 },
+  bonds20: { kind: 'bond', total: 20 },
+  doubles: { kind: 'double' },
+  // Pattern Run: spot the pattern and land on what comes next.
+  nextTerm: { kind: 'pattern', style: 'skip' },
+  growing: { kind: 'pattern', style: 'grow' },
+  shapes: { kind: 'pattern', style: 'shapes' },
 }
 export const MODE_IDS = Object.keys(MODES)
 
 /**
  * Learning tracks: the home page's Bulbuli Adventure Run 3D card opens this game with ?track=count
- * (Multiplication Hop: counting in 2s, 3s, 5s, 10s) or ?track=letters (Letter Hop: vowels), and the
+ * (Multiplication Hop: counting in 2s, 3s, 5s, 10s), ?track=letters (Letter Hop: vowels), ?track=dash
+ * (Number Dash: number facts) or ?track=patterns (Pattern Run: what comes next), and the
  * start screen then offers only that track's targets. No track (or an unknown one) = every target,
  * exactly as before. Rules, scores and saved records are the same in every track.
  */
 export const TRACKS = {
   count: MODE_IDS.filter((id) => MODES[id].kind === 'count'),
   letters: MODE_IDS.filter((id) => MODES[id].kind === 'letters'),
+  dash: MODE_IDS.filter((id) => ['bond', 'double'].includes(MODES[id].kind)),
+  patterns: MODE_IDS.filter((id) => MODES[id].kind === 'pattern'),
 }
 
 /** The targets to offer for a track (all of them without one). */
@@ -151,19 +162,85 @@ export function numberDistractors(value, step, count, rng) {
   return out
 }
 
-/** The labels for row k (k ≥ 1): exactly one correct. */
-export function questionFor(mode, k, n, rng, alphabet = 'en') {
+const randomInt = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1))
+const SYMBOLS = ['●', '■', '▲']
+const SHAPE_PATTERNS = ['AB', 'ABC', 'AAB', 'ABB']
+
+/** Wrong answers for a number question: near the right one, never the right one, never repeated, never below 0. */
+function nearNumbers(value, spread, count, rng, extra = [], max = Infinity) {
+  const out = []
+  for (const c of shuffle(rng, [...extra, value + 1, value - 1, value + spread, value - spread, value + 2, value - 2])) {
+    if (c >= 0 && c <= max && c !== value && !out.includes(c)) out.push(c)
+    if (out.length === count) break
+  }
+  for (let more = 0; out.length < count; more += 1) { // (only when the neighbours ran out: any other allowed number)
+    if (more <= max && more !== value && !out.includes(more)) out.push(more)
+  }
+  return out
+}
+
+const numberTiles = (value, wrong) => [{ label: String(value), value, correct: true }, ...wrong.map((v) => ({ label: String(v), value: v, correct: false }))]
+
+/** The question for row k in the number-fact and pattern targets: { tiles, prompt, explain } (exactly one tile is right). */
+function factQuestion(def, n, rng) {
+  if (def.kind === 'bond') {
+    const a = randomInt(rng, 1, def.total - 1)
+    const b = def.total - a
+    return { tiles: numberTiles(b, nearNumbers(b, def.total === 10 ? 2 : 10, n - 1, rng, [a], def.total)), prompt: `${a} + ? = ${def.total}`, explain: `${a} + ${b} = ${def.total}` }
+  }
+  if (def.kind === 'double') {
+    const a = randomInt(rng, 1, 10)
+    const sum = 2 * a
+    return { tiles: numberTiles(sum, nearNumbers(sum, 2, n - 1, rng, [a], 20)), prompt: `${a} + ${a} = ?`, explain: `${a} + ${a} = ${sum}` }
+  }
+  if (def.style === 'skip') {
+    const step = pick(rng, [2, 3, 4, 5, 10])
+    const down = rng() < 0.3
+    const first = down ? 3 * step + randomInt(rng, 0, 10) : randomInt(rng, 0, 10)
+    const sign = down ? -1 : 1
+    const terms = [0, 1, 2, 3].map((i) => first + sign * step * i)
+    const next = terms[3]
+    return { tiles: numberTiles(next, nearNumbers(next, step, n - 1, rng)), prompt: `${terms.slice(0, 3).join(', ')}, ?`, explain: terms.join(', ') }
+  }
+  if (def.style === 'grow') {
+    const gap = randomInt(rng, 1, 2)
+    const terms = [randomInt(rng, 1, 5)]
+    for (let i = 0; i < 4; i += 1) terms.push(terms[i] + gap + i)
+    const next = terms[4]
+    return { tiles: numberTiles(next, nearNumbers(next, gap + 3, n - 1, rng)), prompt: `${terms.slice(0, 4).join(', ')}, ?`, explain: terms.join(', ') }
+  }
+  // shapes: a repeating pattern of ● ■ ▲ (AB, ABC, AAB or ABB); show it, ask what comes next
+  const template = pick(rng, SHAPE_PATTERNS)
+  const symbols = shuffle(rng, SYMBOLS)
+  const at = (i) => symbols['ABC'.indexOf(template[i % template.length])]
+  const shown = 5 // enough to see the pattern repeat
+  const right = at(shown)
+  const others = shuffle(rng, SYMBOLS.filter((s) => s !== right)).slice(0, n - 1)
+  const row = Array.from({ length: shown }, (_, i) => at(i))
+  return {
+    tiles: [{ label: right, value: right, correct: true }, ...others.map((s) => ({ label: s, value: s, correct: false }))],
+    prompt: `${row.join(' ')} ?`,
+    explain: `${[...row, right].join(' ')}`,
+  }
+}
+
+/** The labels for row k (k ≥ 1) and, for the number-fact and pattern targets, what the row asks and why. */
+export function buildQuestion(mode, k, n, rng, alphabet = 'en') {
   const def = MODES[mode] ?? MODES.by2
+  if (def.kind === 'bond' || def.kind === 'double' || def.kind === 'pattern') return factQuestion(def, n, rng)
   if (def.kind === 'count') {
     const value = def.step * k
-    return [{ label: String(value), value, correct: true },
-      ...numberDistractors(value, def.step, n - 1, rng).map((v) => ({ label: String(v), value: v, correct: false }))]
+    return { prompt: null, explain: null, tiles: [{ label: String(value), value, correct: true },
+      ...numberDistractors(value, def.step, n - 1, rng).map((v) => ({ label: String(v), value: v, correct: false }))] }
   }
   const letters = ALPHABETS[alphabet] ?? ALPHABETS.en
   const vowel = pick(rng, letters.vowels)
   const others = shuffle(rng, letters.consonants).slice(0, n - 1)
-  return [{ label: vowel, value: vowel, correct: true }, ...others.map((c) => ({ label: c, value: c, correct: false }))]
+  return { prompt: null, explain: null, tiles: [{ label: vowel, value: vowel, correct: true }, ...others.map((c) => ({ label: c, value: c, correct: false }))] }
 }
+
+/** The labels for row k (k ≥ 1): exactly one correct. */
+export const questionFor = (mode, k, n, rng, alphabet = 'en') => buildQuestion(mode, k, n, rng, alphabet).tiles
 
 /** Row k, made from the run's random numbers. Row 0 is the wide start pad. */
 export function makeRow(k, run, cfg = HOP_CONFIG) {
@@ -171,7 +248,7 @@ export function makeRow(k, run, cfg = HOP_CONFIG) {
   if (k === 0) {
     const def = MODES[run.mode]
     const label = def?.kind === 'count' ? '0' : '★'
-    return { k, z, sway: null, hint: false, clearedAt: null,
+    return { k, z, sway: null, hint: false, clearedAt: null, prompt: null, explain: null,
       tiles: [{ x: 0, w: cfg.tile.padWidth, label, value: 0, correct: true, pad: true, hit: null, hitAt: 0, color: 0 }] }
   }
   const { rng } = run
@@ -184,7 +261,8 @@ export function makeRow(k, run, cfg = HOP_CONFIG) {
   const prevLane = laneOf(run.rows[k - 1], cfg)
   const correctLane = pick(rng, lanes.filter((i) => Math.abs(i - prevLane) <= 1))
   const used = n === 3 ? lanes : [correctLane, pick(rng, lanes.filter((i) => i !== correctLane))].sort((a, b) => a - b)
-  const [right, ...wrong] = questionFor(run.mode, k, n, rng, run.alphabet)
+  const asked = buildQuestion(run.mode, k, n, rng, run.alphabet)
+  const [right, ...wrong] = asked.tiles
   const others = shuffle(rng, wrong)
   const tiles = used.map((lane) => ({
     x: cfg.slots[lane] + (rng() - 0.5) * 0.2,
@@ -195,7 +273,7 @@ export function makeRow(k, run, cfg = HOP_CONFIG) {
     hitAt: 0,
     color: Math.floor(rng() * 5),
   }))
-  return { k, z, sway: swayFor(k, rng, cfg), hint: false, clearedAt: null, tiles }
+  return { k, z, sway: swayFor(k, rng, cfg), hint: false, clearedAt: null, prompt: asked.prompt, explain: asked.explain, tiles }
 }
 
 /** Which lane (index into cfg.slots) a row's correct tile is in; the start pad counts as the middle. */
@@ -422,7 +500,7 @@ function land(run) {
     run.wrong += 1
     loseHeart(run)
     const right = row.tiles.find((t) => t.correct)
-    run.events.push({ type: 'wrong', label: tile.label, value: tile.value, answer: right?.label, hearts: run.hearts, x: tileX(row, tile, run.t), z: row.z })
+    run.events.push({ type: 'wrong', label: tile.label, value: tile.value, answer: right?.label, explain: row.explain, hearts: run.hearts, x: tileX(row, tile, run.t), z: row.z })
     const fromRow = run.rows[run.from]
     const home = fromRow.tiles.find((t) => t.hit === 'correct') ?? fromRow.tiles.find((t) => t.correct) ?? fromRow.tiles[0]
     run.backX0 = run.x
@@ -434,7 +512,7 @@ function land(run) {
   }
   run.falls += 1
   loseHeart(run)
-  run.events.push({ type: 'fall', hearts: run.hearts, answer: row.tiles.find((t) => t.correct)?.label })
+  run.events.push({ type: 'fall', hearts: run.hearts, answer: row.tiles.find((t) => t.correct)?.label, explain: row.explain })
   run.phase = 'fall'
   run.phaseT = 0
   run.phaseDur = cfg.fallTime
@@ -505,7 +583,10 @@ export function targetFor(run) {
     const trail = [k - 2, k - 1, k].filter((i) => i >= 0).map((i) => i * def.step)
     return { kind: 'count', step: def.step, trail, next: (k + 1) * def.step }
   }
-  return { kind: 'letters', vowels: (ALPHABETS[run.alphabet] ?? ALPHABETS.en).vowels }
+  if (def.kind === 'letters') return { kind: 'letters', vowels: (ALPHABETS[run.alphabet] ?? ALPHABETS.en).vowels }
+  // number facts and patterns: the question of the row the ball is about to hop to
+  const k = run.phase === 'air' ? run.to : run.row + 1
+  return { kind: def.kind, mode: run.mode, prompt: run.rows[k]?.prompt ?? '' }
 }
 
 export function summary(run) {

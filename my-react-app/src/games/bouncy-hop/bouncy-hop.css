@@ -461,3 +461,4 @@
   .bh .bh-pad-btn { width: 3.8rem; height: 3.8rem; }
   .bh-toast, .bh-hint { bottom: 5rem; }
 }
+.bh-target-main.is-prompt { flex-wrap: wrap; justify-content: center; max-width: min(36rem, 88cqw); gap: 0.3rem; font-size: 1.4rem; }

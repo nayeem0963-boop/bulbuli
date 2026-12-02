@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gamePath, getGame } from '../games/registry.js'
 import { COURSE_CATALOG } from '../courses/catalog.js'
-import { withCourseModes } from '../courses/courseModes.js'
+import { withLiveModes } from './liveModes.js'
 import { QuizArt } from '../arcade/QuizTile.jsx'
 import { StudioArt } from '../arcade/StudioTile.jsx'
 import { preloadVoxelCraftStudio } from '../features/voxelcraft/lazy.js'
@@ -102,7 +102,7 @@ function cardTarget(entry, category, search) {
 }
 
 export default function CatalogTile({ entry: catalogEntry, language, text, category, search, index, formatDisplay = String }) {
-  const entry = withCourseModes(catalogEntry)
+  const entry = withLiveModes(catalogEntry)
   const title = formatDisplay(entry.title[language])
   const target = cardTarget(entry, category, search)
   const tool = entry.kind === 'tool'

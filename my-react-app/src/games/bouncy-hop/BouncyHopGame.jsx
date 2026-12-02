@@ -39,7 +39,7 @@ const GAME_ID = 'bouncy-hop'
 const SETTINGS_KEY = 'bulbuli.bouncy-hop.settings' // { music, mode } on this device (sound is the arcade's)
 const HUD_REFRESH_MS = 100
 const TOAST_MS = 2400
-const MODE_ICONS = { by2: '2️⃣', by3: '3️⃣', by5: '5️⃣', by10: '🔟', vowels: '🔤' }
+const MODE_ICONS = { by2: '2️⃣', by3: '3️⃣', by5: '5️⃣', by10: '🔟', vowels: '🔤', bonds10: '➕', bonds20: '🧮', doubles: '✌️', nextTerm: '🔢', growing: '📈', shapes: '🔷' }
 
 function readSettings() {
   try {
@@ -72,6 +72,19 @@ function TargetBadge({ target, text, n }) {
           {target.trail.map((v, i) => <span key={`${v}-${i}`} className="bh-trail">{n(v)}</span>)}
           <span className="bh-arrow">→</span>
           <span className="bh-next">?</span>
+        </span>
+      </div>
+    )
+  }
+  if (target.kind !== 'letters') {
+    // number facts and patterns: what the row ahead asks, e.g. "7 + ? = 10" or "4, 8, 12, ?"
+    const name = text.modes[target.mode]?.name ?? ''
+    const shown = n(target.prompt)
+    return (
+      <div className="bh-target" role="status" aria-live="polite" aria-label={`${name}: ${shown}`}>
+        <span className="bh-target-label">🎯 {name}</span>
+        <span className="bh-target-main is-prompt" aria-hidden="true">
+          {shown.split(' ').filter(Boolean).map((part, i) => <span key={`${part}-${i}`} className={part === '?' ? 'bh-next' : 'bh-trail'}>{part}</span>)}
         </span>
       </div>
     )
@@ -241,14 +254,15 @@ export default function BouncyHopGame({ playerId, language }) {
           sfx.wrong()
           navigator.vibrate?.(50)
           setBump((b) => b + 1)
-          const isCount = MODES[run.current?.mode]?.kind === 'count'
-          showToast(isCount ? text.wrongCount(formatLabel(e.label), formatLabel(e.answer)) : text.wrongVowel(e.label), 'bump')
+          const kind = MODES[run.current?.mode]?.kind
+          showToast(kind === 'count' ? text.wrongCount(formatLabel(e.label), formatLabel(e.answer))
+            : e.explain ? text.wrongFact(formatLabel(e.label), formatLabel(e.explain)) : text.wrongVowel(e.label), 'bump')
           break
         }
         case 'fall':
           sfx.fall()
           setBump((b) => b + 1)
-          showToast(e.answer && MODES[run.current?.mode]?.kind === 'count' ? text.fellAnswer(formatLabel(e.answer)) : text.fell, 'bump')
+          showToast(e.explain ? text.fellFact(formatLabel(e.explain)) : e.answer && MODES[run.current?.mode]?.kind === 'count' ? text.fellAnswer(formatLabel(e.answer)) : text.fell, 'bump')
           break
         case 'boost':
           sfx.boost()
@@ -585,7 +599,7 @@ export default function BouncyHopGame({ playerId, language }) {
                 <div><dt>{text.correct}</dt><dd>⭐ {n(result.correct)}</dd></div>
                 <div><dt>{text.streak}</dt><dd>🔥 {n(result.bestCombo)}</dd></div>
                 <div>
-                  <dt>{MODES[result.mode].kind === 'count' ? text.reached : text.vowelsFound}</dt>
+                  <dt>{{ count: text.reached, letters: text.vowelsFound }[MODES[result.mode].kind] ?? text.solved}</dt>
                   <dd>{n(result.reached)}</dd>
                 </div>
               </dl>

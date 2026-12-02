@@ -327,3 +327,121 @@ test('learning tracks (Adventure Run modes): Multiplication Hop offers counting,
   assert.equal(modeInTrack('by5', 'letters'), 'vowels')
   assert.equal(modeInTrack('by10', null), 'by10')
 })
+
+/* ------------------------------------------------------------------ Number Dash and Pattern Run */
+
+import { TRACKS, modeInTrack, modesForTrack } from './engine.js'
+import { BOUNCY_HOP_TEXT } from './text.js'
+
+const FACT_MODES = ['bonds10', 'bonds20', 'doubles', 'nextTerm', 'growing', 'shapes']
+
+test('Number Dash and Pattern Run are tracks with their own targets, and the old tracks are unchanged', () => {
+  assert.deepEqual(TRACKS.dash, ['bonds10', 'bonds20', 'doubles'])
+  assert.deepEqual(TRACKS.patterns, ['nextTerm', 'growing', 'shapes'])
+  assert.deepEqual(TRACKS.count, ['by2', 'by3', 'by5', 'by10'])
+  assert.deepEqual(TRACKS.letters, ['vowels'])
+  assert.deepEqual(modesForTrack('dash'), TRACKS.dash)
+  assert.equal(modeInTrack('by2', 'patterns'), 'nextTerm', 'a saved choice from another track falls back to the track\'s first')
+  assert.equal(modeInTrack('growing', 'patterns'), 'growing')
+  for (const mode of FACT_MODES) assert.ok(MODE_IDS.includes(mode))
+})
+
+test('every row of the new targets asks one question with exactly one right tile, and the right tile is the right maths', () => {
+  const sequence = (text) => text.split(/,\s*/).map(Number)
+  for (const mode of FACT_MODES) {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const run = createRun({ seed, mode })
+      for (const row of run.rows.slice(1, 30)) {
+        const right = row.tiles.filter((t) => t.correct)
+        assert.equal(right.length, 1, `${mode} seed ${seed} row ${row.k}`)
+        const labels = row.tiles.map((t) => t.label)
+        assert.equal(new Set(labels).size, labels.length, `${mode}: distinct labels`)
+        assert.ok(row.prompt && row.prompt.includes('?') && row.explain, `${mode}: the row says what it asks`)
+        const answer = right[0].value
+        if (mode === 'bonds10' || mode === 'bonds20') {
+          const [, a, total] = /^(\d+) \+ \? = (\d+)$/.exec(row.prompt)
+          assert.equal(Number(a) + answer, Number(total))
+          assert.equal(Number(total), mode === 'bonds10' ? 10 : 20)
+          assert.ok(row.tiles.every((t) => t.value >= 0 && t.value <= Number(total)), `${mode}: no tile above the total`)
+        } else if (mode === 'doubles') {
+          const [, a] = /^(\d+) \+ \d+ = \?$/.exec(row.prompt)
+          assert.equal(answer, 2 * Number(a))
+        } else if (mode === 'nextTerm') {
+          const terms = sequence(row.explain)
+          assert.equal(terms.at(-1), answer)
+          const gap = terms[1] - terms[0]
+          assert.ok(terms.every((t, i) => i === 0 || t - terms[i - 1] === gap), 'a steady step')
+          assert.ok(terms.every((t) => t >= 0))
+          assert.equal(row.prompt, `${terms.slice(0, 3).join(', ')}, ?`)
+        } else if (mode === 'growing') {
+          const terms = sequence(row.explain)
+          assert.equal(terms.at(-1), answer)
+          const gaps = terms.slice(1).map((t, i) => t - terms[i])
+          assert.ok(gaps.every((g, i) => i === 0 || g === gaps[i - 1] + 1), 'the step grows by one each time')
+        } else {
+          const symbols = row.explain.split(' ')
+          assert.equal(symbols.at(-1), right[0].label)
+          assert.equal(row.prompt, `${symbols.slice(0, -1).join(' ')} ?`)
+          const known = ['AB', 'ABC', 'AAB', 'ABB'].some((template) => symbols.every((s, i) => (s === symbols[0]) === (template[i % template.length] === template[0]) && symbols[i % template.length] === s))
+          assert.ok(known, `${row.explain} follows AB, ABC, AAB or ABB`)
+        }
+      }
+    }
+  }
+})
+
+test('the HUD badge shows the question of the row the ball is hopping to, and moves on after a landing', () => {
+  const run = createRun({ seed: 5, mode: 'bonds10' })
+  const first = targetFor(run)
+  assert.equal(first.kind, 'bond')
+  assert.equal(first.mode, 'bonds10')
+  assert.equal(first.prompt, run.rows[1].prompt)
+  settle(run)
+  hopOnce(run, aimAt((row) => row.tiles.find((t) => t.correct)))
+  assert.equal(run.correct, 1)
+  assert.equal(targetFor(run).prompt, run.rows[2].prompt, 'after landing on row 1, the badge asks row 2')
+  assert.equal(targetFor(createRun({ seed: 5, mode: 'shapes' })).kind, 'pattern')
+  assert.equal(targetFor(createRun({ seed: 5, mode: 'doubles' })).kind, 'double')
+  assert.equal(targetFor(createRun({ seed: 5, mode: 'vowels' })).kind, 'letters', 'old targets are unchanged')
+})
+
+test('a wrong tile or a fall in the new targets carries the full working-out, so the child sees why', () => {
+  const run = createRun({ seed: 9, mode: 'bonds20' })
+  settle(run)
+  hopOnce(run, aimAt((row) => row.tiles.find((t) => !t.correct)))
+  const wrong = drainEvents(run).find((e) => e.type === 'wrong')
+  assert.ok(wrong)
+  assert.match(wrong.explain, /^\d+ \+ \d+ = 20$/)
+})
+
+test('the same seed makes the same questions, and the older targets still make the same rows as before', () => {
+  for (const mode of FACT_MODES) {
+    const a = createRun({ seed: 11, mode }).rows.map((r) => `${r.prompt}|${r.tiles.map((t) => t.label).join()}`)
+    const b = createRun({ seed: 11, mode }).rows.map((r) => `${r.prompt}|${r.tiles.map((t) => t.label).join()}`)
+    assert.deepEqual(a, b)
+  }
+  // a snapshot taken before the new targets were added: the older targets make exactly the same rows
+  const labels = (mode) => createRun({ seed: 4, mode }).rows.slice(1, 4).map((r) => r.tiles.map((t) => t.label + (t.correct ? '*' : '')))
+  assert.deepEqual(labels('by5'), [['8', '5*'], ['11', '10*'], ['15*', '9']])
+  assert.deepEqual(labels('vowels'), [['B', 'E*'], ['I*', 'H'], ['Z', 'A*']])
+})
+
+test('summary and XP treat the new targets like the others: good hops count, XP by the same rule', () => {
+  const run = createRun({ seed: 2, mode: 'shapes' })
+  run.correct = 12
+  run.bestCombo = 10
+  const stats = summary(run)
+  assert.equal(stats.reached, 12)
+  assert.equal(xpForRun(stats, false), 8)
+  assert.equal(xpForRun(stats, true), 0)
+})
+
+test('every target has a name, a short form and the new hints in English and Bangla', () => {
+  for (const language of ['en', 'bn']) {
+    const text = BOUNCY_HOP_TEXT[language]
+    for (const mode of MODE_IDS) assert.ok(text.modes[mode]?.name && text.modes[mode]?.short, `${language} ${mode}`)
+    assert.ok(text.wrongFact('4', '6 + 4 = 10').includes('6 + 4 = 10'))
+    assert.ok(text.fellFact('6 + 4 = 10').includes('6 + 4 = 10'))
+    assert.ok(text.solved)
+  }
+})
