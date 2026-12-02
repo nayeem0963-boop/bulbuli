@@ -1,0 +1,38 @@
+import { LESSON_TEXT } from '../lessons/lessonText.js'
+
+export const ARRAY_TEXT = {
+  en: {
+    ...LESSON_TEXT.en,
+    title: 'Build Equal Groups',
+    intro: 'An array puts objects into rows with the same number in each row. Read 3 × 4 as 3 rows of 4.',
+    explore: 'Change the rows and the number in each row. Swap them to see how the shape changes while the total stays the same.',
+    rows: 'Rows', perRow: 'Objects in each row', total: 'Total objects',
+    swap: 'Swap rows and objects per row',
+    model: ({ rows, perRow }) => `Array with ${rows} rows and ${perRow} objects in each row.`,
+    prompt: 'Look at the array. How many rows are there? How many objects are in each row? Find the total.',
+    hintRows: 'Count the horizontal rows from top to bottom.',
+    hintPerRow: 'Count the objects from left to right in just one row.',
+    hintTotal: 'Add the number in one row once for each row.',
+    correct: 'That’s right. Here is the repeated addition and multiplication.',
+    independent: 'Try these on your own. You’ll see your answers in Review.',
+    score: (correct, total) => `${correct} of ${total} correct on the first try.`,
+    response: ({ rows, perRow, total }) => `Your first answer: ${rows} rows, ${perRow} per row, ${total} altogether.`,
+  },
+  bn: {
+    ...LESSON_TEXT.bn,
+    title: 'সমান দল বানাও',
+    intro: 'সারিবিন্যাসে প্রতি সারিতে সমান সংখ্যক বস্তু থাকে। 3 × 4 মানে 3টি সারি, প্রতি সারিতে 4টি।',
+    explore: 'সারির সংখ্যা আর প্রতি সারির বস্তু বদলাও। তারপর সংখ্যা দুটি অদলবদল করো। দেখো, বিন্যাস বদলালেও মোট একই থাকে।',
+    rows: 'সারির সংখ্যা', perRow: 'প্রতি সারিতে বস্তু', total: 'মোট বস্তু',
+    swap: 'সারির সংখ্যা ও প্রতি সারির সংখ্যা অদলবদল করো',
+    model: ({ rows, perRow }) => `${rows}টি সারি, প্রতি সারিতে ${perRow}টি বস্তু।`,
+    prompt: 'সারিবিন্যাসটি দেখো। কয়টি সারি আছে? প্রতি সারিতে কয়টি বস্তু আছে? সব মিলিয়ে কয়টি?',
+    hintRows: 'ওপর থেকে নিচে আড়াআড়ি সারিগুলো গোনো।',
+    hintPerRow: 'শুধু একটি সারিতে বাঁ থেকে ডানে বস্তুগুলো গোনো।',
+    hintTotal: 'এক সারিতে যতটি বস্তু আছে, প্রতি সারির জন্য সেই সংখ্যাটি একবার করে যোগ করো।',
+    correct: 'ঠিক বলেছ। যোগ আর গুণ দিয়ে একই মোট দেখো।',
+    independent: 'নিজে চেষ্টা করো। ফিরে দেখার ধাপে তোমার উত্তরগুলো দেখতে পাবে।',
+    score: (correct, total) => `প্রথম চেষ্টায় ${total}টির মধ্যে ${correct}টি সঠিক।`,
+    response: ({ rows, perRow, total }) => `প্রথম উত্তর: ${rows}টি সারি, প্রতি সারিতে ${perRow}টি, মোট ${total}টি।`,
+  },
+}

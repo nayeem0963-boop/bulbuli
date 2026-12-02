@@ -26,7 +26,7 @@ function resolveLocal(fromFile, spec) {
 /** Strips comments so commented-out imports don't count. */
 const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
 
-export function walkImports(entryAbs) {
+export function walkImports(entryAbs, { includeDynamic = true } = {}) {
   const files = new Set()
   const packages = new Set()
   const unresolved = []
@@ -38,6 +38,7 @@ export function walkImports(entryAbs) {
     if (!/\.(m?js|jsx)$/.test(file)) continue
     const source = stripComments(readFileSync(file, 'utf8'))
     for (const match of source.matchAll(IMPORT_RE)) {
+      if (!includeDynamic && match[3]) continue
       const spec = match[1] ?? match[2] ?? match[3]
       if (spec.startsWith('.') || spec.startsWith('/')) {
         const target = resolveLocal(file, spec)

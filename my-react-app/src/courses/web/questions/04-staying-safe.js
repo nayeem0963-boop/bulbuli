@@ -1,0 +1,81 @@
+// Level 4: Staying Safe. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'web-4-01', level: 4, topic: 'HTTPS',
+    question: `<p>What does the <code>s</code> in <code>https</code> stand for?</p>`,
+    options: [
+      'Server',
+      'Secure: the connection is encrypted',
+      'Speed',
+      'Standard',
+    ],
+    correctIndex: 1,
+    hint: 'It protects what travels between you and the site.',
+    lesson: `<h3>Encrypted connections</h3><p>HTTPS scrambles the data so that someone listening on the network cannot read it. Look for it before typing a password.</p>`,
+  },
+  {
+    id: 'web-4-02', level: 4, topic: 'The padlock',
+    question: `<p>Does a padlock in the address bar prove that a website is trustworthy?</p>`,
+    options: [
+      'Yes, it guarantees the site is honest',
+      'No, it only shows the connection is encrypted; the site could still be fake',
+      'Yes, it means the government made the site',
+      'Yes, it means there are no ads',
+    ],
+    correctIndex: 1,
+    hint: 'Scammers can get padlocks too.',
+    lesson: `<h3>Encrypted is not the same as honest</h3><p>A padlock means nobody can eavesdrop on the connection. It says nothing about who runs the site, so check the address carefully.</p>`,
+  },
+  {
+    id: 'web-4-03', level: 4, topic: 'Strong passwords',
+    question: `<p>Which is the strongest password?</p>`,
+    options: [
+      'river-lamp-orbit-47',
+      'password123',
+      'your birthday',
+      'qwerty',
+    ],
+    correctIndex: 0,
+    hint: 'Long and unpredictable wins.',
+    lesson: `<h3>Strong passwords</h3><ul><li>Use a long password, or three or more random words.</li><li>Use a different password for each site.</li><li>A password manager can remember them for you.</li></ul>`,
+  },
+  {
+    id: 'web-4-04', level: 4, topic: 'Phishing',
+    question: `<p>What is phishing?</p>`,
+    options: [
+      'A way to speed up the internet',
+      'A type of web page layout',
+      'Fake messages or sites that trick you into giving away private information',
+      'Searching for answers in a search engine',
+    ],
+    correctIndex: 2,
+    hint: 'The bait is a message that looks real.',
+    lesson: `<h3>Spot the bait</h3><p>Phishing messages often rush you ("act now!"), ask for passwords, or link to a look-alike address. Check the sender and the link before you click.</p>`,
+  },
+  {
+    id: 'web-4-05', level: 4, topic: 'Two-factor authentication',
+    question: `<p>What does two-factor authentication add?</p>`,
+    options: [
+      'A second copy of your password',
+      'A second proof of identity, such as a code from your phone',
+      'Faster logins',
+      'A longer username',
+    ],
+    correctIndex: 1,
+    hint: 'Something you know plus something you have.',
+    lesson: `<h3>Two steps</h3><p>Even if someone learns your password, they still need the second factor, such as a code from an app, to get in.</p>`,
+  },
+  {
+    id: 'web-4-06', level: 4, topic: 'Unknown links',
+    question: `<p>A message says you won a prize and tells you to click a link. What should you do?</p>`,
+    options: [
+      'Do not click it; it is probably a scam. Tell an adult.',
+      'Click quickly before it expires',
+      'Enter your password to claim it',
+      'Forward it to all your friends',
+    ],
+    correctIndex: 0,
+    hint: 'If it seems too good to be true, it usually is.',
+    lesson: `<h3>When in doubt, don't</h3><p>Prizes you never entered for are a classic trick. Do not click, do not reply, and show the message to a trusted adult.</p>`,
+  },
+]

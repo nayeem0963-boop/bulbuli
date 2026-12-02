@@ -1,0 +1,81 @@
+// Level 1: The Internet and the Web. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'web-1-01', level: 1, topic: 'Internet vs web',
+    question: `<p>What is the difference between the internet and the web?</p>`,
+    options: [
+      'They are exactly the same thing',
+      'The web is the cables; the internet is the pages',
+      'The internet only carries email',
+      'The internet is the global network of computers; the web is a service of pages and links that runs on it',
+    ],
+    correctIndex: 3,
+    hint: 'The web is one of the things the internet is used for.',
+    lesson: `<h3>Two different ideas</h3><p>The <strong>internet</strong> is the worldwide network that connects computers. The <strong>web</strong> is the collection of pages and links you open with a browser. Email, video calls and games use the internet too, without being the web.</p>`,
+  },
+  {
+    id: 'web-1-02', level: 1, topic: 'Browsers',
+    question: `<p>What does a web browser do?</p>`,
+    options: [
+      'Stores every website on your computer',
+      'Makes the internet faster',
+      'Writes the HTML for you',
+      'Requests web pages and displays them for you',
+    ],
+    correctIndex: 3,
+    hint: 'Chrome, Firefox, Safari and Edge are browsers.',
+    lesson: `<h3>Your window onto the web</h3><p>A browser asks a server for a page, receives HTML, CSS and JavaScript, and turns them into the page you see.</p>`,
+  },
+  {
+    id: 'web-1-03', level: 1, topic: 'Servers',
+    question: `<p>What is a web server?</p>`,
+    options: [
+      'A program that draws web pages',
+      'A browser setting',
+      'A computer that stores websites and sends them to browsers on request',
+      'A type of cable',
+    ],
+    correctIndex: 2,
+    hint: 'It serves pages.',
+    lesson: `<h3>Servers</h3><p>A server is a computer that is always on and connected, waiting for requests. When your browser asks for a page, the server sends it back.</p>`,
+  },
+  {
+    id: 'web-1-04', level: 1, topic: 'Clients',
+    question: `<p>In a web request, what is the client?</p>`,
+    options: [
+      'The server',
+      'The device and browser asking for the page',
+      'The cable',
+      'The website\'s owner',
+    ],
+    correctIndex: 1,
+    hint: 'The client is the one who asks.',
+    lesson: `<h3>Client and server</h3><p>The <strong>client</strong> asks (your browser). The <strong>server</strong> answers. Most of the web works as this conversation.</p>`,
+  },
+  {
+    id: 'web-1-05', level: 1, topic: 'URLs',
+    question: `<p>What does URL stand for?</p>`,
+    options: [
+      'Uniform Resource Locator',
+      'Universal Resource Language',
+      'Unified Remote Link',
+      'User Request Line',
+    ],
+    correctIndex: 0,
+    hint: 'It locates a resource.',
+    lesson: `<h3>URLs</h3><p>A URL is the address of something on the web, such as a page or an image.</p><pre><code>https://example.com/about</code></pre>`,
+  },
+  {
+    id: 'web-1-06', level: 1, topic: 'Websites',
+    question: `<p>What is a website?</p>`,
+    options: [
+      'A collection of related web pages under one domain',
+      'A single HTML tag',
+      'A type of browser',
+      'A computer virus',
+    ],
+    correctIndex: 0,
+    hint: 'Many pages, one site.',
+    lesson: `<h3>Page or site?</h3><p>A <strong>web page</strong> is one document. A <strong>website</strong> is a group of connected pages, like a school's site with a home page, a news page and a contact page.</p>`,
+  },
+]

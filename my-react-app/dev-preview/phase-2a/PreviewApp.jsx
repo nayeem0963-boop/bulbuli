@@ -12,7 +12,7 @@ import { useLearningSnapshot } from '../../src/learning/store/learningStore.js'
 import SkyScienceGame from '../../src/games/sky-science/index.jsx'
 import WorldExplorerGame from '../../src/games/world-explorer/index.jsx'
 import WildlifeGallery from './WildlifeGallery.jsx'
-import { AMAZON_FAUNA_MODELS, AMAZON_MODEL_CREDITS } from '../../src/games/world-explorer/rendering/amazonFauna.js'
+import { AMAZON_FAUNA_KINDS } from '../../src/games/world-explorer/rendering/amazonFauna.js'
 
 const TABS = ['sky', 'world', 'gallery']
 const tabFromHash = () => {
@@ -92,15 +92,9 @@ export default function PreviewApp({ adapter, items, isReviewed, report, onStepS
             <h2>XP a live game would send</h2>
             <p className="pv-note">Recorded here only. Nothing is sent anywhere. {mode === 'review' ? 'Review' : 'Preview'} total: {snapshot.learningXp ?? 0} XP (not real XP)</p>
             <ol data-testid="pv-awards">{awards.map((a) => <li key={a.roundKey}>{a.gameId}: +{a.amount} XP</li>)}</ol>
-            <h2>Credits</h2>
-            {AMAZON_FAUNA_MODELS.map((kind) => {
-              const c = AMAZON_MODEL_CREDITS[kind]
-              return (
-                <p key={kind} className="pv-note" data-testid={kind === 'jaguar' ? 'pv-credits' : `pv-credits-${kind}`}>
-                  Amazon Rainforest {c.name.toLowerCase()}: <a href={c.source} target="_blank" rel="noreferrer">&ldquo;{c.title}&rdquo;</a> by <a href={c.authorUrl} target="_blank" rel="noreferrer">{c.author}</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{c.license}</a>. Changes: {c.changes}.
-                </p>
-              )
-            })}
+            <h2>Procedural wildlife</h2>
+            <p className="pv-note" data-testid="pv-credits">Current Amazon wildlife is rendered from lightweight procedural geometry in the application source; no external wildlife GLB files are loaded.</p>
+            <ul data-testid="pv-procedural-species">{AMAZON_FAUNA_KINDS.map((kind) => <li key={kind}>{kind}</li>)}</ul>
           </div>
         </details>
         <button type="button" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>{language === 'en' ? 'বাংলা' : 'English'}</button>

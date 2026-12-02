@@ -1,0 +1,29 @@
+.compare-examples, .compare-form, .compare-review { display: grid; gap: .75rem; }
+.compare-examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.compare-example, .compare-panel, .compare-live { min-width: 0; border: 1px solid var(--map-border); border-radius: 12px; padding: .7rem; background: var(--map-card); }
+.compare-pair, .compare-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.compare-number, .compare-statement { font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 850; }
+.compare-dots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem; align-content: start; min-height: 2rem; }
+.compare-dots > span:not(.compare-dot) { grid-column: 1 / -1; }
+.compare-dot { aspect-ratio: 1; width: min(100%, 1.25rem); border: 1px solid var(--map-accent); border-radius: 50%; background: var(--map-chip); }
+.compare-groups { display: grid; gap: .25rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+.compare-groups li { display: flex; flex-wrap: wrap; align-items: start; gap: .35rem; }
+.compare-inputs label, .compare-range { display: grid; align-content: start; gap: .25rem; }
+.compare-range { justify-self: start; }
+.compare-inputs input, .compare-range select, .compare-choices button, .compare-symbol span {
+  min-width: 44px; min-height: 44px; border: 1px solid var(--map-border); border-radius: 8px;
+  padding: .35rem .7rem; background: var(--map-card); color: var(--map-ink); font: inherit;
+}
+.compare-inputs input { width: 100%; max-width: 9rem; }
+.compare-choices { margin: 0; border: 0; padding: 0; }
+.compare-choices legend { font-weight: 750; padding: 0; }
+.compare-buttons { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0; }
+.compare-symbol { position: relative; }
+.compare-symbol span { display: grid; place-items: center; font-weight: 850; }
+.compare-symbol input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.compare-symbol input:checked + span { box-shadow: inset 0 0 0 2px var(--map-accent); text-decoration: underline; }
+.compare-symbol input:focus-visible + span { outline: 3px solid var(--map-focus); outline-offset: 2px; }
+.compare-choices button[aria-disabled='true'], .compare-form button:disabled { opacity: .6; }
+.compare-review ol { margin: 0; padding-inline-start: 1.4rem; }
+.compare-review li { margin-bottom: .65rem; }
+@media (max-width: 640px) { .compare-examples { grid-template-columns: 1fr; } }

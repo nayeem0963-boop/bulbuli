@@ -1,0 +1,81 @@
+// Level 3: Requests & Responses. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'web-3-01', level: 3, topic: 'HTTP',
+    question: `<p>What does HTTP define?</p>`,
+    options: [
+      'How to style web pages',
+      'The programming language servers must use',
+      'The rules browsers and servers use to ask for and send web content',
+      'The size of a web page',
+    ],
+    correctIndex: 2,
+    hint: 'It is a protocol: an agreed way of talking.',
+    lesson: `<h3>HyperText Transfer Protocol</h3><p>HTTP says how a request must look and how a response should come back, so any browser can talk to any server.</p>`,
+  },
+  {
+    id: 'web-3-02', level: 3, topic: 'Requests and responses',
+    question: `<p>What happens after your browser sends a request?</p>`,
+    options: [
+      'Your browser deletes the page',
+      'The server shuts down',
+      'Nothing, because the browser already has the page',
+      'The server sends back a response, such as the page\'s HTML',
+    ],
+    correctIndex: 3,
+    hint: 'Every request gets an answer.',
+    lesson: `<h3>Ask and answer</h3><ol><li>The browser sends a <strong>request</strong>.</li><li>The server sends a <strong>response</strong>: a status code and the content.</li><li>The browser shows the page.</li></ol>`,
+  },
+  {
+    id: 'web-3-03', level: 3, topic: '404',
+    question: `<p>What does the status code <code>404</code> mean?</p>`,
+    options: [
+      'The request succeeded',
+      'The server crashed',
+      'You must pay to see the page',
+      'The page was not found',
+    ],
+    correctIndex: 3,
+    hint: 'You have probably seen this one.',
+    lesson: `<h3>Status codes</h3><table><tr><th>Code</th><th>Meaning</th></tr><tr><td>200</td><td>OK</td></tr><tr><td>301</td><td>Moved</td></tr><tr><td>404</td><td>Not found</td></tr><tr><td>500</td><td>Server error</td></tr></table>`,
+  },
+  {
+    id: 'web-3-04', level: 3, topic: '200',
+    question: `<p>Which status code means the request succeeded?</p>`,
+    options: [
+      '200',
+      '404',
+      '500',
+      '301',
+    ],
+    correctIndex: 0,
+    hint: 'It sounds like "OK".',
+    lesson: `<h3>The 2xx family</h3><p>Codes starting with 2 mean success, 3 means a redirect, 4 means a mistake in the request, and 5 means a problem on the server.</p>`,
+  },
+  {
+    id: 'web-3-05', level: 3, topic: 'GET',
+    question: `<p>Which HTTP method does a browser normally use to ask for a page?</p>`,
+    options: [
+      'POST',
+      'DELETE',
+      'GET',
+      'SEND',
+    ],
+    correctIndex: 2,
+    hint: 'It gets the page.',
+    lesson: `<h3>Methods</h3><p><strong>GET</strong> fetches something. <strong>POST</strong> sends data to the server, such as a filled-in form.</p>`,
+  },
+  {
+    id: 'web-3-06', level: 3, topic: 'Page files',
+    question: `<p>When you open a typical web page, which three kinds of file does the browser load?</p>`,
+    options: [
+      'EXE, DLL and ZIP',
+      'SQL, PHP and PDF',
+      'HTML, CSS and JavaScript',
+      'MP3, AVI and BMP only',
+    ],
+    correctIndex: 2,
+    hint: 'Structure, style and behaviour.',
+    lesson: `<h3>The three languages of the front end</h3><p>HTML gives the content its structure, CSS styles it, and JavaScript adds behaviour. The browser downloads all three and puts the page together.</p>`,
+  },
+]

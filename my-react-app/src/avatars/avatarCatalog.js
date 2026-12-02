@@ -13,16 +13,17 @@
  *
  * Ids are saved to the player's account, so never rename one that has shipped.
  */
-export const DEFAULT_AVATAR_ID = 'bulbuli'
+export const DEFAULT_AVATAR_ID = 'mochi'
 
-// the 13 animal friends: art in src/assets/avatars/animals/<id>.webp (circle art, so a sky-to-sun bg)
+// the animal friends: art in src/assets/avatars/animals/<id>.webp (circle art, so a sky-to-sun bg)
 const animal = (id, name, species) => ({
   id, name, species, kind: 'image', group: 'animals', image: `animals/${id}.webp`,
   bg: 'linear-gradient(160deg, #bae6fd, #fef3c7)',
 })
 
 export const AVATARS = [
-  animal('bulbuli', 'Bulbuli', 'Bird'),
+  // Mochi is the default. The old 'bulbuli' avatar was removed; a saved 'bulbuli' id now resolves to Mochi.
+  { id: 'mochi', name: 'Mochi', species: 'Bird', kind: 'image', group: 'animals', image: 'mochi.svg', bg: 'linear-gradient(160deg, #d9f4ee, #fde8e2)' },
   animal('hoppy',   'Hoppy',   'Hare'),
   animal('shelly',  'Shelly',  'Turtle'),
   animal('fawnley', 'Fawnley', 'Deer'),
@@ -74,7 +75,7 @@ export const AVATARS = [
 
 export const AVATAR_GROUPS = [
   ['animals', 'Animal friends'],
-  ['characters', 'Bulbuli colours'],
+  ['characters', 'Bird colours'],
   ['levels', 'Level up to unlock'],
   ['mine', 'Just me'],
 ]

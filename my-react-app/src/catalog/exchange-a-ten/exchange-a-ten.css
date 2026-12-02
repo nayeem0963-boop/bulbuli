@@ -1,0 +1,80 @@
+.exchange-examples { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+.exchange-examples section { min-width: 0; }
+.exchange-blocks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+.exchange-blocks > div { min-width: 0; min-height: 4rem; border: 1px solid var(--map-border); border-radius: 10px; padding: .45rem; background: var(--map-card); }
+.exchange-tiles { display: flex; flex-wrap: wrap; align-items: start; gap: .22rem; margin-top: .25rem; }
+.exchange-tiles.is-10 { flex-direction: column; }
+.exchange-tiles .base-ten-block { width: calc(clamp(7px, 2.5vw, 10px) * var(--block-columns)); }
+.exchange-equation { font-size: clamp(1.4rem, 4vw, 2rem); }
+.exchange-select, .exchange-form { display: grid; gap: .45rem; }
+.exchange-select select { justify-self: start; }
+.exchange-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+.exchange-actions button, .exchange-select select, .exchange-choices span { min-width: 44px; min-height: 44px; border: 1px solid var(--map-border); border-radius: 9px; padding: .35rem .65rem; background: var(--map-card); color: var(--map-ink); font: inherit; }
+.exchange-actions button[aria-disabled='true'], .exchange-form button:disabled { opacity: .62; }
+.exchange-choices { margin: 0; border: 0; padding: 0; }
+.exchange-choices legend { font-weight: 750; padding: 0 0 .35rem; }
+.exchange-choices label { position: relative; }
+.exchange-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.exchange-choices span { display: grid; place-items: center; }
+.exchange-choices input:checked + span { box-shadow: inset 0 0 0 2px var(--map-accent); text-decoration: underline; }
+.exchange-choices input:focus-visible + span { outline: 3px solid var(--map-focus); outline-offset: 2px; }
+.exchange-review ol { margin: .35rem 0; padding-inline-start: 1.4rem; }
+.exchange-review li { margin-bottom: .6rem; }
+@media (max-width: 760px) { .exchange-examples { grid-template-columns: 1fr; } }
+.exchange-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  grid-template-areas: 'total controls' 'model controls';
+  gap: .65rem;
+  padding: clamp(.55rem, 2vw, 1rem);
+  border: 1px solid var(--map-border);
+  border-radius: 16px;
+  background: var(--map-card);
+}
+.exchange-workspace-total { grid-area: total; display: grid; gap: .35rem; align-content: start; }
+.exchange-workspace-total p:first-child { display: flex; align-items: baseline; gap: .55rem; font-weight: 750; }
+.exchange-workspace-total [data-exchange-total] { font-size: 1.9rem; line-height: 1.1; color: var(--map-accent); }
+.exchange-workspace-model { grid-area: model; }
+.exchange-workspace-model .exchange-blocks > div { background: var(--map-panel); }
+.exchange-workspace-model .base-ten-block { width: calc(clamp(9px, 2.8vw, 14px) * var(--block-columns)); }
+.exchange-workspace-controls { grid-area: controls; display: grid; gap: .55rem; align-content: start; }
+.exchange-workspace-controls .exchange-actions { display: grid; gap: .4rem; }
+.exchange-workspace-controls .exchange-actions button[aria-disabled='false'] {
+  background: var(--map-chip); color: var(--map-accent); border-color: var(--map-accent);
+}
+.exchange-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 680px) {
+  .exchange-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'total' 'model' 'controls'; }
+}
+
+.exchange-blocks.has-hundreds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.exchange-blocks.has-hundreds .base-ten-block { max-width: 100%; height: auto; }
+
+.exchange-workspace-pilot {
+  grid-template-areas: 'model controls' 'total controls';
+  grid-template-rows: 1fr auto;
+  background: var(--map-panel);
+}
+
+.exchange-workspace-pilot .exchange-workspace-total {
+  padding: .55rem .75rem;
+  border-radius: .65rem;
+  background: var(--map-chip);
+}
+
+.exchange-workspace-pilot .exchange-workspace-controls {
+  padding: .65rem;
+  border: 1px solid var(--map-border);
+  border-radius: .75rem;
+  background: var(--map-card);
+}
+
+.exchange-workspace-pilot .exchange-select select { width: 100%; }
+.exchange-workspace-pilot .exchange-actions button[aria-disabled='false'] {
+  background: var(--lesson-action);
+  color: var(--lesson-action-ink);
+}
+
+@media (max-width: 680px) {
+  .exchange-workspace-pilot { grid-template-areas: 'model' 'total' 'controls'; grid-template-rows: auto; }
+}

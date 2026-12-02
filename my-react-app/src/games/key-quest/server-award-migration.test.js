@@ -37,12 +37,17 @@ test('profile level is generated from the established formula and returned after
 
 test('generic XP allowlist preserves every registered non-Key-Quest game and its other live callers', async () => {
   const { sql, profilesSql, registry, learningTransactions } = await migrationAndCallers()
-  const registeredIds = [...registry.matchAll(/^ {4}id: '([a-z0-9-]+)',/gm)]
-    .map((match) => match[1])
+  const registeredIds = [...registry.matchAll(/^ {4}id: '([a-z0-9-]+)',([\s\S]*?)(?=^ {2}\},)/gm)]
+    .map((match) => match[2].match(/^ {4}progressId: '([a-z0-9-]+)'/m)?.[1] ?? match[1])
     .filter((id) => id !== 'key-quest')
   const liveIds = [...new Set([
     ...registeredIds,
     'guest-play',
+    // Retired launchers still have historical XP/progress records and remain
+    // valid server award IDs for old clients or delayed syncs.
+    'ball-dash',
+    'shape-sorting',
+    'sky-science-explorer',
     ...[...learningTransactions.matchAll(/(?:SKY_GAME_ID|WORLD_GAME_ID) = '([a-z0-9-]+)'/g)].map((match) => match[1]),
   ])].sort()
 

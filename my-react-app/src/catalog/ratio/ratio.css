@@ -1,0 +1,48 @@
+.ratio-packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  max-width: 34rem;
+  margin-block: .75rem;
+}
+
+.ratio-pack {
+  padding: .75rem;
+  border: 1px solid var(--map-border);
+  border-radius: .65rem;
+  background: var(--map-card);
+}
+
+.ratio-pack p { margin: .3rem 0; }
+
+.ratio-beads > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin-top: .35rem;
+}
+
+.ratio-beads span {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--map-ink);
+  background: #f2ba57;
+}
+
+.ratio-circles span {
+  border-radius: 50%;
+  background: #56c9b5;
+}
+
+.array-controls .ratio-extra {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .5rem;
+}
+
+.ratio-extra input[type='checkbox'] {
+  width: 1.15rem;
+  min-height: auto;
+  padding: 0;
+}

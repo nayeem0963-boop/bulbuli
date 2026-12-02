@@ -1,0 +1,81 @@
+// Level 1: Version Control Basics. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'git-1-01', level: 1, topic: 'What is Git',
+    question: `<p>What is Git?</p>`,
+    options: [
+      'A website for sharing videos',
+      'A tool that records the history of changes to your files',
+      'A programming language',
+      'A text editor',
+    ],
+    correctIndex: 1,
+    hint: 'Think of it as an unlimited undo button for a whole project.',
+    lesson: `<h3>Version control</h3><p><strong>Git</strong> is a version-control tool. It remembers every saved version of your project, so you can look back, compare, and undo mistakes.</p><p class="tip">💡 Git is free and runs on your own computer.</p>`,
+  },
+  {
+    id: 'git-1-02', level: 1, topic: 'Git and GitHub',
+    question: `<p>What is the difference between Git and GitHub?</p>`,
+    options: [
+      'They are the same thing',
+      'Git is the version-control tool; GitHub is a website that hosts Git repositories',
+      'GitHub is a tool you install; Git is a website',
+      'Git only works on GitHub',
+    ],
+    correctIndex: 1,
+    hint: 'One is software on your computer. The other is a service on the internet.',
+    lesson: `<h3>Two different things</h3><table><tr><th>Git</th><th>GitHub</th></tr><tr><td>A tool on your computer</td><td>A website for hosting and sharing repositories</td></tr><tr><td>Tracks changes</td><td>Adds teamwork features: pull requests, issues</td></tr></table><p>Other sites, such as GitLab and Bitbucket, also host Git repositories.</p>`,
+  },
+  {
+    id: 'git-1-03', level: 1, topic: 'Repository',
+    question: `<p>What is a repository (or "repo")?</p>`,
+    options: [
+      'A single file',
+      'A project folder together with its saved history',
+      'A kind of branch',
+      'A password manager',
+    ],
+    correctIndex: 1,
+    hint: 'It is the project plus everything Git remembers about it.',
+    lesson: `<h3>Repositories</h3><p>A repository is your project folder plus a hidden <code>.git</code> folder where Git stores the history.</p>`,
+  },
+  {
+    id: 'git-1-04', level: 1, topic: 'Commit',
+    question: `<p>What is a commit?</p>`,
+    options: [
+      'A copy of the project on another computer',
+      'A saved snapshot of your project with a message describing it',
+      'A bug in the code',
+      'A deleted file',
+    ],
+    correctIndex: 1,
+    hint: 'Each one is a checkpoint you can return to.',
+    lesson: `<h3>Commits</h3><p>A commit records the state of your files at one moment, with a short message saying what changed and why. A project's history is a chain of commits.</p>`,
+  },
+  {
+    id: 'git-1-05', level: 1, topic: 'Why version control',
+    question: `<p>Why do developers use version control?</p>`,
+    options: [
+      'To make programs run faster',
+      'To compress images',
+      'To hide code from teammates',
+      'To track changes, go back to earlier versions and work together safely',
+    ],
+    correctIndex: 3,
+    hint: 'Think about what happens when two people edit the same project.',
+    lesson: `<h3>Why it matters</h3><ul><li>See who changed what, and when.</li><li>Undo a mistake by returning to an earlier version.</li><li>Many people can work on the same project without overwriting each other.</li></ul>`,
+  },
+  {
+    id: 'git-1-06', level: 1, topic: 'Where a repo lives',
+    question: `<p>Where does a Git repository live by default?</p>`,
+    options: [
+      'Only on GitHub\'s servers',
+      'In the browser cache',
+      'On your own computer, in your project folder',
+      'On a remote server you must rent',
+    ],
+    correctIndex: 2,
+    hint: 'You can use Git completely offline.',
+    lesson: `<h3>Local first</h3><p>Git works on your computer. A copy on GitHub is optional: you <em>push</em> to it when you want a backup or want to share.</p>`,
+  },
+]

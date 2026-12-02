@@ -4,7 +4,7 @@
  * clearing, and the roamers walk loops across the forest floor, pausing to look about (a position,
  * heading and a little gait bob only; the model itself does not move).
  */
-import { Suspense, useRef } from 'react'
+import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { DoubleSide } from 'three'
 import { AMAZON_FAUNA, GAITS, flightAt, roamAt } from './amazonFauna.js'
@@ -38,7 +38,7 @@ function Flyer({ animal }) {
   })
   return (
     <group ref={group} position={[animal.x, animal.y, animal.z]} rotation-y={animal.rot ?? 0}>
-      <Suspense fallback={null}><AmazonModel kind={animal.type} /></Suspense>
+      <AmazonModel kind={animal.type} />
     </group>
   )
 }
@@ -63,7 +63,7 @@ function Roamer({ animal }) {
     <group ref={group} position={[animal.x, 0, animal.z]}>
       <GroundShadow type={animal.type} />
       <group ref={body}>
-        <Suspense fallback={null}><AmazonModel kind={animal.type} /></Suspense>
+        <AmazonModel kind={animal.type} />
       </group>
     </group>
   )
@@ -77,7 +77,7 @@ export default function AmazonFauna({ fauna }) {
       : (
       <group key={index} position={[animal.x, animal.y ?? 0, animal.z]} rotation-y={animal.rot ?? 0}>
         <GroundShadow type={animal.type} />
-        <Suspense fallback={null}><AmazonModel kind={animal.type} /></Suspense>
+        <AmazonModel kind={animal.type} />
       </group>
     )))
 }

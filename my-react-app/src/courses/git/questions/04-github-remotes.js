@@ -1,0 +1,81 @@
+// Level 4: GitHub & Remotes. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'git-4-01', level: 4, topic: 'git clone',
+    question: `<p>Which command copies a repository from GitHub to your computer?</p>`,
+    options: [
+      'git copy <url>',
+      'git download <url>',
+      'git clone <url>',
+      'git get-all <url>',
+    ],
+    correctIndex: 2,
+    hint: 'It makes a clone of the repository.',
+    lesson: `<h3>Cloning</h3><pre><code>git clone https://github.com/user/project.git</code></pre><p>This downloads the files and the whole history.</p>`,
+  },
+  {
+    id: 'git-4-02', level: 4, topic: 'origin',
+    question: `<p>In most projects, what is <code>origin</code>?</p>`,
+    options: [
+      'The first commit',
+      'The main branch',
+      'The default name for the remote repository you cloned from',
+      'Your username',
+    ],
+    correctIndex: 2,
+    hint: 'It is a nickname for a web address.',
+    lesson: `<h3>Remotes</h3><p>A <strong>remote</strong> is a copy of the repository somewhere else, usually on GitHub. <code>origin</code> is the usual name for the one you cloned.</p><pre><code>git remote -v</code></pre>`,
+  },
+  {
+    id: 'git-4-03', level: 4, topic: 'git push',
+    question: `<p>Which command sends your local commits to the remote repository?</p>`,
+    options: [
+      'git push',
+      'git send',
+      'git upload',
+      'git commit --remote',
+    ],
+    correctIndex: 0,
+    hint: 'You push your work up to GitHub.',
+    lesson: `<h3>Sharing your commits</h3><pre><code>git push origin main</code></pre>`,
+  },
+  {
+    id: 'git-4-04', level: 4, topic: 'git pull',
+    question: `<p>Which command fetches new commits from the remote and merges them into your branch?</p>`,
+    options: [
+      'git get',
+      'git download',
+      'git refresh',
+      'git pull',
+    ],
+    correctIndex: 3,
+    hint: 'The opposite of push.',
+    lesson: `<h3>Getting others' changes</h3><pre><code>git pull</code></pre><p>Pull before you start working so you begin from the latest version.</p>`,
+  },
+  {
+    id: 'git-4-05', level: 4, topic: 'Forks',
+    question: `<p>What is a fork on GitHub?</p>`,
+    options: [
+      'Your own copy of someone else\'s repository on GitHub',
+      'A deleted branch',
+      'A merge conflict',
+      'A private message',
+    ],
+    correctIndex: 0,
+    hint: 'You fork a project to propose changes without needing permission to edit the original.',
+    lesson: `<h3>Forking</h3><p>Fork a repository, make changes in your copy, then open a pull request to suggest them to the original project.</p>`,
+  },
+  {
+    id: 'git-4-06', level: 4, topic: 'README',
+    question: `<p>What is a README file for?</p>`,
+    options: [
+      'To store passwords',
+      'To make the project run faster',
+      'To explain what the project is and how to use it',
+      'To list deleted files',
+    ],
+    correctIndex: 2,
+    hint: 'It is the first thing a visitor reads.',
+    lesson: `<h3>The front page of your repo</h3><p>GitHub shows <code>README.md</code> on the repository's home page. A good README says what the project does, how to run it and how to help.</p>`,
+  },
+]

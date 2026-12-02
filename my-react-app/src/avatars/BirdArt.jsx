@@ -76,3 +76,46 @@ export default function BirdArt({ palette, accessory, className }) {
     </svg>
   )
 }
+
+/**
+ * Mochi, the Bulbuli mascot, as vector art: coral body, mint face, rosy cheeks, golden beak.
+ * `animated` adds blinking and drifting eyes; `speaking` opens and closes the beak and bobs the head.
+ * Animations live in avatars.css, so the same markup paints as a still image on a canvas.
+ *
+ *   <MochiArt animated speaking={isTalking} />
+ */
+export function MochiArt({ className = '', animated = false, speaking = false }) {
+  const state = `${animated ? ' is-animated' : ''}${speaking ? ' is-speaking' : ''}`
+  return (
+    <svg className={`mochi-art${state} ${className}`.trim()} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="181" rx="15" ry="7" fill="#f3c15e" />
+      <ellipse cx="120" cy="181" rx="15" ry="7" fill="#f3c15e" />
+      <ellipse cx="100" cy="138" rx="56" ry="50" fill="#f58f7f" />
+      <ellipse cx="100" cy="146" rx="36" ry="34" fill="#c9eee0" />
+      <ellipse className="mochi-wing-left" cx="46" cy="136" rx="14" ry="28" fill="#ef8878" transform="rotate(10 46 136)" />
+      <ellipse className="mochi-wing-right" cx="154" cy="136" rx="14" ry="28" fill="#ef8878" transform="rotate(-10 154 136)" />
+      <ellipse cx="100" cy="108" rx="46" ry="12" fill="#f5d8e9" />
+      <rect x="124" y="108" width="15" height="34" rx="7" fill="#c9e8ec" transform="rotate(-20 131 125)" />
+      <g className="mochi-head">
+        <ellipse cx="82" cy="27" rx="9" ry="15" fill="#f79b87" transform="rotate(-16 82 27)" />
+        <ellipse cx="118" cy="27" rx="9" ry="15" fill="#f79b87" transform="rotate(16 118 27)" />
+        <ellipse cx="100" cy="21" rx="9" ry="16" fill="#ffac91" />
+        <ellipse cx="100" cy="72" rx="58" ry="52" fill="#f58f7f" />
+        <ellipse cx="100" cy="80" rx="44" ry="30" fill="#b8e8d7" />
+        <ellipse cx="62" cy="92" rx="10" ry="6" fill="#ff9fb0" opacity=".6" />
+        <ellipse cx="138" cy="92" rx="10" ry="6" fill="#ff9fb0" opacity=".6" />
+        <g className="mochi-eyes">
+          {[78, 122].map((x) => (
+            <g key={x} className="mochi-eye" style={{ transformOrigin: `${x}px 76px` }}>
+              <ellipse cx={x} cy="76" rx="9" ry="12" fill="#263343" />
+              <circle cx={x - 3} cy="71" r="3.2" fill="#fffdf5" />
+              <circle cx={x + 3} cy="81" r="1.5" fill="#d9f4ee" />
+            </g>
+          ))}
+        </g>
+        <path className="mochi-jaw" d="M91 96q9 4 18 0l-9 10Z" fill="#eb9f45" />
+        <path d="M87 89q13-5 26 0l-13 11Z" fill="#f4bf52" />
+      </g>
+    </svg>
+  )
+}

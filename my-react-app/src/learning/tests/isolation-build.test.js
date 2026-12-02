@@ -14,15 +14,15 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { REPO_ROOT } from './importGraph.js'
 
-// The production bundle must NOT contain preview or review code, the test fixture policy, or the
-// unreleased Sky Science game. World Explorer and the live learning database ARE allowed now (the
-// owner approved shipping World Explorer 3D); they are asserted to be present further down.
+// The production bundle excludes preview/review code and both retired Discovery activities.
 const MARKERS = [
   'dev-preview',
   'phase2a-preview',
   'bulbuli-learning-preview',
   'createPreviewAdapter',
   'weather-flyer',
+  'sky-science',
+  'world-explorer',
   'TEST_FIXTURE',
   'policyFixture',
   // the controlled review build (vite.review.config.js) must never reach the main site either
@@ -31,13 +31,12 @@ const MARKERS = [
   'createReviewAdapter',
   'VITE_BULBULI_REVIEW_BUILD',
   'PENDING APPROVAL',
+  'APPROVED_PRODUCT_POLICY',
+  'createLiveAdapter',
+  'bulbuli-learning-v1',
   // secrets must never be in a browser bundle
   'service_role',
 ]
-// "sky-science-explorer" is the registry id of the released Discovery Labs game; only the unreleased
-// src/games/sky-science/ code is forbidden.
-const UNRELEASED_SKY = 'sky-science'
-const stripReleased = (text) => text.replaceAll('sky-science-explorer', '')
 /** name-Ab12_-yZ.js → name-[hash].js (Vite/Rolldown's 8-character content hash). */
 const maskHash = (file) => file.replace(/-[A-Za-z0-9_-]{8}\.(js|css|glb|webp|svg)$/, '-[hash].$1')
 
@@ -52,20 +51,35 @@ test('I1: the production build is identical in file list to the baseline and con
     }
     assert.equal(run.status, 0, `vite build failed:\n${run.stderr}`)
     const files = readdirSync(out, { recursive: true }).map((f) => `./${String(f).split('\\').join('/')}`).filter((f) => statSync(join(out, f)).isFile()).sort()
-    const baseline = readFileSync(resolve(REPO_ROOT, 'docs/qa/dist-baseline.txt'), 'utf8').split(/\r?\n/).filter(Boolean).sort()
+    let baseline = readFileSync(resolve(REPO_ROOT, 'docs/qa/dist-baseline.txt'), 'utf8').split(/\r?\n/).filter(Boolean).sort()
+    // This SVG crosses Vite's 4 KiB inlining threshold depending on checkout line endings.
+    // When inlined, verify the same SVG is present in the output and keep all other inventory checks exact.
+    const robotEntry = './assets/learning-robot-[hash].svg'
+    if (!files.map(maskHash).includes(robotEntry)) {
+      const robot = readFileSync(resolve(REPO_ROOT, 'src/assets/learning-robot.svg'), 'utf8')
+      assert.ok(Buffer.byteLength(robot) < 4096, 'only the inline-size robot SVG may omit its separate file')
+      const normalizeSvg = (text) => text.trim().replace(/>\s+</g, '><').replace(/["']/g, '"').replace(/\s+/g, ' ')
+      const expectedSvg = normalizeSvg(robot)
+      const embeddedRobots = files.filter((file) => file.endsWith('.js')).flatMap((file) => {
+        const javascript = readFileSync(join(out, file), 'utf8')
+        const urls = javascript.matchAll(/data:image\/svg\+xml,(%3csvg[^"`]+?%3c\/svg%3e)/gi)
+        return Array.from(urls, ([, svg]) => normalizeSvg(decodeURIComponent(svg)))
+      })
+      assert.ok(embeddedRobots.includes(expectedSvg), 'the inlined SVG must match the existing robot asset')
+      baseline = baseline.filter((file) => maskHash(file) !== robotEntry)
+    }
     assert.deepEqual(files.map(maskHash).sort(), baseline.map(maskHash).sort(), 'dist/ file list (hashes masked) must equal the baseline exactly')
     for (const f of files) {
       if (!/\.(js|css|html|json|webmanifest|svg|txt|xml)$/.test(f)) continue
       const text = readFileSync(join(out, f), 'utf8')
       for (const marker of MARKERS) assert.ok(!text.includes(marker), `${f} contains "${marker}"`)
-      assert.ok(!stripReleased(text).includes(UNRELEASED_SKY), `${f} contains the unreleased Sky Science game`)
     }
-    // World Explorer 3D is in the production bundle, on the LIVE adapter's database, and its models shipped
     const jsText = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(out, f), 'utf8')).join('\n')
-    assert.ok(jsText.includes('bulbuli-learning-v1'), 'the live learning database name is in the bundle')
+    assert.ok(!jsText.includes('bulbuli-learning-v1'), 'the gated World Explorer learning database is excluded')
+    assert.ok(!jsText.includes('APPROVED_PRODUCT_POLICY'), 'the unresolved policy object is excluded')
+    assert.ok(!jsText.includes('createLiveAdapter'), 'the live adapter is excluded from the active app graph')
     assert.ok(/rpc\(\s*[`"']award_xp/.test(jsText), 'XP goes through the existing award_xp() function')
-    assert.ok(jsText.includes('world-explorer'), 'the World Explorer game id is in the bundle')
-    assert.ok(files.filter((f) => f.endsWith('.glb')).length >= 10, 'the World Explorer models are bundled')
+    assert.deepEqual(files.filter((f) => f.endsWith('.glb')), ['./models/bulbuli.glb'], 'the shared mascot model remains')
     assert.equal(files.some((f) => f.endsWith('.map')), false, 'no source maps ship')
   } finally {
     rmSync(out, { recursive: true, force: true })

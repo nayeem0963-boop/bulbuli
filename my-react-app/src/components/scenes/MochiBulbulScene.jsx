@@ -9,26 +9,57 @@ function MotionFloat({ children, reducedMotion, ...props }) {
   return <Float {...props}>{children}</Float>
 }
 
-function MochiModel({ reducedMotion }) {
+function MochiModel({ reducedMotion, speaking, onTap }) {
   const body = useRef(null)
+  const eyes = useRef([])
+  const jaw = useRef(null)
+  const wing = useRef(null)
+  const blink = useRef({ next: 1.6, start: -1 })
+  const talkEnergy = useRef(0)
   const hover = useRef(false)
   const impact = useRef(0)
   const impactVelocity = useRef(0)
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, pointer }, delta) => {
     if (reducedMotion || !body.current) return
     const t = clock.elapsedTime
     const dt = Math.min(delta, 1 / 30)
+    // look at the pointer: eyes slide, head turns a little
+    const lookX = Math.max(-1, Math.min(1, pointer.x))
+    const lookY = Math.max(-1, Math.min(1, pointer.y))
+    body.current.rotation.y += (lookX * 0.2 - body.current.rotation.y) * Math.min(1, dt * 5)
+    body.current.rotation.x += (-lookY * 0.07 - body.current.rotation.x) * Math.min(1, dt * 5)
+    // blink every few seconds, sometimes twice in a row
+    const b = blink.current
+    if (b.start < 0 && t > b.next) b.start = t
+    let lid = 1
+    if (b.start >= 0) {
+      const k = (t - b.start) / 0.16
+      lid = k >= 1 ? 1 : 1 - Math.sin(k * Math.PI) * 0.92
+      if (k >= 1) { b.start = -1; b.next = t + (Math.random() < 0.25 ? 0.25 : 2.4 + Math.random() * 2.6) }
+    }
+    eyes.current.forEach((eye, index) => {
+      if (!eye) return
+      eye.scale.y = lid
+      eye.position.x = (index === 0 ? -0.27 : 0.27) + lookX * 0.032
+      eye.position.y = 0.58 + lookY * 0.026
+    })
+    // talking: beak opens and closes, head bobs, one wing waves
+    talkEnergy.current += ((speaking ? 1 : 0) - talkEnergy.current) * Math.min(1, dt * 9)
+    const talk = talkEnergy.current
+    const open = talk * (0.5 + 0.5 * Math.sin(t * 17)) * (0.65 + 0.35 * Math.sin(t * 5.1))
+    if (jaw.current) jaw.current.position.z = 0.015 + open * 0.07
+    if (wing.current) wing.current.rotation.z = -0.18 + talk * (0.5 + Math.sin(t * 7) * 0.35)
     impactVelocity.current += (-36 * impact.current - 11 * impactVelocity.current) * dt
     impact.current += impactVelocity.current * dt
     const breath = Math.sin(t * 2.2) * 0.018
     const hoverSquash = hover.current ? 0.025 : 0
-    body.current.position.y = 0.08 + Math.sin(t * 1.6) * 0.045 + (hover.current ? 0.025 : 0)
+    body.current.position.y = 0.08 + Math.sin(t * 1.6) * 0.045 + (hover.current ? 0.025 : 0) + talkEnergy.current * Math.sin(t * 8) * 0.014
     body.current.scale.set(1 + breath + hoverSquash + impact.current * 0.16, 1 - breath * 0.65 - hoverSquash * 0.8 - impact.current * 0.2, 1 + breath + hoverSquash + impact.current * 0.16)
     body.current.rotation.z = Math.sin(t * 0.8) * 0.025
   })
 
-  const react = () => { if (!reducedMotion) impactVelocity.current = 2.8 }
+  const react = () => { if (!reducedMotion) impactVelocity.current = 2.8; onTap?.() }
 
   return (
     <group
@@ -58,9 +89,17 @@ function MochiModel({ reducedMotion }) {
         <meshStandardMaterial color="#c9eee0" roughness={0.95} />
       </mesh>
 
-      {/* Friendly eyes and catchlights. */}
+      {/* Rosy cheeks. */}
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.27, 0.58, 0.61]}>
+        <mesh key={side} position={[side * 0.47, 0.42, 0.56]} rotation={[0, side * 0.5, 0]} scale={[0.13, 0.075, 0.04]}>
+          <sphereGeometry args={[1, 20, 16]} />
+          <meshStandardMaterial color="#ff9fb0" roughness={0.9} transparent opacity={0.62} />
+        </mesh>
+      ))}
+
+      {/* Friendly eyes and catchlights. */}
+      {[-1, 1].map((side, index) => (
+        <group key={side} ref={(node) => { eyes.current[index] = node }} position={[side * 0.27, 0.58, 0.61]}>
           <mesh scale={[0.112, 0.145, 0.075]}>
             <sphereGeometry args={[1, 24, 20]} />
             <meshStandardMaterial color="#263343" roughness={0.34} />
@@ -82,7 +121,7 @@ function MochiModel({ reducedMotion }) {
           <coneGeometry args={[0.13, 0.22, 5]} />
           <meshStandardMaterial color="#f4bf52" roughness={0.7} />
         </mesh>
-        <mesh position={[0, -0.08, 0.015]} rotation={[Math.PI, 0, 0]} scale={[0.72, 0.5, 0.72]}>
+        <mesh ref={jaw} position={[0, -0.08, 0.015]} rotation={[Math.PI, 0, 0]} scale={[0.72, 0.5, 0.72]}>
           <coneGeometry args={[0.12, 0.16, 5]} />
           <meshStandardMaterial color="#eb9f45" roughness={0.75} />
         </mesh>
@@ -98,7 +137,7 @@ function MochiModel({ reducedMotion }) {
 
       {/* Stubby wings. */}
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 0.73, -0.18, 0.04]} rotation={[0, 0, side * -0.18]} scale={[0.25, 0.43, 0.34]} castShadow>
+        <mesh key={side} ref={side === 1 ? wing : undefined} position={[side * 0.73, -0.18, 0.04]} rotation={[0, 0, side * -0.18]} scale={[0.25, 0.43, 0.34]} castShadow>
           <sphereGeometry args={[1, 28, 22]} />
           <meshStandardMaterial color="#ef8878" roughness={0.94} />
         </mesh>
@@ -152,19 +191,19 @@ function MochiModel({ reducedMotion }) {
   )
 }
 
-function SceneContents({ reducedMotion }) {
+function SceneContents({ reducedMotion, speaking, onTap }) {
   return (
     <>
       <ambientLight intensity={1.55} />
       <hemisphereLight args={['#effbff', '#d8eee4', 1.25]} />
       <directionalLight position={[3, 5, 5]} intensity={2.4} color="#fff2d6" />
       <directionalLight position={[-4, 2, 2]} intensity={1.1} color="#bde6ef" />
-      <MochiModel reducedMotion={reducedMotion} />
+      <MochiModel reducedMotion={reducedMotion} speaking={speaking} onTap={onTap} />
     </>
   )
 }
 
-export default function MochiBulbulScene() {
+export default function MochiBulbulScene({ speaking = false, onTap }) {
   const reducedMotion = useReducedMotion()
   return (
     <div className="landing-mochi-scene">
@@ -173,11 +212,13 @@ export default function MochiBulbulScene() {
         dpr={[1, 1.5]}
         camera={{ position: [0, 0.1, 5.8], fov: 36 }}
         frameloop={reducedMotion ? 'demand' : 'always'}
+        eventSource={typeof document === 'undefined' ? undefined : document.body}
+        eventPrefix="client"
         gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
         fallback={<span className="landing-mochi-fallback">Mochi the Bulbul</span>}
       >
         <Suspense fallback={null}>
-          <SceneContents reducedMotion={reducedMotion} />
+          <SceneContents reducedMotion={reducedMotion} speaking={speaking} onTap={onTap} />
         </Suspense>
       </Canvas>
     </div>

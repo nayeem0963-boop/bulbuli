@@ -1,0 +1,28 @@
+.number-line {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--map-border);
+  border-radius: 12px;
+  background: var(--map-card);
+  color: var(--map-accent);
+}
+.number-axis, .number-tick, .number-jump { fill: none; stroke: currentColor; stroke-width: 2; }
+.number-jump { stroke-dasharray: 4 3; }
+.number-marker { fill: currentColor; }
+.number-line text { text-anchor: middle; fill: var(--map-ink); font: 750 16px system-ui, sans-serif; }
+.number-line .number-blank { font-weight: 950; }
+.number-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .55rem; }
+.number-controls label, .number-direction, .number-answer { display: grid; gap: .25rem; justify-items: start; }
+.number-controls select, .number-controls button, .number-direction select, .number-answer input {
+  min-height: 44px; min-width: 44px; border: 1px solid var(--map-border); border-radius: 8px;
+  padding: .35rem .65rem; background: var(--map-card); color: var(--map-ink); font: inherit;
+}
+.number-controls button[aria-disabled='true'], .number-form button:disabled { opacity: .62; }
+.number-answer input { width: 7rem; }
+.number-form { display: grid; gap: .6rem; }
+.number-series { display: flex; flex-wrap: wrap; gap: .4rem; }
+.number-series span { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--map-border); border-radius: 8px; padding: .3rem; background: var(--map-card); font-weight: 750; }
+.number-review ol { margin: .35rem 0 0; padding-inline-start: 1.4rem; }
+.number-review li { margin-bottom: .65rem; }
+@media (max-width: 560px) { .number-line text { font-size: 23px; } }

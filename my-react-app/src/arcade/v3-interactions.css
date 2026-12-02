@@ -37,3 +37,12 @@
   .arcade-xp-pill { min-height: 2.4rem; }
   .v3-mochi-tap { right: 5%; bottom: 1%; }
 }
+.v3-mochi-bubble {
+  position: absolute; z-index: 3; top: 6%; right: 4%; max-width: min(15rem, 60%); margin: 0;
+  border: 2px solid #172336; border-radius: 1.1rem 1.1rem 1.1rem .3rem; padding: .55rem .8rem;
+  background: #fff; color: #172336; box-shadow: 0 4px 0 #172336; font-family: var(--font-display); font-weight: 700; line-height: 1.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v3-mochi-bubble { animation: v3-bubble-in .22s ease-out both; }
+}
+@keyframes v3-bubble-in { from { opacity: 0; transform: translateY(.4rem) scale(.92); } to { opacity: 1; transform: none; } }

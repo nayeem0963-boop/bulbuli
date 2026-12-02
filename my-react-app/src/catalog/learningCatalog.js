@@ -32,6 +32,28 @@
 
 /** The pills above the grid. 'all' is the default and is not a category an entry can have. */
 export const LEARNING_CATEGORIES = ['math', 'shapes', 'science', 'language', 'coding', 'create']
+/** The four countable home disciplines. */
+export const DISCIPLINES = ['math', 'coding', 'typing', 'creative-design']
+export const HOME_DISCIPLINES = DISCIPLINES
+export const DISCIPLINE_LABELS = {
+  en: { math: 'Math', coding: 'Coding', typing: 'Typing', 'creative-design': 'Creative Design' },
+  bn: { math: 'গণিত', coding: 'কোডিং', typing: 'টাইপিং', 'creative-design': 'সৃজনশীল ডিজাইন' },
+}
+export const DISCIPLINE_DESCRIPTIONS = {
+  en: {
+    math: 'Explore numbers, shapes and mathematical thinking.',
+    coding: 'Learn web concepts and solve step-by-step coding puzzles.',
+    typing: 'Build keyboard familiarity, accuracy and typing confidence.',
+    'creative-design': 'Make and explore digital creations and designs.',
+  },
+  bn: {
+    math: 'সংখ্যা, আকার ও গাণিতিক চিন্তা আবিষ্কার করো।',
+    coding: 'ওয়েবের ধারণা শেখো এবং ধাপে ধাপে কোডিং ধাঁধা সমাধান করো।',
+    typing: 'কিবোর্ড চেনা, নির্ভুলতা ও টাইপিংয়ে আত্মবিশ্বাস গড়ে তোলো।',
+    'creative-design': 'ডিজিটাল সৃষ্টি ও নকশা তৈরি করো এবং ঘুরে দেখো।',
+  },
+}
+/** Supplemental links are navigational only and are not included in primary-home counts. */
 export const CATALOG_ALL = 'all'
 export const CATALOG_FILTERS = [CATALOG_ALL, ...LEARNING_CATEGORIES]
 
@@ -76,6 +98,7 @@ export const CATALOG = [
   /* ---------------- Play & Learn (ages up to 12) ---------------- */
   {
     id: 'math-hero',
+    primaryDiscipline: 'math',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'math',
@@ -125,61 +148,44 @@ export const CATALOG = [
     ],
   },
   {
-    id: 'shape-lab',
+    id: 'shape-explorer',
+    primaryDiscipline: 'math',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'shapes',
-    title: { en: 'Shape Lab 3D', bn: 'শেপ ল্যাব ৩ডি' },
+    title: { en: 'Shape Explorer', bn: 'শেপ এক্সপ্লোরার' },
     tagline: {
-      en: 'Find 3D shapes, then sort them in the factory.',
-      bn: '৩ডি আকার খুঁজে বের করো, তারপর কারখানায় সাজাও।',
+      en: 'Drag, turn and sort flat shapes while you learn their parts.',
+      bn: 'আকারের অংশ চিনতে চিনতে টেনে সরাও, ঘোরাও আর সাজাও।',
     },
     learn: {
-      en: 'Naming 3D shapes, and sorting by shape and colour',
-      bn: '৩ডি আকারের নাম, আর আকার ও রং অনুযায়ী সাজানো',
+      en: 'Shape names, vertices, angles, symmetry and sorting',
+      bn: 'আকারের নাম, শীর্ষবিন্দু, কোণ, প্রতিসাম্য ও সাজানো',
     },
     ages: '4–8',
     level: { en: 'Beginner', bn: 'প্রাথমিক' },
     color: 'leaf',
-    art: { game: 'shape-hunt' },
-    favoriteIds: ['shape-hunt', 'shape-sorting'],
-    modes: [
-      {
-        id: 'explorer',
-        title: { en: 'Shape Explorer', bn: 'আকার অভিযাত্রী' },
-        learn: { en: 'Find the cube, cone or sphere Bulbuli asks for.', bn: 'বুলবুলি যে ঘনক, কোণক বা গোলক চায়, খুঁজে বের করো।' },
-        gameId: 'shape-hunt',
-      },
-      {
-        id: 'sorting',
-        title: { en: 'Shape Sorting', bn: 'আকার সাজানো' },
-        learn: {
-          en: 'Drag each shape into the right bin before it falls off the belt.',
-          bn: 'বেল্ট থেকে পড়ার আগে প্রতিটা আকার ঠিক ঝুড়িতে রাখো।',
-        },
-        gameId: 'shape-sorting',
-      },
-    ],
+    art: { game: 'shape-explorer' },
+    favoriteIds: ['shape-explorer'],
+    modes: [{ id: 'play', gameId: 'shape-explorer' }],
   },
   {
     id: 'adventure-run',
+    primaryDiscipline: 'math', // Letter Hop is a supplemental literacy cross-link; this card is counted once under Math.
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'math',
     title: { en: 'Bulbuli Adventure Run 3D', bn: 'বুলবুলি অ্যাডভেঞ্চার রান ৩ডি' },
-    tagline: {
-      en: 'Hop onto the right number or letter, or dash through the obstacle course.',
-      bn: 'ঠিক সংখ্যা বা অক্ষরে লাফিয়ে নামো, কিংবা বাধার পথ পেরিয়ে ছোটো।',
-    },
+    tagline: { en: 'Hop onto the right number or letter to keep learning on the move.', bn: 'চলতে চলতে শিখতে ঠিক সংখ্যা বা অক্ষরের ওপর লাফিয়ে নামো।' },
     learn: {
-      en: 'Counting in 2s, 3s, 5s and 10s, vowels, and timing',
-      bn: '২, ৩, ৫ ও ১০ করে গোনা, স্বরবর্ণ, আর সময়জ্ঞান',
+      en: 'Counting in 2s, 3s, 5s and 10s, and vowels',
+      bn: '২, ৩, ৫ ও ১০ করে গোনা এবং স্বরবর্ণ',
     },
     ages: '5–11',
     level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
     color: 'berry',
     art: { game: 'bouncy-hop' },
-    favoriteIds: ['bouncy-hop', 'ball-dash'],
+    favoriteIds: ['bouncy-hop'],
     modes: [
       {
         id: 'multiplication-hop',
@@ -201,16 +207,6 @@ export const CATALOG = [
         search: '?track=letters',
       },
       {
-        id: 'free-practice',
-        title: { en: 'Free Practice', bn: 'মুক্ত অনুশীলন' },
-        learn: {
-          en: 'The classic obstacle run: roll, jump and shrink with good timing.',
-          bn: 'ক্লাসিক বাধা-দৌড়: সময় মেপে গড়াও, লাফাও আর ছোট হও।',
-        },
-        ages: '5–11',
-        gameId: 'ball-dash',
-      },
-      {
         id: 'number-dash',
         title: { en: 'Number Dash', bn: 'নম্বর ড্যাশ' },
         learn: { en: 'Coming soon.', bn: 'শীঘ্রই আসছে।' },
@@ -225,23 +221,8 @@ export const CATALOG = [
     ],
   },
   {
-    // Keeps its name and gameplay until Phase 2 adds its science content.
-    id: 'sky-runner',
-    zone: PLAY_LEARN,
-    kind: 'game',
-    category: 'shapes',
-    title: { en: "Bulbuli's Sky Runner", bn: 'বুলবুলির আকাশ দৌড়' },
-    tagline: { en: 'Fly through the sky, collect stars and dodge the rain clouds.', bn: 'আকাশে উড়ে তারা জমাও, বৃষ্টির মেঘ এড়িয়ে চলো।' },
-    learn: { en: 'Left and right, and quick decisions', bn: 'বাঁ ও ডান, আর দ্রুত সিদ্ধান্ত' },
-    ages: '4–9',
-    level: { en: 'Beginner', bn: 'প্রাথমিক' },
-    color: 'sky',
-    art: { game: 'sky-runner' },
-    favoriteIds: ['sky-runner'],
-    modes: [{ id: 'play', gameId: 'sky-runner' }],
-  },
-  {
     id: 'sky-typewriter',
+    primaryDiscipline: 'typing',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'language',
@@ -257,6 +238,7 @@ export const CATALOG = [
   },
   {
     id: 'key-quest',
+    primaryDiscipline: 'typing',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'language',
@@ -271,37 +253,8 @@ export const CATALOG = [
     modes: [{ id: 'play', gameId: 'key-quest' }],
   },
   {
-    id: 'sky-science-explorer',
-    zone: PLAY_LEARN,
-    kind: 'game',
-    category: 'science',
-    title: { en: 'Sky Science Explorer', bn: 'স্কাই সায়েন্স এক্সপ্লোরার' },
-    tagline: { en: 'Explore rain, planets and animal habitats!', bn: 'বৃষ্টি, গ্রহ আর প্রাণীর আবাস খুঁজে দেখো!' },
-    learn: { en: 'The water cycle, planets and habitats', bn: 'পানিচক্র, গ্রহ আর প্রাণীর আবাস' },
-    ages: '6–12',
-    level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
-    color: 'sky',
-    art: { game: 'sky-science-explorer' },
-    favoriteIds: ['sky-science-explorer'],
-    modes: [{ id: 'play', gameId: 'sky-science-explorer' }],
-  },
-  {
-    id: 'world-explorer',
-    zone: PLAY_LEARN,
-    kind: 'game',
-    category: 'science',
-    title: { en: 'World Explorer 3D', bn: 'ওয়ার্ল্ড এক্সপ্লোরার ৩ডি' },
-    tagline: { en: 'Walk and fly through wild places and learn how nature works!', bn: 'বুনো জায়গায় হেঁটে আর উড়ে প্রকৃতির নিয়ম শেখো!' },
-    learn: { en: 'Habitats, wildlife and ecosystems around the world', bn: 'পৃথিবীর নানা আবাস, বন্যপ্রাণী ও বাস্তুতন্ত্র' },
-    ages: '6–12',
-    level: { en: 'Beginner → Intermediate', bn: 'প্রাথমিক → মাঝারি' },
-    color: 'leaf',
-    art: { game: 'world-explorer' },
-    favoriteIds: ['world-explorer'],
-    modes: [{ id: 'play', gameId: 'world-explorer' }],
-  },
-  {
     id: 'html-architect',
+    primaryDiscipline: 'coding',
     zone: PLAY_LEARN,
     kind: 'game',
     category: 'coding',
@@ -319,6 +272,7 @@ export const CATALOG = [
   /* ---------------- Build & Create (ages 12+) ---------------- */
   {
     id: 'math-master',
+    primaryDiscipline: 'math',
     zone: BUILD_CREATE,
     kind: 'game',
     category: 'math',
@@ -337,6 +291,7 @@ export const CATALOG = [
   },
   {
     id: 'pro-coder',
+    primaryDiscipline: 'coding',
     zone: BUILD_CREATE,
     kind: 'course',
     category: 'coding',
@@ -356,6 +311,7 @@ export const CATALOG = [
   },
   {
     id: 'game-studio',
+    primaryDiscipline: 'creative-design',
     zone: BUILD_CREATE,
     kind: 'tool',
     category: 'create',
@@ -374,6 +330,7 @@ export const CATALOG = [
   },
   {
     id: 'roboforge-3d',
+    primaryDiscipline: 'coding', // Its command-and-sequence puzzle is computational thinking.
     zone: BUILD_CREATE,
     kind: 'game',
     category: 'shapes',
@@ -415,6 +372,12 @@ export function entriesFor(zone, filter = CATALOG_ALL) {
 export function catalogCounts(zone) {
   return Object.fromEntries(CATALOG_FILTERS.map((filter) => [filter, entriesFor(zone, filter).length]))
 }
+
+/** Each card has exactly one primary home. Modes never create extra activity counts. */
+export const entriesForDiscipline = (discipline) => CATALOG.filter((entry) => entry.primaryDiscipline === discipline)
+export const disciplineCounts = () => Object.fromEntries(
+  HOME_DISCIPLINES.map((discipline) => [discipline, entriesForDiscipline(discipline).length]),
+)
 
 /** The catalogue entry a registry game belongs to (e.g. 'math-hero-pro' → Math Hero), or null. */
 export const entryForGame = (gameId) => CATALOG.find((entry) => entry.modes.some((mode) => mode.gameId === gameId)) ?? null

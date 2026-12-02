@@ -1,0 +1,41 @@
+.geometry-diagram {
+  display: block;
+  width: min(100%, 26rem);
+  margin-block: .7rem;
+  border: 1px solid var(--map-border);
+  border-radius: .6rem;
+  background: var(--map-card);
+  color: var(--map-ink);
+}
+
+.geometry-diagram.is-compact { max-width: 13rem; }
+
+.geometry-fill {
+  fill: #56c9b5;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.geometry-diagram text { fill: currentColor; font-family: inherit; }
+
+.geometry-options label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .45rem;
+  padding: .25rem .65rem;
+  border: 1px solid var(--map-border);
+  border-radius: .6rem;
+}
+
+.geometry-options input[type='radio'] {
+  width: 1.05rem;
+  min-height: auto;
+  padding: 0;
+}
+
+.geometry-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem;
+}

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getGame, ZONE_ICONS } from '../games/registry.js'
 import { useGameProgress } from '../hooks/useGameProgress.js'
@@ -17,7 +17,9 @@ import CategoryPills from './CategoryPills.jsx'
 import SubjectExplorer from './SubjectExplorer.jsx'
 import RoboStudioHub from './RoboStudioHub.jsx'
 import { playToySound } from '../utils/toyAudio.js'
-import { homeModePreference, useHomeMode, useLanguage } from './preferences.js'
+import { homeModePreference, useHomeMode, useLanguage, useMuted } from './preferences.js'
+import { MOCHI_LINES, speakAsMochi } from './mochiVoice.js'
+import { withCourseModes } from '../courses/courseModes.js'
 import { homeCounts, modeWithFilter } from './homeCatalog.js'
 import { ARCADE_TEXT } from './text.js'
 import {
@@ -57,7 +59,7 @@ function Launcher({ language, text, playerId, category }) {
 function LearnDialog({ language, text, category }) {
   const { search, state } = useLocation()
   const navigate = useNavigate()
-  const entry = getCatalogEntry(learnEntryFromSearch(search))
+  const entry = withCourseModes(getCatalogEntry(learnEntryFromSearch(search)))
   const close = useCallback(() => {
     if (state?.fromTile) navigate(-1)
     else navigate(playPath(category, search), { replace: true })
@@ -133,6 +135,11 @@ function PlayZone({ language, text, playerId, category, mode }) {
   const { gamification, games, saveGameResult } = useGameProgress(playerId)
   const { profile } = useAuth()
   const { search } = useLocation()
+  const { muted } = useMuted()
+  const [saying, setSaying] = useState('')
+  const sayCount = useRef(0)
+  const sayTimer = useRef(0)
+  useEffect(() => () => { clearTimeout(sayTimer.current); globalThis.window?.speechSynthesis?.cancel() }, [])
   const [warmupOpen, setWarmupOpen] = useState(false)
   const [warmupInput, setWarmupInput] = useState('')
   const [warmupMessage, setWarmupMessage] = useState('')
@@ -149,6 +156,12 @@ function PlayZone({ language, text, playerId, category, mode }) {
     .filter(({ entries }) => entries.length > 0)
 
   const awardMochiTap = () => {
+    const lines = MOCHI_LINES[language] ?? MOCHI_LINES.en
+    const line = lines[sayCount.current % lines.length]
+    sayCount.current += 1
+    setSaying(line)
+    clearTimeout(sayTimer.current)
+    sayTimer.current = setTimeout(() => setSaying(''), speakAsMochi(line, language, { silent: muted }))
     if (games['math-hero']?.bulbuliMochiTap) return
     saveGameResult('math-hero', (previous) => ({ ...previous, bulbuliMochiTap: true }), 5)
     playToySound('chime')
@@ -170,7 +183,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
 
   return (
     <>
-      {mode === 'build-create' ? <RoboStudioHub playerId={playerId} language={language} /> : <section className="arcade-hero" aria-labelledby="arcade-title">
+      <section className="arcade-hero" aria-labelledby="arcade-title">
         <div className="arcade-hero-copy">
           <p className="arcade-bubble">{text.greeting}</p>
           <h1 id="arcade-title">{text.heroTitle} <span>{text.heroTitleAccent}</span></h1>
@@ -191,18 +204,20 @@ function PlayZone({ language, text, playerId, category, mode }) {
         </div>
         <div className="landing-hero-art has-mochi" role="group" aria-label={language === 'bn' ? 'মোচি বুলবুলি' : 'Mochi the Bulbul'}>
           <div className="landing-art-orbit" />
-          <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene /></Suspense>
+          <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene speaking={saying !== ''} onTap={awardMochiTap} /></Suspense>
+          {saying && <p className="v3-mochi-bubble" role="status">{saying}</p>}
           <button type="button" className="v3-mochi-tap" onClick={awardMochiTap} aria-label={language === 'bn' ? 'মোচিকে টোকা দাও, ৫ XP পাও' : 'Tap Mochi to earn 5 XP'}>
             {language === 'bn' ? (games['math-hero']?.bulbuliMochiTap ? 'মোচি বলল হাই!' : 'মোচিকে টোকা দাও ✨') : (games['math-hero']?.bulbuliMochiTap ? 'Mochi says hi!' : 'Tap Mochi ✨')}
           </button>
           <span className="landing-art-sparkle is-one">✦</span>
           <span className="landing-art-sparkle is-two">✦</span>
         </div>
-      </section>}
+      </section>
 
       <SaveProgressBanner language={language} localXp={gamification.totalXp} />
 
-      {mode === 'play-learn' && <SubjectExplorer text={text} search={search} />}
+      <SubjectExplorer text={text} language={language} />
+      {mode === 'build-create' && <RoboStudioHub playerId={playerId} language={language} />}
 
       <div id="games" className="arcade-games" role="region" aria-label={text.gamesHeadingFor(filterName)} tabIndex={-1}>
         <CategoryPills category={filter} counts={counts} filters={pills} text={text} language={language} />

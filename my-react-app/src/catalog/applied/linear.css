@@ -1,0 +1,14 @@
+.linear-table {
+  width: min(100%, 13rem);
+  margin-block: .7rem;
+  border-collapse: collapse;
+  align-self: start;
+  text-align: center;
+}
+
+.linear-table caption { font-weight: 700; margin-bottom: .35rem; }
+
+.linear-table th,
+.linear-table td { padding: .35rem .65rem; border: 1px solid var(--map-border); }
+
+.linear-selected { font-weight: 800; outline: 2px solid currentColor; outline-offset: -2px; }

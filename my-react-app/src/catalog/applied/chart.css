@@ -1,0 +1,21 @@
+.chart-table {
+  width: min(100%, 18rem);
+  margin-block: .75rem;
+  border-collapse: collapse;
+}
+
+.chart-table th,
+.chart-table td {
+  padding: .35rem .6rem;
+  border: 1px solid var(--map-border);
+  text-align: start;
+}
+
+.chart-table caption { font-weight: 700; text-align: start; }
+
+.lesson-chart-model {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: start;
+  gap: .65rem;
+}

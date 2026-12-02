@@ -260,3 +260,22 @@
   .db .av-option:hover .av-ring { transform: none; }
   .db .av-dialog[open] { animation: none; }
 }
+
+/* ---- Mochi (MochiArt in BirdArt.jsx) ---- */
+.mochi-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.pa .mochi-art { padding: 4%; }
+.mochi-art .mochi-jaw, .mochi-art .mochi-head, .mochi-art .mochi-wing-right { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-art.is-animated .mochi-eye { animation: mochi-blink 4.6s infinite; }
+  .mochi-art.is-animated .mochi-eyes { animation: mochi-look 9s ease-in-out infinite; }
+  .mochi-art.is-animated .mochi-head { animation: mochi-idle 3.4s ease-in-out infinite; }
+  .mochi-art.is-speaking .mochi-jaw { animation: mochi-talk .26s ease-in-out infinite alternate; }
+  .mochi-art.is-speaking .mochi-head { animation: mochi-bob .52s ease-in-out infinite alternate; }
+  .mochi-art.is-speaking .mochi-wing-right { animation: mochi-wave .5s ease-in-out infinite alternate; transform-origin: 85% 15%; }
+}
+@keyframes mochi-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+@keyframes mochi-look { 0%, 18%, 100% { transform: translateX(0); } 24%, 40% { transform: translateX(3px); } 48%, 62% { transform: translateX(-3px); } 70% { transform: translateX(0); } }
+@keyframes mochi-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes mochi-talk { from { transform: translateY(0); } to { transform: translateY(5px); } }
+@keyframes mochi-bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-2px) rotate(1.5deg); } }
+@keyframes mochi-wave { from { transform: rotate(0); } to { transform: rotate(-24deg); } }

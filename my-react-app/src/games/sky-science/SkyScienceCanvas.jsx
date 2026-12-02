@@ -1,8 +1,7 @@
 /**
- * Sky Science Explorer: the 3D flight (design 1.4, 8.1).
+ * Sky Explorer: the 3D flight preview (design 1.4, 8.1).
  *
- * Keeps Sky Runner's idea (three lanes, Bulbuli flying forward, rain clouds to dodge) in a new
- * scene, because Sky Runner's RunnerCanvas has no answer gates and must not be edited.
+ * Presents a three-lane science flight with answer gates and simple scenery.
  *
  * Everything per frame lives in refs. The parent writes `motion.current`:
  *   { phase: 'cruise' | 'approach' | 'hover' | 'through' | 'idle', progress: 0..1, lane: 0..2,

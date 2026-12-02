@@ -6,7 +6,7 @@
  */
 import { Component, memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { CanvasTexture, MeshStandardMaterial, Object3D, PCFShadowMap, SRGBColorSpace } from 'three'
+import { CanvasTexture, MeshStandardMaterial, Object3D, SRGBColorSpace } from 'three'
 import ExplorerController from './ExplorerController.jsx'
 import { LABEL, stationLabelPlacement } from './stationLabel.js'
 import AmazonAtmosphere from './rendering/AmazonAtmosphere.jsx'
@@ -464,7 +464,7 @@ function hasWebGL() {
   }
 }
 
-function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNear, onSafety, near, completed, reducedMotion, label, noWebglMessage, stationLabel, paused }) {
+function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNear, onSafety, near, completed, reducedMotion, label, noWebglMessage, stationLabel, paused, showStations = true }) {
   const supported = useMemo(() => hasWebGL(), [])
   const discTops = useMemo(() => Object.fromEntries(biome.discs.map((d) => [d.id, d.top])), [biome])
 
@@ -479,10 +479,8 @@ function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNea
         aria-label={label}
         role="img"
         dpr={[1, 1.5]}
-        shadows
         frameloop={paused ? 'never' : 'always'}
         gl={{ antialias: true, powerPreference: 'low-power' }}
-        onCreated={({ gl }) => { gl.shadowMap.type = PCFShadowMap }}
         camera={{ position: [0, 2.4, 4], fov: 50, near: 0.1, far: 320 }}
       >
         <color attach="background" args={[sky.top]} />
@@ -516,7 +514,7 @@ function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNea
         {biome.decor ? <SaharaDecor decor={biome.decor} /> : null}
         {biome.fauna ? <AmazonFauna fauna={biome.fauna} /> : null}
 
-        {biome.stations.map((s) => (
+        {showStations ? biome.stations.map((s) => (
           <StationMarker
             key={s.n}
             station={s}
@@ -525,7 +523,7 @@ function ExpeditionCanvas({ biome, dark, inputRef, activeRef, teleportRef, onNea
             label={stationLabel(s.n)}
             cameraAware={Boolean(biome.labels?.cameraAware)}
           />
-        ))}
+        )) : null}
 
         <ExplorerController
           key={biome.id}

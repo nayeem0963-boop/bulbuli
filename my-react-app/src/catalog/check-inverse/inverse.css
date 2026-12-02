@@ -1,0 +1,16 @@
+.inverse-fields {
+  display: grid;
+  gap: .75rem;
+}
+
+.inverse-fields input[type='number'] {
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 7rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--map-border);
+  border-radius: 9px;
+  background: var(--map-card);
+  color: var(--map-ink);
+  font: inherit;
+}

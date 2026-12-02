@@ -1,5 +1,5 @@
 /**
- * Sky Science Explorer UI text. English and Bangla; the Bangla is a first draft that goes through
+ * Sky Explorer UI text. English and Bangla; the Bangla is a first draft that goes through
  * Bangla review together with the learning content.
  */
 export const MISSIONS = [
@@ -12,7 +12,7 @@ export const MISSIONS = [
 ]
 
 const en = {
-  title: 'Sky Science Explorer',
+  title: 'Sky Explorer',
   tagline: 'Fly with Bulbuli through the right arch and discover how the sky works.',
   whoFlying: 'Who is flying today?',
   changeBand: 'Change age group',
@@ -81,7 +81,7 @@ const en = {
 }
 
 const bn = {
-  title: 'আকাশ বিজ্ঞান অভিযাত্রী',
+  title: 'আকাশ অভিযাত্রী',
   tagline: 'বুলবুলির সাথে ঠিক তোরণ দিয়ে উড়ে যাও, আর জানো আকাশ কীভাবে কাজ করে।',
   whoFlying: 'আজ কে উড়ছে?',
   changeBand: 'বয়সের দল বদলাও',

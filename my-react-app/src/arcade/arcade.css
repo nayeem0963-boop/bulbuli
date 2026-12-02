@@ -845,6 +845,7 @@
 
 /* Shape Hunt 3D tile: a shaded cube, ball and cone */
 .art-shape-hunt { gap: 0.9rem; align-items: flex-end; padding-bottom: 0.4rem; }
+.art-shape-explorer { gap: 0.5rem; align-items: center; justify-content: center; padding: 0.5rem; }
 .art-sh-cube {
   width: 52px;
   height: 52px;

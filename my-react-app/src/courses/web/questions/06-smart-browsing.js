@@ -1,0 +1,81 @@
+// Level 6: Smart Browsing. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'web-6-01', level: 6, topic: 'Cookies',
+    question: `<p>What is a cookie in a browser?</p>`,
+    options: [
+      'A small piece of data a site stores in your browser',
+      'A virus',
+      'A type of image',
+      'The password to a Wi-Fi network',
+    ],
+    correctIndex: 0,
+    hint: 'It helps a site remember you.',
+    lesson: `<h3>Cookies</h3><p>Cookies keep you logged in and remember settings such as your language. Some are also used to track what you do across sites, which is why sites ask for your permission.</p>`,
+  },
+  {
+    id: 'web-6-02', level: 6, topic: 'The cache',
+    question: `<p>What does the browser cache do?</p>`,
+    options: [
+      'Keeps copies of files so repeat visits load faster',
+      'Deletes websites',
+      'Blocks pop-ups',
+      'Encrypts your messages',
+    ],
+    correctIndex: 0,
+    hint: 'Why download a logo again every time?',
+    lesson: `<h3>Remembering files</h3><p>The cache stores images, styles and scripts on your device. If you change a site and still see the old version, try a hard refresh.</p>`,
+  },
+  {
+    id: 'web-6-03', level: 6, topic: 'Private windows',
+    question: `<p>What does a private (incognito) window do?</p>`,
+    options: [
+      'It makes you completely invisible online',
+      'It blocks all viruses',
+      'It speeds up downloads',
+      'It does not keep your history or cookies on that device afterwards, but websites can still see your visit',
+    ],
+    correctIndex: 3,
+    hint: 'It hides things from the next person using the device, not from the internet.',
+    lesson: `<h3>Private is not invisible</h3><p>A private window forgets your visit when you close it. Websites, your school or your internet provider may still see what you do.</p>`,
+  },
+  {
+    id: 'web-6-04', level: 6, topic: 'Checking sources',
+    question: `<p>How can you check whether a news story is reliable?</p>`,
+    options: [
+      'Believe it if many people shared it',
+      'Believe it if it has a dramatic headline',
+      'Look for the original source and see whether trusted sites report the same thing',
+      'Believe it if it is the first search result',
+    ],
+    correctIndex: 2,
+    hint: 'Popular does not mean true.',
+    lesson: `<h3>Be a fact-checker</h3><ul><li>Who wrote it, and why?</li><li>Is there a source you can check?</li><li>Do other trusted sites say the same?</li></ul>`,
+  },
+  {
+    id: 'web-6-05', level: 6, topic: 'Digital footprint',
+    question: `<p>What is your digital footprint?</p>`,
+    options: [
+      'The trail of information about you that you leave online',
+      'The size of your screen',
+      'Your internet speed',
+      'The folder where downloads go',
+    ],
+    correctIndex: 0,
+    hint: 'It is made of everything you post, like and sign up for.',
+    lesson: `<h3>Footprints last</h3><p>Posts, photos, comments and accounts add up to a picture of you that others can find, sometimes for years.</p>`,
+  },
+  {
+    id: 'web-6-06', level: 6, topic: 'Think before posting',
+    question: `<p>Why should you think before posting a photo or message online?</p>`,
+    options: [
+      'It is always deleted after 24 hours',
+      'It can be copied and shared, and may be hard to remove later',
+      'Only your friends can ever see it',
+      'Search engines never find posts',
+    ],
+    correctIndex: 1,
+    hint: 'Once it is out there, you lose control of it.',
+    lesson: `<h3>Pause first</h3><p>Ask: would I be happy for my family, teachers and future employers to see this? If not, do not post it.</p>`,
+  },
+]

@@ -9,7 +9,7 @@ import './mode-picker.css'
 
 /**
  * The mode picker: a dialog over the Play page for a catalogue card with several modes
- * (Math Hero, Shape Lab 3D, Bulbuli Adventure Run 3D). Opened by its address
+ * (Math Hero, Shape Explorer, Bulbuli Adventure Run 3D). Opened by its address
  * ('/?learn=<entry>', see zone.js), so Back closes it and the link can be shared.
  *
  * Each playable mode is a plain link to the game's existing address (e.g. /games/math-hero-pro):
@@ -22,7 +22,7 @@ import './mode-picker.css'
 
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
 
-function ModeCard({ mode, language, text }) {
+function ModeCard({ mode, entry, language, text }) {
   const title = mode.title[language]
   if (mode.comingSoon) {
     return (
@@ -35,6 +35,23 @@ function ModeCard({ mode, language, text }) {
         <button type="button" className="mode-card-action is-soon" disabled aria-label={text.comingSoonLabel(title)}>
           {text.comingSoon}
         </button>
+      </li>
+    )
+  }
+
+  if (mode.href) {
+    // a course: its own page, opened with a full page load
+    return (
+      <li className={`mode-card is-${entry.color ?? 'sky'}`}>
+        <a className="mode-card-link" href={mode.href} aria-label={text.playMode(title)}>
+          <div className="mode-card-art" aria-hidden="true"><CatalogArt entry={entry} /></div>
+          <div className="mode-card-body">
+            <h3>{title}</h3>
+            <p className="mode-card-learn">{mode.learn[language]}</p>
+            {mode.ages && <p className="mode-card-meta"><span>{text.ages(formatDigits(mode.ages, language))}</span></p>}
+          </div>
+          <span className="mode-card-action" aria-hidden="true">{text.play}</span>
+        </a>
       </li>
     )
   }
@@ -134,7 +151,7 @@ export default function ModePicker({ entry, language, text, onClose }) {
             </span>
           </h3>
           <ul className="mode-list">
-            {entry.modes.map((mode) => <ModeCard key={mode.id} mode={mode} language={language} text={text} />)}
+            {entry.modes.map((mode) => <ModeCard key={mode.id} mode={mode} entry={entry} language={language} text={text} />)}
           </ul>
         </div>
       </div>
