@@ -25,8 +25,10 @@ import { GameFullscreenButton } from '../../arcade/GameFullscreen.jsx'
 import { useReducedMotion } from '../../shared/hooks/useReducedMotion.js'
 import ShareGameButton from '../../buddies/ShareGameButton.jsx'
 import { shareUrl } from '../../buddies/shareLinks.js'
+import { readSpokenHelp, saveSpokenHelp } from '../../arcade/spokenHelp.js'
 import { MODES, createRun, modeInTrack, modesForTrack, multiplier, summary, targetFor, xpForRun } from './engine.js'
-import { music, say, sfx } from './audio.js'
+import { music, say, sfx, stopSaying } from './audio.js'
+import { spokenExplain, spokenLabel, spokenPrompt } from './spoken.js'
 import { BOUNCY_HOP_TEXT } from './text.js'
 import BouncyHopArt from './Art.jsx'
 import './bouncy-hop.css'
@@ -105,6 +107,13 @@ export default function BouncyHopGame({ playerId, language }) {
   const formatLabel = useCallback((label) => formatDigits(label, language), [language])
   const reducedMotion = useReducedMotion()
   const { muted, toggleMuted } = useMuted()
+  const [spokenOn, setSpokenOn] = useState(readSpokenHelp) // automatic spoken help (the Listen buttons always work)
+  const [noVoice, setNoVoice] = useState(false)
+  const spokenRef = useRef(spokenOn)
+  useEffect(() => { spokenRef.current = spokenOn }, [spokenOn])
+  const speak = useCallback((line) => { if (spokenRef.current) say(line, language) }, [language])
+  const toggleSpoken = useCallback(() => { setSpokenOn((value) => { saveSpokenHelp(!value); return !value }); stopSaying() }, [])
+  useEffect(() => stopSaying, [])
 
   const { games, saveGameResult, storageError } = useGameProgress(playerId)
   const { addPoints, flush } = useScoreSync({ userId: playerId })
@@ -214,18 +223,30 @@ export default function BouncyHopGame({ playerId, language }) {
     setHintOpen(!recordRef.current.plays && !recordRef.current.practiceRuns)
     setRunId((id) => id + 1)
     setPhase('playing')
-    say(text.modes[mode]?.say, language)
+    speak(text.modes[mode]?.say)
     requestAnimationFrame(() => stage.current?.focus({ preventScroll: true }))
-  }, [selectedMode, language, text])
+  }, [selectedMode, language, speak, text])
+
+  // "Read the question aloud" (button or the Q key): the row ahead's question, for the number-fact and pattern targets
+  const readQuestion = useCallback(() => {
+    const prompt = run.current ? targetFor(run.current).prompt : ''
+    const line = spokenPrompt(prompt, language)
+    if (line) setNoVoice(!say(line, language, { force: true }))
+  }, [language])
+  const hearHowToPlay = useCallback(() => {
+    setNoVoice(!say(`${text.modes[selectedMode]?.say ?? ''} ${text.speakHow}`, language, { force: true }))
+  }, [language, selectedMode, text])
 
   const finish = useCallback(() => {
     const res = saveRun()
     if (!res) return
     sfx.over()
-    setResult({ ...res, title: text.overTitle[Math.floor(Math.random() * text.overTitle.length)] })
+    const title = text.overTitle[Math.floor(Math.random() * text.overTitle.length)]
+    setResult({ ...res, title })
     setPaused(false)
     setPhase('over')
-  }, [saveRun, text])
+    speak(`${title} ${text.correct}: ${n(res.correct)}.`)
+  }, [saveRun, speak, text, n])
 
   const toStartScreen = useCallback(() => {
     sfx.tap()
@@ -255,14 +276,18 @@ export default function BouncyHopGame({ playerId, language }) {
           navigator.vibrate?.(50)
           setBump((b) => b + 1)
           const kind = MODES[run.current?.mode]?.kind
-          showToast(kind === 'count' ? text.wrongCount(formatLabel(e.label), formatLabel(e.answer))
-            : e.explain ? text.wrongFact(formatLabel(e.label), formatLabel(e.explain)) : text.wrongVowel(e.label), 'bump')
+          const message = kind === 'count' ? text.wrongCount(formatLabel(e.label), formatLabel(e.answer))
+            : e.explain ? text.wrongFact(formatLabel(e.label), formatLabel(e.explain)) : text.wrongVowel(e.label)
+          showToast(message, 'bump')
+          // spoken: the same words, with symbols turned into words ("9 plus 1 equals 10")
+          speak(e.explain ? text.wrongFact(spokenLabel(e.label, language), spokenExplain(e.explain, language)) : message)
           break
         }
         case 'fall':
           sfx.fall()
           setBump((b) => b + 1)
           showToast(e.explain ? text.fellFact(formatLabel(e.explain)) : e.answer && MODES[run.current?.mode]?.kind === 'count' ? text.fellAnswer(formatLabel(e.answer)) : text.fell, 'bump')
+          speak(e.explain ? text.fellFact(spokenExplain(e.explain, language)) : e.answer && MODES[run.current?.mode]?.kind === 'count' ? text.fellAnswer(formatLabel(e.answer)) : text.fell)
           break
         case 'boost':
           sfx.boost()
@@ -271,6 +296,7 @@ export default function BouncyHopGame({ playerId, language }) {
         case 'milestone':
           sfx.milestone()
           showToast(text.milestone(n(e.correct)), 'good')
+          speak(text.milestone(n(e.correct)))
           break
         case 'pace': // the hops just got a little quicker: say so, kindly, so it never comes as a surprise
           showToast(text.paceUp, 'good')
@@ -279,7 +305,9 @@ export default function BouncyHopGame({ playerId, language }) {
         default: break
       }
     }
-  }, [addPoints, finish, formatLabel, n, showToast, text])
+  }, [addPoints, finish, formatLabel, language, n, showToast, speak, text])
+
+  useEffect(() => { if (paused) stopSaying() }, [paused])
 
   // the first-round control hint hides itself after a while (it can also be closed)
   useEffect(() => {
@@ -330,6 +358,10 @@ export default function BouncyHopGame({ playerId, language }) {
         togglePause()
         return
       }
+      if (key === 'q') {
+        if (!e.repeat) readQuestion()
+        return
+      }
       const side = keys[key]
       if (!side) {
         if (key === ' ' || key === 'arrowup' || key === 'arrowdown') e.preventDefault() // no page scroll
@@ -357,7 +389,7 @@ export default function BouncyHopGame({ playerId, language }) {
       window.removeEventListener('blur', onBlur)
       document.removeEventListener('visibilitychange', onHide)
     }
-  }, [playing, applyDir, togglePause])
+  }, [playing, applyDir, togglePause, readQuestion])
 
   // dragging on the sky: the ball follows the finger / mouse sideways (relative to where it started)
   const drag = useRef(null)
@@ -429,6 +461,8 @@ export default function BouncyHopGame({ playerId, language }) {
               </button>
             </div>
             <p id="bh-practice-info" className="bh-small">{text.practiceInfo}</p>
+            <button type="button" className="bh-secondary bh-hear" onClick={hearHowToPlay}>🗣️ {text.hear}</button>
+            {noVoice && <p className="bh-small" role="status">{text.noVoice}</p>}
 
             <section className="bh-howto" aria-labelledby="bh-howto-title">
               <h2 id="bh-howto-title">{text.howTo}</h2>
@@ -461,6 +495,9 @@ export default function BouncyHopGame({ playerId, language }) {
                 <h2 id="bh-settings-title">{text.settings}</h2>
                 <button type="button" className="bh-switch" aria-pressed={!muted} onClick={toggleMuted}>
                   <span>{text.sound}</span><span className="bh-switch-state">{muted ? text.off : text.on}</span>
+                </button>
+                <button type="button" className="bh-switch" aria-pressed={spokenOn} onClick={toggleSpoken}>
+                  <span>{text.spokenHelp}</span><span className="bh-switch-state">{spokenOn ? text.on : text.off}</span>
                 </button>
                 <button type="button" className="bh-switch" aria-pressed={settings.music} onClick={() => saveSettings({ ...settings, music: !settings.music })}>
                   <span>{text.music}</span><span className="bh-switch-state">{settings.music ? text.on : text.off}</span>
@@ -529,6 +566,11 @@ export default function BouncyHopGame({ playerId, language }) {
             {practice
               ? <span className="bh-pill is-practice">🎯 {text.practiceBadge}</span>
               : <span key={bump} className={`bh-pill is-hearts${bump ? ' is-bumped' : ''}`}><Hearts count={hud.hearts} max={3} label={text.hearts(n(hud.hearts))} /></span>}
+            {hud.target?.prompt && (
+              <button type="button" className="bh-icon" onClick={readQuestion} aria-label={`${text.readQuestion} (Q)`} title={`${text.readQuestion} (Q)`}>
+                <span aria-hidden="true">🗣️</span>
+              </button>
+            )}
             <button type="button" className="bh-icon" onClick={toggleMuted} aria-label={muted ? text.soundOn : text.soundOff} title={muted ? text.soundOn : text.soundOff}>
               <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
             </button>

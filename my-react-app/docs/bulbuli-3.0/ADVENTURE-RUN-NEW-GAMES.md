@@ -24,6 +24,20 @@ The ball bounces by itself; the child steers onto the right tile. In these modes
 
 Wrong answers are near the right one (a neighbour, the number in the sum, the step away), never repeated and never above the total. When a child lands on a wrong tile or falls, the toast shows the whole working-out, for example "Oops! 9? Look: 9 + 1 = 10." or "Whoops! 0, 4, 8, 12.", so every mistake teaches. Practice mode never loses hearts. English and Bangla (Bangla digits in the badge and the toasts).
 
+## Spoken help (update 2)
+
+Bouncy Hop used to say only the target's name, in English, once at the start. It now talks the way Shape Explorer and the lessons do:
+
+- **Hear how to play** (start screen): reads the selected target's instruction and how to steer.
+- **Read the question aloud** (the 🗣️ button next to the pause button, or the **Q** key, in Make 10, Make 20, Doubles and the pattern targets): reads the row ahead's question in words ("2 plus what equals 10?", "4, 8, 12. What number comes next?", "square, triangle, square. Which shape comes next?"). Questions are not read automatically, because a hop takes about a second.
+- **Spoken feedback**: a wrong tile or a fall says the working-out in words ("Whoops! 2 plus 8 equals 10."), milestones are cheered ("10 good hops! Amazing!") and the end of a round says how many good hops there were. Correct hops stay silent, so the rhythm is not interrupted.
+- A **Spoken help** switch in the settings turns the automatic speech off; the Hear and Read buttons still work. The setting is the one the lessons and Shape Explorer use, so a child sets it once. The site's Sound switch silences the automatic lines.
+- Mochi's voice: the best female voice the device has (`src/arcade/mochiVoice.js`). **Bangla** lines are now written for every target and are spoken when the device has a Bangla voice; if it does not, the game stays quiet and says so under the Hear button, instead of reading Bangla with an English voice.
+
+Code: `spoken.js` (symbols to words, English and Bangla), `audio.js` (`say` now uses Mochi's voice, `force` for the buttons, `stopSaying`), `src/arcade/spokenHelp.js` (the shared setting), and the wiring in `BouncyHopGame.jsx`. Scoring, XP and the rules are untouched.
+
+Tests (828 pass): every question and working-out the game can make has a spoken form with no symbols left, in both languages; every target has a spoken line in both languages; the shared setting is remembered. In Chromium with a stand-in speech engine: nothing is spoken on load; Hear, the read button and the Q key speak the right lines in the female voice; a mistake speaks the working-out; with Spoken help off nothing is spoken automatically but Q still reads; Bangla speaks with a Bangla voice and stays silent with a note without one. Not verified: real voices on real devices.
+
 ## Where it appears
 
 The Adventure Run card opens the mode picker with four playable modes. `src/catalog/learningCatalog.js` is a protected shared file and still lists the two as coming soon, so `src/games/bouncy-hop/adventureModes.js` swaps them for the playable versions (applied through `src/catalog/liveModes.js` in the card and the picker, next to the Pro Coder course modes). The card's tagline and "you'll learn" line mention number facts and patterns. Once the catalogue file is updated with owner approval, `adventureModes.js` and `liveModes.js` can be removed.

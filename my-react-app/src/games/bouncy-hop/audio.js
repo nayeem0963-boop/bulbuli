@@ -15,6 +15,7 @@
  * which only happens after the player pressed something, so browsers allow the audio.
  */
 import { isMuted } from '../../utils/sound.js'
+import { mochiVoice, MOCHI_PITCH } from '../../arcade/mochiVoice.js'
 
 let ctx = null
 let master = null
@@ -185,16 +186,29 @@ export const music = {
   },
 }
 
-/** Says a short line out loud (English only: Bangla voices are rare on devices). */
-export function say(line, language) {
-  if (isMuted() || language !== 'en' || typeof window === 'undefined' || !window.speechSynthesis) return
+/**
+ * Says a line aloud in Mochi's voice (the best female voice the device has for the language). Automatic lines
+ * stay quiet when the site is muted; `force` (a Listen button) speaks anyway. Bangla is spoken only when the
+ * device has a Bangla voice. Returns whether anything was said.
+ */
+export function say(line, language, { force = false } = {}) {
+  const synth = typeof window === 'undefined' ? null : window.speechSynthesis
+  if (!line || !synth || (!force && isMuted())) return false
+  const voice = mochiVoice(language)
+  if (language !== 'en' && !voice) return false
   try {
-    window.speechSynthesis.cancel()
+    synth.cancel()
     const u = new SpeechSynthesisUtterance(line)
-    u.lang = 'en-US'
+    if (voice) u.voice = voice
+    u.lang = voice?.lang ?? 'en-US'
     u.rate = 0.95
-    u.pitch = 1.25
+    u.pitch = MOCHI_PITCH
     u.volume = 0.9
-    window.speechSynthesis.speak(u)
-  } catch { /* speech is a nice extra, never needed */ }
+    synth.speak(u)
+    return true
+  } catch { return false } // speech is a nice extra, never needed
+}
+
+export function stopSaying() {
+  try { if (typeof window !== 'undefined') window.speechSynthesis?.cancel() } catch { /* nothing to stop */ }
 }
