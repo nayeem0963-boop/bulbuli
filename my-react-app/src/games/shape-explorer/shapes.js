@@ -9,11 +9,11 @@ export const SHAPES = [
 ]
 
 const bnDigits = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
-const count = (n, language) => (language === 'bn' ? bnDigits(n) : String(n))
+export const digits = (n, language) => (language === 'bn' ? bnDigits(n) : String(n))
 
 /** "No vertices" / "3 vertices", in words a voice can read. */
 export function verticesPhrase(shape, language) {
-  if (language === 'bn') return shape.vertices === 0 ? 'কোনো শীর্ষবিন্দু নেই' : `${count(shape.vertices, 'bn')}টি শীর্ষবিন্দু`
+  if (language === 'bn') return shape.vertices === 0 ? 'কোনো শীর্ষবিন্দু নেই' : `${digits(shape.vertices, 'bn')}টি শীর্ষবিন্দু`
   return shape.vertices === 0 ? 'no vertices' : `${shape.vertices} vertices`
 }
 
@@ -22,7 +22,7 @@ export function factsLine(shape, language) {
   const name = shape[language] ?? shape.en
   if (language === 'bn') {
     if (shape.sides === 0) return `${name}। এর কোনো কোণা নেই, শুধু একটি বাঁকা কিনারা।`
-    return `${name}। ${count(shape.sides, 'bn')}টি বাহু আর ${count(shape.vertices, 'bn')}টি কোণা। ${shape.angles.bn}।`
+    return `${name}। ${digits(shape.sides, 'bn')}টি বাহু আর ${digits(shape.vertices, 'bn')}টি কোণা। ${shape.angles.bn}।`
   }
   if (shape.sides === 0) return `${name}. It has no corners, just one curved edge.`
   return `${name}. ${shape.sides} sides and ${shape.vertices} corners. ${shape.angles.en}.`

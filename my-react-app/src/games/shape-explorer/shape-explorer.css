@@ -95,3 +95,35 @@
 .app-shell[data-theme='dark'] .se-guide-bubble { border-color: var(--border-strong); background: color-mix(in srgb, var(--sun-soft) 70%, var(--surface)); color: var(--text); }
 .app-shell[data-theme='dark'] .se-facts li { background: color-mix(in srgb, var(--sky) 22%, var(--surface)); }
 .app-shell[data-theme='dark'] .se-sort-shapes button:disabled { color: var(--text-muted); }
+
+/* ---- Sort: dragging and groups that fill up ---- */
+.se-sort-shapes button { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.se-sort-shapes button.is-picked { background: var(--sun-soft, #fff2bf); box-shadow: 0 0 0 3px var(--sky); }
+.se-sort-shapes button.is-dragging { opacity: .3; }
+.se-ghost { position: fixed; z-index: 1000; width: 6.5rem; pointer-events: none; transform: translate(-50%, -60%) scale(1.15) rotate(-4deg); filter: drop-shadow(0 8px 6px rgb(0 0 0 / .3)); }
+.se-ghost .se-drawing { width: 100%; }
+.se-bin.is-hover { background: color-mix(in srgb, var(--sun) 40%, var(--surface)) !important; border-style: solid !important; transform: scale(1.03); }
+.se-bin-shapes { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
+.se-bin-shape { display: grid; justify-items: center; gap: 0; }
+.se-bin-shape .se-drawing { width: 3rem; }
+.se-bin-shape em { font-size: .7rem; font-style: normal; font-weight: 700; }
+.se-sort-shapes:empty { display: none; }
+
+/* ---- Challenge: six questions ---- */
+.se-progress { display: flex; align-items: center; gap: .6rem; margin: 0; font-weight: 800; color: var(--text-muted); }
+.se-dots { display: inline-flex; gap: .3rem; }
+.se-dots i { width: .7rem; height: .7rem; border: 2px solid var(--border-strong, #3c5490); border-radius: 50%; background: transparent; }
+.se-dots i.is-now { border-color: var(--sky); background: color-mix(in srgb, var(--sky) 45%, transparent); }
+.se-dots i.is-done { border-color: #4cc072; background: #4cc072; }
+.se-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.se-numbers button { min-width: 5rem; min-height: 4.5rem; }
+.se-number { font-family: var(--font-display); font-size: 2.2rem; font-weight: 900; line-height: 1; }
+.se-subject .se-drawing { width: min(40vw, 9rem); }
+.se-next { min-width: 11rem; background: var(--sky) !important; color: var(--ink) !important; }
+.se-challenge .se-finish { flex-direction: column; }
+@media (prefers-reduced-motion: no-preference) {
+  .se-bin-shape { animation: se-pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .se-subject .se-drawing { animation: se-pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .se-next { animation: se-chip-in .3s ease-out both; }
+  .se-dots i.is-now { animation: se-bob 1.4s ease-in-out infinite; }
+}
