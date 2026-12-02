@@ -97,6 +97,7 @@
 ./assets/skyward-explorer-Ds-zqeQ6.js
 ./assets/SkywardExplorerCanvas-DYwkDDyg.js
 ./assets/sound-BeWZkMGr.js
+./assets/spokenHelp-Dk3mPq7Z.js
 ./assets/star-CUMWslrW.js
 ./assets/sun-DCEo2-he.js
 ./assets/supabaseClient-BvSeJAY9.js
@@ -104,6 +105,7 @@
 ./assets/three.core-Dp-eO7LC.js
 ./assets/three.module-YpfcwfJj.js
 ./assets/useCountUp-kJxH5A2Y.js
+./assets/useMochiSpeech-Bq2xW9nA.js
 ./assets/useScoreSync-DkIDUAy6.js
 ./assets/useStoredTheme-CszB3pym.js
 ./assets/vanilla-DZJGj1NY.js

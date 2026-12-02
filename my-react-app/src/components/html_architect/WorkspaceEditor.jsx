@@ -6,7 +6,7 @@
  * - Tag palette: inserts a tag at the cursor, or wraps the selected text.
  *   Uses execCommand('insertText') so Ctrl+Z still works.
  * - Objectives checklist driven by the level's targetTags.
- * - Bulbuli, who reacts to what's happening and gives escalating hints.
+ * - Mochi, who reacts to what's happening, gives escalating hints, and can read her words aloud.
  *
  * Props:
  *   level          level object from levelsData.js
@@ -16,10 +16,13 @@
  *   checkState     null | { status: 'pass' | 'fail', code, result }  — last Run/Check
  *   onHintUsed()   called each time the player spends a hint
  *   onReset()      restore starter code
- *   stuckDelayMs   idle time without progress before Bulbuli offers help (default 30000)
+ *   voice          useMochiSpeech('en') result: Mochi's voice (Listen button + automatic spoken help)
+ *   stuckDelayMs   idle time without progress before Mochi offers help (default 30000)
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { MochiArt } from '../../avatars/BirdArt.jsx';
+import { spokenHtml } from './spokenHtml.js';
 
 /* ================================================================== */
 /* Tag palette                                                          */
@@ -39,6 +42,14 @@ const SNIPPETS = {
   ul: { open: '<ul>\n  <li>', close: '</li>\n</ul>' },
   ol: { open: '<ol>\n  <li>', close: '</li>\n</ol>' },
   li: { open: '<li>', close: '</li>' },
+  table: { open: '<table>\n  <tr>\n    <th>', close: '</th>\n  </tr>\n</table>' },
+  tr: { open: '<tr>\n  <td>', close: '</td>\n</tr>' },
+  th: { open: '<th>', close: '</th>' },
+  td: { open: '<td>', close: '</td>' },
+  header: { open: '<header>\n  ', close: '\n</header>' },
+  nav: { open: '<nav>\n  ', close: '\n</nav>' },
+  main: { open: '<main>\n  ', close: '\n</main>' },
+  footer: { open: '<footer>\n  ', close: '\n</footer>' },
 };
 
 const PALETTE_GROUPS = [
@@ -46,6 +57,8 @@ const PALETTE_GROUPS = [
   { label: 'Text', tags: ['h1', 'p', 'div'] },
   { label: 'Media', tags: ['img', 'a'] },
   { label: 'Lists', tags: ['ul', 'ol', 'li'] },
+  { label: 'Tables', tags: ['table', 'tr', 'th', 'td'] },
+  { label: 'Layout', tags: ['header', 'nav', 'main', 'footer'] },
 ];
 
 /* ================================================================== */
@@ -64,6 +77,14 @@ const TAG_TIPS = {
   ul: '<ul> makes a bullet list. Each item inside it is an <li>.',
   ol: '<ol> makes a numbered list. Each item inside it is an <li>.',
   li: 'Every <li> item must sit directly inside a <ul> or <ol>, and close with </li>.',
+  table: '<table> makes a grid. Inside it, each row is a <tr>.',
+  tr: 'A <tr> is one row of the table. Its boxes go inside it: <th> for headings, <td> for data.',
+  th: 'A <th> is a heading box for a row. It sits directly inside a <tr>.',
+  td: 'A <td> is a data box. It sits directly inside a <tr>, next to the other boxes in that row.',
+  header: '<header> is the top part of the page, like a banner. Put an <h1> inside it.',
+  nav: '<nav> holds the links that help people move around. Put an <a> link inside it.',
+  main: '<main> is the main part of the page. Put your <p> text inside it.',
+  footer: '<footer> is the bottom of the page. Put it last inside <body>.',
 };
 
 const EXAMPLES = {
@@ -78,6 +99,14 @@ const EXAMPLES = {
   ul: '<ul>\n  <li>Mangoes</li>\n  <li>Kites</li>\n</ul>',
   ol: '<ol>\n  <li>Wake up</li>\n  <li>Build HTML</li>\n</ol>',
   li: '<li>Another item</li>',
+  table: '<table>\n  <tr>\n    <th>Name</th>\n    <th>Score</th>\n  </tr>\n  <tr>\n    <td>Mina</td>\n    <td>10</td>\n  </tr>\n</table>',
+  tr: '<tr>\n  <td>Mina</td>\n  <td>10</td>\n</tr>',
+  th: '<th>Name</th>',
+  td: '<td>Mina</td>',
+  header: '<header>\n  <h1>My Page</h1>\n</header>',
+  nav: '<nav>\n  <a href="https://example.com">Home</a>\n</nav>',
+  main: '<main>\n  <p>The main part of my page.</p>\n</main>',
+  footer: '<footer>\n  <p>Thanks for visiting!</p>\n</footer>',
 };
 
 const prettyKey = (key) => key.toLowerCase().split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -120,37 +149,6 @@ function highlight(code) {
 }
 
 /* ================================================================== */
-/* Bulbuli avatar                                                       */
-/* ================================================================== */
-
-export function BulbuliAvatar({ mood = 'idle', size = 64 }) {
-  const eyeY = mood === 'worried' ? 37 : 35;
-  return (
-    <svg className={`ha-bulbuli ha-bulbuli--${mood}`} width={size} height={size} viewBox="0 0 80 80" aria-hidden="true">
-      {/* tail + body */}
-      <path d="M14 58 L4 70 L20 64 Z" fill="#5a4a3c" />
-      <ellipse cx="38" cy="54" rx="24" ry="20" fill="#6b5a4c" />
-      <ellipse cx="44" cy="58" rx="15" ry="13" fill="#a8988a" />
-      <circle cx="22" cy="66" r="6" fill="#e0283f" />
-      {/* wing */}
-      <ellipse className="ha-bulbuli-wing" cx="30" cy="52" rx="11" ry="8" fill="#564739" transform="rotate(-20 30 52)" />
-      {/* head + crest */}
-      <path d="M38 18 L44 2 L50 18 Z" fill="#1d1c22" />
-      <circle cx="46" cy="30" r="16" fill="#1d1c22" />
-      {/* eye */}
-      <circle cx="52" cy={eyeY - 7} r="5.5" fill="#fff" />
-      <circle className="ha-bulbuli-pupil" cx="53.5" cy={eyeY - 7} r="3" fill="#111" />
-      <circle cx="54.5" cy={eyeY - 9} r="1" fill="#fff" />
-      {mood === 'worried' && <path d="M46 20 L57 22" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />}
-      {/* cheek + beak */}
-      <ellipse cx="55" cy="35" rx="3.5" ry="2" fill="#ff7a8a" />
-      <path d="M60 29 L71 31 L60 34 Z" fill="#f2b33d" />
-      {mood === 'happy' && <path d="M59 34 Q63 38 67 34" stroke="#f2b33d" strokeWidth="1.5" fill="none" />}
-    </svg>
-  );
-}
-
-/* ================================================================== */
 /* Editor                                                               */
 /* ================================================================== */
 
@@ -165,6 +163,7 @@ export default function WorkspaceEditor({
   checkState,
   onHintUsed,
   onReset,
+  voice,
   stuckDelayMs = 30000,
 }) {
   const taRef = useRef(null);
@@ -359,32 +358,46 @@ export default function WorkspaceEditor({
   const checkIsCurrent = checkState && checkState.code === code;
   const bubble = (() => {
     if (checkIsCurrent && checkState.status === 'pass') {
-      return { mood: 'happy', text: 'Hooray! You built it! Every tag is in the right place.' };
+      return { kind: 'pass', mood: 'happy', text: 'Hooray! You built it! Every tag is in the right place.' };
     }
     if (hintStage > 0 && firstUnmet) {
-      if (hintStage === 1) return { mood: 'thinking', text: TAG_TIPS[firstUnmet] || level.hintText };
-      if (hintStage === 2) return { mood: 'thinking', text: level.hintText };
-      return { mood: 'thinking', text: `Here's an example you can drop in:`, example: firstUnmet };
+      if (hintStage === 1) return { kind: 'hint', mood: 'thinking', text: TAG_TIPS[firstUnmet] || level.hintText };
+      if (hintStage === 2) return { kind: 'hint', mood: 'thinking', text: level.hintText };
+      return { kind: 'hint', mood: 'thinking', text: `Here's an example you can drop in:`, example: firstUnmet };
     }
     if (checkIsCurrent && checkState.status === 'fail') {
       const r = checkState.result;
       const first = r.errors.find((e) => e.type !== 'MISSING_TAG');
-      if (first) return { mood: 'worried', text: `Almost! ${first.message}`, line: first.line };
+      if (first) return { kind: 'fail', mood: 'worried', text: `Almost! ${first.message}`, line: first.line };
       return {
+        kind: 'fail',
         mood: 'worried',
         text: `So close! Still missing: ${r.missingTags.map((t) => `<${t}>`).join(', ')}.`,
       };
     }
     if (liveErrors.length && liveErrors[0].line) {
-      return { mood: 'worried', text: `Hmm… ${liveErrors[0].message}`, line: liveErrors[0].line };
+      return { kind: 'live', mood: 'worried', text: `Hmm… ${liveErrors[0].message}`, line: liveErrors[0].line };
     }
-    if (allDone) return { mood: 'happy', text: 'Looks great! Press "Check Code" to finish the level.' };
-    if (stuck) return { mood: 'thinking', text: 'Stuck? That\'s okay! Tap "Give me a hint" and I\'ll help.' };
+    if (allDone) return { kind: 'done', mood: 'happy', text: 'Looks great! Press "Check Code" to finish the level.' };
+    if (stuck) return { kind: 'stuck', mood: 'thinking', text: 'Stuck? That\'s okay! Tap "Give me a hint" and I\'ll help.' };
     if (doneCount > 0) {
-      return { mood: 'idle', text: `Nice! ${doneCount} of ${objectives.length} built. Next up: <${firstUnmet}>.` };
+      return { kind: 'progress', mood: 'idle', text: `Nice! ${doneCount} of ${objectives.length} built. Next up: <${firstUnmet}>.` };
     }
-    return { mood: 'idle', text: level?.instructions };
+    return { kind: 'intro', mood: 'idle', text: level?.instructions };
   })();
+
+  // Spoken help: Mochi reads the level's instructions, each hint, and the result of a check (not every typo
+  // while typing). Each sentence is read once; the Listen button reads whatever she is saying on demand.
+  const spokenText = spokenHtml(bubble.text);
+  const lastSpoken = useRef('');
+  const say = voice?.say;
+  useEffect(() => {
+    if (!say || !['intro', 'hint', 'pass', 'fail', 'stuck'].includes(bubble.kind)) return;
+    const key = `${levelId}|${bubble.kind}|${bubble.text}`;
+    if (lastSpoken.current === key) return;
+    lastSpoken.current = key;
+    say(spokenText);
+  }, [say, levelId, bubble.kind, bubble.text, spokenText]);
 
   const askHint = () => {
     if (!firstUnmet) return;
@@ -397,9 +410,11 @@ export default function WorkspaceEditor({
   /* ---------- render ---------- */
   return (
     <section className="ha-editor" aria-label="Code workspace">
-      {/* Bulbuli */}
+      {/* Mochi */}
       <div className={`ha-coach ha-coach--${bubble.mood}`}>
-        <BulbuliAvatar mood={bubble.mood} />
+        <div className={`ha-mochi ha-mochi--${bubble.mood}`}>
+          <MochiArt className="ha-mochi-art" animated speaking={Boolean(voice?.speaking)} />
+        </div>
         <div className="ha-bubble" aria-live="polite">
           <p>{bubble.text}</p>
           {bubble.example && (
@@ -411,6 +426,11 @@ export default function WorkspaceEditor({
             </div>
           )}
           <div className="ha-bubble-actions">
+            {voice && (
+              <button type="button" className="ha-link ha-listen" onClick={() => (voice.speaking ? voice.stop() : voice.listen(spokenText))} aria-label="Listen to Mochi">
+                {voice.speaking ? '■ Stop' : '🔊 Listen'}
+              </button>
+            )}
             {bubble.line && (
               <button type="button" className="ha-link" onClick={() => jumpToLine(bubble.line)}>
                 Show me line {bubble.line}

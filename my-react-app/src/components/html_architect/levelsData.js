@@ -172,6 +172,97 @@ export const LEVELS = [
     ],
     requiredAttributes: {},
   },
+
+  {
+    id: 5,
+    title: 'Tables',
+    instructions:
+      'Lay a tiled floor! Build a <table>. Every row is a <tr>. ' +
+      'Make a header row of <th> cells, then a row of <td> cells underneath.',
+    starterCode: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Floor Plan</title>
+  </head>
+  <body>
+    <h1>Bulbuli's Floor Plan</h1>
+
+    <!-- Add a <table> -->
+    <!--   a <tr> row with two or more <th> header cells -->
+    <!--   a <tr> row with two or more <td> cells -->
+
+  </body>
+</html>
+`,
+    targetTags: ['table', 'tr', 'th', 'td'],
+    hintText:
+      'A table is made of rows, and rows are made of cells: ' +
+      '<table><tr><th>Room</th><th>Size</th></tr><tr><td>Hall</td><td>Big</td></tr></table>',
+    '3dUnlocks': {
+      table: 'TILE_FLOOR',
+      tr: 'TILE_ROW',
+      th: 'HEADER_TILES',
+      td: 'FLOOR_TILES',
+    },
+    nestingRules: [
+      { tag: 'table', ancestor: 'body' },
+      { tag: 'tr', parent: ['table', 'thead', 'tbody', 'tfoot'] },
+      { tag: 'th', parent: 'tr' },
+      { tag: 'td', parent: 'tr' },
+      { tag: 'table', contains: 'tr' },
+      { tag: 'tr', contains: 'th' },
+      { tag: 'tr', contains: 'td' },
+    ],
+    requiredAttributes: {},
+  },
+
+  {
+    id: 6,
+    title: 'Page Layout',
+    instructions:
+      'Plan the whole building! Inside the <body>, add a <header> with an <h1>, ' +
+      'a <nav> with a link <a>, a <main> area with a <p>, and a <footer> at the bottom.',
+    starterCode: `<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Town Hall</title>
+  </head>
+  <body>
+    <!-- 1. a <header> with an <h1> inside -->
+
+    <!-- 2. a <nav> with an <a href="..."> link inside -->
+
+    <!-- 3. a <main> with a <p> inside -->
+
+    <!-- 4. a <footer> -->
+
+  </body>
+</html>
+`,
+    targetTags: ['header', 'nav', 'main', 'footer'],
+    hintText:
+      'These tags say what each part of the page is for: ' +
+      '<header><h1>Town Hall</h1></header> <nav><a href="https://example.com">Home</a></nav> ' +
+      '<main><p>Welcome!</p></main> <footer>Open daily</footer>',
+    '3dUnlocks': {
+      header: 'ROOF_BANNER',
+      nav: 'SIDE_PILLARS',
+      main: 'GREAT_HALL',
+      footer: 'BASE_SLAB',
+    },
+    nestingRules: [
+      { tag: 'header', parent: 'body' },
+      { tag: 'nav', parent: 'body' },
+      { tag: 'main', parent: 'body' },
+      { tag: 'footer', parent: 'body' },
+      { tag: 'header', contains: 'h1' },
+      { tag: 'nav', contains: 'a' },
+      { tag: 'main', contains: 'p' },
+    ],
+    requiredAttributes: {
+      a: ['href'],
+    },
+  },
 ];
 
 /** Look up a level by its id. Returns undefined if it doesn't exist. */

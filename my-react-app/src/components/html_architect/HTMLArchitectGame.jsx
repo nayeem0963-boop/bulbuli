@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GameViewport from '../game/GameViewport.jsx';
 import { lazyWithPreload } from '../../shared/lib/lazyWithPreload.js';
 import { useLatest } from '../../shared/hooks/useLatest.js';
+import { useMochiSpeech } from '../../arcade/useMochiSpeech.js';
 import WorkspaceEditor from './WorkspaceEditor';
 import { LEVELS } from './levelsData';
 import { validateHTML } from './htmlValidator';
@@ -195,6 +196,7 @@ export default function HTMLArchitectGame({
   const attempt = useRef({ hints: 0, fails: 0 });
 
   const [sound] = useState(createSound);
+  const voice = useMochiSpeech('en'); // Mochi's spoken help (shared on/off choice with the lessons and games)
   const mutedRef = useLatest(muted);
   const play = useCallback((name) => { if (!mutedRef.current) sound[name](); }, [sound, mutedRef]);
 
@@ -347,6 +349,16 @@ export default function HTMLArchitectGame({
             </button>
           )}
           <button
+            type="button"
+            className="ha-icon-btn"
+            onClick={voice.toggleAuto}
+            aria-label={voice.auto ? 'Turn spoken help off' : 'Turn spoken help on'}
+            aria-pressed={voice.auto}
+            title={voice.auto ? 'Mochi reads the help aloud (tap to turn off)' : 'Spoken help is off (tap to turn on)'}
+          >
+            {voice.auto ? '🗣️' : '🤐'}
+          </button>
+          <button
             id="ha-check-btn"
             type="button"
             key={shake}
@@ -405,6 +417,7 @@ export default function HTMLArchitectGame({
             checkState={checkState}
             onHintUsed={() => { attempt.current.hints += 1; }}
             onReset={resetCode}
+            voice={voice}
           />
         </div>
       </main>

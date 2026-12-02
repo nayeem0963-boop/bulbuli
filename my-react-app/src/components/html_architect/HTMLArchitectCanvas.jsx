@@ -9,6 +9,11 @@
  *   <p>                  -> wall plaque showing the paragraph text
  *   <img src="...">      -> picture frame on an easel (loads the image if it can)
  *   <ul> + <li>          -> shelving unit with one box per <li>
+ *   <ol> + <li>          -> staircase with one step per <li>
+ *   <a href>             -> glowing portal door labelled with the link text
+ *   <div>                -> room partition with one window panel per <div>
+ *   <table> <tr> <th> <td> -> tiled floor (heading tiles in teal), one tile per cell
+ *   <header> <nav> <main> <footer> -> roof banner, pillars with one lamp per link, great hall, base slab
  *
  * Usage:
  *   const validation = validateHTML(code, level);
@@ -18,7 +23,8 @@
  *   validation     result of validateHTML() (needs parsedTree, typedTags, brokenTags)
  *   height         CSS height of the viewport (default 480)
  *   onObjectSpawn  optional callback(key) when an object appears: 'FOUNDATION' | 'NEON_SIGN'
- *                  | 'WALL_PLAQUE' | 'PICTURE_FRAME' | 'SHELF' | 'SHELF_ITEM'
+ *                  | 'WALL_PLAQUE' | 'PICTURE_FRAME' | 'SHELF' | 'SHELF_ITEM' | 'STAIRS' | 'PORTAL' | 'PARTITION'
+ *                  | 'TILE_FLOOR' | 'ROOF_BANNER' | 'SIDE_PILLARS' | 'GREAT_HALL' | 'BASE_SLAB'
  *   className, style  passed to the wrapper div
  *
  * Only dependency: three (npm i three).
@@ -55,12 +61,30 @@ function deriveSceneState(validation) {
     (sum, ul) => sum + (ul.children || []).filter((c) => c.tag === 'li').length, 0,
   );
 
+  const olCount = findAll(tree, 'ol').reduce(
+    (sum, ol) => sum + (ol.children || []).filter((c) => c.tag === 'li').length, 0,
+  );
+  const link = findAll(tree, 'a').find((n) => (n.attributes?.href || '').trim());
+  const divCount = findAll(tree, 'div').length;
+  // The first table: one array per row, one entry per cell (true for a heading cell)
+  const rows = findAll(findAll(tree, 'table')[0], 'tr').slice(0, 5)
+    .map((tr) => (tr.children || []).filter((c) => c.tag === 'th' || c.tag === 'td').slice(0, 6).map((c) => c.tag === 'th'))
+    .filter((row) => row.length > 0);
+
   return {
     foundation: ok('html') && ok('body'),
     sign: ok('h1') && h1 ? { text: fullText(h1) || 'HELLO!' } : null,
     plaque: ok('p') && p ? { text: fullText(p) || '...' } : null,
     frame: ok('img') && img ? { src: img.attributes.src.trim(), alt: img.attributes.alt || '' } : null,
     shelf: ok('ul') && ok('li') && liCount > 0 ? { count: Math.min(liCount, 12) } : null,
+    stairs: ok('ol') && ok('li') && olCount > 0 ? { count: Math.min(olCount, 8) } : null,
+    portal: ok('a') && link ? { label: fullText(link) || 'Link' } : null,
+    partition: ok('div') && divCount > 0 ? { count: Math.min(divCount, 3) } : null,
+    tiles: ok('table') && ok('tr') && rows.length > 0 ? { rows } : null,
+    header: ok('header') ? {} : null,
+    nav: ok('nav') ? { links: Math.min(findAll(findAll(tree, 'nav')[0], 'a').length, 6) } : null,
+    main: ok('main') ? {} : null,
+    footer: ok('footer') ? {} : null,
   };
 }
 
@@ -815,12 +839,297 @@ function makeSparkleBurst(position, color) {
   return points;
 }
 
+/* ================================================================== */
+/* Level 4-6 builds: staircase, portal door, rooms, tiled floor, layout */
+/* ================================================================== */
+
+// A set of pieces that pop in one by one when the code adds them and shrink away when it removes them.
+// `list` is an array of { key, ...data }; `build(entry)` makes one piece (already positioned inside `holder`).
+function makeGrowing(holder, build, onSpawn) {
+  const pieces = new Map(); // key -> { mesh, born, dying, diedAt }
+  let pending = [];
+  let dirty = true;
+  let clock = 0;
+  return {
+    set(list) { pending = list; dirty = true; },
+    tick(t) {
+      clock = t;
+      if (dirty) {
+        dirty = false;
+        const keys = new Set(pending.map((e) => e.key));
+        let order = 0;
+        pending.forEach((entry) => {
+          const piece = pieces.get(entry.key);
+          if (piece && !piece.dying) return;
+          if (piece) { holder.remove(piece.mesh); disposeObject(piece.mesh); }
+          const mesh3d = build(entry);
+          mesh3d.scale.setScalar(0.001);
+          holder.add(mesh3d);
+          pieces.set(entry.key, { mesh: mesh3d, born: clock + 0.3 + order * 0.1, dying: false });
+          order += 1;
+          onSpawn?.();
+        });
+        pieces.forEach((piece, key) => {
+          if (!keys.has(key) && !piece.dying) { piece.dying = true; piece.diedAt = clock; }
+        });
+      }
+      pieces.forEach((piece, key) => {
+        if (piece.dying) {
+          const k = clamp01((t - piece.diedAt) / SHRINK_TIME);
+          piece.mesh.scale.setScalar(Math.max(0.001, 1 - easeIn(k)));
+          if (k >= 1) { holder.remove(piece.mesh); disposeObject(piece.mesh); pieces.delete(key); }
+        } else {
+          piece.mesh.scale.setScalar(Math.max(0.001, backOut(clamp01((t - piece.born) / 0.5), 2.4)));
+        }
+      });
+    },
+  };
+}
+
+const lerpTo = (obj, axis, target, dt = 0.12) => { obj.position[axis] += (target - obj.position[axis]) * dt; };
+
+// <ol> -> a staircase with one step for each <li>
+function makeStairs(data, onSpawn) {
+  const group = new THREE.Group();
+  const holder = new THREE.Group();
+  group.add(holder);
+  const growing = makeGrowing(holder, ({ i }) => {
+    const h = 0.34 * (i + 1);
+    const step = mesh(new THREE.BoxGeometry(1.7, h, 0.46), std(BOX_COLORS[i % BOX_COLORS.length], { roughness: 0.6 }), { receive: true });
+    step.position.set(0, h / 2, -i * 0.46);
+    return step;
+  }, onSpawn);
+  const list = (n) => Array.from({ length: n }, (_, i) => ({ key: `s${i}`, i }));
+  growing.set(list(data.count));
+  return {
+    group,
+    anchor: new THREE.Vector3(0, 1, -1),
+    update(next) { growing.set(list(next.count)); },
+    tick: growing.tick,
+  };
+}
+
+// <a href> -> a glowing portal door with the link's words above it
+function makePortal(data) {
+  const group = new THREE.Group();
+  const stone = std(PALETTE.stone);
+  [-1, 1].forEach((side) => {
+    const post = mesh(new THREE.BoxGeometry(0.32, 2.7, 0.4), stone);
+    post.position.set(side * 0.95, 1.35, 0);
+    group.add(post);
+  });
+  const beam = mesh(new THREE.BoxGeometry(2.4, 0.34, 0.46), std(PALETTE.brass, { metalness: 0.3 }));
+  beam.position.set(0, 2.85, 0);
+  group.add(beam);
+
+  const swirl = canvasTexture(256, 384, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, h / 2);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.35, '#7ff5ff');
+    g.addColorStop(0.75, '#7b6cff');
+    g.addColorStop(1, '#3a1d8c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  });
+  const doorMat = new THREE.MeshBasicMaterial({ map: swirl, transparent: true, opacity: 0.85, side: THREE.DoubleSide, toneMapped: false });
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.5), doorMat);
+  door.position.set(0, 1.4, 0);
+  group.add(door);
+  const ring = mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: PALETTE.glow, toneMapped: false }), { cast: false });
+  ring.position.set(0, 1.4, 0.02);
+  ring.scale.y = 1.7;
+  group.add(ring);
+
+  let label = data.label;
+  const makeLabel = () => canvasTexture(512, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#1c1b33';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#7ff5ff';
+    ctx.font = '700 54px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const [line] = wrapLines(ctx, label, w - 40, 1);
+    ctx.fillText(line || 'Link', w / 2, h / 2);
+  });
+  const plate = mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map: makeLabel(), toneMapped: false }), { cast: false });
+  plate.position.set(0, 3.35, 0.05);
+  group.add(plate);
+
+  return {
+    group,
+    anchor: new THREE.Vector3(0, 1.5, 0),
+    update(next) {
+      if (next.label === label) return;
+      label = next.label;
+      plate.material.map.dispose();
+      plate.material.map = makeLabel();
+      plate.material.needsUpdate = true;
+    },
+    tick(t) {
+      ring.rotation.z = t * 1.2;
+      doorMat.opacity = 0.75 + Math.sin(t * 2.4) * 0.12;
+    },
+  };
+}
+
+// <div> -> a room partition with one window panel for each <div>
+function makePartition(data, onSpawn) {
+  const group = new THREE.Group();
+  const holder = new THREE.Group();
+  group.add(holder);
+  const colors = [0xffd9a8, 0xbfe8ff, 0xd9c8ff];
+  const growing = makeGrowing(holder, ({ i }) => {
+    const panel = new THREE.Group();
+    const wall = mesh(new THREE.BoxGeometry(1.6, 1.9, 0.14), std(colors[i % colors.length]), { receive: true });
+    wall.position.y = 0.95;
+    panel.add(wall);
+    const glass = mesh(new THREE.BoxGeometry(0.8, 0.8, 0.04), std(0xcdf3ff, { roughness: 0.2, transparent: true, opacity: 0.7, emissive: 0x6fd6ff, emissiveIntensity: 0.4 }), { cast: false });
+    glass.position.set(0, 1.15, 0.09);
+    panel.add(glass);
+    [[0, 0.04], [0.04, 0]].forEach(([w, h], k) => {
+      const bar = mesh(new THREE.BoxGeometry(k ? 0.05 : 0.9, k ? 0.9 : 0.05, 0.06), std(PALETTE.woodDark), { cast: false });
+      bar.position.set(0, 1.15, 0.1 + w + h);
+      panel.add(bar);
+    });
+    panel.position.x = i * 1.72;
+    return panel;
+  }, onSpawn);
+  let count = data.count;
+  const list = (n) => Array.from({ length: n }, (_, i) => ({ key: `r${i}`, i }));
+  growing.set(list(count));
+  return {
+    group,
+    anchor: new THREE.Vector3(0, 1, 0),
+    update(next) { count = next.count; growing.set(list(count)); },
+    tick(t) { growing.tick(t); lerpTo(holder, 'x', -((count - 1) * 1.72) / 2); },
+  };
+}
+
+// <table> -> a tiled floor: heading tiles in the first row, one tile for every <th>/<td>
+function makeTileFloor(data, onSpawn) {
+  const group = new THREE.Group();
+  const holder = new THREE.Group();
+  group.add(holder);
+  const TILE = 1.05;
+  const growing = makeGrowing(holder, ({ r, c, head }) => {
+    const color = head ? 0x4ecdc4 : (r + c) % 2 ? 0xf3e6c4 : 0xe3cf9c;
+    const tile = mesh(new THREE.BoxGeometry(TILE - 0.08, 0.16, TILE - 0.08), std(color, { roughness: 0.5 }), { receive: true });
+    tile.position.set(c * TILE, 0.08, r * TILE);
+    return tile;
+  }, onSpawn);
+  let dims = { rows: data.rows.length, cols: Math.max(...data.rows.map((row) => row.length), 1) };
+  const toList = (rows) => rows.flatMap((row, r) => row.map((head, c) => ({ key: `${r},${c},${head}`, r, c, head })));
+  growing.set(toList(data.rows));
+  return {
+    group,
+    anchor: new THREE.Vector3(0, 0.3, 0),
+    update(next) {
+      dims = { rows: next.rows.length, cols: Math.max(...next.rows.map((row) => row.length), 1) };
+      growing.set(toList(next.rows));
+    },
+    tick(t) {
+      growing.tick(t);
+      lerpTo(holder, 'x', -((dims.cols - 1) * TILE) / 2);
+      lerpTo(holder, 'z', -((dims.rows - 1) * TILE) / 2);
+    },
+  };
+}
+
+// <header> -> a banner roof held up by two posts
+function makeRoofBanner() {
+  const group = new THREE.Group();
+  [-1, 1].forEach((side) => {
+    const post = mesh(new THREE.CylinderGeometry(0.14, 0.17, 3.2, 10), std(PALETTE.woodDark));
+    post.position.set(side * 3.1, 1.6, 0);
+    group.add(post);
+  });
+  const roof = mesh(new THREE.BoxGeometry(7.2, 0.3, 1.1), std(0xe0504f, { roughness: 0.55 }));
+  roof.position.set(0, 3.3, 0);
+  group.add(roof);
+  const trim = mesh(new THREE.BoxGeometry(7.4, 0.1, 1.2), std(PALETTE.brass, { metalness: 0.3 }), { cast: false });
+  trim.position.set(0, 3.12, 0);
+  group.add(trim);
+  return { group, anchor: new THREE.Vector3(0, 3, 0) };
+}
+
+// <nav> -> two pillars with a string of lamps, one for each link
+function makePillars(data, onSpawn) {
+  const group = new THREE.Group();
+  [-1, 1].forEach((side) => {
+    const pillar = mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.4, 12), std(PALETTE.stone));
+    pillar.position.set(side * 3.4, 1.2, 0);
+    group.add(pillar);
+    const cap = mesh(new THREE.BoxGeometry(0.7, 0.18, 0.7), std(PALETTE.brass, { metalness: 0.3 }));
+    cap.position.set(side * 3.4, 2.45, 0);
+    group.add(cap);
+  });
+  const holder = new THREE.Group();
+  group.add(holder);
+  const growing = makeGrowing(holder, ({ i, n }) => {
+    const x = n === 1 ? 0 : -3.4 + (6.8 * i) / (n - 1);
+    const y = 2.35 - Math.sin((Math.PI * (n === 1 ? 0.5 : i / (n - 1)))) * 0.55;
+    const lamp = mesh(new THREE.SphereGeometry(0.2, 14, 12), new THREE.MeshStandardMaterial({ color: BOX_COLORS[i % BOX_COLORS.length], emissive: BOX_COLORS[i % BOX_COLORS.length], emissiveIntensity: 0.9 }), { cast: false });
+    lamp.position.set(x, y, 0);
+    return lamp;
+  }, onSpawn);
+  const list = (n) => Array.from({ length: n }, (_, i) => ({ key: `l${n}-${i}`, i, n }));
+  growing.set(list(data.links));
+  return {
+    group,
+    anchor: new THREE.Vector3(0, 1.5, 0),
+    update(next) { growing.set(list(next.links)); },
+    tick: growing.tick,
+  };
+}
+
+// <main> -> the great hall: a raised stage with a rug
+function makeGreatHall() {
+  const group = new THREE.Group();
+  const stage = mesh(new THREE.BoxGeometry(4.6, 0.3, 2.8), std(PALETTE.stone), { receive: true });
+  stage.position.y = 0.15;
+  group.add(stage);
+  const rug = mesh(new THREE.BoxGeometry(3.8, 0.04, 2.0), std(0xd94f6b, { roughness: 0.9 }), { cast: false, receive: true });
+  rug.position.y = 0.32;
+  group.add(rug);
+  [[-2.1, -1.2], [2.1, -1.2], [-2.1, 1.2], [2.1, 1.2]].forEach(([x, z]) => {
+    const post = mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.1, 10), std(PALETTE.brass, { metalness: 0.3 }));
+    post.position.set(x, 0.85, z);
+    group.add(post);
+  });
+  return { group, anchor: new THREE.Vector3(0, 0.6, 0) };
+}
+
+// <footer> -> a base slab with little lamps along the front
+function makeBaseSlab() {
+  const group = new THREE.Group();
+  const slab = mesh(new THREE.BoxGeometry(6.4, 0.5, 0.9), std(PALETTE.stone), { receive: true });
+  slab.position.y = 0.25;
+  group.add(slab);
+  const edge = mesh(new THREE.BoxGeometry(6.5, 0.1, 1), std(PALETTE.brass, { metalness: 0.3 }), { cast: false });
+  edge.position.y = 0.55;
+  group.add(edge);
+  [-2.4, 0, 2.4].forEach((x, i) => {
+    const lamp = mesh(new THREE.SphereGeometry(0.16, 12, 10), new THREE.MeshStandardMaterial({ color: BOX_COLORS[i], emissive: BOX_COLORS[i], emissiveIntensity: 0.9 }), { cast: false });
+    lamp.position.set(x, 0.78, 0.2);
+    group.add(lamp);
+  });
+  return { group, anchor: new THREE.Vector3(0, 0.5, 0) };
+}
+
 // Where each object lives on the plot and how it's built.
 const SPAWNABLES = {
   sign: { key: 'NEON_SIGN', make: makeNeonSign, position: [0, 0.3, -4.2], rotationY: 0, color: PALETTE.neonPink },
   plaque: { key: 'WALL_PLAQUE', make: makeWallPlaque, position: [-4.1, 0.3, -1.4], rotationY: 0.55, color: 0xffe08a },
   frame: { key: 'PICTURE_FRAME', make: makePictureFrame, position: [4.1, 0.3, -1.4], rotationY: -0.55, color: 0xfff1a8 },
   shelf: { key: 'SHELF', make: makeShelf, position: [4.0, 0.3, 3.0], rotationY: -1.05, color: 0x8ef0c8 },
+  stairs: { key: 'STAIRS', make: makeStairs, position: [-3.6, 0.3, 3.2], rotationY: -0.85, color: 0xffc145 },
+  portal: { key: 'PORTAL', make: makePortal, position: [-2.9, 0.3, 3.4], rotationY: 0.5, color: PALETTE.glow },
+  partition: { key: 'PARTITION', make: makePartition, position: [-1.4, 0.3, 1.5], rotationY: 0.35, color: 0xbfe8ff },
+  tiles: { key: 'TILE_FLOOR', make: makeTileFloor, position: [0, 0.3, 0.3], rotationY: 0, color: 0x4ecdc4 },
+  header: { key: 'ROOF_BANNER', make: makeRoofBanner, position: [0, 0.3, -2.4], rotationY: 0, color: 0xe0504f },
+  nav: { key: 'SIDE_PILLARS', make: makePillars, position: [0, 0.3, 1.2], rotationY: 0, color: 0xffd36b },
+  main: { key: 'GREAT_HALL', make: makeGreatHall, position: [0, 0.3, 0.3], rotationY: 0, color: 0xd94f6b },
+  footer: { key: 'BASE_SLAB', make: makeBaseSlab, position: [0, 0.3, 4.1], rotationY: 0, color: 0xb9b3a8 },
 };
 
 /* ================================================================== */
