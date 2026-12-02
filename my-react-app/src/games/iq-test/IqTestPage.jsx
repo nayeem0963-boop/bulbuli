@@ -12,6 +12,16 @@ export default function IqTestPage({ theme, onToggleTheme, playerId }) {
   const [language] = useLanguage()
   const text = TEXT[language] ?? TEXT.en
   useEffect(() => { window.scrollTo(0, 0) }, [])
+  // the app's route titles do not know this page, so it names itself (this runs after the app's own title effect)
+  useEffect(() => {
+    const title = `${text.title} | Bulbuli`
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', text.tagline)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', text.tagline)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', text.tagline)
+  }, [text])
   return (
     <div className="arcade subject-page iq-page" lang={language}>
       <ArcadeHeader theme={theme} onToggleTheme={onToggleTheme} back={{ to: '/creative-design', label: text.backToDesign }} />

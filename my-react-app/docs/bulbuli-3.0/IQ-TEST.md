@@ -26,6 +26,12 @@ distinct choices and exactly one right answer:
 - picture grids: every row and column uses each value once, and the right choice is the hidden square;
 - turning shapes: exactly one choice is the shape turned around; the flipped copy is always one of the wrong choices.
 
+- odd-one-out number rows: four numbers share a rule (even, square, prime, multiples of 3 to 15, cubes, triangle numbers...) and no
+  other number breaks a rule the rest follow. The review pass found `2, 3, 5, 7, 9` was ambiguous (2 is the only even number) and
+  replaced it;
+- the pools are big enough that a repeat attempt looks new: 6 odd-one-out puzzles and 4 word puzzles at each level (6 attempts in a
+  row gave 6 different sets).
+
 ## XP and saving
 Result saved as `iq-test` (plays, best points, best band). XP is paid for the first result (20 XP, plus 15 for each band reached) and then
 only for reaching a higher band (15 each), so the most a player can ever earn is 65 XP and repeating the test earns nothing.
@@ -38,6 +44,9 @@ only for reaching a higher band (15 each), so the most a player can ever earn is
   (language, header, no floating dark-mode button). It is a lazy chunk, so it loads only when opened;
 - `docs/qa/dist-baseline.txt` has the new build files (the page's script and style, and some shared pieces it now splits out).
 If the card is ever moved into the protected catalogue with owner approval, delete `extraEntries.js` and its three uses.
+
+## Page title
+The app's route titles don't know `/play/iq-test`, so the page sets its own title and description ("IQ Test | Bulbuli" / "আইকিউ টেস্ট | Bulbuli").
 
 ## Also fixed while here
 Colour contrast of the subject pages' eyebrow label (light and dark) and the "Start here" kicker (dark) on the Math, Coding, Typing and

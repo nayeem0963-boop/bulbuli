@@ -120,26 +120,38 @@ function buildMatrix(random, level, id) {
 /* odd one out                                                         */
 /* ------------------------------------------------------------------ */
 
-const ODD = {
+export const ODD = {
   1: [
     { items: ['🍎', '🍌', '🍇', '🚗'], odd: '🚗', explain: { en: 'The others are fruit.', bn: 'বাকিগুলো ফল।' } },
     { items: ['🐶', '🐱', '🐰', '🌳'], odd: '🌳', explain: { en: 'The others are animals.', bn: 'বাকিগুলো প্রাণী।' } },
     { items: ['🚲', '🚌', '🚂', '🍕'], odd: '🍕', explain: { en: 'The others are ways to travel.', bn: 'বাকিগুলো যাতায়াতের বাহন।' } },
+    { items: ['🌞', '🌙', '⭐', '🍞'], odd: '🍞', explain: { en: 'The others are in the sky.', bn: 'বাকিগুলো আকাশে থাকে।' } },
+    { items: ['🍕', '🍔', '🌭', '🚌'], odd: '🚌', explain: { en: 'The others are food.', bn: 'বাকিগুলো খাবার।' } },
+    { items: ['⚽', '🏀', '🎾', '🍎'], odd: '🍎', explain: { en: 'The others are balls for sport.', bn: 'বাকিগুলো খেলার বল।' } },
   ],
   2: [
     { items: ['2', '4', '6', '9', '8'], odd: '9', explain: { en: 'The others are even numbers.', bn: 'বাকিগুলো জোড় সংখ্যা।' } },
     { items: ['🐟', '🐬', '🐳', '🐘', '🦈'], odd: '🐘', explain: { en: 'The others live in the sea.', bn: 'বাকিগুলো সাগরে থাকে।' } },
     { items: ['10', '20', '35', '40', '50'], odd: '35', explain: { en: 'The others are multiples of 10.', bn: 'বাকিগুলো ১০-এর গুণিতক।' } },
+    { items: ['🐦', '🦅', '🦆', '🐟', '🦉'], odd: '🐟', explain: { en: 'The others are birds.', bn: 'বাকিগুলো পাখি।' } },
+    { items: ['5', '10', '15', '20', '22'], odd: '22', explain: { en: 'The others are in the 5 times table.', bn: 'বাকিগুলো ৫-এর ঘরের নামতায় আছে।' } },
+    { items: ['🍎', '🍌', '🍇', '🥕', '🍊'], odd: '🥕', explain: { en: 'The others are fruit. A carrot is a vegetable.', bn: 'বাকিগুলো ফল। গাজর একটি সবজি।' } },
   ],
   3: [
     { items: ['4', '9', '16', '20', '25'], odd: '20', explain: { en: 'The others are square numbers (2×2, 3×3, 4×4, 5×5).', bn: 'বাকিগুলো বর্গ সংখ্যা (২×২, ৩×৩, ৪×৪, ৫×৫)।' } },
-    { items: ['2', '3', '5', '7', '9'], odd: '9', explain: { en: 'The others are prime numbers.', bn: 'বাকিগুলো মৌলিক সংখ্যা।' } },
+    { items: ['3', '5', '7', '9', '11'], odd: '9', explain: { en: 'The others are prime numbers.', bn: 'বাকিগুলো মৌলিক সংখ্যা।' } },
     { items: ['3', '6', '9', '12', '14'], odd: '14', explain: { en: 'The others are in the 3 times table.', bn: 'বাকিগুলো ৩-এর ঘরের নামতায় আছে।' } },
+    { items: ['7', '14', '21', '28', '30'], odd: '30', explain: { en: 'The others are in the 7 times table.', bn: 'বাকিগুলো ৭-এর ঘরের নামতায় আছে।' } },
+    { items: ['1', '3', '6', '10', '12'], odd: '12', explain: { en: 'The others are 1, 1+2, 1+2+3 and 1+2+3+4 (triangle numbers). Next would be 15.', bn: 'বাকিগুলো ১, ১+২, ১+২+৩ ও ১+২+৩+৪ (ত্রিভুজ সংখ্যা)। পরেরটি ১৫।' } },
+    { items: ['9', '15', '21', '27', '28'], odd: '28', explain: { en: 'The others are odd numbers in the 3 times table.', bn: 'বাকিগুলো ৩-এর ঘরের নামতার বিজোড় সংখ্যা।' } },
   ],
   4: [
     { items: ['12', '18', '24', '30', '35'], odd: '35', explain: { en: 'The others are multiples of 6.', bn: 'বাকিগুলো ৬-এর গুণিতক।' } },
     { items: ['8', '27', '64', '100', '125'], odd: '100', explain: { en: 'The others are cube numbers (2×2×2, 3×3×3, 4×4×4, 5×5×5).', bn: 'বাকিগুলো ঘন সংখ্যা (২×২×২, ৩×৩×৩, ৪×৪×৪, ৫×৫×৫)।' } },
     { items: ['121', '144', '169', '196', '200'], odd: '200', explain: { en: 'The others are square numbers (11×11, 12×12, 13×13, 14×14).', bn: 'বাকিগুলো বর্গ সংখ্যা (১১×১১, ১২×১২, ১৩×১৩, ১৪×১৪)।' } },
+    { items: ['11', '13', '17', '19', '21'], odd: '21', explain: { en: 'The others are prime numbers. 21 = 3 × 7.', bn: 'বাকিগুলো মৌলিক সংখ্যা। ২১ = ৩ × ৭।' } },
+    { items: ['15', '30', '45', '60', '65'], odd: '65', explain: { en: 'The others are multiples of 15.', bn: 'বাকিগুলো ১৫-এর গুণিতক।' } },
+    { items: ['100', '81', '64', '49', '50'], odd: '50', explain: { en: 'The others are square numbers (10×10, 9×9, 8×8, 7×7).', bn: 'বাকিগুলো বর্গ সংখ্যা (১০×১০, ৯×৯, ৮×৮, ৭×৭)।' } },
   ],
 }
 
@@ -162,21 +174,31 @@ const T = (en, bn) => ({ en, bn })
 const VERBAL = {
   1: [
     { prompt: T('A bird lives in the sky. A fish lives in the ...', 'পাখি থাকে আকাশে। মাছ থাকে ...'), right: T('water', 'পানিতে'), wrong: [T('tree', 'গাছে'), T('road', 'রাস্তায়'), T('cloud', 'মেঘে')], explain: T('A fish lives in water.', 'মাছ পানিতে থাকে।') },
+    { prompt: T('A cat says meow. A dog says ...', 'বিড়াল বলে মিউ। কুকুর বলে ...'), right: T('woof', 'ঘেউ ঘেউ'), wrong: [T('moo', 'হাম্বা'), T('quack', 'প্যাক প্যাক'), T('caw', 'কা কা')], explain: T('A dog says woof.', 'কুকুর বলে ঘেউ ঘেউ।') },
+    { prompt: T('Which animal is the biggest?', 'কোন প্রাণীটি সবচেয়ে বড়?'), right: T('elephant', 'হাতি'), wrong: [T('mouse', 'ইঁদুর'), T('cat', 'বিড়াল'), T('dog', 'কুকুর')], explain: T('An elephant is much bigger than the others.', 'হাতি বাকিগুলোর চেয়ে অনেক বড়।') },
     { prompt: T('Hot is to cold as day is to ...', 'গরম যেমন ঠান্ডার উল্টো, দিন তেমন ...-এর উল্টো'), right: T('night', 'রাত'), wrong: [T('sun', 'সূর্য'), T('light', 'আলো'), T('morning', 'সকাল')], explain: T('Day and night are opposites, like hot and cold.', 'গরম-ঠান্ডার মতো দিন-রাতও উল্টো।') },
   ],
   2: [
     { prompt: T('A hand wears a glove. A foot wears a ...', 'হাতে পরে গ্লাভস। পায়ে পরে ...'), right: T('sock', 'মোজা'), wrong: [T('hat', 'টুপি'), T('ring', 'আংটি'), T('scarf', 'মাফলার')], explain: T('A sock goes on a foot, like a glove on a hand.', 'গ্লাভস যেমন হাতে, মোজা তেমন পায়ে।') },
     { prompt: T('A pen is for writing. A knife is for ...', 'কলম দিয়ে লেখা হয়। ছুরি দিয়ে ...'), right: T('cutting', 'কাটা হয়'), wrong: [T('reading', 'পড়া হয়'), T('drawing', 'আঁকা হয়'), T('singing', 'গান গাওয়া হয়')], explain: T('A knife is used for cutting.', 'ছুরি দিয়ে কাটা হয়।') },
+    { prompt: T('Which word means the opposite of "brave"?', '"সাহসী"-র উল্টো শব্দ কোনটি?'), right: T('scared', 'ভীতু'), wrong: [T('strong', 'শক্তিশালী'), T('kind', 'দয়ালু'), T('loud', 'জোরালো')], explain: T('Brave means not afraid, so the opposite is scared.', 'সাহসী মানে ভয় না পাওয়া, তাই উল্টো হলো ভীতু।') },
+    { prompt: T('We see with our eyes. We hear with our ...', 'আমরা চোখ দিয়ে দেখি। আমরা ... দিয়ে শুনি।'), right: T('ears', 'কান'), wrong: [T('hands', 'হাত'), T('nose', 'নাক'), T('feet', 'পা')], explain: T('We hear with our ears.', 'আমরা কান দিয়ে শুনি।') },
   ],
   3: [
     { prompt: T('All roses are flowers. All flowers need water. So roses ...', 'সব গোলাপ ফুল। সব ফুলের পানি লাগে। তাহলে গোলাপের ...'), right: T('need water', 'পানি লাগে'), wrong: [T('are trees', 'গাছ'), T('do not need water', 'পানি লাগে না'), T('are not flowers', 'ফুল নয়')], explain: T('Roses are flowers, and flowers need water.', 'গোলাপ ফুল, আর ফুলের পানি লাগে।') },
     { prompt: T('Sam is taller than Mia. Mia is taller than Raj. Who is the shortest?', 'সাম মিয়ার চেয়ে লম্বা। মিয়া রাজের চেয়ে লম্বা। সবচেয়ে ছোট কে?'), right: T('Raj', 'রাজ'), wrong: [T('Sam', 'সাম'), T('Mia', 'মিয়া'), T('We cannot tell', 'বলা যায় না')], explain: T('Sam > Mia > Raj, so Raj is the shortest.', 'সাম > মিয়া > রাজ, তাই রাজ সবচেয়ে ছোট।') },
+    { prompt: T('If today is Monday, what day will it be in 3 days?', 'আজ সোমবার হলে ৩ দিন পরে কী বার হবে?'), right: T('Thursday', 'বৃহস্পতিবার'), wrong: [T('Wednesday', 'বুধবার'), T('Friday', 'শুক্রবার'), T('Tuesday', 'মঙ্গলবার')], explain: T('Monday + 3 days: Tuesday, Wednesday, Thursday.', 'সোমবারের ৩ দিন পরে: মঙ্গল, বুধ, বৃহস্পতি।') },
+    { prompt: T('No fish can fly. A shark is a fish. So a shark ...', 'কোনো মাছ উড়তে পারে না। হাঙর একটি মাছ। তাহলে হাঙর ...'), right: T('cannot fly', 'উড়তে পারে না'), wrong: [T('can fly', 'উড়তে পারে'), T('is a bird', 'পাখি'), T('lives on land', 'ডাঙায় থাকে')], explain: T('A shark is a fish, and no fish can fly.', 'হাঙর মাছ, আর কোনো মাছ উড়তে পারে না।') },
   ],
   4: [
     { prompt: T('Cara is 6. Ben is twice as old as Cara. Anna is 3 years older than Ben. How old is Anna?', 'কারার বয়স ৬। বেন কারার দ্বিগুণ বয়সী। আনা বেনের চেয়ে ৩ বছরের বড়। আনার বয়স কত?'), right: T('15', '১৫'), wrong: [T('12', '১২'), T('9', '৯'), T('18', '১৮')], explain: T('Ben is 12, and Anna is 12 + 3 = 15.', 'বেন ১২, আর আনা ১২ + ৩ = ১৫।') },
     { prompt: T('5 pencils cost 20 taka. How much do 8 pencils cost?', '৫টি পেন্সিলের দাম ২০ টাকা। ৮টি পেন্সিলের দাম কত?'), right: T('32 taka', '৩২ টাকা'), wrong: [T('28 taka', '২৮ টাকা'), T('40 taka', '৪০ টাকা'), T('36 taka', '৩৬ টাকা')], explain: T('One pencil costs 4 taka, so 8 cost 32.', 'একটি পেন্সিল ৪ টাকা, তাই ৮টি ৩২ টাকা।') },
+    { prompt: T('A train leaves at 2:45 and the trip takes 1 hour 30 minutes. When does it arrive?', 'ট্রেন ২:৪৫-এ ছাড়ে, যেতে ১ ঘণ্টা ৩০ মিনিট লাগে। কখন পৌঁছাবে?'), right: T('4:15', '৪:১৫'), wrong: [T('4:45', '৪:৪৫'), T('4:30', '৪:৩০'), T('3:45', '৩:৪৫')], explain: T('2:45 + 1 hour = 3:45, and 30 more minutes = 4:15.', '২:৪৫ + ১ ঘণ্টা = ৩:৪৫, আরও ৩০ মিনিট = ৪:১৫।') },
+    { prompt: T('There are 3 boxes. Each box has 4 bags. Each bag has 2 apples. How many apples are there?', '৩টি বাক্স। প্রতিটিতে ৪টি ব্যাগ। প্রতিটি ব্যাগে ২টি আপেল। মোট কতটি আপেল?'), right: T('24', '২৪'), wrong: [T('12', '১২'), T('9', '৯'), T('18', '১৮')], explain: T('3 × 4 = 12 bags, and 12 × 2 = 24 apples.', '৩ × ৪ = ১২টি ব্যাগ, আর ১২ × ২ = ২৪টি আপেল।') },
   ],
 }
+
+export const VERBAL_POOL = VERBAL
 
 function buildVerbal(random, level, id) {
   const item = pick(random, VERBAL[level])

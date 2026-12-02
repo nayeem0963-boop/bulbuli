@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BANDS, MAX_POINTS, TEST_LENGTH, XP_FIRST_RESULT, XP_PER_BAND, bandIndex, buildTest, rewardXp, scoreTest } from './engine.js'
-import { KINDS, LEVELS, MATRIX_SHAPES, predictNext, turnClass } from './questions.js'
+import { KINDS, LEVELS, MATRIX_SHAPES, ODD, VERBAL_POOL, predictNext, turnClass } from './questions.js'
 import { mulberry32, shuffle } from './random.js'
 
 const SEEDS = Array.from({ length: 150 }, (_, i) => i * 7919 + 13)
@@ -129,4 +129,48 @@ test('the seeded shuffle keeps every item and the random generator is repeatable
   const list = [1, 2, 3, 4, 5, 6]
   assert.deepEqual([...shuffle(mulberry32(5), list)].sort(), list)
   assert.deepEqual(shuffle(mulberry32(5), list), shuffle(mulberry32(5), list))
+})
+
+// number rules a child could use to sort a row of numbers
+const isSquare = (n) => Number.isInteger(Math.sqrt(n))
+const isCube = (n) => Math.round(Math.cbrt(n)) ** 3 === n
+const isPrime = (n) => n > 1 && Array.from({ length: n - 2 }, (_, i) => i + 2).every((d) => n % d)
+const isPowerOfTwo = (n) => n > 0 && (n & (n - 1)) === 0
+const isTriangle = (n) => { let sum = 0; for (let i = 1; sum < n; i += 1) { sum += i; if (sum === n) return true } return false }
+const RULES = { even: (n) => n % 2 === 0, odd: (n) => n % 2 === 1, square: isSquare, cube: isCube, prime: isPrime, powerOfTwo: isPowerOfTwo, triangle: isTriangle }
+for (let k = 3; k <= 15; k += 1) RULES[`multipleOf${k}`] = (n) => n % k === 0
+
+test('odd-one-out number rows: four numbers share a rule, and no other number could be the odd one out', () => {
+  let rows = 0
+  for (const items of Object.values(ODD)) {
+    for (const item of items) {
+      if (!item.items.every((x) => /^\d+$/.test(x))) continue
+      rows += 1
+      const numbers = item.items.map(Number)
+      const odd = Number(item.odd)
+      // every number that breaks a rule the other four follow
+      const candidates = new Set()
+      for (const rule of Object.values(RULES)) {
+        const breaking = numbers.filter((n) => !rule(n))
+        if (breaking.length === 1) candidates.add(breaking[0])
+      }
+      assert.ok(candidates.has(odd), `${item.items}: ${odd} breaks a rule the others follow`)
+      assert.deepEqual([...candidates], [odd], `${item.items}: only ${odd} can be the odd one out`)
+      assert.equal(new Set(item.items).size, item.items.length)
+    }
+  }
+  assert.ok(rows >= 14)
+})
+
+test('there are enough different odd-one-out and word puzzles that repeating the test feels new', () => {
+  for (const level of LEVELS) {
+    assert.ok(ODD[level].length >= 6, `odd-one-out level ${level}`)
+    assert.ok(VERBAL_POOL[level].length >= 4, `word puzzles level ${level}`)
+    for (const item of ODD[level]) assert.ok(item.items.includes(item.odd) && item.explain.en && item.explain.bn)
+    for (const item of VERBAL_POOL[level]) {
+      assert.equal(item.wrong.length, 3)
+      assert.ok([item.right, ...item.wrong].every((o) => o.en && o.bn), 'every choice in both languages')
+      assert.equal(new Set([item.right.en, ...item.wrong.map((w) => w.en)]).size, 4)
+    }
+  }
 })

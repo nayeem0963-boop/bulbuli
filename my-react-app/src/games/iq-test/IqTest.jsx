@@ -110,7 +110,7 @@ export default function IqTest({ playerId, language = 'en' }) {
             <legend className="iq-sr">{text.chooseOne}</legend>
             {question.options.map((option, i) => (
               <label key={i} className={`iq-option${answer === i ? ' is-picked' : ''}`}>
-                <input type="radio" name={`iq-${question.id}`} checked={answer === i} onChange={() => choose(i)} aria-label={undefined} />
+                <input type="radio" name={`iq-${question.id}`} checked={answer === i} onChange={() => choose(i)} />
                 <span className="iq-letter" aria-hidden="true">{LETTERS[i]}</span>
                 <OptionContent question={question} option={option} language={language} />
               </label>
