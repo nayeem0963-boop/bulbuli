@@ -21,6 +21,15 @@ Thinker / Brainiac / Genius** band, a score, and a bar for each skill, with a re
 test and never shows an "IQ number"**: twenty puzzles cannot measure that, and a number could mislead a child. The page says so on the
 start screen and on the result. Mochi can read a puzzle aloud (Listen) and says the result; the spoken-help switch is the shared one.
 
+## Practice mode
+Under the start button there is one practice button per skill. A practice set is eight puzzles of one kind (two at each level, none repeated),
+and after each puzzle it shows whether the answer was right, which choice was right and why. Practice does not change the score, the best
+band or XP (checked in the browser), and there is no Back button, so a checked answer stays checked.
+
+## Colour-blind friendly
+Picture-grid puzzles never rely on colour alone: orange shapes are plain, green ones are striped and blue ones are dotted. Right and wrong
+answers in practice are marked with ✓ and ✗ as well as colour.
+
 ## Fairness (tested)
 Every test is built from a random seed (`engine.js`, `questions.js`); `brainChallenge.test.js` builds 150 of them and checks that every puzzle has
 distinct choices and exactly one right answer:

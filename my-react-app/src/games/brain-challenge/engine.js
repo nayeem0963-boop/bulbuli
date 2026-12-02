@@ -18,6 +18,33 @@ export function buildTest(seed) {
   return { seed, questions }
 }
 
+export const PRACTICE_PER_LEVEL = 2
+export const PRACTICE_LENGTH = LEVELS.length * PRACTICE_PER_LEVEL
+
+const signature = (q) => JSON.stringify([
+  q.prompt.en, q.sequence, q.grid, q.shape,
+  q.kind === 'odd' || q.kind === 'verbal' ? q.options.map((option) => JSON.stringify(option)).sort() : null,
+])
+
+/** Practice: eight puzzles of one kind (two at each level), none the same as another. Not scored and no XP. */
+export function buildPractice(kind, seed) {
+  const random = mulberry32(seed)
+  const questions = []
+  const seen = new Set() // across the levels too: easy and medium number rules can give the same row
+  for (const level of LEVELS) {
+    let made = 0
+    for (let attempt = 0; made < PRACTICE_PER_LEVEL && attempt < 80; attempt += 1) {
+      const question = buildQuestion(random, kind, level, `${kind}-${level}-${made}`)
+      const sig = signature(question)
+      if (seen.has(sig)) continue
+      seen.add(sig)
+      questions.push(question)
+      made += 1
+    }
+  }
+  return { seed, kind, questions }
+}
+
 /** Points for a list of chosen answers (an option number, or null/undefined for no answer). */
 export function scoreTest(test, answers) {
   const byKind = Object.fromEntries(KINDS.map((kind) => [kind, { points: 0, max: 0, right: 0, total: 0 }]))

@@ -87,3 +87,15 @@
   .bc-actions .bc-primary { margin-inline-start: 0; width: 100%; justify-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .bc-bar span, .bc-primary, .bc-secondary { transition: none; } }
+
+.bc-practice { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.bc-practice .bc-secondary { font-size: 0.95rem; }
+.bc-option.is-right { background: #d8f5e4; border-color: #1f7a50; }
+.bc-option.is-wrong { background: #fde3e6; border-color: #b3261e; }
+.bc-option.is-right::after, .bc-option.is-wrong::after { position: absolute; top: 0.3rem; right: 0.5rem; font-weight: 900; }
+.bc-option.is-right::after { content: '✓'; color: #1f7a50; }
+.bc-option.is-wrong::after { content: '✗'; color: #b3261e; }
+.bc-option:has(input:disabled) { cursor: default; }
+.bc-feedback { padding: 0.8rem 1rem; border-radius: 0.9rem; border: 2px solid var(--ink); line-height: 1.45; }
+.bc-feedback.is-right { background: #d8f5e4; color: #14532d; border-color: #1f7a50; }
+.bc-feedback.is-wrong { background: #fff1d6; color: #5a3b00; border-color: #b87a00; }

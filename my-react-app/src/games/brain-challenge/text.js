@@ -27,6 +27,11 @@ export const TEXT = {
     cellLabel: (count, color, shape) => `${count} ${color} ${shape}${count > 1 ? 's' : ''}`, gridLabel: 'A three by three grid of pictures with the last square empty. ',
     emptySquare: 'empty square', shapeLabel: (n) => `A shape made of ${n} squares`, shapeCell: (n) => `Shape made of ${n} squares, choice`,
     skipped: 'You skipped it',
+    practiceTitle: 'Practice one skill', practiceHint: 'Pick a skill. After each puzzle you see if you were right and why. Practice does not change your score or XP.',
+    practiceButton: (kind) => `Practice: ${kind}`, check: 'Check my answer', rightFeedback: '✓ Right!', wrongFeedback: '✗ Not quite.', practiceDone: 'Practice finished',
+    practiceScore: (right, total) => `${right} of ${total} puzzles right`, practiceAgain: 'Practice again', backToStart: 'Back to the start', takeChallenge: 'Take the challenge',
+    practiceNoXp: 'Practice does not change your score or XP.', practiceLine: (right, total) => (right === total ? 'Perfect! Now try the whole challenge.' : right >= total / 2 ? 'Good practice! A few more tries and you will get them all.' : 'Keep practising. Reading the explanations makes your brain stronger!'),
+    practiceMode: 'Practice',
   },
   bn: {
     title: 'ব্রেন চ্যালেঞ্জ', tagline: 'বিশটি মাথা খাটানো ধাঁধা: ছক, আকার, যুক্তি ও শব্দ।',
@@ -56,5 +61,10 @@ export const TEXT = {
     cellLabel: (count, color, shape) => `${count}টি ${color} ${shape}`, gridLabel: 'তিন বাই তিনের ছবির ছক, শেষ ঘরটি ফাঁকা। ',
     emptySquare: 'ফাঁকা ঘর', shapeLabel: (n) => `${n}টি ঘর দিয়ে তৈরি একটি আকার`, shapeCell: (n) => `${n}টি ঘরের আকার, উত্তর`,
     skipped: 'তুমি এটি বাদ দিয়েছ',
+    practiceTitle: 'একটি দক্ষতা অনুশীলন করো', practiceHint: 'একটি দক্ষতা বেছে নাও। প্রতি ধাঁধার পরে দেখবে ঠিক হলো কি না আর কেন। অনুশীলনে তোমার নম্বর বা XP বদলায় না।',
+    practiceButton: (kind) => `অনুশীলন: ${kind}`, check: 'আমার উত্তর দেখো', rightFeedback: '✓ ঠিক!', wrongFeedback: '✗ ঠিক হয়নি।', practiceDone: 'অনুশীলন শেষ',
+    practiceScore: (right, total) => `${total}টির মধ্যে ${right}টি ঠিক`, practiceAgain: 'আবার অনুশীলন করো', backToStart: 'শুরুতে ফিরে যাও', takeChallenge: 'চ্যালেঞ্জ খেলো',
+    practiceNoXp: 'অনুশীলনে তোমার নম্বর বা XP বদলায় না।', practiceLine: (right, total) => (right === total ? 'দারুণ! এবার পুরো চ্যালেঞ্জ খেলো।' : right >= total / 2 ? 'ভালো অনুশীলন! আর কয়েকবারেই সবগুলো পারবে।' : 'অনুশীলন চালিয়ে যাও। ব্যাখ্যা পড়লে মস্তিষ্ক আরও শক্ত হয়!'),
+    practiceMode: 'অনুশীলন',
   },
 }

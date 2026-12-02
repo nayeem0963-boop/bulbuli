@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BANDS, MAX_POINTS, TEST_LENGTH, XP_FIRST_RESULT, XP_PER_BAND, bandIndex, buildTest, rewardXp, scoreTest } from './engine.js'
+import { BANDS, MAX_POINTS, PRACTICE_LENGTH, TEST_LENGTH, XP_FIRST_RESULT, XP_PER_BAND, bandIndex, buildPractice, buildTest, rewardXp, scoreTest } from './engine.js'
 import { KINDS, LEVELS, MATRIX_SHAPES, ODD, VERBAL_POOL, predictNext, turnClass } from './questions.js'
 import { mulberry32, shuffle } from './random.js'
 
@@ -173,4 +173,23 @@ test('there are enough different odd-one-out and word puzzles that repeating the
       assert.equal(new Set([item.right.en, ...item.wrong.map((w) => w.en)]).size, 4)
     }
   }
+})
+
+test('practice sets: eight different puzzles of one kind, two at each level, all fair', () => {
+  assert.equal(PRACTICE_LENGTH, 8)
+  for (const kind of KINDS) {
+    for (const seed of SEEDS.slice(0, 40)) {
+      const set = buildPractice(kind, seed)
+      assert.equal(set.questions.length, 8, `${kind} seed ${seed}`)
+      assert.ok(set.questions.every((q) => q.kind === kind))
+      assert.deepEqual(set.questions.map((q) => q.level), [1, 1, 2, 2, 3, 3, 4, 4])
+      const signatures = set.questions.map((q) => JSON.stringify([q.prompt.en, q.sequence, q.grid, q.shape, q.kind === 'odd' || q.kind === 'verbal' ? q.options.map((o) => JSON.stringify(o)).sort() : null]))
+      assert.equal(new Set(signatures).size, 8, `${kind} seed ${seed}: no repeated puzzle`)
+      for (const q of set.questions) {
+        assert.ok(q.options.length >= 4 && Number.isInteger(q.answer) && q.answer < q.options.length)
+        assert.equal(new Set(q.options.map((o) => JSON.stringify(o))).size, q.options.length)
+      }
+    }
+  }
+  assert.deepEqual(buildPractice('numbers', 5), buildPractice('numbers', 5))
 })

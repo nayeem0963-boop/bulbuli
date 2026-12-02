@@ -1,17 +1,30 @@
+import { useId } from 'react'
 import { formatDigits } from '../../utils/mathHeroText.js'
 import { TEXT } from './text.js'
 
 /** One square of the picture grid: one to three shapes. */
+// Colour is never the only clue: orange is plain, green has stripes and blue has dots (for colour-blind players).
 export function ShapeGlyph({ shape, color, count }) {
+  const id = `bc-pattern-${useId().replace(/:/g, '')}`
+  const texture = color === '#2a9d8f' ? 'stripes' : color === '#3a7bd5' ? 'dots' : null
   const spots = count === 1 ? [[30, 30, 15]] : count === 2 ? [[19, 30, 10], [41, 30, 10]] : [[30, 17, 9], [17, 42, 9], [43, 42, 9]]
+  const draw = (fill, stroke) => spots.map(([x, y, r]) => {
+    const common = { fill, stroke, strokeWidth: stroke ? 2 : 0, strokeLinejoin: 'round' }
+    if (shape === 'circle') return <circle key={`${x}-${y}`} cx={x} cy={y} r={r} {...common} />
+    if (shape === 'square') return <rect key={`${x}-${y}`} x={x - r} y={y - r} width={r * 2} height={r * 2} rx="2" {...common} />
+    return <polygon key={`${x}-${y}`} points={`${x},${y - r} ${x + r},${y + r} ${x - r},${y + r}`} {...common} />
+  })
   return (
     <svg className="bc-glyph" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
-      {spots.map(([x, y, r]) => {
-        const common = { fill: color, stroke: '#1b2a49', strokeWidth: 2, strokeLinejoin: 'round' }
-        if (shape === 'circle') return <circle key={`${x}-${y}`} cx={x} cy={y} r={r} {...common} />
-        if (shape === 'square') return <rect key={`${x}-${y}`} x={x - r} y={y - r} width={r * 2} height={r * 2} rx="2" {...common} />
-        return <polygon key={`${x}-${y}`} points={`${x},${y - r} ${x + r},${y + r} ${x - r},${y + r}`} {...common} />
-      })}
+      {texture && (
+        <defs>
+          {texture === 'stripes'
+            ? <pattern id={id} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="2.4" height="6" fill="#fff" opacity="0.7" /></pattern>
+            : <pattern id={id} patternUnits="userSpaceOnUse" width="7" height="7"><circle cx="3.5" cy="3.5" r="1.5" fill="#fff" opacity="0.85" /></pattern>}
+        </defs>
+      )}
+      {draw(color, '#1b2a49')}
+      {texture && draw(`url(#${id})`, null)}
     </svg>
   )
 }
