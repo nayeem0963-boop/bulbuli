@@ -24,3 +24,15 @@ Branch `quiz-per-course-loading` (PR #5, draft). A broad check of everything tou
 - New guests get a one-time starter balance of **1411 XP** (`ArcadeHome.jsx`, "the requested starter balance"). It was already there; it
   starts every new guest at a high level, so it is worth a decision whether that is still wanted.
 - The browser-tab icon (`public/favicon.svg`) is a protected file and still shows the old bird.
+
+## Round 2: dark-mode and contrast sweep
+Scanned 24 pages in dark mode (home modes, the four subject pages, Brain Challenge, HTML Architect and every game, the coding course
+and the share page) for text colour contrast (WCAG AA, 4.5:1). Fixed:
+- **Subject-page tiles:** the "level" chip on tiles (light text on a tile-coloured chip) is darker in dark mode (Math, Coding, Creative Design).
+- **Sky Typewriter tile (Typing page):** the flying word was light text on its white card; it is now dark in both themes.
+- **Bouncy Hop:** the small labels on the mode buttons were pale text on the light buttons in dark mode, and the green "On" labels
+  were dark text on green; both are readable now.
+- **Key Quest:** the main orange button (white text, 4.24:1) is deeper orange (5.2:1) and the green "Quest" kicker is darker.
+- **Pro Coder (quiz page):** the "Start the course" and "Next" buttons use a slightly deeper indigo (5.4:1).
+Result: no contrast failures on any of the 24 pages. (The share page showed a changing result while its words fade in; after the
+animation it is clean, so that was a false alarm from scanning mid-animation.)

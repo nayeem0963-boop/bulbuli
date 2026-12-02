@@ -79,13 +79,13 @@
 .kq .kq-mode:disabled .kq-lesson-state { color: #64727a; background: #e5eaea; }
 .kq-lesson-unlock-hint { color: #8a6500; font-size: 0.78rem; font-weight: 800; }
 .kq .kq-primary, .kq .kq-secondary { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; border: 1px solid #bedbd8; border-radius: 12px; padding: 0.7rem 1.2rem; color: #245459; background: #fff; font-weight: 800; text-decoration: none; cursor: pointer; }
-.kq .kq-primary { border-color: #c74720; color: #fff; background: #d84b1c; }
+.kq .kq-primary { border-color: #a8380a; color: #fff; background: #c2410c; }
 .kq .kq-primary:hover { background: #b93e18; }
 .kq .kq-secondary:hover { color: #245459; background: #e9f8f3; }
 .kq :is(button, a, input):focus-visible { outline: 3px solid #efaa32; outline-offset: 3px; }
 .kq-playing-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-bottom: 1rem; }
 .kq-playing-head h2 { margin: 0; }
-.kq-quest-kicker { margin: 0 0 0.2rem; color: #167f83; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; }
+.kq-quest-kicker { margin: 0 0 0.2rem; color: #136b6f; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; }
 .kq-quest-card { display: flex; align-items: flex-start; gap: 0.8rem; margin: 0 0 1rem; border: 1px solid #cfe8df; border-radius: 16px; padding: 0.9rem 1rem; color: #245459; background: linear-gradient(110deg, #effaf4, #f7fbf7); }
 .kq-quest-card > span { font-size: 1.4rem; }
 .kq-quest-card strong { color: #1e293b; }

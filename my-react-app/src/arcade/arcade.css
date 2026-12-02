@@ -829,6 +829,7 @@
   border-radius: 0.6rem;
   padding: 0 0.45rem;
   background: #fff;
+  color: #1b2a49; /* the word card is white in both themes, so its word is dark in both */
   font-size: 1.1rem;
   font-weight: 800;
   animation: art-stw-fly 2.6s ease-in-out infinite;
@@ -1337,6 +1338,7 @@
 /* the skill and age chips sit at the foot of the text, so every card in a row lines up */
 .game-tile-body .game-tile-meta { margin-top: auto; }
 .game-tile-meta span:last-child { color: var(--text); background: color-mix(in srgb, var(--tile-bg) 45%, var(--surface)); }
+.app-shell[data-theme='dark'] .game-tile-meta span:last-child { background: color-mix(in srgb, var(--tile-bg) 25%, var(--surface)); } /* light text needs a darker chip */
 .game-tile-play {
   margin: 0.85rem 1.15rem 1.15rem;
   padding: 0.4rem 1.35rem;
