@@ -33,3 +33,57 @@
 .art-shape-explorer svg { width: 100%; height: 100%; }
 @media (max-width: 560px) { .se-bins { grid-template-columns: repeat(2,minmax(0,1fr)); } .se-sort-instructions { align-items: flex-start; flex-direction: column; } .se-shape-list button,.se-sort-shapes button,.se-challenge button { min-width: 5rem; padding: .3rem; } .se-drawing { width: 5rem; } }
 @media (prefers-reduced-motion: reduce) { .se-drawing { transition: none; } }
+
+/* ---- Mochi guide, audio, and animation ---- */
+.se-header-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.se .se-audio[aria-pressed="false"] { color: var(--text-muted); }
+.se-guide { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.se-guide-mochi { flex: none; width: clamp(3.5rem, 11vw, 5rem); height: auto; }
+.se-guide-bubble { position: relative; display: grid; gap: .5rem; justify-items: start; padding: .7rem 1rem; border: var(--toy-border); border-radius: 1.1rem 1.1rem 1.1rem .3rem; background: color-mix(in srgb, var(--sun-soft, #fff2bf) 55%, var(--surface)); }
+.se-guide-bubble p { margin: 0; font-weight: 700; line-height: 1.4; }
+.se-guide-bubble small { color: var(--text-muted); }
+.se .se-listen { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: .4rem; min-width: 0; min-height: 2.6rem; padding-inline: .9rem; border-color: #af751d; background: #fff1d5; color: #633c0e; }
+.se .se-listen[aria-pressed="true"] { background: #ffe2a3; box-shadow: inset 0 0 0 2px #af751d; }
+
+.se-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: .5rem 0; padding: 0; list-style: none; }
+.se-facts li { padding: .3rem .75rem; border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 2rem; background: color-mix(in srgb, var(--sky) 14%, var(--surface)); font-weight: 700; }
+.se-facts strong { font-weight: 900; }
+.se-corner circle { filter: drop-shadow(0 1px 0 rgb(0 0 0 / .25)); }
+.se-symmetry-line { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .se-panel { animation: se-panel-in .3s ease-out both; }
+  .se-inspect > .se-drawing { animation: se-pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; } /* not held afterwards, so Turn shape's rotation still shows */
+  .se-drawing { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+  .se-facts li { animation: se-chip-in .4s ease-out both; animation-delay: calc(var(--n, 0) * 80ms); }
+  .se-corner { animation: se-corner-in .45s cubic-bezier(.3, 1.8, .5, 1) both; animation-delay: calc(var(--n, 0) * 160ms); transform-box: fill-box; transform-origin: center; }
+  .se-symmetry-line { animation: se-draw .6s ease-out both; }
+  .se-shape-list button:hover .se-drawing,
+  .se-challenge button:hover .se-drawing,
+  .se-sort-shapes button:not(:disabled):hover .se-drawing { animation: se-wobble .6s ease-in-out; }
+  .se-shape-list button[aria-pressed="true"] .se-drawing { animation: se-bob 2.2s ease-in-out infinite; }
+  .se-sort-shapes button:not(:disabled) .se-drawing { animation: se-bob 3s ease-in-out infinite; }
+  .se-sort-shapes button.is-placed { animation: se-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .se-bin.is-ok { animation: se-bin-ok .7s ease-out; }
+  .se-bin.is-no, .se-sort-shapes button.is-shake, .se-challenge button.is-shake { animation: se-shake .45s ease-in-out; }
+  .se-challenge button.is-right { animation: se-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .se-challenge button { position: relative; }
+  .se-burst { position: absolute; top: 0; right: .4rem; font-size: 1.6rem; animation: se-float 1s ease-out both; }
+  .se-finish p { animation: se-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .se-notice:not(:empty) { animation: se-chip-in .3s ease-out both; }
+}
+.se-bin.is-ok { background: color-mix(in srgb, #4cc072 30%, var(--surface)) !important; }
+.se-bin.is-no { background: color-mix(in srgb, #ff6b6b 25%, var(--surface)) !important; }
+.se-challenge button.is-right { background: color-mix(in srgb, #4cc072 30%, var(--surface)); }
+
+@keyframes se-panel-in { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+@keyframes se-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes se-chip-in { from { opacity: 0; transform: translateY(.4rem) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes se-corner-in { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes se-draw { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes se-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes se-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes se-bin-ok { 0% { transform: scale(1); } 40% { transform: scale(1.07); } 100% { transform: scale(1); } }
+@keyframes se-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes se-float { from { opacity: 1; transform: translateY(0) scale(.8); } to { opacity: 0; transform: translateY(-2rem) scale(1.3); } }
+@media (max-width: 560px) { .se-guide { align-items: flex-start; } }
