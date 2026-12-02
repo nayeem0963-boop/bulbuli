@@ -9,7 +9,7 @@
   --ha-panel: #ffffff;
   --ha-line: #e4def5;
   --ha-accent: #ff3ea5;
-  --ha-accent-dark: #d81f84;
+  --ha-accent-dark: #a8115f;
   --ha-cyan: #18c8d8;
   --ha-good: #2fa86b;
   --ha-bad: #e0384f;
@@ -94,7 +94,7 @@
 .ha-btn:hover { transform: translateY(-1px); }
 .ha-btn:active { transform: translateY(1px); }
 .ha-btn--primary {
-  border-color: transparent; background: var(--ha-accent); color: #fff;
+  border-color: transparent; background: #c4137a; color: #fff;
   box-shadow: 0 4px 0 var(--ha-accent-dark);
 }
 .ha-btn--primary:hover { box-shadow: 0 5px 0 var(--ha-accent-dark); }
@@ -297,7 +297,7 @@
 .ha-tk-punct { color: #8f8ab8; }
 .ha-tk-attr { color: #7fe3ff; }
 .ha-tk-value { color: #ffd77a; }
-.ha-tk-comment { color: #6f6a93; font-style: italic; }
+.ha-tk-comment { color: #9d98c8; font-style: italic; }
 .ha-tk-doctype { color: #a99be8; }
 
 .ha-problems {

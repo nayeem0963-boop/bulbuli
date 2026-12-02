@@ -321,7 +321,7 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
           <label>{t.mission}<select value={missionIndex} onChange={(event) => resetMission(Number(event.target.value))}>{t.missions.map((name, index) => <option key={name} value={index}>{index + 1}. {name}</option>)}</select></label>
         </header>
         <div className="robo-program-grid">
-          <div className="robo-arena" role="grid" aria-label={t.arena}>
+          <div className="robo-arena" role="group" aria-label={t.arena}>
             {Array.from({ length: 25 }, (_, index) => {
               const x = index % 5; const y = Math.floor(index / 5)
               const wall = mission.walls.some(([wx, wy]) => wx === x && wy === y)
@@ -329,7 +329,7 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
               const goal = mission.goal[0] === x && mission.goal[1] === y
               const gem = !gemTaken && mission.gem[0] === x && mission.gem[1] === y
               const bot = position.x === x && position.y === y
-              return <div key={index} role="gridcell" className={`robo-cell${wall ? ' is-wall' : ''}${goal ? ' is-goal' : ''}${start ? ' is-start' : ''}`} aria-label={wall ? t.obstacle : goal ? t.goal : gem ? t.gem : start ? t.start : ''}>
+              return <div key={index} role={wall || goal || gem || start || bot ? 'img' : undefined} aria-hidden={wall || goal || gem || start || bot ? undefined : true} className={`robo-cell${wall ? ' is-wall' : ''}${goal ? ' is-goal' : ''}${start ? ' is-start' : ''}`} aria-label={bot ? 'Bibo' : wall ? t.obstacle : goal ? t.goal : gem ? t.gem : start ? t.start : undefined}>
                 {wall ? '🧱' : bot ? <span className="robo-mini-bot">🤖<i className="robo-facing" aria-hidden="true">{ARROWS[position.direction]}</i></span> : goal ? '⭐' : gem ? '💎' : start ? 'S' : ''}
               </div>
             })}
@@ -357,7 +357,7 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
           <div className="robo-tool-card">
             <h3>{t.pixel}</h3>
             <div className="robo-pixel-tools"><button type="button" aria-pressed={tool === 'draw'} onClick={() => setTool('draw')}>{t.draw}</button><button type="button" aria-pressed={tool === 'erase'} onClick={() => setTool('erase')}>{t.erase}</button><button type="button" aria-pressed={mirror} onClick={() => setMirror((value) => !value)}>↔ {t.mirror}</button></div>
-            <div className="robo-pixel-grid" role="grid" aria-label={t.pixel}>{pixels.flatMap((row, y) => row.map((cell, x) => <button key={`${x}-${y}`} type="button" role="gridcell" aria-label={`${x + 1}, ${y + 1}: ${cell ? 'on' : 'off'}`} aria-pressed={cell} style={{ '--pixel-color': glow }} className={cell ? 'is-on' : ''} onClick={() => togglePixel(x, y)} />))}</div>
+            <div className="robo-pixel-grid" role="group" aria-label={t.pixel}>{pixels.flatMap((row, y) => row.map((cell, x) => <button key={`${x}-${y}`} type="button" aria-label={`${x + 1}, ${y + 1}: ${cell ? 'on' : 'off'}`} aria-pressed={cell} style={{ '--pixel-color': glow }} className={cell ? 'is-on' : ''} onClick={() => togglePixel(x, y)} />))}</div>
             <p className="robo-label">{t.presets}</p><div className="robo-preset-row">{['Smile', 'Heart', 'Kitty', 'Robot'].map((name) => <button key={name} type="button" onClick={() => setPreset(name)}>{t[name === 'Heart' ? 'heartPreset' : name.toLowerCase()]}</button>)}</div>
             <div className="robo-action-row"><button type="button" onClick={() => setPixels(EMPTY_PIXELS.map((row) => [...row]))}>{t.clearPixels}</button><button type="button" onClick={sendPixels}>{t.sendVisor}</button></div>
             <p role="status" className="robo-status">{pixelStatus}</p>

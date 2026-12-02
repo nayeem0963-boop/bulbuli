@@ -209,7 +209,7 @@ export default function ShapeExplorer({ playerId, language = 'en' }) {
   const trayShapes = SHAPES.filter((shape) => !placed[shape.id])
 
   return (
-    <main className="se game-fs-shape-explorer" lang={language}>
+    <div className="se game-fs-shape-explorer" lang={language}>
       <header className="se-header game-fs-header">
         <div><h1>{text.title}</h1><p>{text.intro}</p></div>
         <div className="se-header-tools">
@@ -341,6 +341,6 @@ export default function ShapeExplorer({ playerId, language = 'en' }) {
       )}
       <p className="se-notice" role="status" aria-live="polite">{notice}</p>
       <p className="se-best">{text.score(Math.max(record.bestScore ?? 0, score))}</p>
-    </main>
+    </div>
   )
 }

@@ -163,7 +163,7 @@ function useDebounced(value, ms) {
 }
 
 const Stars = ({ count, max = 3, size = 'md' }) => (
-  <span className={`ha-stars ha-stars--${size}`} aria-label={`${count} of ${max} stars`}>
+  <span className={`ha-stars ha-stars--${size}`} role="img" aria-label={`${count} of ${max} stars`}>
     {Array.from({ length: max }, (_, i) => (
       <span key={i} className={i < count ? 'ha-star ha-star--on' : 'ha-star'} aria-hidden="true">★</span>
     ))}
@@ -379,7 +379,7 @@ export default function HTMLArchitectGame({
       </header>
 
       {/* ---------------- Split view ---------------- */}
-      <main className="ha-split">
+      <div className="ha-split">
         <div className="ha-stage">
           <GameViewport label="Building your 3D world…">
             <HTMLArchitectCanvas
@@ -426,7 +426,7 @@ export default function HTMLArchitectGame({
             voice={voice}
           />
         </div>
-      </main>
+      </div>
     </div>
   );
 }
