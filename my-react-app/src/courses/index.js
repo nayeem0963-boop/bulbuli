@@ -4,11 +4,17 @@
 import htmlCourse from './html/index.js'
 import cssCourse from './css/index.js'
 import javascriptCourse from './javascript/index.js'
+import pythonCourse from './python/index.js'
+import gitCourse from './git/index.js'
+import webCourse from './web/index.js'
 
 export const COURSES = {
   [htmlCourse.id]: htmlCourse,
   [cssCourse.id]: cssCourse,
   [javascriptCourse.id]: javascriptCourse,
+  [pythonCourse.id]: pythonCourse,
+  [gitCourse.id]: gitCourse,
+  [webCourse.id]: webCourse,
 }
 
 export const DEFAULT_COURSE_ID = htmlCourse.id

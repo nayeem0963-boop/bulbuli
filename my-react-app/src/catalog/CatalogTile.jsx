@@ -42,8 +42,8 @@ export function CatalogArt({ entry }) {
 function taglineFor(entry, language) {
   if (entry.kind !== 'course') return entry.tagline[language]
   return language === 'bn'
-    ? `HTML, CSS ও JavaScript জুড়ে ${formatDigits(String(COURSE_LEVELS), 'bn')}টি লেভেলে ${formatDigits(String(COURSE_QUESTIONS), 'bn')}টি প্রশ্ন, প্রতিটির সাথে ছোট্ট পাঠ (ইংরেজিতে)।`
-    : `${COURSE_QUESTIONS} questions in ${COURSE_LEVELS} levels across HTML, CSS and JavaScript. Each has a mini-lesson.`
+    ? `${formatDigits(String(COURSE_CATALOG.length), 'bn')}টি কোর্সে ${formatDigits(String(COURSE_LEVELS), 'bn')}টি লেভেলে ${formatDigits(String(COURSE_QUESTIONS), 'bn')}টি প্রশ্ন, প্রতিটির সাথে ছোট্ট পাঠ (ইংরেজিতে)।`
+    : `${COURSE_QUESTIONS} questions in ${COURSE_LEVELS} levels across ${COURSE_CATALOG.length} courses, from HTML to Python and Git. Each has a mini-lesson.`
 }
 
 /**

@@ -1,0 +1,81 @@
+// Level 5: How Websites Are Built. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'web-5-01', level: 5, topic: 'Front end',
+    question: `<p>What is the front end of a website?</p>`,
+    options: [
+      'The database',
+      'The part users see and interact with in the browser',
+      'The server\'s hardware',
+      'The domain registrar',
+    ],
+    correctIndex: 1,
+    hint: 'It is at the front, facing the user.',
+    lesson: `<h3>Front end</h3><p>The front end is built with HTML, CSS and JavaScript. It runs in the visitor's browser.</p>`,
+  },
+  {
+    id: 'web-5-02', level: 5, topic: 'Back end',
+    question: `<p>What does a back end commonly do?</p>`,
+    options: [
+      'Chooses fonts',
+      'Draws buttons',
+      'Resizes the browser window',
+      'Handles data, logins and logic on the server',
+    ],
+    correctIndex: 3,
+    hint: 'It works behind the scenes.',
+    lesson: `<h3>Back end</h3><p>The back end runs on the server. It checks passwords, reads and writes data, and decides what to send to the browser. It can be written in languages such as Python, JavaScript, PHP or Java.</p>`,
+  },
+  {
+    id: 'web-5-03', level: 5, topic: 'Databases',
+    question: `<p>What is a database used for on a website?</p>`,
+    options: [
+      'Styling pages',
+      'Showing advertisements',
+      'Storing data such as users, posts or products',
+      'Translating domain names',
+    ],
+    correctIndex: 2,
+    hint: 'Think of a very organised filing cabinet.',
+    lesson: `<h3>Remembering things</h3><p>Websites store information such as accounts, messages and orders in a database so it is still there tomorrow.</p>`,
+  },
+  {
+    id: 'web-5-04', level: 5, topic: 'APIs',
+    question: `<p>What is an API?</p>`,
+    options: [
+      'A type of image file',
+      'A way for programs to ask each other for data or actions',
+      'A web browser',
+      'A CSS property',
+    ],
+    correctIndex: 1,
+    hint: 'It is an interface between programs.',
+    lesson: `<h3>Application Programming Interface</h3><p>A weather app asks a weather service's API for today's forecast and shows the answer. The API defines what you can ask for and how it replies.</p>`,
+  },
+  {
+    id: 'web-5-05', level: 5, topic: 'Hosting',
+    question: `<p>What does web hosting provide?</p>`,
+    options: [
+      'A domain name only',
+      'A free browser',
+      'A faster Wi-Fi router',
+      'Server space where your website\'s files are stored and served',
+    ],
+    correctIndex: 3,
+    hint: 'Your site has to live on a computer that is always on.',
+    lesson: `<h3>Hosting</h3><p>A host keeps your site's files on a server connected to the internet, so anyone can visit it at any time.</p>`,
+  },
+  {
+    id: 'web-5-06', level: 5, topic: 'Image size',
+    question: `<p>Why should you compress large images on a web page?</p>`,
+    options: [
+      'Browsers refuse large images',
+      'Smaller files download faster, so the page loads quicker',
+      'It changes the picture\'s colours',
+      'It makes the HTML shorter',
+    ],
+    correctIndex: 1,
+    hint: 'Think about visitors on a slow phone connection.',
+    lesson: `<h3>Fast pages</h3><p>Images are often the biggest part of a page. Resizing and compressing them, and using modern formats, makes pages load faster and saves data.</p>`,
+  },
+]

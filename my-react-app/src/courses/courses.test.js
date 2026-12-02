@@ -89,13 +89,16 @@ test('validateCourse catches broken questions', () => {
   assert.match(validateCourse(course([{ ...base, options: ['a', 'a', 'c', 'd'] }])).join(), /repeated option/)
 })
 
-// ---- the CSS and JavaScript courses ----
+// ---- the other Pro Coder courses (CSS, JavaScript, Python, Git & GitHub, Web Basics) ----
 import { withCourseModes } from './courseModes.js'
 import { getCatalogEntry } from '../catalog/learningCatalog.js'
 
 const EXTRA = [
   { id: 'css', prefix: 'css', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
   { id: 'javascript', prefix: 'js', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
+  { id: 'python', prefix: 'py', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
+  { id: 'git', prefix: 'git', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
+  { id: 'web', prefix: 'web', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
 ]
 
 for (const { id, prefix, sizes } of EXTRA) {

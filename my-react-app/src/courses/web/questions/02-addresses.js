@@ -1,0 +1,81 @@
+// Level 2: Addresses. Question format: see src/courses/README.md.
+export default [
+  {
+    id: 'web-2-01', level: 2, topic: 'IP addresses',
+    question: `<p>What is an IP address?</p>`,
+    options: [
+      'A password',
+      'The name of a website',
+      'A number that identifies a device or server on a network',
+      'A web page\'s title',
+    ],
+    correctIndex: 2,
+    hint: 'Every connected device needs an address.',
+    lesson: `<h3>IP addresses</h3><p>Computers find each other with numbers like <code>93.184.216.34</code>. Newer ones, called IPv6, are longer.</p>`,
+  },
+  {
+    id: 'web-2-02', level: 2, topic: 'Domain names',
+    question: `<p>Why do we use domain names like <code>example.com</code>?</p>`,
+    options: [
+      'They are easier for people to remember than IP addresses',
+      'They make pages load faster',
+      'They are required to use Wi-Fi',
+      'They encrypt the page',
+    ],
+    correctIndex: 0,
+    hint: 'Which would you rather remember: a name or a long number?',
+    lesson: `<h3>Names for people</h3><p>A domain name is a human-friendly label for a server's IP address.</p>`,
+  },
+  {
+    id: 'web-2-03', level: 2, topic: 'DNS',
+    question: `<p>What does DNS do?</p>`,
+    options: [
+      'Encrypts your password',
+      'Translates a domain name into an IP address',
+      'Draws the page',
+      'Blocks adverts',
+    ],
+    correctIndex: 1,
+    hint: 'It is often called the phone book of the internet.',
+    lesson: `<h3>The Domain Name System</h3><p>When you type <code>example.com</code>, your browser asks DNS for its IP address, then connects to that address.</p>`,
+  },
+  {
+    id: 'web-2-04', level: 2, topic: 'Path',
+    question: `<p>In the URL <code>https://example.com/about</code>, which part is the path?</p>`,
+    options: [
+      'https',
+      'example.com',
+      '://',
+      '/about',
+    ],
+    correctIndex: 3,
+    hint: 'The path says which page on the site.',
+    lesson: `<h3>Parts of a URL</h3><table><tr><th>Part</th><th>Example</th></tr><tr><td>Protocol</td><td>https</td></tr><tr><td>Domain</td><td>example.com</td></tr><tr><td>Path</td><td>/about</td></tr></table>`,
+  },
+  {
+    id: 'web-2-05', level: 2, topic: 'Protocol',
+    question: `<p>In the URL <code>https://example.com/about</code>, which part is the protocol?</p>`,
+    options: [
+      'example',
+      'com',
+      'https',
+      '/about',
+    ],
+    correctIndex: 2,
+    hint: 'It comes first, before ://.',
+    lesson: `<h3>The protocol</h3><p>The protocol is the set of rules for the conversation. <code>http</code> and <code>https</code> are the ones used for web pages.</p>`,
+  },
+  {
+    id: 'web-2-06', level: 2, topic: 'Top-level domain',
+    question: `<p>In <code>shop.example.com</code>, which part is the top-level domain (TLD)?</p>`,
+    options: [
+      'shop',
+      'example',
+      'shop.example',
+      'com',
+    ],
+    correctIndex: 3,
+    hint: 'It is the last part.',
+    lesson: `<h3>Reading a domain from the right</h3><p><code>com</code> is the top-level domain, <code>example</code> is the name registered, and <code>shop</code> is a subdomain.</p>`,
+  },
+]

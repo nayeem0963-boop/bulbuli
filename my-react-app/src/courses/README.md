@@ -56,6 +56,18 @@ fails if one letter holds more than 35% of the answers.
 
 `javascript/`, id `javascript`, question ids `js-<level>-<nn>`. Six levels of six questions: First Steps, Values & Operators, Control Flow, Functions, Arrays & Objects, JavaScript in the Browser. Plays at `/quiz/?course=javascript`.
 
+## The Python course (36 questions)
+
+`python/`, id `python`, question ids `py-<level>-<nn>`. Six levels of six: First Steps, Numbers & Text, Decisions & Loops, Lists & Dictionaries, Functions, Practical Python. Plays at `/quiz/?course=python`.
+
+## The Git & GitHub course (36 questions)
+
+`git/`, id `git`, question ids `git-<level>-<nn>`. Six levels of six: Version Control Basics, Your First Repository, Branches, GitHub & Remotes, Pull Requests & Teamwork, Good Habits. Plays at `/quiz/?course=git`.
+
+## The Web Basics course (36 questions)
+
+`web/`, id `web`, question ids `web-<level>-<nn>`. Six levels of six: The Internet and the Web, Addresses, Requests & Responses, Staying Safe, How Websites Are Built, Smart Browsing. Plays at `/quiz/?course=web`.
+
 ## Adding a course
 
 1. Copy a course folder (for example `css/`) and give it its own `id`, `levels`, `questions`, `badges` and `nextStep` (the line the results page shows).

@@ -28,7 +28,7 @@ const javascriptCourse = {
     'Work through six levels, from your first console.log to loops, functions, arrays and reacting to clicks.',
   levels,
   questions,
-  nextStep: 'You have finished the Pro Coder path: HTML, CSS and JavaScript. Try building a page with all three!',
+  nextStep: 'Next on Pro Coder: the Python course.',
   badges: [
     { min: 90, icon: '🏆', title: 'JavaScript Hero', color: '#22c55e', desc: "Outstanding! You are ready to add real behaviour to your pages." },
     { min: 70, icon: '🎓', title: 'JavaScript Apprentice', color: '#a78bfa', desc: "Solid foundations. Review the levels below that aren't full yet to level up." },
