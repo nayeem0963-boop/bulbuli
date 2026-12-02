@@ -175,6 +175,7 @@ export default function WorkspaceEditor({
   const [hintStage, setHintStage] = useState(0);
   const [stuck, setStuck] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [tip, setTip] = useState(null); // { tag, code }: Mochi explains a goal the player tapped (until the code changes)
 
   const targetTags = level?.targetTags || [];
   const unlocks = level?.['3dUnlocks'] || {};
@@ -210,6 +211,7 @@ export default function WorkspaceEditor({
     setHintStage(0);
     setStuck(false);
     setConfirmReset(false);
+    setTip(null);
   }
   if (seenDone !== doneCount) {
     setSeenDone(doneCount);
@@ -365,6 +367,9 @@ export default function WorkspaceEditor({
       if (hintStage === 2) return { kind: 'hint', mood: 'thinking', text: level.hintText };
       return { kind: 'hint', mood: 'thinking', text: `Here's an example you can drop in:`, example: firstUnmet };
     }
+    if (tip && tip.code === code && TAG_TIPS[tip.tag]) {
+      return { kind: 'tip', mood: 'thinking', text: TAG_TIPS[tip.tag], example: EXAMPLES[tip.tag] ? tip.tag : undefined };
+    }
     if (checkIsCurrent && checkState.status === 'fail') {
       const r = checkState.result;
       const first = r.errors.find((e) => e.type !== 'MISSING_TAG');
@@ -392,7 +397,7 @@ export default function WorkspaceEditor({
   const lastSpoken = useRef('');
   const say = voice?.say;
   useEffect(() => {
-    if (!say || !['intro', 'hint', 'pass', 'fail', 'stuck'].includes(bubble.kind)) return;
+    if (!say || !['intro', 'hint', 'tip', 'pass', 'fail', 'stuck'].includes(bubble.kind)) return;
     const key = `${levelId}|${bubble.kind}|${bubble.text}`;
     if (lastSpoken.current === key) return;
     lastSpoken.current = key;
@@ -449,10 +454,12 @@ export default function WorkspaceEditor({
       <ul className="ha-objectives" aria-label="Level goals">
         {objectives.map((o) => (
           <li key={o.tag} className={`ha-obj ha-obj--${o.status}`}>
-            <span className="ha-obj-icon" aria-hidden="true">{o.status === 'done' ? '✓' : o.status === 'error' ? '!' : '○'}</span>
-            <code>&lt;{o.tag}&gt;</code>
-            {o.reward && <span className="ha-obj-reward">{o.reward}</span>}
-            <span className="ha-sr">{o.status === 'done' ? 'done' : o.status === 'error' ? 'has an error' : 'to do'}</span>
+            <button type="button" className="ha-obj-btn" onClick={() => setTip({ tag: o.tag, code })} title={`Ask Mochi about <${o.tag}>`}>
+              <span className="ha-obj-icon" aria-hidden="true">{o.status === 'done' ? '✓' : o.status === 'error' ? '!' : '○'}</span>
+              <code>&lt;{o.tag}&gt;</code>
+              {o.reward && <span className="ha-obj-reward">{o.reward}</span>}
+              <span className="ha-sr">{o.status === 'done' ? 'done' : o.status === 'error' ? 'has an error' : 'to do'}. Tap to hear about it.</span>
+            </button>
           </li>
         ))}
       </ul>

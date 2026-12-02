@@ -88,6 +88,20 @@ function deriveSceneState(validation) {
   };
 }
 
+const SCENE_NAMES = {
+  sign: 'a neon sign', plaque: 'a wall plaque', frame: 'a picture frame', shelf: 'a bookshelf', stairs: 'a staircase',
+  portal: 'a portal door', partition: 'a room partition', tiles: 'a tiled floor', header: 'a roof banner',
+  nav: 'side pillars', main: 'a great hall', footer: 'a base slab',
+};
+
+/** Words for the 3D view, so a screen reader can say what has been built so far. */
+function describeScene(state) {
+  const built = Object.keys(SCENE_NAMES).filter((name) => state[name]).map((name) => SCENE_NAMES[name]);
+  const base = "3D view of Bulbuli's building plot.";
+  if (!built.length) return `${base} ${state.foundation ? 'The foundation is ready.' : 'Nothing is built yet.'}`;
+  return `${base} Built so far: ${built.join(', ')}.`;
+}
+
 /* ================================================================== */
 /* Small helpers                                                        */
 /* ================================================================== */
@@ -1177,7 +1191,7 @@ export default function HTMLArchitectCanvas({ validation, height = 480, onObject
     controls.minDistance = 9;
     controls.maxDistance = 32;
     controls.maxPolarAngle = Math.PI * 0.47;
-    controls.autoRotate = true;
+    controls.autoRotate = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     controls.autoRotateSpeed = 0.5;
     const stopAutoRotate = () => { controls.autoRotate = false; };
     controls.addEventListener('start', stopAutoRotate);
@@ -1366,7 +1380,7 @@ export default function HTMLArchitectCanvas({ validation, height = 480, onObject
         ...style,
       }}
       role="img"
-      aria-label="3D view of Bulbuli's building plot"
+      aria-label={describeScene(sceneState)}
     />
   );
 }

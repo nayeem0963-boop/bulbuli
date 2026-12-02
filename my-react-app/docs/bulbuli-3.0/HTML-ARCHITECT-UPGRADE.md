@@ -26,6 +26,14 @@ spoken coach, the 3D objects its levels already promised, and two new chapters.
 - 6 *Page Layout*: `<header> <nav> <main> <footer>` → roof banner, side pillars with one lamp per link, great hall stage, base slab.
 - New tags are in the palette (Tables, Layout groups), with tips and "insert example" snippets.
 
+## Review pass
+- **Tap a goal, hear about it:** the goal pills (`<table>`, `<tr>` …) are buttons. Tapping one makes Mochi explain that tag (spoken when
+  spoken help is on, with an "Insert at cursor" example) until the code changes.
+- **Screen readers:** the 3D view's label lists what has been built so far ("Built so far: a staircase, a portal door.").
+- **Reduced motion:** the island no longer auto-rotates when the device asks for reduced motion.
+- **Phones:** the six chapter dots scroll inside the header and keep the current chapter in view; no horizontal page overflow at
+  390x844 or 844x390.
+
 ## Notes
 - XP: each chapter still pays `xpForClear` (20 XP first clear + 10 per star improvement), so two more chapters mean more XP
   can be earned in total; nothing already earned changes. The card says "6 chapters · up to 18 stars".

@@ -196,7 +196,13 @@ export default function HTMLArchitectGame({
   const attempt = useRef({ hints: 0, fails: 0 });
 
   const [sound] = useState(createSound);
+  const dotsRef = useRef(null);
   const voice = useMochiSpeech('en'); // Mochi's spoken help (shared on/off choice with the lessons and games)
+  useEffect(() => { // keep the current level's dot in view on narrow screens
+    const list = dotsRef.current;
+    const dot = list?.querySelector('[aria-current="step"]');
+    if (list && dot) list.scrollLeft = dot.offsetLeft - (list.clientWidth - dot.offsetWidth) / 2;
+  }, [levelIndex]);
   const mutedRef = useLatest(muted);
   const play = useCallback((name) => { if (!mutedRef.current) sound[name](); }, [sound, mutedRef]);
 
@@ -307,7 +313,7 @@ export default function HTMLArchitectGame({
 
         <nav className="ha-progress" aria-label="Levels">
           <button type="button" className="ha-icon-btn" onClick={() => goTo(levelIndex - 1)} disabled={levelIndex === 0} aria-label="Previous level">‹</button>
-          <ol className="ha-dots">
+          <ol className="ha-dots" ref={dotsRef}>
             {LEVELS.map((l, i) => {
               const locked = i > unlockedUpTo;
               const done = !!stars[l.id];
