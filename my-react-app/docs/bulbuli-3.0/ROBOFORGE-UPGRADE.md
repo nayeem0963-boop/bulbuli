@@ -48,3 +48,17 @@ ledges, program endings and wins. Works in English and Bangla (Bangla needs a Ba
   mute switch and start only after the first tap.
 - **Dark theme:** the page, grid, program editor, Mochi's bubble and the 3D view (sky, lights, shadows) follow the app's dark theme.
 - In program mode the result says "Done with N blocks" (blocks, not moves).
+
+## Round 3: review pass
+Fixed from the review:
+- The robot sank into bounce pads (their surface is higher than a cube's); it now stands on top.
+- On short wide screens the pinned 3D panel could be cut off; it now scrolls inside itself.
+- Saved builds did not reload when a different player signed in on the same page.
+- The next block in a program is now marked `aria-current="step"` for screen readers.
+
+Added:
+- **Hint button** (step mode and program mode): `solve()` (the same search that finds the shortest route) works out the next best
+  command from where the robot is, and Mochi says it ("Hint: try Turn Right next."), or says there is no way from here. Hints are
+  free (no star cost) and are spoken when spoken help is on.
+- **Keyboard play** in step mode: ↑ / W move, ← → / A D turn, Space jump (a focused button keeps its own Space).
+- **Undo / redo** while building (buttons, Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y), 30 steps.

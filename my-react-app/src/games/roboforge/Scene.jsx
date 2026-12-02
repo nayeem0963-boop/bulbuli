@@ -13,7 +13,7 @@ const STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]]
 const FACE_NORTH = [0, -Math.PI / 2, Math.PI, Math.PI / 2] // outer rotation that turns a north-rising ramp toward each direction
 
 /** Height of the surface the robot stands on. */
-const surface = (type) => (type === 'bridge' ? BRIDGE_TOP : type === 'ramp' ? RAMP_MID : CUBE_TOP)
+const surface = (type) => (type === 'bridge' ? BRIDGE_TOP : type === 'ramp' ? RAMP_MID : type === 'bounce' ? 0.24 : CUBE_TOP)
 
 function ContextWatcher({ onLost }) {
   const gl = useThree((state) => state.gl)

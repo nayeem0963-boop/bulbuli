@@ -116,27 +116,45 @@ export function rewardXp(previousStars, stars) {
   return first + XP_PER_EXTRA_STAR * Math.max(0, stars - Math.max(previousStars, 1))
 }
 
-/** The fewest commands that collect every core (breadth-first search over where the robot is, which way it faces and what it holds). null if it cannot be done. */
-export function parMoves(build, limit = 200000) {
-  const start = startTest(build)
-  if (!start) return null
+const SOLVE_ACTIONS = ['forward', 'jump', 'left', 'right']
+
+/**
+ * The shortest list of commands that collects every remaining core, from the start or from any state in play
+ * (breadth-first search over where the robot is, which way it faces and what it holds). null if it cannot be done.
+ */
+export function solve(build, from = startTest(build), limit = 200000) {
+  if (!from || from.status !== 'playing') return null
   const id = (state) => `${state.x},${state.z},${state.direction},${[...state.collected].sort().join('|')}`
-  const seen = new Set([id(start)])
-  let layer = [start]
-  for (let depth = 1; layer.length && seen.size < limit; depth += 1) {
+  const seen = new Set([id(from)])
+  let layer = [{ state: from, action: null, parent: null }]
+  while (layer.length && seen.size < limit) {
     const next = []
-    for (const state of layer) {
-      for (const action of ['forward', 'jump', 'left', 'right']) {
-        const after = command(build, state, action)
-        if (after.status === 'complete') return depth
+    for (const node of layer) {
+      for (const action of SOLVE_ACTIONS) {
+        const after = command(build, node.state, action)
+        if (after.status === 'complete') {
+          const path = [action]
+          for (let at = node; at && at.action; at = at.parent) path.unshift(at.action)
+          return path
+        }
         if (after.status !== 'playing') continue
         const key = id(after)
-        if (!seen.has(key)) { seen.add(key); next.push(after) }
+        if (!seen.has(key)) { seen.add(key); next.push({ state: after, action, parent: node }) }
       }
     }
     layer = next
   }
   return null
+}
+
+/** The fewest commands that collect every core. null if it cannot be done. */
+export function parMoves(build, limit) {
+  return solve(build, startTest(build), limit)?.length ?? null
+}
+
+/** The next command that gets a robot in play closer to finishing (a hint), or null if there is no way from here. */
+export function hintAction(build, state) {
+  return solve(build, state)?.[0] ?? null
 }
 
 /* ---------- programs: a list of command blocks and "repeat" blocks ---------- */

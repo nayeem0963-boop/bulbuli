@@ -9,7 +9,7 @@ import { useLatest } from '../../shared/hooks/useLatest.js'
 import { formatDigits } from '../../utils/mathHeroText.js'
 import {
   BLUEPRINTS, COMMANDS, MAX_BLOCKS, SIZE, TOOLS, addBlock, blueprint, changeRepeat, clearBuild, command, editBuild, flatten, keyOf, parMoves,
-  SAVED_LIMIT, programSize, removeBlock, rewardXp, startTest, starsFor,
+  SAVED_LIMIT, hintAction, programSize, removeBlock, rewardXp, startTest, starsFor,
 } from './engine.js'
 import { loadSavedBuilds, storeSavedBuilds } from './savedBuilds.js'
 import { createSound, soundFor } from './sound.js'
@@ -23,7 +23,8 @@ const ACTION_ICONS = { forward: '↑', left: '↶', right: '↷', jump: '⤴' }
 const ARROWS = ['↑', '→', '↓', '←']
 const DIRECTIONS = ['north', 'east', 'south', 'west']
 const STEP_MS = 700
-const SPEAKS = ['intro', 'start', 'fallen', 'needsRamp', 'collected', 'done', 'ended', 'blocked']
+const SPEAKS = ['intro', 'start', 'fallen', 'needsRamp', 'collected', 'done', 'ended', 'blocked', 'hint']
+const KEY_ACTIONS = { arrowup: 'forward', w: 'forward', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', ' ': 'jump' }
 const label = (text, action) => text[action === 'jump' ? 'jumpAction' : action]
 
 // true while the app is in its dark theme (the shell element carries data-theme)
@@ -54,7 +55,7 @@ class PreviewBoundary extends Component {
 function ProgramEditor({ program, target, setTarget, nextId, disabled, onAdd, onRemove, onRepeat, text, number }) {
   const size = programSize(program)
   const block = (item) => (
-    <li key={item.id} className={`forge-block${nextId === item.id ? ' is-next' : ''}`}>
+    <li key={item.id} className={`forge-block${nextId === item.id ? ' is-next' : ''}`} aria-current={nextId === item.id ? 'step' : undefined}>
       <span aria-hidden="true">{ACTION_ICONS[item.type]}</span> {label(text, item.type)}
       <button type="button" className="forge-block-x" disabled={disabled} aria-label={`${text.removeBlock}: ${label(text, item.type)}`} onClick={() => onRemove(item.id)}>×</button>
     </li>
@@ -96,6 +97,10 @@ export default function RoboForge3D({ playerId, language }) {
   const { muted } = useMuted()
   const [sound] = useState(createSound)
   const [saved, setSaved] = useState(() => loadSavedBuilds(playerId))
+  const [savedOwner, setSavedOwner] = useState(playerId)
+  if (savedOwner !== playerId) { setSavedOwner(playerId); setSaved(loadSavedBuilds(playerId)) } // another player signed in
+  const [history, setHistory] = useState({ past: [], future: [] })
+  const [hint, setHint] = useState(null) // { build, moves, action }: asked for at this point of this build
   const beep = (name) => { if (!muted) sound.play(name) }
   const [build, setBuild] = useState(() => blueprint('step'))
   const [tool, setTool] = useState('cube')
@@ -120,6 +125,7 @@ export default function RoboForge3D({ playerId, language }) {
   const effectiveTarget = program.some((item) => item.id === target && item.type === 'repeat') ? target : 'main'
 
   const resetRun = () => {
+    setHint(null)
     roundRef.current = null
     pcRef.current = 0
     setRunning(false)
@@ -128,15 +134,32 @@ export default function RoboForge3D({ playerId, language }) {
     setNote('')
     setResult(null)
   }
-  const chooseBlueprint = (id) => { setBuild(blueprint(id)); resetRun(); setMessage('') }
+  const commitBuild = (next) => {
+    setHistory((h) => ({ past: [...h.past.slice(-29), build], future: [] }))
+    setBuild(next)
+  }
+  const undo = () => {
+    if (round || !history.past.length) return
+    setHistory({ past: history.past.slice(0, -1), future: [build, ...history.future] })
+    setBuild(history.past[history.past.length - 1])
+    setMessage('')
+  }
+  const redo = () => {
+    if (round || !history.future.length) return
+    setHistory({ past: [...history.past, build], future: history.future.slice(1) })
+    setBuild(history.future[0])
+    setMessage('')
+  }
+  const chooseBlueprint = (id) => { commitBuild(blueprint(id)); resetRun(); setMessage('') }
   const chooseMode = (next) => { setMode(next); resetRun(); setMessage('') }
   const edit = (x, z) => {
     const outcome = editBuild(build, tool, x, z)
-    setBuild(outcome.build)
+    if (outcome.build !== build) commitBuild(outcome.build)
     setMessage(outcome.error ?? '')
   }
   const startRound = () => {
     sound.unlock()
+    setHint(null)
     const next = startTest(build)
     if (!next) { setMessage('noCores'); return null }
     roundRef.current = next
@@ -218,13 +241,39 @@ export default function RoboForge3D({ playerId, language }) {
     setSaved(list)
     setMessage(storeSavedBuilds(playerId, list) ? 'savedOk' : 'savedFail')
   }
-  const openSaved = (item) => { setBuild({ ...item.build, id: 'custom' }); resetRun(); setMessage('') }
+  const openSaved = (item) => { commitBuild({ ...item.build, id: 'custom' }); resetRun(); setMessage('') }
   const deleteSaved = (id) => {
     const list = saved.filter((item) => item.id !== id)
     setSaved(list)
     storeSavedBuilds(playerId, list)
     setMessage('')
   }
+  const giveHint = () => {
+    const state = roundRef.current ?? startTest(build)
+    if (!state) { setMessage('noCores'); return }
+    setHint({ build, moves: state.moves, action: hintAction(build, state) })
+  }
+  const stepKeysOn = useLatest(mode === 'step' && round?.status === 'playing')
+  const commandRef = useLatest(runCommand)
+  const undoRef = useLatest(undo)
+  const redoRef = useLatest(redo)
+  useEffect(() => {
+    const onKey = (event) => {
+      const tag = event.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.altKey) return
+      const key = event.key.toLowerCase()
+      if (event.ctrlKey || event.metaKey) {
+        if (key === 'z' || key === 'y') { event.preventDefault(); (key === 'y' || event.shiftKey ? redoRef : undoRef).current() }
+        return
+      }
+      const action = KEY_ACTIONS[key]
+      if (!action || !stepKeysOn.current || (key === ' ' && tag === 'BUTTON')) return
+      event.preventDefault()
+      commandRef.current(action)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [commandRef, redoRef, stepKeysOn, undoRef])
   const nextBlueprint = () => {
     const ids = Object.keys(BLUEPRINTS)
     chooseBlueprint(ids[(ids.indexOf(build.id) + 1) % ids.length])
@@ -233,6 +282,9 @@ export default function RoboForge3D({ playerId, language }) {
   // what Mochi says
   const coach = (() => {
     if (result) return { kind: 'done', key: `done|${result.moves}|${result.stars}`, text: result.starter ? text.coachDone(result.stars, result.moves) : text.coachDonePractice }
+    if (hint && hint.build === build && hint.moves === (round?.moves ?? 0) && !note) {
+      return { kind: 'hint', key: `hint|${hint.moves}|${hint.action}`, text: hint.action ? text.hintSays(label(text, hint.action)) : text.hintStuck }
+    }
     if (note === 'blocked') return { kind: 'blocked', key: `blocked|${pc}`, text: text.programBlocked }
     if (note === 'ended') return { kind: 'ended', key: `ended|${pc}|${round?.collected.length}`, text: text.programEnded(round?.collected.length ?? 0, round?.cores ?? 0) }
     if (!round) return { kind: 'intro', key: `intro|${mode}|${build.id}`, text: mode === 'program' ? text.coachProgram : text.coachBuild }
@@ -300,6 +352,10 @@ export default function RoboForge3D({ playerId, language }) {
               {TOOLS.map((id) => <button key={id} type="button" className={tool === id ? 'is-selected' : ''} aria-pressed={tool === id} onClick={() => setTool(id)}><span aria-hidden="true">{ICONS[id]}</span> {text[id]}</button>)}
             </div>
             <p className="forge-hint">{text.editHint}</p>
+            <div className="forge-actions forge-history">
+              <button type="button" disabled={!history.past.length} onClick={undo}>{text.undo}</button>
+              <button type="button" disabled={!history.future.length} onClick={redo}>{text.redo}</button>
+            </div>
             <h2>{text.savedTitle}</h2>
             <div className="forge-saved">
               {saved.length === 0 && <p className="forge-hint">{text.savedNone}</p>}
@@ -344,10 +400,12 @@ export default function RoboForge3D({ playerId, language }) {
             onRemove={(id) => editProgram(removeBlock(program, id))} onRepeat={(id, delta) => editProgram(changeRepeat(program, id, delta))} text={text} number={number} />}
           {mode === 'step' ? (!round ? <div className="forge-actions">
             <button type="button" className="forge-primary" onClick={startRound}>{text.test} ▶</button>
-            <button type="button" onClick={() => { setBuild(clearBuild()); setMessage('') }}>{text.clear}</button>
+            <button type="button" onClick={() => { commitBuild(clearBuild()); setMessage('') }}>{text.clear}</button>
           </div> : <>
             {round.status === 'playing' && <div className="forge-actions forge-commands">
               {COMMANDS.map((action) => <button key={action} type="button" onClick={() => runCommand(action)}>{label(text, action)}</button>)}
+              <button type="button" onClick={giveHint}>{text.hint}</button>
+              <p className="forge-hint">{text.keyHint}</p>
             </div>}
             <div className="forge-actions">
               {round.status === 'fallen' && <button className="forge-primary" type="button" onClick={startRound}>{text.retry}</button>}
@@ -358,9 +416,10 @@ export default function RoboForge3D({ playerId, language }) {
             {!running && !finished && <button type="button" className="forge-primary" disabled={!flat.length} onClick={run}>{text.run}</button>}
             {running && <button type="button" className="forge-primary" onClick={() => setRunning(false)}>{text.pause}</button>}
             {!running && !finished && <button type="button" disabled={!flat.length} onClick={stepOnce}>{text.stepOne}</button>}
+            {!running && !finished && <button type="button" onClick={giveHint}>{text.hint}</button>}
             {round && <button type="button" onClick={startRound}>{text.restart}</button>}
             {round && <button type="button" onClick={resetRun}>{text.edit}</button>}
-            {!round && <button type="button" onClick={() => { setBuild(clearBuild()); setMessage('') }}>{text.clear}</button>}
+            {!round && <button type="button" onClick={() => { commitBuild(clearBuild()); setMessage('') }}>{text.clear}</button>}
             {round?.status === 'complete' && <button type="button" onClick={nextBlueprint}>{text.another}</button>}
           </div>}
           <Link className="forge-back" to="/?mode=build-create">{text.back}</Link>

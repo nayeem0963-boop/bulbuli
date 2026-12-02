@@ -92,7 +92,7 @@
 @media (prefers-reduced-motion: reduce) { .forge-block, .forge-modes button { transition: none; } }
 
 @media (min-width: 901px) {
-  .forge-stage { position: sticky; top: 4.5rem; }
+  .forge-stage { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
 }
 
 /* ---------- saved builds ---------- */
@@ -150,3 +150,7 @@
 .app-shell[data-theme='dark'] .forge-target, .app-shell[data-theme='dark'] .forge-link { color: #c3b8ff; }
 .app-shell[data-theme='dark'] .forge-coach-bubble { border-color: #6b4a45; background: #3a2a2c; color: #f3e4e0; }
 .app-shell[data-theme='dark'] .forge-coach-actions button { border-color: #8a5f58; color: #f3e4e0; background: #4a3335; }
+
+.forge-history { margin-bottom: 0.6rem; }
+.forge-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.forge-commands .forge-hint { flex: 1 1 100%; margin: 0; }

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   BLUEPRINTS, MAX_BLOCKS, MAX_REPEAT, addBlock, blueprint, changeRepeat, clearBuild, command, editBuild, flatten, parMoves, programSize,
-  SAVED_LIMIT, parseBuild, removeBlock, rewardXp, serializeBuild, startTest, starsFor,
+  SAVED_LIMIT, hintAction, parseBuild, solve, removeBlock, rewardXp, serializeBuild, startTest, starsFor,
 } from './engine.js'
 
 const run = (build, actions) => actions.reduce((state, action) => command(build, state, action), startTest(build))
@@ -128,4 +128,22 @@ test('saved builds are checked before they are loaded', () => {
   assert.equal(parseBuild({ grid: { '1,1': 'cube' }, start: { x: 2, z: 2 } }), null)
   assert.equal(parseBuild({ grid: { '1,1': 'cube' }, start: { x: '1', z: 1 } }), null)
   assert.equal(SAVED_LIMIT, 6)
+})
+
+test('hints: the solver returns a route that really finishes, and a hint from the middle of a round', () => {
+  for (const id of Object.keys(BLUEPRINTS)) {
+    const route = solve(blueprint(id))
+    const done = route.reduce((state, action) => command(blueprint(id), state, action), startTest(blueprint(id)))
+    assert.equal(done.status, 'complete', id)
+    assert.equal(route.length, parMoves(blueprint(id)))
+  }
+  const build = blueprint('twin')
+  const start = startTest(build)
+  const first = hintAction(build, start)
+  assert.ok(['forward', 'jump'].includes(first))
+  const middle = command(build, command(build, start, 'forward'), 'forward') // on the first core, facing north
+  assert.equal(middle.collected.length, 1)
+  assert.equal(hintAction(build, middle), 'right') // the second core is to the east
+  assert.equal(hintAction(build, { ...start, status: 'fallen' }), null)
+  assert.equal(solve(clearBuild()), null)
 })

@@ -52,6 +52,8 @@ export const TEXT = {
     savedTitle: 'My saved builds', saveBuild: 'Save this build', savedNone: 'No saved builds yet. Build something, then save it.', loadBuild: 'Open',
     deleteBuild: (name) => `Delete ${name}`, savedFull: 'You can keep up to 6 saved builds. Delete one to make room.', savedOk: 'Build saved on this device.',
     savedFail: 'This browser would not save the build.', myBuild: 'My build', sound: 'Sound effects',
+    hint: '💡 Hint', hintSays: (action) => `Hint: try "${action}" next.`, hintStuck: 'Hmm, the robot cannot reach every core from here. Press Restart or Edit Build.',
+    undo: '↶ Undo', redo: '↷ Redo', keyHint: 'Keys: ↑ move, ← → turn, Space jump.',
   },
   bn: {
     title: 'রোবোফোর্জ ৩ডি', intro: 'বানাও · কোড করো · আবিষ্কার করো',
@@ -106,5 +108,7 @@ export const TEXT = {
     savedTitle: 'আমার সেভ করা নকশা', saveBuild: 'এই নকশা সেভ করো', savedNone: 'এখনও কোনো নকশা সেভ করা নেই। কিছু বানিয়ে সেভ করো।', loadBuild: 'খোলো',
     deleteBuild: (name) => `${name} মুছে ফেলো`, savedFull: 'সর্বোচ্চ ৬টি নকশা রাখা যায়। জায়গা করতে একটি মুছে ফেলো।', savedOk: 'নকশা এই ডিভাইসে সেভ হয়েছে।',
     savedFail: 'এই ব্রাউজার নকশা সেভ করতে দেয়নি।', myBuild: 'আমার নকশা', sound: 'শব্দ',
+    hint: '💡 ইঙ্গিত', hintSays: (action) => `ইঙ্গিত: এবার "${action}" করে দেখো।`, hintStuck: 'ইশ, এখান থেকে সব কোর পাওয়া যাবে না। আবার শুরু করো বা নকশা বদলাও।',
+    undo: '↶ আগের অবস্থা', redo: '↷ আবার করো', keyHint: 'কী: ↑ সামনে, ← → ঘোরো, স্পেস লাফ।',
   },
 }
