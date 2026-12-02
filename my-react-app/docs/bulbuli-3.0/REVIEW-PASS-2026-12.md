@@ -36,3 +36,20 @@ and the share page) for text colour contrast (WCAG AA, 4.5:1). Fixed:
 - **Pro Coder (quiz page):** the "Start the course" and "Next" buttons use a slightly deeper indigo (5.4:1).
 Result: no contrast failures on any of the 24 pages. (The share page showed a changing result while its words fade in; after the
 animation it is clean, so that was a false alarm from scanning mid-animation.)
+
+## Round 3: size and release checks
+**Bundle size, main vs this branch** (production builds, gzip):
+- The app's main entry shrank, **165.9 kB to 157.6 kB**: everything this branch adds is in lazy chunks that load only when opened.
+- The coding course page's shared script went from **59 kB to under 1 kB**; each course is its own file (HTML 26.5 kB, CSS 7.3, Web 6.4,
+  JavaScript 6.3, Git 6.1, Python 6.0), so a learner downloads one course, not all six.
+- New on demand: Brain Challenge 13.5 kB (+2 kB style), RoboForge +7 kB, Shape Explorer +3.5 kB, Bouncy Hop +2.4 kB, HTML Architect's 3D
+  stage +2.3 kB.
+- Total across all files is +49 kB gzip, nearly all of it the per-course files and new games that nobody downloads until they use them.
+
+**Repo checks run:** `check:voxelcraft-levels` (all five levels ok), `lint` (no errors; the remaining warnings were already there) and
+`content:report`.
+
+**For the owner before merging to main:** `content:report` lists 151 content items, all awaiting science and Bangla review, with no named
+reviewers and none approved. The report does not yet include what this branch added. The Bangla text for the new coding courses, Shape
+Explorer, Adventure Run, HTML Architect, RoboForge, Robo Studio and Brain Challenge was written by the assistant and has not been read
+by a native speaker.
