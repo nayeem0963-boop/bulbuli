@@ -6,6 +6,7 @@ import mascotUrl from '../assets/math-hero-mascot-cutout.webp'
 import { AD_COLORS as C, AD_LAYOUT as L, AD_TEXT, MASCOT_ASPECT } from './adContent.js'
 import { addPngText } from './fileLinks.js'
 import { QR_MODULES } from './qrMathHero.js'
+import { BRAND_SHAPES, BRAND_SIZE } from '../arcade/brandMarkShapes.js'
 
 const FONTS = {
   en: { display: '"Baloo 2", "Trebuchet MS", sans-serif', body: 'Nunito, "Segoe UI", sans-serif' },
@@ -79,28 +80,29 @@ function drawQrCode(ctx, x, y, size) {
 }
 
 function drawBrandMark(ctx, x, y, size) {
-  // The same bird as public/favicon.svg, drawn from its 64 x 64 paths.
-  const s = size / 64
+  // The same Mochi badge as the page logo (arcade/brandMarkShapes.js).
+  const s = size / BRAND_SIZE
   ctx.save()
   ctx.translate(x, y)
   ctx.scale(s, s)
-  ctx.lineJoin = 'round'
-  const path = (d, fill, stroke, width) => {
-    const p = new Path2D(d)
-    ctx.fillStyle = fill
-    ctx.fill(p)
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(p) }
-  }
-  path('M14 44 L3 50 Q2 55 7 56 L19 51 Z', '#5c4a40', C.ink, 2.5)
-  path('M27 17 C23 11 23 5 27 1 C29 6 33 8 38 9 C35 11 36 14 39 16 Z', C.ink)
-  ctx.beginPath(); ctx.ellipse(34, 38, 21, 20, 0, 0, Math.PI * 2)
-  ctx.fillStyle = '#8a7466'; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.stroke()
-  path('M15 31 C16 20 24 14 34 14 C44 14 51 21 53 30 C47 33 41 35 34 34 C27 33 20 31 15 31 Z', C.ink)
-  ctx.beginPath(); ctx.arc(41, 25, 4.6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill()
-  ctx.beginPath(); ctx.arc(42, 25.5, 2.3, 0, Math.PI * 2); ctx.fillStyle = C.ink; ctx.fill()
-  path('M51 27 L62 31 L51 35 Z', '#f2b33d', C.ink, 2)
-  path('M28 40 C35 37 45 41 46 50 C38 51 31 47 28 40 Z', '#6d5a4f')
-  path('M16 46 C18 53 23 57 29 57 C26 52 22 48 16 46 Z', '#e4333f', C.ink, 2)
+  BRAND_SHAPES.forEach((shape) => {
+    ctx.save()
+    if (shape.clip) {
+      ctx.beginPath()
+      ctx.arc(BRAND_SIZE / 2, BRAND_SIZE / 2, BRAND_SIZE / 2, 0, Math.PI * 2)
+      ctx.clip()
+    }
+    ctx.globalAlpha = shape.opacity ?? 1
+    ctx.fillStyle = shape.fill
+    if (shape.kind === 'path') {
+      ctx.fill(new Path2D(shape.d))
+    } else {
+      ctx.beginPath()
+      ctx.ellipse(shape.cx, shape.cy, shape.rx, shape.ry, ((shape.rotate ?? 0) * Math.PI) / 180, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+  })
   ctx.restore()
 }
 
