@@ -31,7 +31,7 @@ import { useCallback, useState } from 'react'
 import GameLoadingSpinner from '../../components/game/GameLoadingSpinner.jsx'
 import SceneReady from '../../components/game/SceneReady.jsx'
 import InfiniteSkyEnvironment from '../InfiniteSkyEnvironment.jsx'
-import PlayerBird3D from '../PlayerBird3D.jsx'
+import PlayerAircraft3D from '../PlayerAircraft3D.jsx'
 import SkyTypewriter3D from '../SkyTypewriter3D.jsx'
 import WordSpawner from '../WordSpawner.jsx'
 
@@ -69,7 +69,7 @@ export default function SkyTypewriterScene({
         onTogglePause={onTogglePause}
       >
         <InfiniteSkyEnvironment speed={worldSpeed} />
-        <PlayerBird3D />
+        <PlayerAircraft3D />
         <WordSpawner
           words={words}
           score={score}

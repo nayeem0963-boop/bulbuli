@@ -217,7 +217,7 @@ function WordSpawner({
     const missed = records.current.filter((word) => !word.completed && word.position.z <= despawnZ)
     if (missed.length) {
       flashStrength.current = 1
-      const bird = scene.getObjectByName('PlayerBird3D')
+      const bird = scene.getObjectByName('PlayerAircraft3D')
       if (bird) bird.userData.hurt = clock.elapsedTime // the bird gives a little wobble
       missed.forEach((word) => onMiss?.(word))
     }

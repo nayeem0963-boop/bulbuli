@@ -7,7 +7,7 @@ const BEAM_DURATION = 0.18
 const BURST_DURATION = 0.38
 const UP = new Vector3(0, 1, 0)
 
-function WordHitEffects({ effectsRef, playerName = 'PlayerBird3D' }) {
+function WordHitEffects({ effectsRef, playerName = 'PlayerAircraft3D' }) {
   const beam = useRef()
   const beamMaterial = useRef()
   const particles = useRef()
@@ -30,7 +30,7 @@ function WordHitEffects({ effectsRef, playerName = 'PlayerBird3D' }) {
       if (player) {
         const event = queued.current.shift()
         player.getWorldPosition(start)
-        player.userData.cheer = clock.elapsedTime // the bird hops and flaps happily
+        player.userData.cheer = clock.elapsedTime // the aircraft does a happy barrel roll
         active.current = {
           event,
           source: start.clone(),

@@ -15,7 +15,7 @@ function CameraFollow() {
   const lookAtPosition = useMemo(() => new Vector3(), [])
 
   useFrame((_, delta) => {
-    if (!player.current) player.current = scene.getObjectByName('PlayerBird3D')
+    if (!player.current) player.current = scene.getObjectByName('PlayerAircraft3D')
     if (!player.current) return
 
     player.current.getWorldPosition(playerPosition)
