@@ -26,12 +26,18 @@ Branch `quiz-per-course-loading` (PR #5, draft). Rules, scoring, speed and typin
 - Gentler lighting (sky and ground colours, warm sun).
 
 ## Avatar
-Redesigned after the reference picture the owner supplied: a plump songbird, not the earlier round "Mochi" puffball. Dark brown head with a
-pointed crest, a red cheek patch and a bright eye, a dusty-pink body with soft feather scallops, a red patch at the rump, long **layered
-wings** (six fanned flight feathers with short covert feathers over them) and a **fanned five-feather tail** with pale tips. The camera
-sits behind the bird, so wings and tail face the player; the bird is turned to a three-quarter view and looks back over its shoulder, so
-the red cheek and the eye always show, as in the reference. It **hops and flaps faster when a letter hits** and **wobbles and droops when a word is missed**. Still cosmetic only.
-The home-page tile (Typing page) shows the same bird as a small inline SVG.
+A bulbul, rebuilt after the owner's reference and structure notes (`PlayerBird3D.jsx`), all inside one parent group so it hops, wobbles and
+scales as one:
+- **Head:** a soft, slightly elongated dark sphere, set lower and forward on the shoulders, with a **forward-swept crest of four cones**
+  (each smaller than the one behind), a bright eye, and **two fuzzy overlapping coral cheek patches** on each side.
+- **Body:** an egg-shaped dusty-rose body tilted a little forward, with a paler belly and a **glowing coral vent** under the tail.
+- **Wings:** from the upper sides of the body (the shoulders), **three layered rows of flat rounded capsules** each: a long outer row (6),
+  a medium middle row (5) and a short shoulder row (4), fanned in a slight curve and held a little forward and down.
+- **Tail:** a fan of **six overlapping capsules**, dark brown and mauve, angled back and down.
+- **Materials and depth:** matte standard materials (roughness 0.85, metalness 0.1), a faint procedural feather-barb bump map, and shadow
+  maps on every part so the wing and tail layers throw small shadows on the body.
+- The bird is seen from a three-quarter angle, looking back over its shoulder, so the face and cheek show. It hops and flaps faster when a
+  letter hits and wobbles and droops when a word is missed. Cosmetic only. The home-page tile shows the same bird as a small inline SVG.
 
 ## Also
 - The home-page tile for the game (Typing page) shows Mochi and the same navy word plate with green typed letters.

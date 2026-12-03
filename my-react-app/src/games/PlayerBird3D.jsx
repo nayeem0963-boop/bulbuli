@@ -1,65 +1,112 @@
 import { memo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Color, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, SphereGeometry } from 'three'
+import { CanvasTexture, CapsuleGeometry, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, SphereGeometry } from 'three'
 
 /**
- * The player's bird: a plump little songbird with a dark crested head, a red cheek, a dusty-pink
- * body covered in soft feather scallops, a red patch at the rump, layered spread wings and a fanned
- * tail. The camera sits behind the bird, so the back, wings and tail are what show, and the head
- * turns a little from side to side so the cheek and eye peek into view.
- * A hit makes it hop and flap happily (WordHitEffects sets `userData.cheer`); a missed word makes
- * it wobble and droop (WordSpawner sets `userData.hurt`). Both are read here.
+ * The player's bird, a bulbul: an egg-shaped dusty-rose body, a dark elongated head with a forward-swept
+ * crest and two fuzzy coral cheek patches, three rows of layered feather capsules for each wing (long outer
+ * row, medium middle row, short shoulder row), a fanned tail of six feathers and a glowing coral vent.
+ * Everything hangs from ONE parent group (`PlayerBird3D`) so it hops, wobbles and scales together.
+ * Hits make it hop and flap happily (WordHitEffects sets `userData.cheer`); a missed word makes it wobble
+ * and droop (WordSpawner sets `userData.hurt`). Cosmetic only: it never changes gameplay.
+ *
+ * Soft look: matte materials (roughness 0.85, metalness 0.1), a faint feather-barb bump map, and shadow
+ * maps on, so the wing and tail layers throw small shadows on the body and the shapes read as 3D.
  */
-const PUFF = new SphereGeometry(1, 24, 18)
+const PUFF = new SphereGeometry(1, 28, 20)
+// a rounded feather: a capsule one unit long and one wide, scaled per feather (its long side runs along y)
+const FEATHER = new CapsuleGeometry(0.5, 1, 6, 14)
 
-// soft, velvety feathers: a little sheen and self-glow so the muted colours stay warm in any light
-const feather = (color, sheen) => new MeshPhysicalMaterial({
+let barbTexture
+// a faint, procedural texture of fine lines along the feather, used as a bump map so the feathers are not plastic-smooth
+function getBarbTexture() {
+  if (barbTexture !== undefined) return barbTexture
+  barbTexture = null
+  if (typeof document === 'undefined') return barbTexture
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return barbTexture
+  ctx.fillStyle = '#808080'
+  ctx.fillRect(0, 0, 64, 128)
+  let seed = 7
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  for (let i = 0; i < 90; i += 1) {
+    const x = random() * 64
+    const shade = 90 + Math.floor(random() * 90)
+    ctx.strokeStyle = `rgb(${shade},${shade},${shade})`
+    ctx.lineWidth = 0.8 + random()
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x + (random() - 0.5) * 6, 128)
+    ctx.stroke()
+  }
+  barbTexture = new CanvasTexture(canvas)
+  barbTexture.wrapS = RepeatWrapping
+  barbTexture.wrapT = RepeatWrapping
+  return barbTexture
+}
+
+const soft = (color, glow = 0.2, bump = true) => new MeshStandardMaterial({
   color,
-  emissive: color,
-  emissiveIntensity: 0.22,
-  roughness: 0.95,
-  metalness: 0,
-  sheen: 1,
-  sheenRoughness: 0.35,
-  sheenColor: new Color(sheen),
-  toneMapped: false,
+  emissive: color, // a faint self-glow keeps the pastel colours warm without flattening the shadows
+  emissiveIntensity: glow,
+  roughness: 0.85,
+  metalness: 0.1,
+  bumpMap: bump ? getBarbTexture() : null,
+  bumpScale: 0.9,
+  toneMapped: false, // pastels stay pastel instead of going grey
 })
 
 const materials = {
-  body: feather('#d2a4a8', '#ffe9ea'),
-  bodyLight: feather('#dcb2b6', '#fff2f2'),
-  wing: feather('#a07c80', '#efd4d6'),
-  wingLight: feather('#bf9ca0', '#f6e2e3'),
-  wingTip: feather('#8a6a6f', '#e2c6c8'),
-  head: feather('#6e575c', '#c9b0b4'),
-  red: feather('#ff6256', '#ffc9c2'),
-  tail: feather('#b58b90', '#f3dcdd'),
-  tailTip: feather('#d9a9ad', '#fff0f0'),
+  body: soft('#dcb0b2', 0.24),
+  belly: soft('#eccaca', 0.24),
+  head: soft('#6d565f', 0.16),
+  headLow: soft('#86707a', 0.16),
+  cheek: soft('#ff7468', 0.28, false),
+  cheekSoft: soft('#ff9b94', 0.28, false),
+  vent: soft('#ff5a4a', 0.55, false), // vivid and glowing
+  wingOuter: soft('#86666c'),
+  wingMiddle: soft('#a88488'),
+  wingShoulder: soft('#cba9ac'),
+  tailDark: soft('#7d5f66'),
+  tailMauve: soft('#c29aa0'),
   beak: new MeshStandardMaterial({ color: '#3d3338', roughness: 0.5, toneMapped: false }),
   eye: new MeshStandardMaterial({ color: '#1f1a20', roughness: 0.25, toneMapped: false }),
   shine: new MeshBasicMaterial({ color: '#fffdf5' }),
 }
 
-function Puff({ material, position, scale = 1, rotation, castShadow = true }) {
-  return <mesh geometry={PUFF} material={material} position={position} scale={scale} rotation={rotation} castShadow={castShadow} />
+function Puff({ material, position, scale = 1, rotation }) {
+  return <mesh geometry={PUFF} material={material} position={position} scale={scale} rotation={rotation} castShadow receiveShadow />
 }
 
-// rows of overlapping feather scallops over the back, so the body looks feathered and not smooth
-const SCALLOPS = []
-;[[0.27, 5], [0.12, 6], [-0.03, 6], [-0.17, 5]].forEach(([y, count], row) => {
-  for (let i = 0; i < count; i += 1) {
-    const x = (i - (count - 1) / 2) * 0.135 + (row % 2 ? 0.04 : 0)
-    const inside = 1 - (x / 0.46) ** 2 - (y / 0.42) ** 2
-    if (inside > 0.08) SCALLOPS.push([x, y, -Math.sqrt(inside) * 0.5 * 0.96, row])
-  }
-})
+/** One feather: [length, width] laid along +x from its hinge, thin in y. */
+function Feather({ material, length, width, thickness = 0.03, position = [0, 0, 0], rotation = [0, 0, 0], side = 1 }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh
+        geometry={FEATHER}
+        material={material}
+        position={[side * length / 2, 0, 0]}
+        rotation={[0, 0, Math.PI / 2]}
+        scale={[thickness, length / 2, width]}
+        castShadow
+        receiveShadow
+      />
+    </group>
+  )
+}
 
-// the long flight feathers, fanned out from the shoulder: [length, fan angle]
-const PRIMARIES = [[1.1, 0.0], [1.05, 0.14], [0.98, 0.28], [0.88, 0.42], [0.76, 0.56], [0.62, 0.7]]
-// the short, wide covert feathers that overlap them near the shoulder: [x, z, length]
-const COVERTS = [[0.2, -0.06, 0.34], [0.34, -0.1, 0.32], [0.46, -0.14, 0.28], [0.22, 0.03, 0.3]]
-// the tail: [fan angle, length]
-const TAIL = [[-0.5, 0.44], [-0.25, 0.54], [0, 0.6], [0.25, 0.54], [0.5, 0.44]]
+// Each wing has three rows: [length, width, fan angle (radians, outward from the shoulder), lift]. The angles
+// curve a little, so the row sweeps like a hand, and every row sits slightly in front of the one behind it.
+const WING_ROWS = [
+  { material: 'wingOuter', depth: -0.02, feathers: [[0.98, 0.17, 0.0], [0.94, 0.17, 0.14], [0.88, 0.17, 0.28], [0.8, 0.165, 0.42], [0.7, 0.16, 0.56], [0.6, 0.15, 0.7]] },
+  { material: 'wingMiddle', depth: 0.03, feathers: [[0.5, 0.17, 0.0], [0.48, 0.17, 0.16], [0.44, 0.17, 0.32], [0.4, 0.17, 0.48], [0.34, 0.165, 0.62]] },
+  { material: 'wingShoulder', depth: 0.08, feathers: [[0.27, 0.17, 0.05], [0.26, 0.17, 0.25], [0.24, 0.17, 0.45], [0.2, 0.165, 0.65]] },
+]
+// the tail: [fan angle, length, dark?]
+const TAIL = [[-0.5, 0.42, true], [-0.3, 0.5, false], [-0.1, 0.56, true], [0.1, 0.56, false], [0.3, 0.5, true], [0.5, 0.42, false]]
 
 function PlayerBird3D() {
   const root = useRef()
@@ -80,109 +127,105 @@ function PlayerBird3D() {
     const wobble = hurt >= 0 && hurt < 0.7 ? Math.sin(hurt * 28) * 0.28 * (1 - hurt / 0.7) : 0
 
     if (bird.current) {
-      bird.current.rotation.y = 0.42 + Math.sin(t * 0.7) * 0.16 // seen from a three-quarter angle, like the reference, so the face shows
+      bird.current.rotation.y = 0.4 + Math.sin(t * 0.7) * 0.15 // three-quarter view, so the face shows
       bird.current.position.y = Math.sin(t * 1.8) * 0.12 + hop * 0.22
       const breath = 1 + Math.sin(t * 2.4) * 0.016
       bird.current.scale.set(breath - hop * 0.05, breath + hop * 0.09, breath - hop * 0.05) // stretch at the top of a hop
       bird.current.rotation.z = wobble
     }
     if (head.current) {
-      head.current.rotation.y = 0.55 + Math.sin(t * 0.9 + 1) * 0.25 // looks back over the shoulder
+      head.current.rotation.y = 0.5 + Math.sin(t * 0.9 + 1) * 0.22 // looks back over the shoulder
       head.current.rotation.z = Math.sin(t * 1.3) * 0.05 + wobble * 0.6
       head.current.rotation.x = hurt >= 0 && hurt < 0.7 ? 0.25 * (1 - hurt / 0.7) : 0 // droops when a word is missed
     }
 
-    // wings beat in a soft arc; faster for a moment after a hit
-    const flap = -0.12 + Math.sin(t * (cheering ? 17 : 8)) * (cheering ? 0.5 : 0.34)
-    if (leftWing.current) { leftWing.current.rotation.z = flap; leftWing.current.rotation.y = flap * 0.12 }
-    if (rightWing.current) { rightWing.current.rotation.z = -flap; rightWing.current.rotation.y = -flap * 0.12 }
-    if (tail.current) { tail.current.rotation.y = Math.sin(t * 2.2) * 0.16; tail.current.rotation.x = -0.7 + Math.sin(t * 8) * 0.05 - hop * 0.3 }
+    // wings beat in a soft arc, held a little forward and down; faster for a moment after a hit
+    const flap = 0.22 + Math.sin(t * (cheering ? 17 : 8)) * (cheering ? 0.5 : 0.32)
+    if (leftWing.current) { leftWing.current.rotation.z = flap; leftWing.current.rotation.y = -0.08 - flap * 0.1 }
+    if (rightWing.current) { rightWing.current.rotation.z = -flap; rightWing.current.rotation.y = 0.08 + flap * 0.1 }
+    if (tail.current) { tail.current.rotation.y = Math.sin(t * 2.2) * 0.14; tail.current.rotation.x = -0.75 + Math.sin(t * 8) * 0.04 - hop * 0.3 }
     crest.current.forEach((node, index) => {
-      if (node) node.rotation.z = (index - 1) * -0.18 + Math.sin(t * 3 + index) * 0.08
+      if (node) node.rotation.z = Math.sin(t * 3 + index) * 0.06
     })
   })
 
   return (
     <group name="PlayerBird3D" ref={root} position={[0, -1, 0]} scale={0.95}>
       <group ref={bird}>
-        {/* round body, a lighter tummy, feather scallops over the back and a red patch at the rump */}
-        <Puff material={materials.body} scale={[0.46, 0.42, 0.5]} />
-        <Puff material={materials.bodyLight} position={[0, -0.1, 0.2]} scale={[0.34, 0.3, 0.3]} castShadow={false} />
-        {SCALLOPS.map(([x, y, z, row], index) => (
-          <Puff
-            key={index}
-            material={materials.bodyLight}
-            position={[x, y, z]}
-            scale={[0.075, 0.042, 0.016]}
-            rotation={[0.25 - row * 0.05, 0, x * -0.6]}
-            castShadow={false}
-          />
-        ))}
-        <Puff material={materials.red} position={[0, -0.21, -0.35]} scale={[0.25, 0.12, 0.14]} castShadow={false} />
+        {/* egg-shaped body, tilted a little forward, with a paler belly */}
+        <group rotation={[0.16, 0, 0]}>
+          <Puff material={materials.body} scale={[0.5, 0.47, 0.56]} />
+          <Puff material={materials.belly} position={[0, -0.17, 0.2]} scale={[0.36, 0.32, 0.34]} />
+        </group>
+        {/* glowing coral vent under the tail */}
+        <Puff material={materials.vent} position={[0, -0.27, -0.38]} scale={[0.24, 0.15, 0.17]} />
 
-        {/* head: a dark cap, a red cheek patch, a bright eye, a little beak and a pointed crest */}
-        <group ref={head} position={[0, 0.4, 0.18]}>
-          <Puff material={materials.head} scale={[0.33, 0.3, 0.31]} />
+        {/* head: a soft, slightly elongated dark sphere, lower and forward on the shoulders */}
+        <group ref={head} position={[0, 0.5, 0.22]}>
+          <Puff material={materials.head} scale={[0.3, 0.28, 0.35]} />
+          <Puff material={materials.headLow} position={[0, -0.1, 0.07]} scale={[0.25, 0.15, 0.27]} />
           {[-1, 1].map((side) => (
             <group key={side}>
-              <Puff material={materials.red} position={[side * 0.285, -0.03, 0.09]} scale={[0.05, 0.1, 0.1]} castShadow={false} />
-              <Puff material={materials.eye} position={[side * 0.15, 0.05, 0.275]} scale={[0.058, 0.07, 0.045]} castShadow={false} />
-              <Puff material={materials.shine} position={[side * 0.14, 0.08, 0.318]} scale={0.017} castShadow={false} />
+              {/* two fuzzy overlapping cheek patches */}
+              <Puff material={materials.cheek} position={[side * 0.275, -0.03, 0.1]} scale={[0.05, 0.1, 0.1]} />
+              <Puff material={materials.cheekSoft} position={[side * 0.262, -0.07, 0.16]} scale={[0.045, 0.075, 0.075]} />
+              <Puff material={materials.eye} position={[side * 0.135, 0.05, 0.3]} scale={[0.056, 0.068, 0.045]} />
+              <Puff material={materials.shine} position={[side * 0.125, 0.078, 0.338]} scale={0.016} />
             </group>
           ))}
-          <Puff material={materials.bodyLight} position={[0, -0.12, 0.17]} scale={[0.2, 0.12, 0.16]} castShadow={false} />
-          <mesh material={materials.beak} position={[0, -0.02, 0.33]} rotation-x={Math.PI / 2} castShadow>
-            <coneGeometry args={[0.05, 0.12, 12]} />
+          <mesh material={materials.beak} position={[0, -0.03, 0.37]} rotation-x={Math.PI / 2} castShadow>
+            <coneGeometry args={[0.05, 0.13, 14]} />
           </mesh>
-          {[[-0.05, 0.15], [0, 0.22], [0.05, 0.12]].map(([x, size], index) => (
-            <group key={index} position={[x, 0.27, -0.04]} ref={(node) => { crest.current[index] = node }}>
-              <mesh material={materials.head} position={[0, size / 2 - 0.02, -size * 0.25]} rotation-x={-0.5} castShadow>
-                <coneGeometry args={[0.055, size, 12]} />
+          {/* forward-swept crest: four cones, each smaller than the one behind */}
+          {[[0.24, 0.1, -0.1], [0.2, 0.075, -0.03], [0.15, 0.055, 0.04], [0.1, 0.04, 0.11]].map(([size, radius, z], index) => (
+            <group key={index} position={[0, 0.24, z]} ref={(node) => { crest.current[index] = node }}>
+              <mesh material={materials.head} position={[0, size / 2 - 0.03, size * 0.25]} rotation-x={0.75} castShadow receiveShadow>
+                <coneGeometry args={[radius, size, 14]} />
               </mesh>
             </group>
           ))}
         </group>
 
-        {/* tiny dark feet tucked under the belly */}
+        {/* tiny dark feet */}
         {[-1, 1].map((side) => (
-          <mesh key={side} material={materials.beak} position={[side * 0.1, -0.44, 0.04]} castShadow>
+          <mesh key={side} material={materials.beak} position={[side * 0.1, -0.46, 0.06]} castShadow>
             <cylinderGeometry args={[0.012, 0.012, 0.1, 8]} />
           </mesh>
         ))}
 
-        {/* wings: long flight feathers fanned out, short covert feathers layered over them */}
+        {/* wings from the upper sides of the body (the shoulders), three layered rows each */}
         {[-1, 1].map((side) => (
-          <group key={side} ref={side === -1 ? leftWing : rightWing} position={[side * 0.3, 0.1, -0.04]}>
-            {/* the feathers stand up on edge, so their broad faces turn towards the camera behind the bird */}
+          <group key={side} ref={side === -1 ? leftWing : rightWing} position={[side * 0.4, 0.1, 0.04]}>
+            {/* feathers stand on edge so their broad faces turn towards the camera behind the bird */}
             <group rotation={[0.95, 0, 0]}>
-            {PRIMARIES.map(([length, angle], index) => (
-              <group key={index} rotation={[0, side * angle, 0]}>
-                <Puff
-                  material={index < 2 ? materials.wingTip : materials.wing}
-                  position={[side * (length / 2 + 0.04), -0.012 * index, -0.01 * index]}
-                  scale={[length / 2, 0.022, 0.1]}
+              {WING_ROWS.map((row) => row.feathers.map(([length, width, angle], index) => (
+                <Feather
+                  key={`${row.material}${index}`}
+                  side={side}
+                  material={materials[row.material]}
+                  length={length * 1.25}
+                  width={width * 1.1}
+                  rotation={[0, side * angle, 0]}
+                  position={[side * 0.02, row.depth * -1 + index * 0.004, 0]}
                 />
-              </group>
-            ))}
-            {COVERTS.map(([x, z, length], index) => (
-              <Puff
-                key={index}
-                material={materials.wingLight}
-                position={[side * x, 0.026 + index * 0.004, z]}
-                rotation={[0, side * (0.12 + index * 0.1), 0]}
-                scale={[length, 0.03, 0.09]}
-              />
-            ))}
+              )))}
             </group>
           </group>
         ))}
 
-        {/* a fanned tail of five feathers */}
-        <group ref={tail} position={[0, -0.06, -0.4]}>
-          {TAIL.map(([angle, length], index) => (
-            <group key={index} rotation={[0, angle, 0]}>
-              <Puff material={materials.tail} position={[0, 0, -length / 2]} scale={[0.075, 0.02, length / 2]} />
-              <Puff material={materials.tailTip} position={[0, 0.002, -length + 0.02]} scale={[0.07, 0.018, 0.1]} castShadow={false} />
+        {/* a fan of six overlapping tail feathers, dark brown and mauve, angled back and down */}
+        <group ref={tail} position={[0, -0.1, -0.46]}>
+          {TAIL.map(([angle, length, dark], index) => (
+            <group key={index} rotation={[0, angle, 0]} position={[0, index * 0.003, 0]}>
+              <mesh
+                geometry={FEATHER}
+                material={dark ? materials.tailDark : materials.tailMauve}
+                position={[0, 0, -length / 2]}
+                rotation={[Math.PI / 2, 0, 0]}
+                scale={[0.15, length / 2, 0.04]}
+                castShadow
+                receiveShadow
+              />
             </group>
           ))}
         </group>
