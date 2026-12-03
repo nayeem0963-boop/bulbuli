@@ -29,8 +29,8 @@ Branch `quiz-per-course-loading` (PR #5, draft). Rules, scoring, speed and typin
 Redesigned after the reference picture the owner supplied: a plump songbird, not the earlier round "Mochi" puffball. Dark brown head with a
 pointed crest, a red cheek patch and a bright eye, a dusty-pink body with soft feather scallops, a red patch at the rump, long **layered
 wings** (six fanned flight feathers with short covert feathers over them) and a **fanned five-feather tail** with pale tips. The camera
-sits behind the bird, so wings and tail face the player; the body turns a little and the head glances sideways so the cheek and eye peek
-into view. It **hops and flaps faster when a letter hits** and **wobbles and droops when a word is missed**. Still cosmetic only.
+sits behind the bird, so wings and tail face the player; the bird is turned to a three-quarter view and looks back over its shoulder, so
+the red cheek and the eye always show, as in the reference. It **hops and flaps faster when a letter hits** and **wobbles and droops when a word is missed**. Still cosmetic only.
 The home-page tile (Typing page) shows the same bird as a small inline SVG.
 
 ## Also

@@ -80,14 +80,14 @@ function PlayerBird3D() {
     const wobble = hurt >= 0 && hurt < 0.7 ? Math.sin(hurt * 28) * 0.28 * (1 - hurt / 0.7) : 0
 
     if (bird.current) {
-      bird.current.rotation.y = Math.sin(t * 0.7) * 0.34 // turns a little, so the face peeks into view
+      bird.current.rotation.y = 0.42 + Math.sin(t * 0.7) * 0.16 // seen from a three-quarter angle, like the reference, so the face shows
       bird.current.position.y = Math.sin(t * 1.8) * 0.12 + hop * 0.22
       const breath = 1 + Math.sin(t * 2.4) * 0.016
       bird.current.scale.set(breath - hop * 0.05, breath + hop * 0.09, breath - hop * 0.05) // stretch at the top of a hop
       bird.current.rotation.z = wobble
     }
     if (head.current) {
-      head.current.rotation.y = Math.sin(t * 0.9 + 1) * 0.3 // glances to the side
+      head.current.rotation.y = 0.55 + Math.sin(t * 0.9 + 1) * 0.25 // looks back over the shoulder
       head.current.rotation.z = Math.sin(t * 1.3) * 0.05 + wobble * 0.6
       head.current.rotation.x = hurt >= 0 && hurt < 0.7 ? 0.25 * (1 - hurt / 0.7) : 0 // droops when a word is missed
     }
@@ -125,11 +125,12 @@ function PlayerBird3D() {
           <Puff material={materials.head} scale={[0.33, 0.3, 0.31]} />
           {[-1, 1].map((side) => (
             <group key={side}>
-              <Puff material={materials.red} position={[side * 0.24, -0.03, 0.06]} scale={[0.05, 0.1, 0.1]} castShadow={false} />
-              <Puff material={materials.eye} position={[side * 0.16, 0.05, 0.2]} scale={[0.045, 0.06, 0.04]} castShadow={false} />
-              <Puff material={materials.shine} position={[side * 0.15, 0.075, 0.235]} scale={0.013} castShadow={false} />
+              <Puff material={materials.red} position={[side * 0.285, -0.03, 0.09]} scale={[0.05, 0.1, 0.1]} castShadow={false} />
+              <Puff material={materials.eye} position={[side * 0.15, 0.05, 0.275]} scale={[0.058, 0.07, 0.045]} castShadow={false} />
+              <Puff material={materials.shine} position={[side * 0.14, 0.08, 0.318]} scale={0.017} castShadow={false} />
             </group>
           ))}
+          <Puff material={materials.bodyLight} position={[0, -0.12, 0.17]} scale={[0.2, 0.12, 0.16]} castShadow={false} />
           <mesh material={materials.beak} position={[0, -0.02, 0.33]} rotation-x={Math.PI / 2} castShadow>
             <coneGeometry args={[0.05, 0.12, 12]} />
           </mesh>
