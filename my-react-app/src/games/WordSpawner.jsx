@@ -1,43 +1,124 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { advanceWord } from './wordField.js'
-import { useFrame } from '@react-three/fiber'
-import { Html, Text } from '@react-three/drei'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { advanceWord, pickSpawnPosition, wordScale } from './wordField.js'
+import { useFrame, useThree } from '@react-three/fiber'
+import { Html, RoundedBox, Text } from '@react-three/drei'
+import { MeshBasicMaterial } from 'three'
+// Fredoka Bold (SIL Open Font License, see sky-typewriter/fonts): a round, friendly face that ships with the game,
+// so words never wait on (or fail to load from) a font server.
+import fredokaUrl from './sky-typewriter/fonts/fredoka-700.woff?url'
 import { getSkyTypewriterDifficulty } from './skyTypewriterDifficulty.js'
 
 const DEFAULT_WORDS = ['sky', 'bird', 'cloud', 'fly', 'star', 'flower', 'rainbow', 'sunshine', 'butterfly', 'adventure']
 const DEFAULT_X_RANGE = [-6, 6]
 const DEFAULT_Y_RANGE = [-0.5, 4]
 
-function randomInRange([min, max]) {
-  return min + Math.random() * (max - min)
+// Every word sits on a dark rounded plate with a white rim, so it reads against sky, cloud and sun alike.
+// Each plate colour keeps white letters above a 6:1 contrast.
+const PLATE_COLORS = ['#2b4a9a', '#6b3fa0', '#0f6b73', '#a1316b']
+const FONT_SIZE = 0.78
+const PLATE_HEIGHT = 1.3
+// The letters' own material: no tone mapping (it would dim pure white to light grey) and no fog (words always stay crisp).
+const TEXT_MATERIAL = new MeshBasicMaterial({ toneMapped: false, fog: false, depthTest: false, depthWrite: false })
+// Words are drawn on top of the scenery (a cloud drifting past must never hide one), layered back to front:
+// shadow, rim, plate, letters, marker.
+const LAYER = { shadow: 20, rim: 21, plate: 22, text: 23, marker: 24 }
+const plateMaterial = { transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }
+
+// Per-letter colours (colorRanges) are used by the text shader as they are, as if already linear, so a colour
+// has to be given in linear light to look as it should on screen.
+const linearHex = (hex) => {
+  const channel = (offset) => {
+    const value = parseInt(hex.slice(offset, offset + 2), 16) / 255
+    return Math.round((value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4) * 255)
+  }
+  return (channel(1) << 16) | (channel(3) << 8) | channel(5)
 }
+const TYPED_COLOR = linearHex('#3ddc84') // a bright, clear green
+const ACTIVE_RIM = '#ffd84d'
 
 function WordTarget({ word, registerGroup }) {
   const group = useRef()
-  const characterSpacing = 0.4
+  const rim = useRef()
+  const [layout, setLayout] = useState(null) // { width, carets } once the letters have been measured
+  const length = word.target.length
+  const active = word.progressIndex > 0
+  const plateColor = PLATE_COLORS[word.id % PLATE_COLORS.length]
+  const textWidth = layout?.width ?? length * 0.5
+  const plateWidth = textWidth + 1
+  // typed letters turn green; the rest stay white (one text object, so letters keep their spacing)
+  const colorRanges = useMemo(
+    () => (word.progressIndex > 0 ? { 0: TYPED_COLOR, [word.progressIndex]: 0xffffff } : { 0: 0xffffff }),
+    [word.progressIndex],
+  )
+  // where the next letter to type sits, for the marker under it
+  const next = Math.min(word.progressIndex, length - 1)
+  const caret = layout?.carets?.[next * 4] !== undefined
+    ? { x: (layout.carets[next * 4] + layout.carets[next * 4 + 1]) / 2, width: Math.abs(layout.carets[next * 4 + 1] - layout.carets[next * 4]) }
+    : { x: (next - (length - 1) / 2) * 0.5, width: 0.5 }
 
   useEffect(() => {
     registerGroup(word.id, group.current)
     return () => registerGroup(word.id, null)
   }, [registerGroup, word.id])
 
+  // the rim of the word being typed breathes a little
+  useFrame(({ clock }) => {
+    if (rim.current) rim.current.scale.setScalar(active ? 1 + Math.sin(clock.elapsedTime * 7) * 0.018 : 1)
+  })
+
+  const onSync = useCallback((troika) => {
+    const info = troika?.textRenderInfo
+    if (!info?.blockBounds) return
+    const width = info.blockBounds[2] - info.blockBounds[0]
+    setLayout((previous) => (previous && Math.abs(previous.width - width) < 0.001
+      ? previous
+      : { width, carets: Array.from(info.caretPositions ?? []) }))
+  }, [])
+
   return (
-    <group ref={group} position={[word.position.x, word.position.y, word.position.z]} rotation-y={Math.PI}>
-      {word.target.split('').map((character, index) => (
-        <Text
-          key={`${word.id}-${index}`}
-          position={[(index - (word.target.length - 1) / 2) * characterSpacing, 0, 0]}
-          color={index < word.progressIndex ? '#68f08a' : '#ffffff'}
-          fontSize={0.72}
-          anchorX="center"
-          anchorY="middle"
-          outlineColor="#17314a"
-          outlineWidth={0.035}
-          material-toneMapped={false}
-        >
-          {character}
-        </Text>
-      ))}
+    <group
+      ref={group}
+      position={[word.position.x, word.position.y, word.position.z]}
+      scale={wordScale(word.position.z)}
+      rotation-y={Math.PI}
+    >
+      {/* the plate waits until the letters are measured, so an empty plate never flies in */}
+      <group visible={Boolean(layout)}>
+      {/* soft drop shadow, rim, then the plate; all further from the camera than the letters */}
+      <mesh position={[0.08, -0.1, -0.26]} renderOrder={LAYER.shadow}>
+        <planeGeometry args={[plateWidth + 0.2, PLATE_HEIGHT + 0.2]} />
+        <meshBasicMaterial color="#10244a" opacity={0.2} {...plateMaterial} />
+      </mesh>
+      <group ref={rim} position={[0, 0, -0.2]}>
+        <RoundedBox args={[plateWidth + 0.2, PLATE_HEIGHT + 0.2, 0.06]} radius={0.38} smoothness={4} renderOrder={LAYER.rim}>
+          <meshBasicMaterial color={active ? ACTIVE_RIM : '#ffffff'} {...plateMaterial} />
+        </RoundedBox>
+      </group>
+      <RoundedBox args={[plateWidth, PLATE_HEIGHT, 0.08]} radius={0.32} smoothness={4} position={[0, 0, -0.1]} renderOrder={LAYER.plate}>
+        <meshBasicMaterial color={plateColor} {...plateMaterial} />
+      </RoundedBox>
+      </group>
+      <Text
+        font={fredokaUrl}
+        fontSize={FONT_SIZE}
+        letterSpacing={0.04}
+        anchorX="center"
+        anchorY="middle"
+        color="#ffffff"
+        colorRanges={colorRanges}
+        outlineColor="#0c1b36"
+        outlineWidth={0.022}
+        material={TEXT_MATERIAL}
+        renderOrder={LAYER.text}
+        onSync={onSync}
+      >
+        {word.target}
+      </Text>
+      {/* a bar under the letter to press next: bright on the word being typed, soft on the others */}
+      <mesh position={[caret.x, -0.5, 0.02]} renderOrder={LAYER.marker}>
+        <planeGeometry args={[Math.max(0.3, caret.width * 0.85), 0.07]} />
+        <meshBasicMaterial color={active ? ACTIVE_RIM : '#ffffff'} opacity={active ? 1 : 0.6} {...plateMaterial} />
+      </mesh>
     </group>
   )
 }
@@ -69,6 +150,15 @@ function WordSpawner({
   const nextId = useRef(0)
   const wordIndex = useRef(0)
   const difficulty = getSkyTypewriterDifficulty(score)
+  const scene = useThree((state) => state.scene)
+  // On a narrow (portrait) screen words must stay within what can be seen close to the bird,
+  // so the sideways spread shrinks with the screen's shape (the camera's view is 45 degrees tall).
+  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height))
+  const reach = Math.max(1.4, Math.min(xRange[1], 10 * Math.tan((45 / 2) * (Math.PI / 180)) * aspect * 0.8))
+  const spawnXRange = useRef([xRange[0], xRange[1]])
+  useEffect(() => {
+    spawnXRange.current = [Math.max(xRange[0], -reach), Math.min(xRange[1], reach)]
+  }, [reach, xRange])
 
   // a new run starts with no words on screen (reset during render; the refs reset in the effect)
   const [shownRun, setShownRun] = useState(runId)
@@ -98,7 +188,7 @@ function WordSpawner({
     else groups.current.delete(id)
   }, [])
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     flashStrength.current = Math.max(0, flashStrength.current - delta * 2.8)
     if (flashOverlay.current) flashOverlay.current.style.opacity = String(flashStrength.current * 0.5)
     // Paused, game over, victory or start screen: words hold still, nothing spawns, nothing is missed.
@@ -114,7 +204,10 @@ function WordSpawner({
       }
       const z = advanceWord(word, speed * difficulty.speedMultiplier * delta)
       const group = groups.current.get(word.id)
-      if (group) group.position.z = z
+      if (group) {
+        group.position.z = z
+        group.scale.setScalar(wordScale(z))
+      }
       if (renderedProgress.current.get(word.id) !== word.progressIndex) {
         renderedProgress.current.set(word.id, word.progressIndex)
         changed = true
@@ -124,6 +217,8 @@ function WordSpawner({
     const missed = records.current.filter((word) => !word.completed && word.position.z <= despawnZ)
     if (missed.length) {
       flashStrength.current = 1
+      const bird = scene.getObjectByName('PlayerBird3D')
+      if (bird) bird.userData.hurt = clock.elapsedTime // the bird gives a little wobble
       missed.forEach((word) => onMiss?.(word))
     }
 
@@ -152,11 +247,7 @@ function WordSpawner({
         id: nextId.current++,
         target: String(target),
         progressIndex: 0,
-        position: {
-          x: randomInRange(xRange),
-          y: randomInRange(yRange),
-          z: spawnZ,
-        },
+        position: pickSpawnPosition(records.current, spawnXRange.current, yRange, spawnZ),
       }
       records.current.push(word)
       renderedProgress.current.set(word.id, word.progressIndex)

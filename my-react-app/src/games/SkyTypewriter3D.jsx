@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
+import SkyBackdrop from './SkyBackdrop.jsx'
 import SkyTypewriterHUD from './SkyTypewriterHUD.jsx'
 import WordHitEffects from './WordHitEffects.jsx'
 
@@ -50,12 +51,16 @@ export default function SkyTypewriter3D({
       shadows="soft"
       gl={{ antialias: true }}
     >
-      <color attach="background" args={['#87CEEB']} />
-      <ambientLight intensity={0.7} />
+      <SkyBackdrop />
+      {/* far things melt into a light haze, which gives the sky depth (the words ignore it) */}
+      <fog attach="fog" args={['#d9edff', 36, 92]} />
+      <ambientLight intensity={0.55} />
+      <hemisphereLight args={['#eef7ff', '#c4e0a4', 0.85]} />
       <directionalLight
         castShadow
         position={[5, 8, 5]}
-        intensity={1.2}
+        color="#fff3dc"
+        intensity={1.25}
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
         shadow-camera-near={0.1}

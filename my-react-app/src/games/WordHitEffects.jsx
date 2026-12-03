@@ -20,7 +20,7 @@ function WordHitEffects({ effectsRef, playerName = 'PlayerBird3D' }) {
   const queued = useRef([])
   const active = useRef(null)
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (effectsRef?.current?.length) {
       queued.current.push(...effectsRef.current.splice(0))
     }
@@ -30,6 +30,7 @@ function WordHitEffects({ effectsRef, playerName = 'PlayerBird3D' }) {
       if (player) {
         const event = queued.current.shift()
         player.getWorldPosition(start)
+        player.userData.cheer = clock.elapsedTime // the bird hops and flaps happily
         active.current = {
           event,
           source: start.clone(),

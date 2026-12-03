@@ -823,18 +823,22 @@
 .art-sky-typewriter { font-size: 3rem; }
 .art-stw-word {
   position: absolute;
-  top: 16%;
-  left: 18%;
-  border: 3px solid currentColor;
-  border-radius: 0.6rem;
-  padding: 0 0.45rem;
-  background: #fff;
-  color: #1b2a49; /* the word card is white in both themes, so its word is dark in both */
-  font-size: 1.1rem;
+  top: 12%;
+  left: 14%;
+  border: 3px solid #fff; /* the same navy plate with a white rim as in the game, in both themes */
+  border-radius: 0.9rem;
+  padding: 0 0.7rem;
+  background: #2b4a9a;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
   font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 0 rgb(16 36 74 / 35%);
   animation: art-stw-fly 2.6s ease-in-out infinite;
 }
-.art-stw-bird { position: relative; }
+.art-stw-word b { color: #7dffa0; font-weight: 800; } /* the letters already typed turn green */
+.art-stw-mochi { position: relative; width: 4.4rem; height: auto; margin-top: 1.6rem; }
 .art-stw-key { position: absolute; bottom: 10%; right: 18%; font-size: 1.5rem; }
 @keyframes art-stw-fly {
   0%, 100% { transform: translate(0, 0); }

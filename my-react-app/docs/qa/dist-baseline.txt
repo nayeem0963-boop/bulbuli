@@ -29,6 +29,7 @@
 ./assets/Gallery3D-BXY9Llhd.js
 ./assets/GameModal-CrBn5ZFb.js
 ./assets/GameViewport-DiC7Kjq0.js
+./assets/fredoka-700-C8FeHd3X.woff
 ./assets/gif.worker-DjBf55mS.js
 ./assets/git-CjamqY8-.js
 ./assets/hoppy-NsKdWQe_.webp
