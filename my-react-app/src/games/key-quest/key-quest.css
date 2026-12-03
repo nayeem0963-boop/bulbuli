@@ -185,3 +185,101 @@
 @media (prefers-reduced-motion: reduce) {
   .kq-progress > span, .kq-time-progress > span, .kq-level-progress > span, .kq .kq-practice-card { transition: none; }
 }
+
+/* ---------- Gameplay: focus on the active word and character ---------- */
+.kq-prompt { max-height: min(48vh, 22rem); overflow-y: auto; text-align: left; scroll-padding: 1rem; }
+.kq-word { display: inline-block; white-space: nowrap; border-radius: 10px; transition: background-color 160ms ease, opacity 160ms ease; }
+.kq-word.is-current-word { background: #eaf6fb; box-shadow: 0 0 0 4px #eaf6fb; color: #334155; }
+.kq-word.is-done-word { opacity: 0.8; }
+.kq-prompt .kq-space { white-space: pre; }
+.kq-prompt .is-correct { transition: color 120ms ease; }
+.kq-prompt .is-next { position: relative; animation: kq-cursor 1s ease-in-out infinite; }
+.kq-prompt .kq-space.is-next { background: #fbe09b; box-shadow: 0 3px 0 #e7ae32; }
+.kq-prompt.is-shake { animation: kq-shake 280ms ease-in-out; }
+@keyframes kq-cursor { 0%, 100% { box-shadow: 0 3px 0 #e7ae32; } 50% { box-shadow: 0 3px 0 #e7ae32, 0 0 0 5px rgb(251 224 155 / 55%); } }
+@keyframes kq-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+/* ---------- Streak and timer chips, milestone celebration ---------- */
+.kq-live-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; }
+.kq-chip { display: inline-flex; min-height: 2.2rem; align-items: center; gap: 0.35rem; border: 1px solid #d5e9e8; border-radius: 999px; padding: 0.25rem 0.8rem; color: #52636f; background: #f7fbfb; font-size: 0.85rem; font-weight: 800; }
+.kq-chip strong { color: #176f73; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.kq-chip-streak.is-hot { border-color: #f1b36a; color: #8a4b00; background: #fff1de; }
+.kq-chip-streak.is-hot strong { color: #c2410c; }
+.kq-chip-time.is-urgent { border-color: #f0a39b; background: #ffe9e6; animation: kq-urgent 1s ease-in-out infinite; }
+.kq-chip-time.is-urgent strong { color: #a52c2c; }
+.kq-milestone-slot { min-height: 2.6rem; margin: 0 0 0.4rem; }
+.kq-milestone-slot .kq-milestone { margin: 0; animation: kq-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes kq-pop { from { opacity: 0; transform: translateY(6px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes kq-urgent { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
+
+/* ---------- Next key and finger guide: one prominent callout ---------- */
+.kq .kq-guide { display: flex; align-items: center; gap: 0.9rem; margin: 1rem 0 0.4rem; border: 2px solid #cfe2df; border-radius: 18px; padding: 0.7rem 1rem; color: #334155; background: #f7fbfb; }
+.kq-guide-key { display: grid; flex: 0 0 auto; width: 3.4rem; aspect-ratio: 1; place-items: center; border-radius: 14px; color: #fff; background: #198b90; box-shadow: 0 4px 0 #116a6e; font: 900 1.8rem var(--font-display); }
+.kq-guide-copy { display: grid; gap: 0.1rem; min-width: 0; }
+.kq-guide-label { color: #52636f; font-size: 0.85rem; font-weight: 800; }
+.kq-guide-label strong { color: #1e293b; font-size: 1.1rem; }
+.kq-guide-finger { color: #334155; font-size: clamp(1rem, 2.4cqi, 1.25rem); font-weight: 800; }
+.kq-guide-finger strong { color: #176f73; }
+.kq .kq-guide.finger-leftPinky, .kq .kq-guide.finger-rightPinky { border-color: #d28bb4; background: #fbeef6; }
+.kq .kq-guide.finger-leftRing, .kq .kq-guide.finger-rightRing { border-color: #8a9bd8; background: #eef0fc; }
+.kq .kq-guide.finger-leftMiddle, .kq .kq-guide.finger-rightMiddle { border-color: #6dbfae; background: #e8f8f2; }
+.kq .kq-guide.finger-leftIndex, .kq .kq-guide.finger-rightIndex { border-color: #e2b655; background: #fff6da; }
+
+/* ---------- Input and on-screen keyboard ---------- */
+.kq .kq-input { font-size: 1rem; transition: border-color 160ms ease, background-color 160ms ease; }
+.kq .kq-input.is-idle { border-color: #e6ad37; background: #fff8e4; animation: kq-urgent 1.6s ease-in-out infinite; }
+.kq-tap-hint { margin: -0.4rem 0 0.4rem; color: #667681; font-size: 0.8rem; text-align: center; }
+.kq-keyboard { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.kq-key { cursor: pointer; transition: transform 90ms ease, background-color 90ms ease, box-shadow 90ms ease; }
+.kq-key.finger-leftPinky, .kq-key.finger-rightPinky { border-color: #cf8db5; background-color: #f8e4f0; }
+.kq-key.finger-leftRing, .kq-key.finger-rightRing { border-color: #8a9bd8; background-color: #e6eafa; }
+.kq-key.finger-leftMiddle, .kq-key.finger-rightMiddle { border-color: #6dbfae; background-color: #ddf4ec; }
+.kq-key.finger-leftIndex, .kq-key.finger-rightIndex { border-color: #e2b655; background-color: #fff1c9; }
+.kq-key.finger-thumbs { border-color: #b3bec6; background-color: #eef2f4; }
+.kq-key.is-unintroduced { opacity: 0.55; }
+.kq-key.is-symbol { width: 9%; }
+.kq-key.is-target { transform: translateY(-2px); animation: kq-key-pulse 1.1s ease-in-out infinite; }
+.kq-key.is-pressed { transform: translateY(3px); border-color: #158e92; background-color: #bfeee0; box-shadow: 0 0 0 transparent; }
+.kq-key.is-wrong-press { transform: translateY(3px); border-color: #e08b81; color: #a52c2c; background-color: #ffe3e1; box-shadow: 0 0 0 transparent; animation: kq-shake 280ms ease-in-out; }
+@keyframes kq-key-pulse { 0%, 100% { box-shadow: 0 3px 0 #116a6e, 0 0 0 0 rgb(25 139 144 / 45%); } 50% { box-shadow: 0 3px 0 #116a6e, 0 0 0 7px rgb(25 139 144 / 0%); } }
+.kq-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.3rem; }
+.kq-legend-chip { border: 2px solid; border-radius: 999px; padding: 0.15rem 0.65rem; color: #334155; font-size: 0.75rem; font-weight: 800; }
+.kq-legend-chip.finger-leftPinky { border-color: #cf8db5; background: #f8e4f0; }
+.kq-legend-chip.finger-leftRing { border-color: #8a9bd8; background: #e6eafa; }
+.kq-legend-chip.finger-leftMiddle { border-color: #6dbfae; background: #ddf4ec; }
+.kq-legend-chip.finger-leftIndex { border-color: #e2b655; background: #fff1c9; }
+.kq-legend-chip.finger-thumbs { border-color: #b3bec6; background: #eef2f4; }
+
+/* ---------- Dashboard: one clear next step, then choices, then progress ---------- */
+.kq-dashboard { gap: 1.25rem; }
+.kq-continue-card { border: 0; padding: clamp(1rem, 2.5cqi, 1.4rem); color: #fff; background: linear-gradient(120deg, #17868b, #2aa58f 60%, #5bb86a); box-shadow: 0 10px 24px rgb(23 134 139 / 22%); }
+.kq-continue-card .kq-quest-kicker { color: #d8fff0; }
+.kq-continue-card h3 { color: #fff; font-size: clamp(1.2rem, 2.8cqi, 1.6rem); }
+.kq-continue-card .kq-continue-copy p:last-child { color: #e6fbf2; }
+.kq .kq-continue-card .kq-primary { border-color: #fff; color: #a33a0b; background: #fff; box-shadow: 0 4px 0 rgb(0 0 0 / 14%); font-size: 1.05rem; }
+.kq .kq-continue-card .kq-primary:hover { background: #fff4ec; }
+.kq .kq-practice-card { position: relative; border-top-width: 5px; }
+.kq .kq-practice-home { border-top-color: #3aa6a0; }
+.kq .kq-practice-words { border-top-color: #7c8fdb; }
+.kq .kq-practice-speed { border-top-color: #e6ad37; }
+.kq .kq-practice-card.is-recommended { border-color: #28a3a0; box-shadow: 0 8px 20px rgb(40 163 160 / 16%); }
+.kq-badge { position: absolute; top: 0.7rem; right: 0.8rem; border-radius: 999px; padding: 0.15rem 0.6rem; color: #fff; background: #c2410c; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+.kq-mini-progress { display: block; width: 100%; height: 0.4rem; overflow: hidden; border-radius: 999px; background: #e3ecec; }
+.kq-mini-progress > span { display: block; height: 100%; border-radius: inherit; background: #35a79b; transition: width 180ms ease-out; }
+.kq-summary-section { border-top: 1px solid #e0eceb; padding-top: 1.1rem; }
+
+/* ---------- Header and back controls stay usable on every viewport ---------- */
+.kq .kq-back { min-height: 2.75rem; padding: 0.5rem 0.9rem; }
+.kq-header-actions { flex: 0 0 auto; }
+@container game (max-width: 600px) {
+  .kq-header { gap: 0.5rem; margin-bottom: 0.8rem; }
+  .kq-header h1 { font-size: 1.7rem; }
+  .kq-guide-key { width: 2.8rem; font-size: 1.5rem; }
+  .kq-prompt { max-height: 40vh; }
+  .kq-key.is-symbol { width: 11%; }
+  .kq-continue-card > .kq-primary { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kq-prompt .is-next, .kq-prompt.is-shake, .kq-key.is-target, .kq-key.is-wrong-press, .kq-chip-time.is-urgent, .kq .kq-input.is-idle, .kq-milestone-slot .kq-milestone { animation: none; }
+  .kq-key, .kq-word, .kq-mini-progress > span { transition: none; }
+}

@@ -5,16 +5,18 @@ import { useMuted } from '../../arcade/preferences.js'
 import { useGameProgress } from '../../hooks/useGameProgress.js'
 import { formatDigits } from '../../utils/mathHeroText.js'
 import { levelProgress } from '../../lib/levels.js'
-import { useGameChime } from '../../shared/hooks/useGameChime.js'
 import { KEY_QUEST_ROUND_AWARDED_EVENT, createXpEventId } from '../../lib/xp.js'
 import { HOME_DRILLS, LEVELS, WORD_MEANINGS } from './content.js'
 import { DIFFICULTY_STAGES, fingerFor, finishRound, getDurationRecord, isLessonComplete, isLevelUnlocked, isNewDurationBest, levelCount, mergeKeyStats, MODES, normalizeSpeedRecords, roundStats, startKeyDrill, startRound, typeCharacter, updateDurationRecord, weakKeysFromStats } from './engine.js'
 import { KEY_QUEST_TEXT } from './text.js'
+import { completesWord, extraSymbols, nextStreakGoal, splitWords, streakMilestone } from './feedback.js'
+import { useKeySounds } from './keySounds.js'
 import './key-quest.css'
 
 const GAME_ID = 'key-quest'
 const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm']
 const SPEED_MINUTES = [3, 5, 10, 15, 30]
+const FINGER_LEGEND = [['pinky', 'leftPinky'], ['ring', 'leftRing'], ['middle', 'leftMiddle'], ['index', 'leftIndex'], ['thumbs', 'thumbs']]
 
 function nextLessonFor(mode, savedLessons) {
   for (let index = 0; index < levelCount(mode); index += 1) {
@@ -29,15 +31,19 @@ function startDrillAtCurrentTime(drill, startDrill) {
   startDrill(drill, Date.now())
 }
 
-function Keyboard({ target, introducedKeys = 'qwertyuiopasdfghjkl;zxcvbnm' }) {
+function Keyboard({ target, introducedKeys = 'qwertyuiopasdfghjkl;zxcvbnm', pressed, onKey, symbols = [], legend }) {
+  const tap = (key) => (event) => { event.preventDefault(); onKey?.(key) } // preventDefault keeps focus where it is
+  const state = (key) => `${key === target ? ' is-target' : ''}${pressed?.key === key ? (pressed.ok ? ' is-pressed' : ' is-wrong-press') : ''}`
   return (
     <div className="kq-keyboard" aria-hidden="true">
       {ROWS.map((row, index) => (
         <div className={`kq-key-row kq-key-row-${index + 1}`} key={row}>
-          {[...row].map((key) => <span className={`kq-key${index === 1 ? ' is-home-row' : ''}${introducedKeys.includes(key) ? ' is-introduced' : ' is-unintroduced'}${key === target ? ' is-target' : ''}${key === 'f' || key === 'j' ? ' has-marker' : ''}${fingerFor(key) ? ` finger-${fingerFor(key)}` : ''}`} key={key}>{key.toUpperCase()}{(key === 'f' || key === 'j') && <i aria-hidden="true" />}</span>)}
+          {[...row].map((key) => <span data-key={key} onPointerDown={tap(key)} className={`kq-key${index === 1 ? ' is-home-row' : ''}${introducedKeys.includes(key) ? ' is-introduced' : ' is-unintroduced'}${state(key)}${key === 'f' || key === 'j' ? ' has-marker' : ''}${fingerFor(key) ? ` finger-${fingerFor(key)}` : ''}`} key={key}>{key.toUpperCase()}{(key === 'f' || key === 'j') && <i aria-hidden="true" />}</span>)}
         </div>
       ))}
-      <div className="kq-key-row"><span className={`kq-key is-space${target === ' ' ? ' is-target' : ''}`}>space</span></div>
+      {symbols.length > 0 && <div className="kq-key-row kq-key-row-symbols">{symbols.map((key) => <span data-key={key} onPointerDown={tap(key)} className={`kq-key is-symbol${state(key)}`} key={key}>{key}</span>)}</div>}
+      <div className="kq-key-row"><span data-key=" " onPointerDown={tap(' ')} className={`kq-key is-space finger-thumbs${state(' ')}`}>space</span></div>
+      {legend && <div className="kq-legend">{FINGER_LEGEND.map(([id, finger]) => <span key={id} className={`kq-legend-chip finger-${finger}`}>{legend[id]}</span>)}</div>}
     </div>
   )
 }
@@ -63,9 +69,14 @@ export default function KeyQuest({ playerId, language }) {
   const [now, setNow] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [meaningFor, setMeaningFor] = useState('')
+  const [pressed, setPressed] = useState(null) // the last key pressed, for the on-screen keyboard
+  const [milestone, setMilestone] = useState(null) // a streak milestone to celebrate for a moment
+  const [bestStreak, setBestStreak] = useState(0)
+  const [inputFocused, setInputFocused] = useState(true)
+  const nextCharRef = useRef(null)
   const roundRef = useRef(null)
   const inputRef = useRef(null)
-  const sound = useGameChime(muted)
+  const sound = useKeySounds(muted)
 
   const gamesRef = useRef(games)
   useEffect(() => { gamesRef.current = games }, [games])
@@ -128,7 +139,7 @@ export default function KeyQuest({ playerId, language }) {
       roundRef.current = awarded
       setRound(awarded)
     }
-    sound('complete')
+    sound('done')
   }, [saveKeyQuestResult, sound])
 
   useEffect(() => {
@@ -157,11 +168,18 @@ export default function KeyQuest({ playerId, language }) {
     roundRef.current = next
     setRound(next)
     setNow(time)
+    const wrong = next.mistakes > current.mistakes
+    setPressed({ key: character.toLowerCase(), ok: !wrong })
+    if (!wrong) {
+      setBestStreak((best) => Math.max(best, next.streak))
+      const reached = streakMilestone(current.streak, next.streak)
+      if (reached) setMilestone({ count: reached, id: time })
+    }
     if (next.finishedAt !== null) {
       finish(next)
-    } else if (next.position === current.position) {
+    } else if (wrong) {
       setFeedback(current.mode === 'speed' ? text.recoverAccuracy : text.wrong)
-      sound('wrong')
+      sound('typo')
     } else {
       const beforeAccuracy = roundStats(current, time).accuracy
       const afterAccuracy = roundStats(next, time).accuracy
@@ -170,7 +188,7 @@ export default function KeyQuest({ playerId, language }) {
       } else if (current.mode === 'speed' && beforeAccuracy < 95 && afterAccuracy >= 95) {
         setFeedback(text.greatAccuracy)
       } else setFeedback('')
-      sound('correct')
+      sound(streakMilestone(current.streak, next.streak) ? 'milestone' : completesWord(current.prompt, current.position) ? 'word' : 'key')
     }
   }, [finish, sound, text.greatAccuracy, text.recoverAccuracy, text.stageAdvanced, text.stageGentler, text.wrong])
 
@@ -178,6 +196,26 @@ export default function KeyQuest({ playerId, language }) {
   useEffect(() => {
     if (active) inputRef.current?.focus({ preventScroll: true })
   }, [active])
+
+  // the key press and streak celebration only last a moment
+  useEffect(() => {
+    if (!pressed) return undefined
+    const timer = window.setTimeout(() => setPressed(null), pressed.ok ? 160 : 320)
+    return () => window.clearTimeout(timer)
+  }, [pressed])
+  useEffect(() => {
+    if (!milestone) return undefined
+    const timer = window.setTimeout(() => setMilestone(null), 1700)
+    return () => window.clearTimeout(timer)
+  }, [milestone])
+  // long sentences and stories scroll so the next character is always in view
+  const nextPosition = round?.position
+  const nextPrompt = round?.prompt
+  useEffect(() => {
+    if (!active || nextPosition === undefined) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    nextCharRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [active, nextPosition, nextPrompt])
 
   useEffect(() => {
     if (!active) return undefined
@@ -221,11 +259,14 @@ export default function KeyQuest({ playerId, language }) {
     setNow(time)
     setFeedback('')
     setMeaningFor('')
+    setPressed(null)
+    setMilestone(null)
+    setBestStreak(0)
     setOutcome({ record: false, unlocked: false })
   }
   const startDrill = (drill, time) => {
     const next = startKeyDrill({ ...drill, now: time })
-    setMode('home'); setLevel(0); setScreen('dashboard'); roundRef.current = next; setRound(next); setNow(time); setFeedback(''); setOutcome({ record: false, unlocked: false })
+    setMode('home'); setLevel(0); setScreen('dashboard'); roundRef.current = next; setRound(next); setNow(time); setFeedback(''); setPressed(null); setMilestone(null); setBestStreak(0); setOutcome({ record: false, unlocked: false })
   }
   const chooseMode = (id) => {
     setMode(id)
@@ -270,7 +311,12 @@ export default function KeyQuest({ playerId, language }) {
   const stageForRound = round?.mode === 'speed' ? (round.finishedAt === null ? round.difficultyStage : round.highestDifficulty ?? round.difficultyStage) : 1
   const stageLabel = text.difficultyStages[DIFFICULTY_STAGES[stageForRound]]
   const lessonName = round?.practiceOnly ? text.drillNames[round.drillId] ?? text.drills : round && levelCount(round.mode) > 1 ? text.levels[round.mode][round.level] : text[round?.mode ?? mode]
-  const streakMilestone = active && round.streak >= 25 ? 25 : active && round.streak >= 10 ? 10 : 0
+  const timeUrgent = remaining !== null && remaining <= 10
+  const symbols = active && target ? extraSymbols(round.prompt) : []
+  const focusInput = () => inputRef.current?.focus({ preventScroll: true })
+  const tapKey = (key) => { focusInput(); submit(key) }
+  const promptWords = round ? splitWords(round.prompt) : []
+  const currentWordStart = promptWords.find((word) => round.position >= word.start && round.position <= word.start + word.text.length)?.start ?? -1
 
   return (
     <div className="kq" lang={language}>
@@ -296,19 +342,6 @@ export default function KeyQuest({ playerId, language }) {
             </div>
           </section>
 
-          <section className="kq-summary-section" aria-labelledby="kq-summary-title">
-            <h3 id="kq-summary-title">{text.yourProgress}</h3>
-            <div className="kq-progress-summary">
-              <div><span>{text.totalXp}</span><strong>{number(totalXp)}</strong></div>
-              <div><span>{text.learnerLevelLabel}</span><strong>{number(xpProgress.level)}</strong></div>
-              <div><span>{text.lessonsCompleted}</span><strong>{number(completedLessons)} / {number(totalLessons)}</strong></div>
-              <div><span>{text.bestWpm}</span><strong>{bestWpm > 0 ? `${number(bestWpm)} ${text.wpm}` : '—'}</strong></div>
-            </div>
-            <div className="kq-level-progress-label"><span>{text.levelProgress}</span><span>{number(xpProgress.xpToNextLevel)} {text.xpToNext}</span></div>
-            <div className="kq-level-progress" role="progressbar" aria-label={text.levelProgress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={xpProgress.percent}><span style={{ width: `${xpProgress.percent}%` }} /></div>
-            <p className="kq-device-note">{text.deviceNote}</p>
-          </section>
-
           <section className="kq-continue-card" aria-labelledby="kq-continue-title">
             <span className="kq-continue-icon" aria-hidden="true">🧭</span>
             <div className="kq-continue-copy">
@@ -328,11 +361,14 @@ export default function KeyQuest({ playerId, language }) {
                 const modeProgress = id === 'speed'
                   ? (bestWpm > 0 ? text.speedBest.replace('{wpm}', number(bestWpm)) : text.notStarted)
                   : text.lessonProgress.replace('{count}', number(modeLessonCounts[id])).replace('{total}', number(LEVELS[id].length))
+                const fill = id === 'speed' ? 0 : Math.round(modeLessonCounts[id] / LEVELS[id].length * 100)
                 return (
-                  <button type="button" className={`kq-practice-card kq-practice-${id}`} key={id} onClick={() => chooseMode(id)}>
+                  <button type="button" className={`kq-practice-card kq-practice-${id}${recommendation.mode === id ? ' is-recommended' : ''}`} key={id} onClick={() => chooseMode(id)}>
+                    {recommendation.mode === id && <span className="kq-badge">{text.recommended}</span>}
                     <span className="kq-mode-icon" aria-hidden="true">{['⌨️', '📚', '⏱️'][index]}</span>
                     <strong>{text[id]}</strong>
                     <span className="kq-practice-description">{text[`${id}Hint`]}</span>
+                    {id !== 'speed' && <span className="kq-mini-progress" aria-hidden="true"><span style={{ width: `${fill}%` }} /></span>}
                     <span className="kq-practice-progress">{modeProgress}</span>
                     <span className="kq-practice-action">{text.enterMode} <span aria-hidden="true">→</span></span>
                   </button>
@@ -340,6 +376,20 @@ export default function KeyQuest({ playerId, language }) {
               })}
             </div>
           </section>
+
+          <section className="kq-summary-section" aria-labelledby="kq-summary-title">
+            <h3 id="kq-summary-title">{text.yourProgress}</h3>
+            <div className="kq-progress-summary">
+              <div><span>{text.totalXp}</span><strong>{number(totalXp)}</strong></div>
+              <div><span>{text.learnerLevelLabel}</span><strong>{number(xpProgress.level)}</strong></div>
+              <div><span>{text.lessonsCompleted}</span><strong>{number(completedLessons)} / {number(totalLessons)}</strong></div>
+              <div><span>{text.bestWpm}</span><strong>{bestWpm > 0 ? `${number(bestWpm)} ${text.wpm}` : '—'}</strong></div>
+            </div>
+            <div className="kq-level-progress-label"><span>{text.levelProgress}</span><span>{number(xpProgress.xpToNextLevel)} {text.xpToNext}</span></div>
+            <div className="kq-level-progress" role="progressbar" aria-label={text.levelProgress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={xpProgress.percent}><span style={{ width: `${xpProgress.percent}%` }} /></div>
+            <p className="kq-device-note">{text.deviceNote}</p>
+          </section>
+
         </section>
       ) : !round ? (
         <section className="kq-panel kq-picker" aria-labelledby="kq-choose">
@@ -404,6 +454,7 @@ export default function KeyQuest({ playerId, language }) {
             <div><strong>{number(stats.accuracy)}%</strong><span>{text.accuracy}</span></div>
             <div><strong>{number(stats.wpm)}</strong><span>{text.wpm}</span></div>
             <div><strong>{number(stats.words)}</strong><span>{text.wordsTyped}</span></div>
+            <div><strong>{number(bestStreak)}</strong><span>{text.bestStreak}</span></div>
             <div><strong>{round.xpStatus === 'pending' ? text.xpWaitingValue : round.xpStatus === 'unavailable' ? text.xpUnavailableValue : `+${number(round.awardedXp ?? stats.xp)}`}</strong><span>{round.xpStatus === 'pending' ? text.xpPending : round.xpStatus === 'unavailable' ? text.xpUnavailable : text.xp}</span></div>
             {(lessonKind === 'sentences' || lessonKind === 'stories') && <div><strong>{number(stats.completedPrompts)}</strong><span>{lessonKind === 'stories' ? text.storiesCompleted : text.sentencesCompleted}</span></div>}
           </div>
@@ -421,8 +472,20 @@ export default function KeyQuest({ playerId, language }) {
         </section>
       ) : (
         <section className="kq-panel" aria-label={text[round.mode]}>
-          <div className="kq-playing-head"><div><p className="kq-quest-kicker">{text.currentQuest}</p><h2>{lessonName}</h2></div><button className="kq-secondary" type="button" onClick={switchMode}>{text.backToDashboard}</button></div>
-          {streakMilestone > 0 && <p className="kq-milestone" role="status">✨ {text.streakMilestone.replace('{count}', number(streakMilestone))}</p>}
+          <div className="kq-playing-head">
+            <div><p className="kq-quest-kicker">{text.currentQuest}</p><h2>{lessonName}</h2></div>
+            <button className="kq-secondary kq-back" type="button" onClick={switchMode}><span aria-hidden="true">←</span> {text.backToDashboard}</button>
+          </div>
+          <div className="kq-live-chips">
+            <span className={`kq-chip kq-chip-streak${round.streak >= 5 ? ' is-hot' : ''}`} title={`${text.nextGoal}: ${number(nextStreakGoal(round.streak))}`}>
+              <span aria-hidden="true">🔥</span><strong>{number(round.streak)}</strong> {text.streakLabel}
+            </span>
+            {remaining !== null && round.mode !== 'speed' && <span className={`kq-chip kq-chip-time${timeUrgent ? ' is-urgent' : ''}`}><span aria-hidden="true">⏱</span><strong>{clockText(remaining)}</strong></span>}
+            <span className="kq-chip kq-chip-goal">{text.nextGoal}: <strong>{number(nextStreakGoal(round.streak))}</strong></span>
+          </div>
+          <div className="kq-milestone-slot" aria-live="polite">
+            {milestone && <p key={milestone.id} className="kq-milestone" role="status">✨ {text.streakMilestone.replace('{count}', number(milestone.count))}</p>}
+          </div>
           {round.mode === 'speed' ? <div className="kq-stats kq-speed-live">
             <div><strong>{number(stats.accuracy)}%</strong><span>{text.accuracy}</span></div>
             <div><strong>{number(stats.wpm)}</strong><span>{text.wpm}</span></div>
@@ -446,12 +509,24 @@ export default function KeyQuest({ playerId, language }) {
             </div>
             {timeProgress !== null && <div className="kq-time-progress" role="progressbar" aria-label={text.time} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(timeProgress)}><span style={{ width: `${timeProgress}%` }} /></div>}
           </div>
-          <div className={`kq-prompt${feedback ? ' is-mistake' : ''}${lessonKind === 'stories' ? ' is-story' : lessonKind === 'sentences' ? ' is-sentence' : ''}`} aria-label={`${text.next}: ${target === ' ' ? text.space : target}`}>
-            {[...round.prompt].map((character, index) => (
-              <span key={index} className={index < round.position ? 'is-correct' : index === round.position ? 'is-next' : ''}>{character === ' ' ? '\u00a0' : character}</span>
+          <div className={`kq-prompt${feedback ? ' is-mistake' : ''}${pressed && !pressed.ok ? ' is-shake' : ''}${lessonKind === 'stories' ? ' is-story' : lessonKind === 'sentences' ? ' is-sentence' : ''}`} onPointerDown={focusInput} aria-label={`${text.next}: ${target === ' ' ? text.space : target}`}>
+            {promptWords.map((word) => (
+              <span key={word.start} className={`kq-word${word.start === currentWordStart ? ' is-current-word' : word.start < currentWordStart ? ' is-done-word' : ''}`}>
+                {[...word.text].map((character, offset) => {
+                  const index = word.start + offset
+                  return <span key={index} ref={index === round.position ? nextCharRef : undefined} className={index < round.position ? 'is-correct' : index === round.position ? 'is-next' : ''}>{character}</span>
+                })}
+                {word.start + word.text.length < round.prompt.length && <span className={`kq-space${round.position === word.start + word.text.length ? ' is-next' : round.position > word.start + word.text.length ? ' is-correct' : ''}`} ref={round.position === word.start + word.text.length ? nextCharRef : undefined}>{' '}</span>}
+              </span>
             ))}
           </div>
-          <p className="kq-guide">{text.next}: <strong>{target === ' ' ? text.space : target.toUpperCase()}</strong>{finger && <> · {text.guide}: <strong>{text.fingers[finger]}</strong></>}</p>
+          <div className={`kq-guide${finger ? ` finger-${finger}` : ''}`}>
+            <span className="kq-guide-key" aria-hidden="true">{target === ' ' ? '␣' : target.toUpperCase()}</span>
+            <span className="kq-guide-copy">
+              <span className="kq-guide-label">{text.next}: <strong>{target === ' ' ? text.space : target.toUpperCase()}</strong></span>
+              {finger && <span className="kq-guide-finger">{text.guide}: <strong>{text.fingers[finger]}</strong></span>}
+            </span>
+          </div>
           {vocabulary && <div className="kq-vocabulary-tools">
             <button type="button" className="kq-secondary" aria-expanded={meaningFor === currentWord} onClick={() => setMeaningFor(meaningFor === currentWord ? '' : currentWord)}>{meaningFor === currentWord ? text.hideMeaning : text.meaningButton}</button>
             <button type="button" className="kq-secondary" onClick={() => pronounceWord(currentWord)} disabled={!speechAvailable}>{text.speakWord}</button>
@@ -459,8 +534,9 @@ export default function KeyQuest({ playerId, language }) {
             {meaningFor === currentWord && <div className="kq-word-meaning" role="note"><p><strong>{text.meaningLabel}:</strong> {vocabulary.meaning}</p><p><strong>{text.exampleLabel}:</strong> {vocabulary.example}</p></div>}
           </div>}
           <p className="kq-feedback" role="status">{feedback || '\u00a0'}</p>
-          <input ref={inputRef} data-kq-input className="kq-input" aria-label={text.typeLabel} placeholder={text.typeHere} value="" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" onPaste={(event) => event.preventDefault()} onChange={(event) => { for (const character of event.target.value) submit(character) }} />
-          <Keyboard target={target} introducedKeys={round.practiceOnly ? 'asdfjkl;' : round.mode === 'home' ? LEVELS.home[round.level].introduced : 'qwertyuiopasdfghjkl;zxcvbnm'} />
+          <input ref={inputRef} data-kq-input className={`kq-input${inputFocused ? '' : ' is-idle'}`} aria-label={text.typeLabel} placeholder={inputFocused ? text.typeHere : text.tapToKeepTyping} value="" inputMode="text" enterKeyHint="done" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" onFocus={() => setInputFocused(true)} onBlur={() => setInputFocused(false)} onPaste={(event) => event.preventDefault()} onChange={(event) => { for (const character of event.target.value) submit(character) }} />
+          <p className="kq-tap-hint">{text.tapKeysHint}</p>
+          <Keyboard target={target?.toLowerCase()} pressed={pressed} onKey={tapKey} symbols={symbols} legend={text.fingerLegend} introducedKeys={round.practiceOnly ? 'asdfjkl;' : round.mode === 'home' ? LEVELS.home[round.level].introduced : 'qwertyuiopasdfghjkl;zxcvbnm'} />
         </section>
       )}
     </div>
