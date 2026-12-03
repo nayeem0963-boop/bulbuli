@@ -36,3 +36,7 @@ flaps faster for a moment when a letter hits**, and **wobbles with a droop when 
   wide and phone portrait; no accessibility violations on the Typing page or the start screen, light and dark. The build baseline has the
   font file.
 - Note: `removeChild` console error on the game page was already there before this change and is unchanged.
+- `removeChild` console error, investigated (not fixed): it also happens on `main`. It fires when "Start flying" is pressed, when React
+  removes a DIV from the canvas wrapper. Moving the HUD out of the `<Canvas>` (no drei `<Html>`) and adding an in-canvas `<Suspense>`
+  around the words did not change it, so neither is the cause. The game plays normally; the next thing to try is a React DevTools
+  trace of which node is moved.
