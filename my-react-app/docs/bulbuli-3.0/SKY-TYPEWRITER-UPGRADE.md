@@ -26,9 +26,12 @@ Branch `quiz-per-course-loading` (PR #5, draft). Rules, scoring, speed and typin
 - Gentler lighting (sky and ground colours, warm sun).
 
 ## Avatar
-Mochi, soft and fluffy. The camera sits behind the bird, so the back is what shows: a round body with a velvety sheen and a bumpy,
-tufted edge, chubby wings made of puffs that flap, a pink pom tail, a scarf and a little crest. It sways to look around, **hops and
-flaps faster for a moment when a letter hits**, and **wobbles with a droop when a word is missed**.
+Redesigned after the reference picture the owner supplied: a plump songbird, not the earlier round "Mochi" puffball. Dark brown head with a
+pointed crest, a red cheek patch and a bright eye, a dusty-pink body with soft feather scallops, a red patch at the rump, long **layered
+wings** (six fanned flight feathers with short covert feathers over them) and a **fanned five-feather tail** with pale tips. The camera
+sits behind the bird, so wings and tail face the player; the body turns a little and the head glances sideways so the cheek and eye peek
+into view. It **hops and flaps faster when a letter hits** and **wobbles and droops when a word is missed**. Still cosmetic only.
+The home-page tile (Typing page) shows the same bird as a small inline SVG.
 
 ## Also
 - The home-page tile for the game (Typing page) shows Mochi and the same navy word plate with green typed letters.

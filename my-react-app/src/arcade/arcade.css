@@ -838,7 +838,7 @@
   animation: art-stw-fly 2.6s ease-in-out infinite;
 }
 .art-stw-word b { color: #7dffa0; font-weight: 800; } /* the letters already typed turn green */
-.art-stw-mochi { position: relative; width: 4.4rem; height: auto; margin-top: 1.6rem; }
+.art-stw-mochi { position: relative; width: 6rem; height: auto; margin-top: 1.6rem; }
 .art-stw-key { position: absolute; bottom: 10%; right: 18%; font-size: 1.5rem; }
 @keyframes art-stw-fly {
   0%, 100% { transform: translate(0, 0); }
