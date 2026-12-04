@@ -29,3 +29,6 @@
 - `math-hero-mascot-cutout.webp` is fetched once on `/games/math-hero` (an earlier double count was a measuring artefact).
 - `arcade-entry` CSS is 203 kB raw / 40 kB gzip: fine. Lazy-loading `Login` / `Dashboard` would save ~8 kB gzip but adds
   chunks (dist-baseline edit) for little gain, so it is left as is.
+- Network chatter: no polling or realtime subscriptions in the app. Score saves are debounced (800 ms, at most every 3 s,
+  with backoff), analytics are batched (4 s, 25 events, 200-event cap), and favourites/badges/certificates only call
+  Supabase for signed-in players. The only `setInterval`s are local game/UI timers.
