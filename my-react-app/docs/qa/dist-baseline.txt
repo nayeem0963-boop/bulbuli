@@ -1,6 +1,8 @@
 ./assets/3d_procedural_driving_game-dmzUhuCx.js
 ./assets/BirdArt-CHUbZlgR.js
 ./assets/BrainChallengePage-Brx4zObG.js
+./assets/AdminFeedbackPage-CCF7zec0.js
+./assets/AdminFeedbackPage-CCF7zec0.css
 ./assets/BrainChallengePage-C_7KerbF.css
 ./assets/arcade-entry-CT1TlFjk.css
 ./assets/arcade-entry-N3VbCNbt.js
@@ -36,7 +38,6 @@
 ./assets/html-YUHu_x-9.js
 ./assets/html-architect-B06oFo7t.js
 ./assets/html-architect-BkP6ZVAb.css
-./assets/Html-J6rn5aLW.js
 ./assets/HTMLArchitectCanvas-DRswtuQW.js
 ./assets/Instances-CtmgqvMK.js
 ./assets/javascript-DY2hu26g.js
