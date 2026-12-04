@@ -11,6 +11,11 @@
 - Sounds re-encoded 256 kbps -> 96 kbps (370 kB -> 140 kB) and `og-image.png` 289 kB -> 88 kB (visually identical).
   The Phase 3.1 hash manifest and `dist-baseline.txt` (drops `Html`, adds `AdminFeedbackPage`) were updated for them.
 
+- **Home 3D mascot starts after the page loads** (`src/arcade/deferredMount.js`, used in `ArcadeHome.jsx`): the hero
+  Mochi pulls three.js + the renderer (~290 kB gzip, more than the rest of the home page). It now mounts after
+  window `load` plus an idle moment, and not at all on Data Saver / 2G connections (the placeholder and the "Tap
+  Mochi" button stay). Measured: hero visible 444 ms, load 506 ms, three.js requested 536 ms.
+
 ## Manual steps remaining
 - `public/models/bulbuli.glb` (1.9 MB): re-export with meshopt (no external decoder) or Draco + WebP textures,
   e.g. `gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp`. Loaded on demand only.

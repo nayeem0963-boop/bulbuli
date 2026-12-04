@@ -19,6 +19,7 @@ import RoboStudioHub from './RoboStudioHub.jsx'
 import { playToySound } from '../utils/toyAudio.js'
 import { homeModePreference, useHomeMode, useLanguage, useMuted } from './preferences.js'
 import { MOCHI_LINES, speakAsMochi } from './mochiVoice.js'
+import { useDeferredMount } from './deferredMount.js'
 import { withLiveModes } from '../catalog/liveModes.js'
 import { homeCounts, modeWithFilter } from './homeCatalog.js'
 import { ARCADE_TEXT } from './text.js'
@@ -137,6 +138,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
   const { search } = useLocation()
   const { muted } = useMuted()
   const [saying, setSaying] = useState('')
+  const showMochi3D = useDeferredMount() // the 3D mascot downloads after first paint, never on Data Saver / 2G
   const sayCount = useRef(0)
   const sayTimer = useRef(0)
   useEffect(() => () => { clearTimeout(sayTimer.current); globalThis.window?.speechSynthesis?.cancel() }, [])
@@ -204,7 +206,9 @@ function PlayZone({ language, text, playerId, category, mode }) {
         </div>
         <div className="landing-hero-art has-mochi" role="group" aria-label={language === 'bn' ? 'মোচি বুলবুলি' : 'Mochi the Bulbul'}>
           <div className="landing-art-orbit" />
-          <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene speaking={saying !== ''} onTap={awardMochiTap} /></Suspense>
+          {showMochi3D
+            ? <Suspense fallback={<div className="landing-mochi-loading" />}><MochiBulbulScene speaking={saying !== ''} onTap={awardMochiTap} /></Suspense>
+            : <div className="landing-mochi-loading" />}
           {saying && <p className="v3-mochi-bubble" role="status">{saying}</p>}
           <button type="button" className="v3-mochi-tap" onClick={awardMochiTap} aria-label={language === 'bn' ? 'মোচিকে টোকা দাও, ৫ XP পাও' : 'Tap Mochi to earn 5 XP'}>
             {language === 'bn' ? (games['math-hero']?.bulbuliMochiTap ? 'মোচি বলল হাই!' : 'মোচিকে টোকা দাও ✨') : (games['math-hero']?.bulbuliMochiTap ? 'Mochi says hi!' : 'Tap Mochi ✨')}
