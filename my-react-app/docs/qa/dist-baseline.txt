@@ -108,6 +108,7 @@
 ./assets/star-CUMWslrW.js
 ./assets/sun-DCEo2-he.js
 ./assets/supabaseClient-BvSeJAY9.js
+./assets/dist-DUv6x2D9.js
 ./assets/text-CRHCUZuX.js
 ./assets/text-C_FdxIyU.js
 ./assets/three.core-Dp-eO7LC.js
@@ -136,7 +137,7 @@
 ./offline.html
 ./og-image.png
 ./og-image.svg
-./og/math-hero-card.png
+./og/math-hero-card.jpg
 ./quiz/index.html
 ./robots.txt
 ./share/math-hero/index.html

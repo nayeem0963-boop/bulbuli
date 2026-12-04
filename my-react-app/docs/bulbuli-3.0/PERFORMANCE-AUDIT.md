@@ -16,14 +16,27 @@
   window `load` plus an idle moment, and not at all on Data Saver / 2G connections (the placeholder and the "Tap
   Mochi" button stay). Measured: hero visible 444 ms, load 506 ms, three.js requested 536 ms.
 
-## Manual steps remaining
-- `public/models/bulbuli.glb` (1.9 MB): re-export with meshopt (no external decoder) or Draco + WebP textures,
-  e.g. `gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp`. Loaded on demand only.
-- `public/og/math-hero-card.png` (728 kB, 1080x1350): 256-colour quantizing bands the sky gradient. Export as an
-  optimized JPEG (~120 kB) and update `share/math-hero/index.html` plus the dist baseline.
-- Not in the build but in the repo (20 tracked files, ~100 MB): `_tmp-*.tgz`, `_to_delete/`, `_backup-*.webp`.
-- Fonts: four Google Fonts families (many weights) load from the CDN; trim weights actually used.
-- `supabaseClient` (215 kB, 58 kB gzip) is in the first load because `AuthProvider` needs it for session restore.
+- **Supabase library loads on demand** (`src/supabaseClient.js`): the ~215 kB (58 kB gzip) library is no longer in the
+  first load. `supabase` is a thin stand-in that imports the real client when a call needs it; `from()/rpc()` chains
+  are recorded and sent when awaited, `auth.*` methods load and run at once, `onAuthStateChange` returns its
+  subscription immediately, and `auth.getSession()` answers "signed out" without loading when the browser has no saved
+  session and the URL has no sign-in result. Verified in a browser against a stub Supabase: a guest landing on the home
+  page makes 0 Supabase requests and loads no library chunk; opening a game loads it and the analytics batch is sent;
+  a saved session is restored; password sign-in works. Test: `src/supabaseClient.test.js`.
+- **Math Hero share card is a JPEG** (`public/og/math-hero-card.jpg`, 256 kB instead of the 728 kB PNG; same 1080x1350,
+  no banding). `share/math-hero/index.html` points at it (plus `og:image:type`).
+- **Clutter removed** (~120 MB of history stays in git, but not in the tree): `_tmp-*.tgz`, `_to_delete/`,
+  `_backup-bulbul-runner-2026-10-24.webp`, and two stray build outputs `%TEMP%bulbuli-build-check` / `...check2`
+  (286 files).
+
+## Decisions and remaining items
+- **`bulbuli.glb` stays.** The production build never requests it (no file in `dist/` references it; Shape Explorer is
+  2D), so it costs players nothing. But the Phase 2A review build (`vite.review.config.js`, Sky Science's
+  `ExplorerBird`) loads it and its test R1 expects it, so retiring it would break that build. If the review build is
+  retired too, delete `public/models/bulbuli.glb`, `src/components/game/BulbuliModel.jsx` and their test lines.
+- **Google Fonts left as is** (owner decision).
+- Not touched: the four files in `Claude outputs/` (patches and zips); `docs/qa/phase-2a-untouched.sha256` still lists
+  the old PNG path (it is not read by any test).
 
 ## Checked, no change needed
 - `math-hero-mascot-cutout.webp` is fetched once on `/games/math-hero` (an earlier double count was a measuring artefact).

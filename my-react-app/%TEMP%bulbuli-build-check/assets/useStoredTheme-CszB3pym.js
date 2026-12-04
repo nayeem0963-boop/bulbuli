@@ -1,1 +1,0 @@
-import{i as e,t}from"./react-DB-4Zxce.js";var n=e(t(),1);function r(e,t){try{let n=window.localStorage.getItem(e);return n===`light`||n===`dark`?n:t}catch{return t}}function i(e,t=`dark`){let[i,a]=(0,n.useState)(()=>r(e,t));return[i,(0,n.useCallback)(()=>{a(t=>{let n=t===`light`?`dark`:`light`;try{window.localStorage.setItem(e,n)}catch{}return n})},[e])]}export{i as t};

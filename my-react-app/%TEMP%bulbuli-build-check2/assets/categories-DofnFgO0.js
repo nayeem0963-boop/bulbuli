@@ -1,1 +1,0 @@
-var e=[`play-learn`,`build-create`],t={"play-learn":`🎈`,"build-create":`🛠️`},n=`bulbuli.home.mode`,r=e[0];function i(t){return e.includes(t)?t:r}function a(t){let n=new URLSearchParams(t??``).get(`mode`);return e.includes(n)?n:null}function o(e){let t=new URLSearchParams(e??``);t.delete(`mode`);let n=t.toString();return n?`?${n}`:``}export{a,i,n,o,t as r,e as t};

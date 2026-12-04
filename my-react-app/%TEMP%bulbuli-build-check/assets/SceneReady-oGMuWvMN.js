@@ -1,1 +1,0 @@
-import{i as e,t}from"./react-DB-4Zxce.js";import{a as n}from"./react-three-fiber.esm-Dv5AUgWX.js";var r=e(t(),1);function i({onReady:e}){let t=(0,r.useRef)(!1),i=(0,r.useRef)(0),a=(0,r.useRef)(e);return a.current=e,n(()=>{t.current||(t.current=!0,i.current=requestAnimationFrame(()=>a.current?.()))}),(0,r.useEffect)(()=>()=>cancelAnimationFrame(i.current),[]),null}export{i as t};
