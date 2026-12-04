@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGameProgress } from '../hooks/useGameProgress.js'
 import { playToySound } from '../utils/toyAudio.js'
 import {
-  ARROWS, BEAT_PRESETS, COMMANDS, MAX_COMMANDS, MAX_PAGE_ITEMS, MISSIONS, PUZZLES, TEMPOS, countNotes, emptyBeat, hasPixels, initialPosition,
-  pageHtml, pageRewards, paintPixels, parseBeat, puzzleKey, stepMission,
+  ARROWS, BEAT_PRESETS, COMMANDS, MAX_COMMANDS, MISSIONS, PUZZLES, TEMPOS, countNotes, emptyBeat, hasPixels, initialPosition,
+  paintPixels, parseBeat, puzzleKey, stepMission,
 } from './roboStudioLogic.js'
+import WebBotBuilder from './WebBotBuilder.jsx'
 import robotMascot from '../assets/learning-robot.svg'
 import './robo-studio.css'
 
@@ -117,14 +118,9 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
   const [beatStatus, setBeatStatus] = useState('')
   const [playingBeat, setPlayingBeat] = useState(false)
   const [activeBeat, setActiveBeat] = useState(-1)
-  const [tag, setTag] = useState('h1')
-  const [webText, setWebText] = useState('Hello, Bulbuli!')
-  const [page, setPage] = useState([])
-  const [pageStatus, setPageStatus] = useState('')
   const [logicAnswer, setLogicAnswer] = useState('')
   const [logicStatus, setLogicStatus] = useState('')
   const runTimer = useRef(null)
-  const pageIds = useRef(0)
   const beatIndex = useRef(0)
   const beatRef = useRef(beat)
 
@@ -250,18 +246,17 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
     playToySound('pop')
   }
 
+  /** Remembers the best star rating of a web bot mission (no XP here: the mission XP is paid once by awardOnce). */
+  const saveMissionStars = (id, stars) => {
+    if ((record.webMissionStars?.[id] ?? 0) >= stars) return
+    saveGameResult('roboforge-3d', (previous) => ({
+      ...previous,
+      webMissionStars: { ...(previous.webMissionStars ?? {}), [id]: Math.max(previous.webMissionStars?.[id] ?? 0, stars) },
+    }), 0)
+  }
+
   const setPreset = (name) => setPixels(PIXEL_PRESETS[name].map((row) => [...row].map((cell) => cell === '1')))
   const togglePixel = (x, y) => setPixels((current) => paintPixels(current, x, y, tool, mirror))
-
-  const addToPage = () => {
-    if (!webText.trim()) return
-    if (page.length >= MAX_PAGE_ITEMS) { setPageStatus(t.maxBlocks); return }
-    const items = [...page, { id: `page-${pageIds.current += 1}`, tag, text: webText.trim() }]
-    setPage(items)
-    const earned = pageRewards(items).filter((reward) => awardOnce(reward.key, reward.xp))
-    setPageStatus(earned.some((reward) => reward.key === 'web-builder-page') ? t.fullPage : earned.length ? t.built : t.pageAdded)
-    playToySound('chime')
-  }
 
   const toggleBeat = () => {
     beatIndex.current = 0
@@ -376,13 +371,7 @@ export default function RoboStudioHub({ playerId, language = 'en' }) {
       </section>
 
       <section className="robo-panel robo-mini-labs">
-        <div className="robo-tool-card"><h2>{t.web}</h2><label>{t.tag}<select value={tag} onChange={(event) => setTag(event.target.value)}><option value="h1">&lt;h1&gt;</option><option value="p">&lt;p&gt;</option><option value="button">&lt;button&gt;</option></select></label><label>{t.text}<input maxLength={48} value={webText} onChange={(event) => setWebText(event.target.value)} /></label>
-          <div className="robo-action-row"><button type="button" disabled={!webText.trim() || page.length >= MAX_PAGE_ITEMS} onClick={addToPage}>{t.addToPage}</button><button type="button" disabled={!page.length} onClick={() => { setPage([]); setPageStatus('') }}>{t.clearPage}</button></div>
-          <div className="robo-web-preview"><strong>{t.preview}</strong>{page.length === 0 && <small>{t.pageEmpty}</small>}{page.map((item) => (
-            <div key={item.id} className="robo-web-item">{item.tag === 'h1' ? <h3>{item.text}</h3> : item.tag === 'p' ? <p>{item.text}</p> : <button type="button">{item.text}</button>}<button type="button" className="robo-web-x" aria-label={`${t.removeItem}: ${item.text}`} onClick={() => setPage((items) => items.filter((entry) => entry.id !== item.id))}>×</button></div>
-          ))}</div>
-          <pre className="robo-code"><strong>{t.pageCode}</strong><code>{pageHtml(page)}</code></pre>
-          {pageStatus && <p className="robo-status" role="status">{pageStatus}</p>}</div>
+        <WebBotBuilder t={t} language={language} awardOnce={awardOnce} stars={record.webMissionStars ?? {}} onStars={saveMissionStars} />
         <div className="robo-tool-card"><h2>{t.logic} <small>{t.puzzleOf(puzzleIndex + 1, PUZZLES.length)}</small></h2><p className="robo-logic-sequence">{puzzle.sequence}</p><p>{t.solve}</p><div className="robo-logic-options">{puzzle.options.map((answer) => <button key={answer} type="button" aria-pressed={logicAnswer === answer} onClick={() => chooseLogic(answer)}>{answer}</button>)}</div><p className="robo-status" role="status" aria-live="polite">{logicStatus}</p>{logicAnswer === puzzle.answer && <button type="button" onClick={nextPuzzle}>{t.nextPuzzle}</button>}</div>
       </section>
     </section>
