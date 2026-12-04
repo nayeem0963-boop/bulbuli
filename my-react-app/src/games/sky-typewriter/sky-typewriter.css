@@ -306,3 +306,48 @@
 .game-fs-sky-typewriter .stw { flex: 1 1 0; min-height: 0; gap: var(--game-gap-sm); }
 .game-fs-sky-typewriter .stw-title { font-size: clamp(1.5rem, 1rem + 1.5cqi, 2.6rem); }
 .game-fs-sky-typewriter .stw-stage { flex: 1 1 0; height: auto; min-height: 320px; }
+
+/* mode picker on the start card */
+.stw-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.stw-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border: 3px solid var(--ink, #1b2a49);
+  border-radius: 1rem;
+  padding: 0.6rem 0.5rem;
+  background: #fff;
+  color: var(--ink, #1b2a49);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink, #1b2a49);
+  transition: transform 100ms ease;
+}
+
+.stw-mode:hover { transform: translateY(-2px); }
+
+.stw-mode.is-picked {
+  background: var(--sun, #ffc93c);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink, #1b2a49);
+}
+
+.stw-mode:focus-visible {
+  outline: 4px solid var(--sky, #3fa3ec);
+  outline-offset: 3px;
+}
+
+.stw-mode__icon { font-size: 1.5rem; }
+.stw-mode__label { font-weight: 800; font-size: 1.05rem; }
+.stw-mode__copy { font-size: 0.82rem; line-height: 1.25; opacity: 0.85; }
+
+@media (max-width: 420px) {
+  .stw-modes { grid-template-columns: 1fr; }
+}

@@ -26,7 +26,13 @@
  * @property {number} runId                            new id = WordSpawner clears the sky
  * @property {boolean} active                          words move / spawn only while true
  * @property {{ current: Array<object> }} wordsRef     live words, read by useWordTyping
- * @property {boolean} warmUp                         the safe practice window is open
+ * @property {boolean} warmUp                         the warm-up window is open (HUD badge)
+ * @property {boolean} safe                           misses are free: the warm-up, or Free Practice
+ * @property {'challenge'|'practice'} mode
+ * @property {'relaxed'|'normal'} practiceSpeed        Free Practice pace, changeable while flying
+ * @property {() => void} [onEndPractice]
+ * @property {(speed: string) => void} [onPracticeSpeed]
+ * @property {object} [hudLabels]                      translated HUD strings (mode badge, speed, End Practice)
  * @property {number} accuracy                         run accuracy (percent), lets steady typing earn a faster pace
  * @property {(word: object, info: { shielded: boolean }) => void} onMiss
  * @property {(seconds: number) => void} onClock       the run's active seconds
@@ -61,6 +67,12 @@ export default function SkyTypewriterScene({
   active,
   wordsRef,
   warmUp,
+  safe,
+  mode,
+  practiceSpeed,
+  onEndPractice,
+  onPracticeSpeed,
+  hudLabels,
   accuracy,
   onMiss,
   onClock,
@@ -86,7 +98,9 @@ export default function SkyTypewriterScene({
           active={active}
           wordsRef={wordsRef}
           effectsRef={effectsRef}
-          warmUp={warmUp}
+          safe={safe}
+          mode={mode}
+          practiceSpeed={practiceSpeed}
           accuracy={accuracy}
           onMiss={onMiss}
           onClock={onClock}
@@ -103,6 +117,11 @@ export default function SkyTypewriterScene({
         paused={paused}
         status={status}
         warmUp={warmUp}
+        mode={mode}
+        practiceSpeed={practiceSpeed}
+        onEndPractice={onEndPractice}
+        onPracticeSpeed={onPracticeSpeed}
+        labels={hudLabels}
         warmUpLeft={warmUpLeft}
         notice={notice}
         onTogglePause={onTogglePause}

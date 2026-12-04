@@ -20,8 +20,15 @@ const ease = (rate, dt) => 1 - Math.exp(-rate * dt) // frame-rate independent sm
 /** Words per minute for `letters` typed in `seconds` (the usual 5 letters = 1 word). */
 export const wpmOf = (letters, seconds) => (letters / 5) / (Math.max(seconds, 1e-3) / 60)
 
+/** The pacing settings for a mode: Challenge uses them as they are, Free Practice lays a Relaxed / Normal profile over them. */
+export function pacingFor(mode = 'challenge', practiceSpeed = SKY_TYPEWRITER_CONFIG.practice.defaultSpeed) {
+  if (mode !== 'practice') return SKY_TYPEWRITER_CONFIG.pacing
+  const profile = SKY_TYPEWRITER_CONFIG.practice.speeds[practiceSpeed] ?? SKY_TYPEWRITER_CONFIG.practice.speeds[SKY_TYPEWRITER_CONFIG.practice.defaultSpeed]
+  return { ...SKY_TYPEWRITER_CONFIG.pacing, ...profile }
+}
+
 export function createPacer(config = SKY_TYPEWRITER_CONFIG.pacing, feathers = SKY_TYPEWRITER_CONFIG.feathers) {
-  const p = config
+  let p = config // `configure` swaps it (the Relaxed / Normal toggle in Free Practice)
   let clock = 0
   let paceWpm = p.startWpm
   let relief = 0
@@ -52,10 +59,10 @@ export function createPacer(config = SKY_TYPEWRITER_CONFIG.pacing, feathers = SK
 
   function speedOf(pace, reliefAmount) {
     const { perWpm, min, max } = p.speed
-    return clamp(pace * perWpm, min, max) * (1 - p.relief.speedEase * reliefAmount)
+    return clamp(pace * perWpm, min, max) * (p.speedScale ?? 1) * (1 - p.relief.speedEase * reliefAmount)
   }
 
-  const startSpeed = speedOf(p.startWpm, 0)
+  const referenceSpeed = speedOf(config.startWpm, 0) // the scenery factor is measured against the speed this pacer started at
 
   return {
     /** Seconds of active play so far. */
@@ -113,13 +120,19 @@ export function createPacer(config = SKY_TYPEWRITER_CONFIG.pacing, feathers = SK
     /** True while misses are free after a lost feather. */
     get invulnerable() { return clock < invulnerableUntil },
 
+    /** Switches to another pacing profile mid-run (Free Practice: Relaxed / Normal). The pace then eases to it. */
+    configure(next) {
+      p = next
+      paceWpm = clamp(paceWpm, p.minWpm, p.maxWpm)
+    },
+
     /** What the spawner needs this frame. */
     get speed() { return speedOf(paceWpm, relief) },
     get spawnInterval() {
       const { avgLetters, load, minSeconds, maxSeconds } = p.spawn
       const lettersPerSecond = (paceWpm * 5) / 60
       const base = clamp(avgLetters / lettersPerSecond / load, minSeconds, maxSeconds)
-      return base * (1 + p.relief.spawnWiden * relief)
+      return base * (p.spawnScale ?? 1) * (1 + p.relief.spawnWiden * relief)
     },
     get paceWpm() { return paceWpm },
     get rollingWpm() { return rollingWpm() },
@@ -138,7 +151,7 @@ export function createPacer(config = SKY_TYPEWRITER_CONFIG.pacing, feathers = SK
     /** How fast the sky behind the words should scroll, as a multiple of its base speed. */
     get sceneryFactor() {
       const { minFactor, maxFactor } = p.scenery
-      return clamp(speedOf(paceWpm, relief) / startSpeed, minFactor, maxFactor)
+      return clamp(speedOf(paceWpm, relief) / referenceSpeed, minFactor, maxFactor)
     },
   }
 }

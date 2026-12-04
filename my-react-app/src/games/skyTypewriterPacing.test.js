@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { SKY_TYPEWRITER_CONFIG as C } from './skyTypewriterConfig.js'
-import { createPacer, wpmOf } from './skyTypewriterPacing.js'
+import { createPacer, pacingFor, wpmOf } from './skyTypewriterPacing.js'
 
 /** Plays `words` words of `length` letters, each typed in `seconds`, with one word waiting at a time. */
 function play(pacer, { words, length = 5, seconds, accuracyPercent = 100 }) {
@@ -148,4 +148,24 @@ test('tick survives long and invalid frame times', () => {
   pacer.tick(Number.NaN)
   assert.ok(Number.isFinite(pacer.speed) && Number.isFinite(pacer.spawnInterval))
   assert.ok(pacer.clock <= 0.1 + 1e-9)
+})
+
+test('Free Practice starts gentler than Challenge and Relaxed is slower than Normal', () => {
+  const challenge = createPacer(pacingFor('challenge'))
+  const relaxed = createPacer(pacingFor('practice', 'relaxed'))
+  const normal = createPacer(pacingFor('practice', 'normal'))
+  assert.ok(relaxed.speed < normal.speed + 1e-9 && relaxed.speed < challenge.speed)
+  assert.ok(relaxed.spawnInterval > challenge.spawnInterval)
+  assert.ok(Math.abs(relaxed.sceneryFactor - 1) < 1e-9, 'the scenery starts at its base speed in every profile')
+  assert.equal(pacingFor('challenge'), C.pacing)
+  assert.equal(pacingFor('practice', 'unknown').startWpm, C.practice.speeds[C.practice.defaultSpeed].startWpm)
+})
+
+test('the Relaxed / Normal toggle changes the pace mid-run', () => {
+  const pacer = createPacer(pacingFor('practice', 'relaxed'))
+  const relaxedSpeed = pacer.speed
+  pacer.configure(pacingFor('practice', 'normal'))
+  assert.ok(pacer.speed > relaxedSpeed)
+  pacer.configure(pacingFor('practice', 'relaxed'))
+  assert.ok(Math.abs(pacer.speed - relaxedSpeed) < 1e-9)
 })

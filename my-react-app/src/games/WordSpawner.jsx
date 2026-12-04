@@ -7,7 +7,7 @@ import { MeshBasicMaterial } from 'three'
 // so words never wait on (or fail to load from) a font server.
 import fredokaUrl from './sky-typewriter/fonts/fredoka-700.woff?url'
 import { getSkyTypewriterDifficulty } from './skyTypewriterDifficulty.js'
-import { createPacer } from './skyTypewriterPacing.js'
+import { createPacer, pacingFor } from './skyTypewriterPacing.js'
 
 const DEFAULT_WORDS = ['sky', 'bird', 'cloud', 'fly', 'star', 'flower', 'rainbow', 'sunshine', 'butterfly', 'adventure']
 const DEFAULT_X_RANGE = [-6, 6]
@@ -135,7 +135,9 @@ function WordSpawner({
   score = 0,
   runId = 0,
   active = true,
-  warmUp = false, // the safe practice window: a missed word is recycled with a soft cue instead of costing a feather
+  safe = false, // a safe window (the warm-up, or Free Practice): a missed word is recycled with a soft cue instead of costing a feather
+  mode = 'challenge', // 'challenge' or 'practice' (practice paces itself gently)
+  practiceSpeed = 'relaxed', // Free Practice only: 'relaxed' or 'normal', changeable while flying
   accuracy = 100, // the run's accuracy, so steady accurate typing can earn a faster pace
   spawnZ = 36,
   despawnZ = -7,
@@ -159,7 +161,7 @@ function WordSpawner({
   const flashColor = useRef('#ff4b55')
   const popping = useRef([]) // finished words that are still playing their pop animation: { word, start }
   const elapsed = useRef(0)
-  const pacer = useRef(createPacer()) // adaptive speed and spawn gap (skyTypewriterPacing.js), one per run
+  const pacer = useRef(createPacer(pacingFor(mode, practiceSpeed))) // adaptive speed and spawn gap (skyTypewriterPacing.js), one per run
   const lastSecond = useRef(0)
   const lastScenery = useRef(1)
   const nextId = useRef(0)
@@ -188,14 +190,20 @@ function WordSpawner({
     renderedProgress.current.clear()
     popping.current = []
     elapsed.current = 0
-    pacer.current = createPacer()
+    pacer.current = createPacer(pacingFor(mode, practiceSpeed))
     lastSecond.current = 0
     lastScenery.current = 1
     onPace?.(1)
     nextId.current = 0
     wordIndex.current = 0
     if (wordsRef) wordsRef.current = []
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run (runId) starts a fresh pacer in the mode it was started in
   }, [runId, wordsRef, onPace])
+
+  // the Relaxed / Normal toggle in Free Practice: the pace eases to the new profile while words keep flying
+  useEffect(() => {
+    pacer.current.configure(pacingFor(mode, practiceSpeed))
+  }, [mode, practiceSpeed])
 
   useEffect(() => {
     return () => {
@@ -265,10 +273,10 @@ function WordSpawner({
       let costly = false
       missed.forEach((word) => {
         // after a lost feather there is a short recovery window in which further misses are free
-        const shielded = pace.takeMiss({ warmUp })
-        if (!warmUp && !shielded) costly = true
-        if (warmUp && effectsRef) {
-          // warm-up: a soft puff where the word melts away, no red flash
+        const shielded = pace.takeMiss({ warmUp: safe })
+        if (!safe && !shielded) costly = true
+        if (safe && effectsRef) {
+          // safe window: a soft puff where the word melts away, no red flash
           effectsRef.current.push({ kind: 'puff', position: { x: word.position.x, y: word.position.y, z: 1.5 } })
         }
         onMiss?.(word, { shielded })
@@ -278,7 +286,7 @@ function WordSpawner({
         flashStrength.current = 1 // red flash and a wobble: a feather was lost
         if (bird) bird.userData.hurt = clock.elapsedTime
       } else {
-        flashStrength.current = Math.max(flashStrength.current, warmUp ? 0.35 : 0.5) // a gentler flash, no wobble
+        flashStrength.current = Math.max(flashStrength.current, safe ? 0.35 : 0.5) // a gentler flash, no wobble
       }
     }
 

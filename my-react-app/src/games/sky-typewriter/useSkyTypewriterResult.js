@@ -25,14 +25,20 @@ export default function useSkyTypewriterResult(playerId, game) {
   const savedRunId = useRef(null)
   const [lastSave, setLastSave] = useState(null) // { runId, ok, isNewBest, xp }
 
-  const { status, runId, score, wordsTyped, accuracy, bestCombo, victory, xpReward } = game
+  const { status, runId, score, wordsTyped, accuracy, bestCombo, victory, xpReward, practice } = game
 
   useEffect(() => {
     if (!isFinished(status) || savedRunId.current === runId) return
     savedRunId.current = runId
 
-    const isNewBest = score > (record.bestScore ?? 0)
-    const ok = saveGameResult(SKY_TYPEWRITER_GAME_ID, (previous) => ({
+    // Free Practice never touches the Challenge records (best score, wins, best accuracy and combo)
+    const isNewBest = !practice && score > (record.bestScore ?? 0)
+    const ok = saveGameResult(SKY_TYPEWRITER_GAME_ID, (previous) => (practice ? {
+      ...previous,
+      practicePlays: (previous.practicePlays ?? 0) + 1,
+      practiceWords: (previous.practiceWords ?? 0) + wordsTyped,
+      lastPlayedAt: new Date().toISOString(),
+    } : {
       ...previous,
       plays: (previous.plays ?? 0) + 1,
       wins: (previous.wins ?? 0) + (victory ? 1 : 0),
@@ -45,7 +51,7 @@ export default function useSkyTypewriterResult(playerId, game) {
     if (ok && xpReward > 0) flushXp()
 
     setLastSave({ runId, ok, isNewBest, xp: xpReward })
-  }, [status, runId, score, wordsTyped, accuracy, bestCombo, victory, xpReward, record.bestScore, saveGameResult])
+  }, [status, runId, score, wordsTyped, accuracy, bestCombo, victory, xpReward, practice, record.bestScore, saveGameResult])
 
   return {
     record,

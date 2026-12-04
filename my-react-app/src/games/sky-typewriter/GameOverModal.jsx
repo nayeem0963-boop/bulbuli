@@ -14,6 +14,7 @@ const ARM_DELAY_MS = 700
  */
 export default function GameOverModal({
   victory = false,
+  practice = false, // a Free Practice session summary
   score = 0,
   wordsTyped = 0,
   accuracy = 100,
@@ -65,16 +66,16 @@ export default function GameOverModal({
     <div className="stw-finish-backdrop">
       <section
         ref={dialog}
-        className={`stw-finish ${victory ? 'is-victory' : 'is-game-over'}`}
+        className={`stw-finish ${practice ? 'is-practice' : victory ? 'is-victory' : 'is-game-over'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
       >
-        <div className="stw-finish__icon" aria-hidden="true">{victory ? '🏆' : '🪶'}</div>
-        <p className="stw-finish__eyebrow">{victory ? text.victoryEyebrow : text.overEyebrow}</p>
-        <h2 id={titleId} className="stw-finish__title">{victory ? text.victoryTitle : text.overTitle}</h2>
-        <p className="stw-finish__copy">{victory ? text.victoryCopy : text.overCopy}</p>
+        <div className="stw-finish__icon" aria-hidden="true">{practice ? '🌤️' : victory ? '🏆' : '🪶'}</div>
+        <p className="stw-finish__eyebrow">{practice ? text.practiceEyebrow : victory ? text.victoryEyebrow : text.overEyebrow}</p>
+        <h2 id={titleId} className="stw-finish__title">{practice ? text.practiceTitle : victory ? text.victoryTitle : text.overTitle}</h2>
+        <p className="stw-finish__copy">{practice ? text.practiceCopy : victory ? text.victoryCopy : text.overCopy}</p>
 
         <dl className="stw-finish__stats">
           <div>
@@ -90,7 +91,7 @@ export default function GameOverModal({
         </dl>
 
         <div className="stw-finish__xp" aria-live="polite">
-          <span className="stw-finish__xp-label">{text.xpEarned}</span>
+          <span className="stw-finish__xp-label">{practice ? text.practiceXp : text.xpEarned}</span>
           <span className="stw-finish__xp-value">+{n(shownXp)} <span aria-hidden="true">✨</span></span>
           <span className="stw-finish__xp-total">{text.totalXp(n(shownTotal))}</span>
           {save && (

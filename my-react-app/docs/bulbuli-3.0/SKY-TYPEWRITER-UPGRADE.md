@@ -53,6 +53,16 @@ All numbers live in one object, `src/games/skyTypewriterConfig.js` (`SKY_TYPEWRI
 - **HUD** is now a plain overlay on the stage (it used drei's fullscreen Html, which could sit above the canvas and be cut off).
 - Tests: `skyTypewriterState.test.js` (warm-up, feathers, restore) and `skyTypewriterPacing.test.js`.
 
+## Modes: Challenge and Free Practice
+
+The start card has a mode picker (Challenge is the default). The mode is `state.mode` (`'challenge' | 'practice'`) and a flight keeps the mode it started in; Play Again repeats it.
+
+- **Challenge**: everything above (warm-up, feathers, adaptive pace, target score, full XP). Unchanged.
+- **Free Practice**: no Game Over and no target score. A word that reaches the danger zone is cleared with a soft puff and a "Word cleared" toast, and the combo resets. Words, accuracy, best combo and score are still tracked. The pace is gentler (Relaxed is the default) and the HUD has a Relaxed / Normal toggle plus an End Practice button, which opens the summary (status `SESSION_END`, titled "Nice Practice!").
+- **XP and records**: practice XP is a quarter of the Challenge formula, capped at 30 per session, and the summary says "Practice XP (reduced)". Practice never changes the Challenge best score, wins, best accuracy or best combo (it only adds `practicePlays` / `practiceWords`).
+- The HUD shows a small `Challenge` / `Practice` badge. Tuning lives in `SKY_TYPEWRITER_CONFIG.practice`.
+- Bangla strings for the new labels need a native review.
+
 ## Also
 - The home-page tile for the game (Typing page) shows Mochi and the same navy word plate with green typed letters.
 - Tests: `skyTypewriterWordField.test.js` (distance size, grow-in, spread-out spawning). Browser runs on a production build: desktop,

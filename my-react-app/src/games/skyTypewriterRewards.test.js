@@ -15,3 +15,10 @@ test('XP reward clamps invalid and out-of-range summary values', () => {
 test('a victory adds the finishing bonus', () => {
   assert.equal(calculateSkyTypewriterXp({ score: 120, wordsTyped: 5, accuracy: 95, won: true }), 57)
 })
+
+test('Free Practice earns a quarter of the XP, capped, and Challenge is unchanged', () => {
+  assert.equal(calculateSkyTypewriterXp({ score: 120, wordsTyped: 5, accuracy: 95, practice: true }), 8) // 32 / 4
+  assert.equal(calculateSkyTypewriterXp({ score: 120, wordsTyped: 5, accuracy: 95, practice: false }), 32)
+  assert.equal(calculateSkyTypewriterXp({ score: 5000, wordsTyped: 500, accuracy: 100, practice: true }), 30)
+  assert.equal(calculateSkyTypewriterXp({ score: 0, wordsTyped: 0, practice: true }), 0)
+})

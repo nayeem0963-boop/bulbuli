@@ -3,7 +3,25 @@
  * Change a threshold here; skyTypewriterState.js (rules) and skyTypewriterPacing.js (adaptive speed) read it.
  * Nothing here touches scoring, combo maths or XP (those stay in skyTypewriterState.js / skyTypewriterRewards.js).
  */
+export const SKY_TYPEWRITER_MODES = Object.freeze({ CHALLENGE: 'challenge', PRACTICE: 'practice' })
+export const PRACTICE_SPEEDS = Object.freeze({ RELAXED: 'relaxed', NORMAL: 'normal' })
+
 export const SKY_TYPEWRITER_CONFIG = Object.freeze({
+  /**
+   * Free Practice: no Game Over (a missed word is just cleared), no target score, a gentler pace the player can switch
+   * between Relaxed and Normal while flying. Each profile overrides `pacing` below. Challenge never reads this block.
+   */
+  practice: Object.freeze({
+    defaultSpeed: PRACTICE_SPEEDS.RELAXED,
+    speeds: Object.freeze({
+      relaxed: Object.freeze({ startWpm: 16, minWpm: 10, maxWpm: 28, speedScale: 0.8, spawnScale: 1.3 }),
+      normal: Object.freeze({ startWpm: 22, minWpm: 14, maxWpm: 40, speedScale: 1, spawnScale: 1 }),
+    }),
+    /** Practice XP is a share of what the same flight would earn in Challenge, and capped per session. */
+    xpShare: 0.25,
+    xpCap: 30,
+  }),
+
   /** A safe practice window at the start of a flight: no feather is lost until BOTH limits have passed. */
   warmUp: Object.freeze({
     seconds: 60,

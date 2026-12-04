@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { getSkyTypewriterDifficulty } from './skyTypewriterDifficulty.js'
+import { SKY_TYPEWRITER_MODES } from './skyTypewriterConfig.js'
 import { calculateSkyTypewriterXp } from './skyTypewriterRewards.js'
 import {
   DEFAULT_TARGET_SCORE,
@@ -10,6 +11,7 @@ import {
   applyPause,
   applyTick,
   applyWord,
+  endPractice,
   createInitialState,
   finishRun,
   isFinished,
@@ -29,8 +31,10 @@ export default function useSkyTypewriterGame({ targetScore = DEFAULT_TARGET_SCOR
   const [state, setState] = useState(() => createInitialState())
   const difficulty = getSkyTypewriterDifficulty(state.score)
 
-  const startGame = useCallback(() => setState(startRun), [])
+  /** `mode`: 'challenge' (default) or 'practice'. */
+  const startGame = useCallback((mode = SKY_TYPEWRITER_MODES.CHALLENGE) => setState((current) => startRun(current, mode)), [])
   const playAgain = startGame
+  const finishPractice = useCallback(() => setState(endPractice), [])
   const resetGame = useCallback(() => setState(resetRun), [])
 
   const recordKeystroke = useCallback((isCorrect) => {
@@ -64,8 +68,10 @@ export default function useSkyTypewriterGame({ targetScore = DEFAULT_TARGET_SCOR
     finished: isFinished(state.status),
     victory,
     warmUpLeft: warmUpLeft(state),
-    xpReward: calculateSkyTypewriterXp({ ...state, won: victory }),
+    xpReward: calculateSkyTypewriterXp({ ...state, won: victory, practice: state.mode === SKY_TYPEWRITER_MODES.PRACTICE }),
+    practice: state.mode === SKY_TYPEWRITER_MODES.PRACTICE,
     startGame,
+    finishPractice,
     playAgain,
     resetGame,
     recordKeystroke,

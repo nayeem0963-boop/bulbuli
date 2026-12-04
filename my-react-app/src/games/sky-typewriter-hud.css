@@ -64,6 +64,31 @@
   text-shadow: 0 1px 0 var(--ink, #1b2a49);
 }
 
+.sky-typewriter-hud__mode {
+  align-self: center;
+  min-height: 2.2rem;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.sky-typewriter-hud__mode.is-practice {
+  background: #e6f2ff;
+  color: #1b4f8a;
+}
+
+.sky-typewriter-hud__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.sky-typewriter-hud__speed {
+  min-width: 0;
+  gap: 0.35rem;
+}
+
 .sky-typewriter-hud__warmup {
   background: #e4f6ea;
   color: #14603a;

@@ -9,7 +9,9 @@ import {
   applyTick,
   applyWord,
   comboMultiplier,
+  endPractice,
   createInitialState,
+  isFinished,
   resetRun,
   startRun,
   warmUpLeft,
@@ -162,4 +164,59 @@ test('score, words and accuracy are not changed by the warm-up or feathers', () 
   assert.equal(state.score, 10)
   assert.equal(state.wordsTyped, 1)
   assert.equal(state.accuracy, 50)
+})
+
+const practiceRun = () => startRun(createInitialState(), 'practice')
+
+test('challenge is the default mode and a practice run has no warm-up', () => {
+  assert.equal(createInitialState().mode, 'challenge')
+  assert.equal(playing().mode, 'challenge')
+  assert.equal(playing().warmUp, true)
+  const state = practiceRun()
+  assert.equal(state.mode, 'practice')
+  assert.equal(state.warmUp, false)
+  assert.equal(state.status, S.PLAYING)
+  assert.equal(startRun(state).mode, 'challenge') // Play Again keeps the mode only when it is passed in
+  assert.equal(resetRun(state).mode, 'practice')
+  assert.equal(createInitialState(0, 'nonsense').mode, 'challenge')
+})
+
+test('Free Practice never ends the flight: a miss clears the word, resets the combo and costs no feather', () => {
+  let state = applyWord(applyWord(practiceRun()))
+  for (let i = 0; i < 20; i += 1) state = applyMiss(state)
+  assert.equal(state.status, S.PLAYING)
+  assert.equal(state.lives, INITIAL_LIVES)
+  assert.equal(state.combo, 0)
+  assert.equal(state.bestCombo, 2)
+  assert.equal(state.wordsMissed, 20)
+  assert.equal(state.notice.kind, 'practice-cleared')
+  assert.equal(state.wordsTyped, 2)
+})
+
+test('Free Practice has no target score, and still tracks words, accuracy, combo and score', () => {
+  let state = practiceRun()
+  for (let i = 0; i < 100; i += 1) state = applyWord(state, { targetScore: 30 })
+  assert.equal(state.status, S.PLAYING)
+  assert.equal(state.wordsTyped, 100)
+  assert.equal(state.bestCombo, 100)
+  assert.ok(state.score > 30)
+  state = applyKeystroke(applyKeystroke(state, true), false)
+  assert.equal(state.accuracy, 50)
+})
+
+test('only a Free Practice session can be ended by the player, and it is then finished', () => {
+  const state = applyWord(practiceRun())
+  const ended = endPractice(state)
+  assert.equal(ended.status, S.SESSION_END)
+  assert.equal(isFinished(ended.status), true)
+  assert.equal(ended.wordsTyped, 1)
+  assert.deepEqual(applyWord(applyMiss(ended)), ended) // nothing changes after
+  assert.deepEqual(endPractice(playing()), playing()) // Challenge cannot be ended this way
+})
+
+test('Challenge keeps its rules next to Free Practice', () => {
+  let state = afterWarmUp()
+  state = applyMiss(applyMiss(applyMiss(state)))
+  assert.equal(state.status, S.GAME_OVER)
+  assert.equal(applyWord(playing(), { targetScore: 10 }).status, S.VICTORY)
 })

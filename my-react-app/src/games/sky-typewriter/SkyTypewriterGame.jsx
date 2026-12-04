@@ -25,7 +25,7 @@ import { formatDigits } from '../../utils/mathHeroText.js'
 import { playSound } from '../../utils/sound.js'
 import GameViewport from '../../components/game/GameViewport.jsx'
 import { lazyWithPreload } from '../../shared/lib/lazyWithPreload.js'
-import { SKY_TYPEWRITER_CONFIG } from '../skyTypewriterConfig.js'
+import { SKY_TYPEWRITER_CONFIG, SKY_TYPEWRITER_MODES } from '../skyTypewriterConfig.js'
 import useSkyTypewriterGame, { SKY_TYPEWRITER_STATUS } from '../useSkyTypewriterGame.js'
 import useWordTyping from '../useWordTyping.js'
 import GameOverModal from './GameOverModal.jsx'
@@ -58,9 +58,13 @@ export default function SkyTypewriterGame({
   const { record, totalXp, save, signedIn } = useSkyTypewriterResult(playerId, game)
   const {
     status, active, paused, finished, victory, runId,
-    startGame, playAgain, resetGame, setPaused, togglePause,
+    startGame, finishPractice, playAgain, resetGame, setPaused, togglePause,
     recordKeystroke, recordWord, loseLife, tickRun,
   } = game
+  // the mode picked on the start card (Challenge is the default) and Free Practice's pace; a flight keeps the mode it started in
+  const [pickedMode, setPickedMode] = useState(SKY_TYPEWRITER_MODES.CHALLENGE)
+  const [practiceSpeed, setPracticeSpeed] = useState(SKY_TYPEWRITER_CONFIG.practice.defaultSpeed)
+  const practice = game.practice
   const [sceneryFactor, setSceneryFactor] = useState(1) // reported by the pacer: the sky speeds up and eases off with the player
 
   const wordsRef = useRef([]) // live words, written by WordSpawner, read by useWordTyping
@@ -76,13 +80,13 @@ export default function SkyTypewriterGame({
 
   const handleStart = useCallback(() => {
     playSound('click')
-    begin(startGame)
-  }, [begin, startGame])
+    begin(() => startGame(pickedMode))
+  }, [begin, startGame, pickedMode])
 
   const handlePlayAgain = useCallback(() => {
     playSound('click')
-    begin(playAgain)
-  }, [begin, playAgain])
+    begin(() => playAgain(game.mode)) // the same mode again
+  }, [begin, playAgain, game.mode])
 
   const handleExit = useCallback(() => {
     playSound('click')
@@ -114,9 +118,9 @@ export default function SkyTypewriterGame({
   // it is free (a quiet click); otherwise it costs a feather.
   const warmUp = game.warmUp
   const onMiss = useCallback((word, { shielded = false } = {}) => {
-    playSound(warmUp || shielded ? 'click' : 'wrong')
+    playSound(warmUp || practice || shielded ? 'click' : 'wrong')
     loseLife({ shielded })
-  }, [loseLife, warmUp])
+  }, [loseLife, warmUp, practice])
 
   /* ---------- end-of-flight sound ---------- */
   useEffect(() => {
@@ -176,6 +180,20 @@ export default function SkyTypewriterGame({
             active={active}
             wordsRef={wordsRef}
             warmUp={warmUp}
+            safe={warmUp || practice}
+            mode={game.mode}
+            practiceSpeed={practiceSpeed}
+            onEndPractice={finishPractice}
+            onPracticeSpeed={setPracticeSpeed}
+            hudLabels={{
+              challenge: text.badgeChallenge,
+              practice: text.badgePractice,
+              speed: text.speedLabel,
+              relaxed: text.speedRelaxed,
+              normal: text.speedNormal,
+              end: text.endPractice,
+              cleared: text.practiceCleared,
+            }}
             accuracy={game.accuracy}
             onMiss={onMiss}
             onClock={tickRun}
@@ -190,8 +208,28 @@ export default function SkyTypewriterGame({
               <div className="stw-finish__icon" aria-hidden="true">⌨️</div>
               <h2 id="stw-start-title" className="stw-finish__title">{text.title}</h2>
               <p className="stw-finish__copy">{text.intro}</p>
-              <p className="stw-finish__copy is-small">{text.howTo} {text.goal(n(game.targetScore))}</p>
-              {record.bestScore > 0 && <p className="stw-badge is-inline">{text.best(n(record.bestScore))}</p>}
+              <p className="stw-finish__copy is-small">{text.howTo}{pickedMode === SKY_TYPEWRITER_MODES.CHALLENGE && ` ${text.goal(n(game.targetScore))}`}</p>
+              {/* Challenge (default) or Free Practice */}
+              <div className="stw-modes" role="radiogroup" aria-label={text.modeLabel}>
+                {[
+                  [SKY_TYPEWRITER_MODES.CHALLENGE, text.modeChallenge, text.modeChallengeCopy, '🏆'],
+                  [SKY_TYPEWRITER_MODES.PRACTICE, text.modePractice, text.modePracticeCopy, '🌤️'],
+                ].map(([value, label, copy, icon]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={pickedMode === value}
+                    className={`stw-mode${pickedMode === value ? ' is-picked' : ''}`}
+                    onClick={() => { playSound('click'); setPickedMode(value) }}
+                  >
+                    <span className="stw-mode__icon" aria-hidden="true">{icon}</span>
+                    <span className="stw-mode__label">{label}</span>
+                    <span className="stw-mode__copy">{copy}</span>
+                  </button>
+                ))}
+              </div>
+              {pickedMode === SKY_TYPEWRITER_MODES.CHALLENGE && record.bestScore > 0 && <p className="stw-badge is-inline">{text.best(n(record.bestScore))}</p>}
               <div className="stw-finish__actions">
                 <button type="button" className="stw-btn is-primary" onClick={handleStart} autoFocus>
                   {text.start}
@@ -212,6 +250,7 @@ export default function SkyTypewriterGame({
           <GameOverModal
             key={runId}
             victory={victory}
+            practice={practice}
             score={game.score}
             lives={game.lives}
             combo={game.combo}

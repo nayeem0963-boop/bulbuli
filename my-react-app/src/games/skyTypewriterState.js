@@ -6,6 +6,9 @@
  *                      │
  *                      └──score ≥ targetScore──▶ VICTORY
  *
+ * Free Practice (mode 'practice') shares the same states but never reaches GAME_OVER or VICTORY: a miss only clears the
+ * word and resets the combo, and the player ends the session (SESSION_END) when they like.
+ *
  * Failure is forgiving: the first minutes are a WARM-UP (no feather is lost until its time AND word count have both
  * passed; a missed word is just recycled), then each miss costs one feather (the hearts). A streak of 10 gives one back.
  * The numbers are in skyTypewriterConfig.js.
@@ -14,14 +17,18 @@
  * key off runId, so "Play Again" is one state change that resets everything at once.
  */
 
-import { SKY_TYPEWRITER_CONFIG } from './skyTypewriterConfig.js'
+import { SKY_TYPEWRITER_CONFIG, SKY_TYPEWRITER_MODES } from './skyTypewriterConfig.js'
 
 export const SKY_TYPEWRITER_STATUS = Object.freeze({
   IDLE: 'IDLE',
   PLAYING: 'PLAYING',
   GAME_OVER: 'GAME_OVER',
   VICTORY: 'VICTORY',
+  /** Free Practice only: the player ended the session (there is no Game Over in practice). */
+  SESSION_END: 'SESSION_END',
 })
+
+export const MODE = SKY_TYPEWRITER_MODES
 
 const { warmUp: WARM_UP, feathers: FEATHERS } = SKY_TYPEWRITER_CONFIG
 
@@ -34,11 +41,17 @@ export const BASE_WORD_POINTS = 10
 const MAX_COMBO_STEPS = 5
 
 export const isFinished = (status) => (
-  status === SKY_TYPEWRITER_STATUS.GAME_OVER || status === SKY_TYPEWRITER_STATUS.VICTORY
+  status === SKY_TYPEWRITER_STATUS.GAME_OVER
+  || status === SKY_TYPEWRITER_STATUS.VICTORY
+  || status === SKY_TYPEWRITER_STATUS.SESSION_END
 )
 
-export function createInitialState(runId = 0) {
+export const isPractice = (state) => state.mode === MODE.PRACTICE
+
+export function createInitialState(runId = 0, mode = MODE.CHALLENGE) {
   return {
+    /** 'challenge' (feathers, warm-up, target score) or 'practice' (no Game Over, no target score) */
+    mode: mode === MODE.PRACTICE ? MODE.PRACTICE : MODE.CHALLENGE,
     status: SKY_TYPEWRITER_STATUS.IDLE,
     paused: false,
     score: 0,
@@ -52,7 +65,7 @@ export function createInitialState(runId = 0) {
     totalKeystrokes: 0,
     runId,
     // warm-up: a safe practice window (see settleWarmUp)
-    warmUp: true,
+    warmUp: mode !== MODE.PRACTICE, // practice has no feathers to protect, so no warm-up
     runSeconds: 0,
     wordsRecycled: 0, // words that reached the danger zone during the warm-up and were safely cleared
     // a short message for the HUD toast: { id, kind } where kind is 'warmup-safe' | 'warmup-over' | 'feather-lost' | 'feather-restored'
@@ -84,13 +97,13 @@ export function applyTick(state, runSeconds) {
 }
 
 /** A fresh flight, already PLAYING: full hearts, no score, new runId. Used by Start and Play Again. */
-export const startRun = (state) => ({
-  ...createInitialState(state.runId + 1),
+export const startRun = (state, mode = MODE.CHALLENGE) => ({
+  ...createInitialState(state.runId + 1, mode),
   status: SKY_TYPEWRITER_STATUS.PLAYING,
 })
 
 /** Back to the start screen (Exit to Menu inside the game). Also bumps runId so the sky is cleared. */
-export const resetRun = (state) => createInitialState(state.runId + 1)
+export const resetRun = (state) => createInitialState(state.runId + 1, state.mode)
 
 const isLive = (state) => state.status === SKY_TYPEWRITER_STATUS.PLAYING && !state.paused
 
@@ -126,7 +139,8 @@ export function applyWord(state, { basePoints = BASE_WORD_POINTS, targetScore = 
     bestCombo: Math.max(state.bestCombo, combo),
     wordsTyped: state.wordsTyped + 1,
     lives: restores ? state.lives + 1 : state.lives,
-    status: score >= targetScore ? SKY_TYPEWRITER_STATUS.VICTORY : state.status,
+    // practice has no target score: it goes on until the player ends the session
+    status: !isPractice(state) && score >= targetScore ? SKY_TYPEWRITER_STATUS.VICTORY : state.status,
   }
   return settleWarmUp(restores ? withNotice(next, 'feather-restored') : next)
 }
@@ -140,6 +154,8 @@ export function applyWord(state, { basePoints = BASE_WORD_POINTS, targetScore = 
 export function applyMiss(state, { shielded = false } = {}) {
   if (!isLive(state)) return state
   const missed = { ...state, combo: 0, wordsMissed: state.wordsMissed + 1 }
+  // Free Practice: the word is just cleared, the streak resets, and the flight goes on
+  if (isPractice(state)) return withNotice({ ...missed, wordsRecycled: state.wordsRecycled + 1 }, 'practice-cleared')
   if (state.warmUp) return settleWarmUp(withNotice({ ...missed, wordsRecycled: state.wordsRecycled + 1 }, 'warmup-safe'))
   if (shielded) return missed
   const lives = Math.max(0, state.lives - 1)
@@ -152,6 +168,13 @@ export function applyMiss(state, { shielded = false } = {}) {
 
 export const applyPause = (state, paused) => (
   state.status === SKY_TYPEWRITER_STATUS.PLAYING && state.paused !== paused ? { ...state, paused } : state
+)
+
+/** Free Practice: the player ends the session to see their summary. Challenge cannot be ended this way. */
+export const endPractice = (state) => (
+  isPractice(state) && state.status === SKY_TYPEWRITER_STATUS.PLAYING
+    ? { ...state, status: SKY_TYPEWRITER_STATUS.SESSION_END, paused: false }
+    : state
 )
 
 export const finishRun = (state, status) => (
