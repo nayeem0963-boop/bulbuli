@@ -1,0 +1,107 @@
+/* Feedback button and modal (FeedbackModal.jsx). Uses the app's tokens from styles/global.css, with fallbacks. */
+.fbw-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  border: 2px solid var(--ink, #1b2a49);
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  background: var(--surface, #fff);
+  color: var(--text, #1b2a49);
+  box-shadow: 0 3px 0 var(--ink, #1b2a49);
+  font: 800 0.9rem var(--font-body, system-ui, sans-serif);
+  opacity: 0.92;
+  cursor: pointer;
+  transition: transform 100ms ease, opacity 100ms ease;
+}
+.fbw-fab:hover { opacity: 1; transform: translateY(-2px); }
+.fbw-fab:focus-visible, .fbw-star:focus-visible, .fbw-btn:focus-visible, .fbw-close:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.fbw-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: rgba(14, 28, 52, 0.55);
+}
+
+.fbw-card {
+  position: relative;
+  width: min(100%, 28rem);
+  max-height: 100%;
+  overflow-y: auto;
+  border: 3px solid var(--ink, #1b2a49);
+  border-radius: 22px;
+  padding: 1.4rem 1.2rem 1.2rem;
+  background: var(--surface, #fff);
+  color: var(--text, #1b2a49);
+  box-shadow: 0 6px 0 var(--ink, #1b2a49);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.fbw-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted, #4c5c7a);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fbw-title { margin: 0 2.5rem 0.9rem 0; font-size: 1.3rem; }
+.fbw-field { display: grid; gap: 0.3rem; margin-bottom: 0.8rem; font-weight: 700; font-size: 0.92rem; }
+.fbw-field input, .fbw-field select, .fbw-field textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid #5f7f8a;
+  border-radius: 10px;
+  padding: 0.45rem 0.65rem;
+  background: var(--surface, #fff);
+  color: var(--text, #1b2a49);
+  font: 500 1rem var(--font-body, system-ui, sans-serif);
+}
+.fbw-field textarea { min-height: 7rem; resize: vertical; }
+.fbw-field input:focus, .fbw-field select:focus, .fbw-field textarea:focus { outline: 3px solid #f59e0b; outline-offset: 1px; }
+
+.fbw-stars { display: flex; gap: 0.15rem; }
+.fbw-star {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #8a97ad;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.fbw-star.is-on { color: #d97706; }
+
+.fbw-note { margin: -0.3rem 0 0.8rem; color: var(--text-muted, #4c5c7a); font-size: 0.82rem; }
+.fbw-error { margin: 0 0 0.8rem; border-radius: 10px; padding: 0.5rem 0.7rem; background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 0.9rem; }
+.fbw-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.fbw-btn { min-height: 44px; border: 2px solid transparent; border-radius: 12px; padding: 0.4rem 1.1rem; font: 800 0.95rem var(--font-body, system-ui, sans-serif); cursor: pointer; }
+.fbw-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.fbw-btn.is-primary { background: #0f766e; color: #fff; }
+.fbw-btn.is-ghost { border-color: #5f7f8a; background: var(--surface, #fff); color: var(--text, #1b2a49); }
+.fbw-thanks { margin: 1.4rem 0.5rem; text-align: center; font-size: 1.3rem; font-weight: 800; }
+
+@media (max-width: 480px) {
+  .fbw-fab { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+  .fbw-card { padding: 1.2rem 1rem 1rem; }
+  .fbw-actions .fbw-btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .fbw-fab { transition: none; } }
