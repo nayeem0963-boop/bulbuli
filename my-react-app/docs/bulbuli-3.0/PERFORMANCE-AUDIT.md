@@ -24,3 +24,8 @@
 - Not in the build but in the repo (20 tracked files, ~100 MB): `_tmp-*.tgz`, `_to_delete/`, `_backup-*.webp`.
 - Fonts: four Google Fonts families (many weights) load from the CDN; trim weights actually used.
 - `supabaseClient` (215 kB, 58 kB gzip) is in the first load because `AuthProvider` needs it for session restore.
+
+## Checked, no change needed
+- `math-hero-mascot-cutout.webp` is fetched once on `/games/math-hero` (an earlier double count was a measuring artefact).
+- `arcade-entry` CSS is 203 kB raw / 40 kB gzip: fine. Lazy-loading `Login` / `Dashboard` would save ~8 kB gzip but adds
+  chunks (dist-baseline edit) for little gain, so it is left as is.
