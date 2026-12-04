@@ -54,3 +54,17 @@ export function pickSpawnPosition(existing, xRange, yRange, spawnZ, random = Mat
   }
   return { x: best.x, y: best.y, z: spawnZ }
 }
+
+/** How long a finished word's pill takes to pop away, in seconds. */
+export const POP_DURATION = 0.38
+
+/**
+ * The size multiplier of a pill that has just been completed, `progress` from 0 to 1: it swells quickly to 1.35x
+ * (a pulse) and then shrinks away to nothing. Starts at 1 so there is no jump at the moment the last key is pressed.
+ */
+export function popScale(progress) {
+  const p = Math.min(1, Math.max(0, progress))
+  if (p < 0.3) return 1 + 0.35 * Math.sin((p / 0.3) * (Math.PI / 2))
+  const u = (p - 0.3) / 0.7
+  return 1.35 * (1 - u * u)
+}

@@ -1,15 +1,17 @@
-import { memo, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
-import { CylinderGeometry, ExtrudeGeometry, MeshBasicMaterial, MeshStandardMaterial, Shape, SphereGeometry } from 'three'
+import { CylinderGeometry, ExtrudeGeometry, MathUtils, MeshBasicMaterial, MeshStandardMaterial, Shape, SphereGeometry } from 'three'
+import { MAX_DT, flightSignal, flightTargets, newFlightState, stepFlight } from './flightModel.js'
 
 /**
  * The player's craft: a little blue and orange propeller aeroplane, built from simple parts (cylinder
  * fuselage, hemisphere canopy, box wings, triangle tail fin, tail stabilisers, a spinning propeller and
  * landing gear). The nose points away from the camera, so the tail fin, wings and canopy are what show.
  * Everything hangs from ONE parent group (`PlayerAircraft3D`) so it banks, bobs and rolls as one.
- * A hit makes it do a happy barrel roll with a faster propeller (WordHitEffects sets `userData.cheer`);
- * a missed word makes it shudder and dip its nose (WordSpawner sets `userData.hurt`). Cosmetic only.
+ * It flies by flightModel.js: typing gently banks, turns and pitches it towards the word being typed (never more than
+ * 18 degrees of bank), it eases back to level when typing pauses, and a finished word lifts it with a short speed impulse.
+ * A missed word makes it shudder and dip its nose (WordSpawner sets `userData.hurt`). Cosmetic only.
  */
 const BODY = new CylinderGeometry(0.3, 0.3, 1.0, 28) // its length runs along y, turned to run along z below
 const TAIL_CONE = new CylinderGeometry(0.3, 0.1, 0.85, 28)
@@ -56,31 +58,62 @@ function Part({ geometry, material, position, rotation, scale }) {
   return <mesh geometry={geometry} material={material} position={position} rotation={rotation} scale={scale} castShadow receiveShadow />
 }
 
+const BASE_Y = -1 // the cruising height of the aircraft in the world
+
 function PlayerAircraft3D() {
   const root = useRef()
   const craft = useRef()
   const propeller = useRef()
   const leftWing = useRef()
   const rightWing = useRef()
+  const flight = useRef(newFlightState()) // { x, y, roll, pitch, yaw } + spring velocities, see flightModel.js
 
-  useFrame(({ clock }, delta) => {
+  // when this component goes away (new game, leaving the page) the scenery must stop surging
+  useEffect(() => () => { flightSignal.surge = 0 }, [])
+
+  useFrame(({ clock }, rawDelta) => {
+    const group = root.current
+    if (!group) return
+    const delta = Math.min(rawDelta, MAX_DT) // a long frame (tab switch) must not cause a jump
     const t = clock.elapsedTime
-    const user = root.current?.userData ?? {}
-    const cheer = t - (user.cheer ?? -10) // seconds since the last hit
-    const hurt = t - (user.hurt ?? -10) // seconds since a missed word
+    // typing leaves these on the group (WordHitEffects and WordSpawner write them): the word being typed,
+    // and the time of the last key, the last finished word and the last missed word
+    const user = group.userData
+    const cheer = t - (user.cheer ?? -10)
+    const hurt = t - (user.hurt ?? -10)
     const cheering = cheer >= 0 && cheer < 0.7
-    const roll = cheering ? easeInOut(cheer / 0.7) * Math.PI * 2 : 0 // a full barrel roll
-    const hop = cheering ? Math.sin((cheer / 0.7) * Math.PI) : 0
     const hurting = hurt >= 0 && hurt < 0.7
-    const shake = hurting ? Math.sin(hurt * 40) * 0.2 * (1 - hurt / 0.7) : 0
 
+    // 1. Where is the aircraft heading? Typing aims it at the word; silence (or no word) aims it at level, centred flight.
+    const state = flight.current
+    const targets = flightTargets({
+      flight: state,
+      aim: user.aim ?? null,
+      baseY: BASE_Y,
+      sinceKey: t - (user.typedAt ?? -10),
+      sinceWord: t - (user.completedAt ?? -10),
+      sinceHurt: hurt,
+    })
+    // 2. Ease the real state towards that target (critically damped spring, no snapping) and clamp the angles.
+    stepFlight(state, targets, delta)
+
+    // 3. Apply it to the whole aircraft. YXZ order = yaw first, then pitch, then roll about the nose, like an aeroplane.
+    group.rotation.order = 'YXZ'
+    group.position.set(state.x, BASE_Y + state.y, 0)
+    group.rotation.set(state.pitch, state.yaw, state.roll)
+
+    // 4. Share the speed impulse (eased again so it never pops) with the scenery, wind lines and camera.
+    flightSignal.surge = MathUtils.damp(flightSignal.surge, targets.surge, 7, delta)
+
+    // Only gentle "alive" motion is left on the inner group: a slow bob, a tiny sway and a happy pop on a finished word.
+    // (There is no barrel roll any more.)
     if (craft.current) {
-      craft.current.position.y = Math.sin(t * 1.7) * 0.1 + hop * 0.25
-      craft.current.rotation.z = Math.sin(t * 0.9) * 0.1 + roll + shake // gentle banking, plus the roll
-      craft.current.rotation.x = Math.sin(t * 1.3) * 0.035 + (hurting ? 0.3 * (1 - hurt / 0.7) : 0) - hop * 0.12 // nose dips when a word is missed
-      craft.current.rotation.y = Math.sin(t * 0.6) * 0.05
+      const hop = cheering ? Math.sin((cheer / 0.7) * Math.PI) : 0
+      craft.current.position.y = Math.sin(t * 1.7) * 0.06
+      craft.current.rotation.z = Math.sin(t * 0.9) * 0.025 + (hurting ? Math.sin(hurt * 40) * 0.12 * (1 - hurt / 0.7) : 0) // a shudder on a miss
+      craft.current.scale.setScalar(1 + hop * 0.05)
     }
-    if (propeller.current) propeller.current.rotation.z += delta * (cheering ? 70 : 42)
+    if (propeller.current) propeller.current.rotation.z += delta * (cheering ? 70 : 42 + flightSignal.surge * 30)
     // the wings flex a little in the air
     const flex = Math.sin(t * 3.1) * 0.025
     if (leftWing.current) leftWing.current.rotation.z = 0.05 + flex
@@ -141,7 +174,5 @@ function PlayerAircraft3D() {
     </group>
   )
 }
-
-const easeInOut = (x) => (x < 0.5 ? 2 * x * x : 1 - ((-2 * x + 2) ** 2) / 2)
 
 export default memo(PlayerAircraft3D)

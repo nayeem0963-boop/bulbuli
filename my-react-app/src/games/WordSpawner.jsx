@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { advanceWord, pickSpawnPosition, wordScale } from './wordField.js'
+import { POP_DURATION, advanceWord, pickSpawnPosition, popScale, wordScale } from './wordField.js'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, RoundedBox, Text } from '@react-three/drei'
 import { MeshBasicMaterial } from 'three'
@@ -34,6 +34,7 @@ const linearHex = (hex) => {
   return (channel(1) << 16) | (channel(3) << 8) | channel(5)
 }
 const TYPED_COLOR = linearHex('#3ddc84') // a bright, clear green
+const NEXT_COLOR = linearHex('#ffe45e') // the letter to press next, bright yellow
 const ACTIVE_RIM = '#ffd84d'
 
 function WordTarget({ word, registerGroup }) {
@@ -45,11 +46,16 @@ function WordTarget({ word, registerGroup }) {
   const plateColor = PLATE_COLORS[word.id % PLATE_COLORS.length]
   const textWidth = layout?.width ?? length * 0.5
   const plateWidth = textWidth + 1
-  // typed letters turn green; the rest stay white (one text object, so letters keep their spacing)
-  const colorRanges = useMemo(
-    () => (word.progressIndex > 0 ? { 0: TYPED_COLOR, [word.progressIndex]: 0xffffff } : { 0: 0xffffff }),
-    [word.progressIndex],
-  )
+  // typed letters turn bright green, the letter to press next is yellow, the rest stay white
+  // (one text object, so letters keep their spacing; keys are the index where each colour starts)
+  const colorRanges = useMemo(() => {
+    const typed = word.progressIndex
+    if (typed <= 0) return { 0: 0xffffff }
+    const ranges = { 0: TYPED_COLOR }
+    if (typed < length) ranges[typed] = NEXT_COLOR
+    if (typed + 1 < length) ranges[typed + 1] = 0xffffff
+    return ranges
+  }, [word.progressIndex, length])
   // where the next letter to type sits, for the marker under it
   const next = Math.min(word.progressIndex, length - 1)
   const caret = layout?.carets?.[next * 4] !== undefined
@@ -146,6 +152,7 @@ function WordSpawner({
   const renderedProgress = useRef(new Map())
   const flashOverlay = useRef(null)
   const flashStrength = useRef(0)
+  const popping = useRef([]) // finished words that are still playing their pop animation: { word, start }
   const elapsed = useRef(0)
   const nextId = useRef(0)
   const wordIndex = useRef(0)
@@ -171,6 +178,7 @@ function WordSpawner({
     records.current = []
     groups.current.clear()
     renderedProgress.current.clear()
+    popping.current = []
     elapsed.current = 0
     nextId.current = 0
     wordIndex.current = 0
@@ -222,6 +230,11 @@ function WordSpawner({
       missed.forEach((word) => onMiss?.(word))
     }
 
+    // a finished word leaves the live list at once (it can no longer be typed), but its pill stays on screen to play a short pop
+    const finished = records.current.filter((word) => word.completed)
+    finished.forEach((word) => {
+      popping.current.push({ word: { ...word, progressIndex: word.target.length, position: { ...word.position } }, start: clock.elapsedTime })
+    })
     const removed = records.current.filter((word) => word.completed || word.position.z <= despawnZ)
     if (removed.length) {
       records.current.splice(
@@ -232,6 +245,22 @@ function WordSpawner({
       missed.forEach((word) => onPass?.(word))
       removed.forEach((word) => renderedProgress.current.delete(word.id))
       changed = true
+    }
+
+    // pop animation: the pill swells to 1.35x, then shrinks to nothing (popScale), still drifting towards the aircraft
+    if (popping.current.length) {
+      popping.current = popping.current.filter((entry) => {
+        const progress = (clock.elapsedTime - entry.start) / POP_DURATION
+        if (progress >= 1) return false
+        entry.word.position.z -= speed * difficulty.speedMultiplier * delta
+        const group = groups.current.get(entry.word.id)
+        if (group) {
+          group.position.z = entry.word.position.z
+          group.scale.setScalar(wordScale(entry.word.position.z) * popScale(progress))
+        }
+        return true
+      })
+      changed = true // keeps the list in step so the pill unmounts when its pop ends
     }
 
     const interval = Math.max(0.1, spawnInterval * difficulty.spawnIntervalMultiplier)
@@ -258,7 +287,10 @@ function WordSpawner({
     }
     if (changed) {
       // React gets a snapshot; the live records stay owned by this frame loop (never mutate state)
-      setVisibleWords(records.current.map((word) => ({ ...word, position: { ...word.position } })))
+      setVisibleWords([
+        ...records.current.map((word) => ({ ...word, position: { ...word.position } })),
+        ...popping.current.map(({ word }) => ({ ...word, position: { ...word.position } })), // same ids, so a popping pill never remounts
+      ])
       if (wordsRef) wordsRef.current = [...records.current]
     }
   })

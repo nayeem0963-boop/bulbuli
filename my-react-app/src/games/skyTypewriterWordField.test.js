@@ -54,3 +54,16 @@ test('with nothing else in the sky any spot is fine, and finished or near words 
   const b = pickSpawnPosition([], [-6, 6], [-0.5, 4], 36, rng(9))
   assert.deepEqual(a, b)
 })
+
+test('a completed pill pulses up, then shrinks away, without jumping', async () => {
+  const { popScale, POP_DURATION } = await import('./wordField.js')
+  assert.equal(popScale(0), 1)
+  assert.equal(popScale(1), 0)
+  assert.ok(popScale(0.3) > 1.3 && POP_DURATION < 0.6)
+  let previous = popScale(0)
+  for (let p = 0.01; p <= 1; p += 0.01) {
+    const next = popScale(p)
+    assert.ok(next >= 0 && Math.abs(next - previous) < 0.08, `smooth at ${p}`)
+    previous = next
+  }
+})

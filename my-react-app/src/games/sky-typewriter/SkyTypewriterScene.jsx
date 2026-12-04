@@ -33,6 +33,7 @@ import SceneReady from '../../components/game/SceneReady.jsx'
 import InfiniteSkyEnvironment from '../InfiniteSkyEnvironment.jsx'
 import PlayerAircraft3D from '../PlayerAircraft3D.jsx'
 import SkyTypewriter3D from '../SkyTypewriter3D.jsx'
+import WingtipLines from '../WingtipLines.jsx'
 import WordSpawner from '../WordSpawner.jsx'
 
 /** @param {SkyTypewriterSceneProps} props */
@@ -70,6 +71,7 @@ export default function SkyTypewriterScene({
       >
         <InfiniteSkyEnvironment speed={worldSpeed} />
         <PlayerAircraft3D />
+        <WingtipLines speed={worldSpeed} />
         <WordSpawner
           words={words}
           score={score}

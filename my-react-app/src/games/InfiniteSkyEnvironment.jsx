@@ -1,5 +1,6 @@
 import { memo, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { flightSignal } from './flightModel.js'
 import {
   BoxGeometry,
   ConeGeometry,
@@ -58,6 +59,9 @@ function createParticles(count, seed, minSize, maxSize) {
   }))
 }
 
+// how much a speed impulse (a finished word) speeds the scenery up: 1 + surge * 0.6 at the peak
+const SURGE_SCENERY = 0.6
+
 function ParticleField({ count, seed, speed, minSize, maxSize, geometry, material, streaks = false }) {
   const mesh = useRef()
   const particles = useMemo(() => createParticles(count, seed, minSize, maxSize), [count, seed, minSize, maxSize])
@@ -69,7 +73,7 @@ function ParticleField({ count, seed, speed, minSize, maxSize, geometry, materia
 
     particles.forEach((particle, index) => {
       const position = positions[index]
-      position[2] -= speed * delta
+      position[2] -= speed * (1 + flightSignal.surge * SURGE_SCENERY) * delta // faster for a moment after a finished word
       if (position[2] < RESET_Z) position[2] += FIELD_LENGTH
 
       dummy.position.set(...position)
@@ -100,7 +104,7 @@ function MovingCluster({ position, speed, wrapDistance, bob = 0, phase = 0, chil
 
   useFrame(({ clock }, delta) => {
     if (!cluster.current) return
-    cluster.current.position.z -= speed * delta
+    cluster.current.position.z -= speed * (1 + flightSignal.surge * SURGE_SCENERY) * delta
     if (cluster.current.position.z < RESET_Z) cluster.current.position.z += wrapDistance
     if (bob) cluster.current.position.y = position[1] + Math.sin(clock.elapsedTime * 0.6 + phase) * bob
   })

@@ -34,6 +34,15 @@ The nose points away from the camera, so the fin, wings and canopy show. It bank
 barrel roll with a faster propeller when a letter hits** and **shudders and dips its nose when a word is missed**. Cosmetic only. The
 home-page tile (Typing page) shows the same aeroplane as a small inline SVG.
 
+## Flight feel, typing feedback and camera
+
+- **Flight model** (`flightModel.js`, pure and unit-tested): the aircraft never snaps. Each key sets a *target* (x/y drift, roll, yaw, pitch toward the aimed word); a critically damped spring (`smoothDamp`, frame-rate independent) chases it. Bank is clamped to 18 degrees, pitch 10, yaw 12, and roll/yaw are coupled (turn toward a word = bank one way + yaw the same way). The target weight fades to zero about 1.4 s after the last key, so the plane auto-levels.
+- **Typing feedback**: matched letters green, the next letter yellow, the rest white. Each correct key fires a tracer from the nose to the word plus sparks. Completing a word pops the pill (scale pulse), bursts a small cloud at the target, lifts the plane and gives a speed surge.
+- **Surge** only affects scenery, wingtip lines and camera (never word speed), so gameplay balance is unchanged.
+- **Camera** (`CameraRig`): position and look point are damped separately (spring-arm lag), with a slight roll follow, and FOV and pull-back widen on surge, keeping the word area steady near upper centre.
+- **Wingtip lines** (`WingtipLines.jsx`): 48 pooled streaks whose rate and speed rise with surge.
+- Tests: `flightModel.test.js` (limits, sign coupling, gentle start, 30 vs 144 fps, auto-level, lift/surge) and a `popScale` test.
+
 ## Also
 - The home-page tile for the game (Typing page) shows Mochi and the same navy word plate with green typed letters.
 - Tests: `skyTypewriterWordField.test.js` (distance size, grow-in, spread-out spawning). Browser runs on a production build: desktop,
