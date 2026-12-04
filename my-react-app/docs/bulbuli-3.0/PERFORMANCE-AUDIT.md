@@ -22,7 +22,10 @@
   subscription immediately, and `auth.getSession()` answers "signed out" without loading when the browser has no saved
   session and the URL has no sign-in result. Verified in a browser against a stub Supabase: a guest landing on the home
   page makes 0 Supabase requests and loads no library chunk; opening a game loads it and the analytics batch is sent;
-  a saved session is restored; password sign-in works. Test: `src/supabaseClient.test.js`.
+  a saved session is restored; password sign-in works. If the library chunk cannot be downloaded (offline, or a
+  new deploy replaced the file) it retries once, then calls answer with a supabase-style `{ data: null, error }`
+  instead of rejecting (checked with the chunk blocked: no page errors, the login form shows a message). Test:
+  `src/supabaseClient.test.js`.
 - **Math Hero share card is a JPEG** (`public/og/math-hero-card.jpg`, 256 kB instead of the 728 kB PNG; same 1080x1350,
   no banding). `share/math-hero/index.html` points at it (plus `og:image:type`).
 - **Clutter removed** (~120 MB of history stays in git, but not in the tree): `_tmp-*.tgz`, `_to_delete/`,

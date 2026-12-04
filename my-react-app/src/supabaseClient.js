@@ -49,6 +49,7 @@ function attachSubscription(handle) {
 
 function loadClient() {
   clientPromise ??= import('@supabase/supabase-js')
+    .catch(() => new Promise((resolve) => setTimeout(resolve, 800)).then(() => import('@supabase/supabase-js')))
     .then(({ createClient }) => {
       realClient = createClient(
         supabaseUrl || 'http://localhost:54321',
@@ -90,6 +91,10 @@ function signInResultInUrl() {
     || /(access_token|error_description)=|type=recovery/.test(hash)
 }
 
+// If the library cannot be downloaded (offline, or a new deploy replaced the old file), calls answer the way
+// supabase-js answers a failed request, `{ data: null, error }`, so no caller has to handle a rejection.
+const loadFailure = () => ({ data: null, error: { name: 'SupabaseLoadError', message: 'Could not reach the sign-in service. Check your connection and try again.', status: 0 } })
+
 const signedOut = () => Promise.resolve({ data: { session: null }, error: null })
 
 const authMethods = {
@@ -109,7 +114,7 @@ const authMethods = {
   },
   getSession() {
     if (realClient || clientPromise || hasSavedSession() || signInResultInUrl()) {
-      return loadClient().then((client) => client.auth.getSession())
+      return loadClient().then((client) => client.auth.getSession(), loadFailure)
     }
     return signedOut()
   },
@@ -119,7 +124,7 @@ const auth = new Proxy(authMethods, {
   get(target, name) {
     if (typeof name === 'symbol') return undefined
     if (Object.hasOwn(target, name)) return target[name]
-    return (...args) => loadClient().then((client) => client.auth[name](...args))
+    return (...args) => loadClient().then((client) => client.auth[name](...args), loadFailure)
   },
 })
 
@@ -132,7 +137,7 @@ function deferred(steps) {
       if ('get' in step) { owner = value; value = value[step.get] } else { value = value.apply(owner, step.call) }
     }
     return value // a query builder: returning it from then() sends the request
-  })
+  }, loadFailure)
   return new Proxy(function deferredCall() {}, {
     get(_target, name) {
       if (name === 'then') return (onFulfilled, onRejected) => run().then(onFulfilled, onRejected)
