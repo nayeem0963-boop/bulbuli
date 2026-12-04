@@ -39,7 +39,7 @@
  * @property {(factor: number) => void} onPace         scenery speed factor from the pacer
  * @property {string} [loadingLabel]                   spinner text until the first frame
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import GameLoadingSpinner from '../../components/game/GameLoadingSpinner.jsx'
 import SceneReady from '../../components/game/SceneReady.jsx'
 import InfiniteSkyEnvironment from '../InfiniteSkyEnvironment.jsx'
@@ -79,6 +79,7 @@ export default function SkyTypewriterScene({
   onPace,
   loadingLabel,
 }) {
+  const flashRef = useRef(null) // the missed-word flash, a plain overlay (not drei's <Html>, which could not be unmounted cleanly)
   const [ready, setReady] = useState(false)
   const markReady = useCallback(() => setReady(true), [])
 
@@ -98,6 +99,7 @@ export default function SkyTypewriterScene({
           active={active}
           wordsRef={wordsRef}
           effectsRef={effectsRef}
+          flashRef={flashRef}
           safe={safe}
           mode={mode}
           practiceSpeed={practiceSpeed}
@@ -108,6 +110,7 @@ export default function SkyTypewriterScene({
         />
         <SceneReady onReady={markReady} />
       </SkyTypewriter3D>
+      <div ref={flashRef} className="stw-flash" aria-hidden="true" />
       {/* the stats are a plain overlay next to the canvas, not drei's <Html fullscreen>, whose position depended on the
           page layout at mount and could end up shifted above the canvas and cut off */}
       <SkyTypewriterHUD

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { POP_DURATION, advanceWord, pickSpawnPosition, popScale, wordScale } from './wordField.js'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Html, RoundedBox, Text } from '@react-three/drei'
+import { RoundedBox, Text } from '@react-three/drei'
 import { MeshBasicMaterial } from 'three'
 // Fredoka Bold (SIL Open Font License, see sky-typewriter/fonts): a round, friendly face that ships with the game,
 // so words never wait on (or fail to load from) a font server.
@@ -146,6 +146,7 @@ function WordSpawner({
   yRange = DEFAULT_Y_RANGE,
   wordsRef,
   effectsRef,
+  flashRef, // a plain <div> outside the canvas that flashes when a word is missed (colour and opacity are set here)
   onSpawn,
   onPass,
   onMiss, // (word, { shielded }) a word reached the danger zone
@@ -156,7 +157,6 @@ function WordSpawner({
   const records = useRef([])
   const groups = useRef(new Map())
   const renderedProgress = useRef(new Map())
-  const flashOverlay = useRef(null)
   const flashStrength = useRef(0)
   const flashColor = useRef('#ff4b55')
   const popping = useRef([]) // finished words that are still playing their pop animation: { word, start }
@@ -218,9 +218,10 @@ function WordSpawner({
 
   useFrame(({ clock }, delta) => {
     flashStrength.current = Math.max(0, flashStrength.current - delta * 2.8)
-    if (flashOverlay.current) {
-      flashOverlay.current.style.opacity = String(flashStrength.current * 0.5)
-      flashOverlay.current.style.background = flashColor.current
+    const flash = flashRef?.current
+    if (flash) {
+      flash.style.opacity = String(flashStrength.current * 0.5)
+      flash.style.background = flashColor.current
     }
     // Paused, game over, victory or start screen: words hold still, nothing spawns, nothing is missed.
     if (!active || !Array.isArray(words) || words.length === 0) return
@@ -364,19 +365,6 @@ function WordSpawner({
       {visibleWords.map((word) => (
         <WordTarget key={word.id} word={word} registerGroup={registerGroup} />
       ))}
-      <Html fullscreen>
-        <div
-          ref={flashOverlay}
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: '#ff4b55',
-            opacity: 0,
-            pointerEvents: 'none',
-          }}
-        />
-      </Html>
     </>
   )
 }
