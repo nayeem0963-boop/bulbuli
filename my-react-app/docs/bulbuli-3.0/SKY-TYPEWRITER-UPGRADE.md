@@ -43,6 +43,16 @@ home-page tile (Typing page) shows the same aeroplane as a small inline SVG.
 - **Wingtip lines** (`WingtipLines.jsx`): 48 pooled streaks whose rate and speed rise with surge.
 - Tests: `flightModel.test.js` (limits, sign coupling, gentle start, 30 vs 144 fps, auto-level, lift/surge) and a `popScale` test.
 
+## Pacing and fair failure
+
+All numbers live in one object, `src/games/skyTypewriterConfig.js` (`SKY_TYPEWRITER_CONFIG`). Scoring, combo, XP and the Flight Ended stats are unchanged.
+
+- **Warm-up**: a flight cannot end until 60 s of play AND 18 words (typed or recycled) have passed. A word that reaches the danger zone is recycled with a soft puff and a "Warm-Up Safe!" toast, and the combo resets. The HUD shows a `Warm-Up Safe` badge with the time (then words) left.
+- **Feathers** (the 3 hearts): after the warm-up a miss costs one and opens a 1.5 s recovery window in which further misses are free. Every 10th word of a streak (x10, x20) restores one lost feather. The flight ends only when all 3 are gone.
+- **Adaptive pace** (`skyTypewriterPacing.js`, unit-tested): each finished word gives a WPM sample timed from when the player could first start it, so waiting for a spawn is not counted. The last 6 words make the rolling WPM. The pace starts at 22 WPM (a word takes about 17 s to arrive, a new one every ~4 s), eases down quickly when the player is slower, quiet for 6 s+, or the sky is crowded (spawn gap up to +25%, speed down to -20%), and rises slowly (up to rolling WPM x 1.12) when the player holds 35+ WPM at 90%+ accuracy. Beginners also keep short words longer. The old per-score speed multiplier is no longer used.
+- **HUD** is now a plain overlay on the stage (it used drei's fullscreen Html, which could sit above the canvas and be cut off).
+- Tests: `skyTypewriterState.test.js` (warm-up, feathers, restore) and `skyTypewriterPacing.test.js`.
+
 ## Also
 - The home-page tile for the game (Typing page) shows Mochi and the same navy word plate with green typed letters.
 - Tests: `skyTypewriterWordField.test.js` (distance size, grow-in, spread-out spawning). Browser runs on a production build: desktop,

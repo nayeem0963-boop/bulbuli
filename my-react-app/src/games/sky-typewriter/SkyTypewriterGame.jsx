@@ -18,13 +18,14 @@
  * enough to reset the sky. Leaving the game unmounts it and R3F disposes the renderer and
  * stops its requestAnimationFrame loop. Every listener and timer here is removed in cleanup.
  */
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { playPath } from '../../arcade/zone.js'
 import { formatDigits } from '../../utils/mathHeroText.js'
 import { playSound } from '../../utils/sound.js'
 import GameViewport from '../../components/game/GameViewport.jsx'
 import { lazyWithPreload } from '../../shared/lib/lazyWithPreload.js'
+import { SKY_TYPEWRITER_CONFIG } from '../skyTypewriterConfig.js'
 import useSkyTypewriterGame, { SKY_TYPEWRITER_STATUS } from '../useSkyTypewriterGame.js'
 import useWordTyping from '../useWordTyping.js'
 import GameOverModal from './GameOverModal.jsx'
@@ -35,6 +36,9 @@ import { GameFullscreenButton } from '../../arcade/GameFullscreen.jsx'
 
 // three.js, R3F and the sky scene load only when this game opens.
 const SkyTypewriterScene = lazyWithPreload(() => import('./SkyTypewriterScene.jsx'))
+
+/** How fast the sky scrolls at the starting pace; the pacer scales it with the player's pace (skyTypewriterConfig.js). */
+const SCENERY_BASE_SPEED = SKY_TYPEWRITER_CONFIG.pacing.scenery.baseSpeed
 
 /** World speed behind the summary: a slow drift instead of a frozen sky. */
 const FINISHED_DRIFT_SPEED = 1.5
@@ -55,8 +59,9 @@ export default function SkyTypewriterGame({
   const {
     status, active, paused, finished, victory, runId,
     startGame, playAgain, resetGame, setPaused, togglePause,
-    recordKeystroke, recordWord, loseLife,
+    recordKeystroke, recordWord, loseLife, tickRun,
   } = game
+  const [sceneryFactor, setSceneryFactor] = useState(1) // reported by the pacer: the sky speeds up and eases off with the player
 
   const wordsRef = useRef([]) // live words, written by WordSpawner, read by useWordTyping
   const effectsRef = useRef([]) // hit-beam events, written by useWordTyping, drained by WordHitEffects
@@ -105,10 +110,13 @@ export default function SkyTypewriterGame({
     onWordComplete,
   })
 
-  const onMiss = useCallback(() => {
-    playSound('wrong')
-    loseLife()
-  }, [loseLife])
+  // A word reached the danger zone. In the warm-up, or inside the short recovery window after a lost feather,
+  // it is free (a quiet click); otherwise it costs a feather.
+  const warmUp = game.warmUp
+  const onMiss = useCallback((word, { shielded = false } = {}) => {
+    playSound(warmUp || shielded ? 'click' : 'wrong')
+    loseLife({ shielded })
+  }, [loseLife, warmUp])
 
   /* ---------- end-of-flight sound ---------- */
   useEffect(() => {
@@ -135,7 +143,7 @@ export default function SkyTypewriterGame({
     }
   }, [status, togglePause, setPaused])
 
-  const worldSpeed = active ? game.flightSpeed : finished ? FINISHED_DRIFT_SPEED : 0
+  const worldSpeed = active ? SCENERY_BASE_SPEED * sceneryFactor : finished ? FINISHED_DRIFT_SPEED : 0
 
   return (
     <div className={`stw${embedded ? ' is-embedded' : ''}`}>
@@ -160,12 +168,18 @@ export default function SkyTypewriterGame({
             paused={paused}
             status={status}
             onTogglePause={togglePause}
+            warmUpLeft={game.warmUpLeft}
+            notice={game.notice}
             worldSpeed={worldSpeed}
             words={SKY_TYPEWRITER_WORDS}
             runId={runId}
             active={active}
             wordsRef={wordsRef}
+            warmUp={warmUp}
+            accuracy={game.accuracy}
             onMiss={onMiss}
+            onClock={tickRun}
+            onPace={setSceneryFactor}
             loadingLabel={text.loading}
           />
         </GameViewport>
@@ -199,6 +213,11 @@ export default function SkyTypewriterGame({
             key={runId}
             victory={victory}
             score={game.score}
+            lives={game.lives}
+            combo={game.combo}
+            paused={paused}
+            status={status}
+            onTogglePause={togglePause}
             wordsTyped={game.wordsTyped}
             accuracy={game.accuracy}
             bestCombo={game.bestCombo}

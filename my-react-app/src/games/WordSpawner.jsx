@@ -7,6 +7,7 @@ import { MeshBasicMaterial } from 'three'
 // so words never wait on (or fail to load from) a font server.
 import fredokaUrl from './sky-typewriter/fonts/fredoka-700.woff?url'
 import { getSkyTypewriterDifficulty } from './skyTypewriterDifficulty.js'
+import { createPacer } from './skyTypewriterPacing.js'
 
 const DEFAULT_WORDS = ['sky', 'bird', 'cloud', 'fly', 'star', 'flower', 'rainbow', 'sunshine', 'butterfly', 'adventure']
 const DEFAULT_X_RANGE = [-6, 6]
@@ -134,17 +135,20 @@ function WordSpawner({
   score = 0,
   runId = 0,
   active = true,
-  spawnInterval = 2.5,
-  speed = 8,
+  warmUp = false, // the safe practice window: a missed word is recycled with a soft cue instead of costing a feather
+  accuracy = 100, // the run's accuracy, so steady accurate typing can earn a faster pace
   spawnZ = 36,
   despawnZ = -7,
   maxWords = 5,
   xRange = DEFAULT_X_RANGE,
   yRange = DEFAULT_Y_RANGE,
   wordsRef,
+  effectsRef,
   onSpawn,
   onPass,
-  onMiss,
+  onMiss, // (word, { shielded }) a word reached the danger zone
+  onClock, // (seconds) the run's active seconds, for the warm-up countdown
+  onPace, // (sceneryFactor) how fast the sky behind should scroll, 1 = the starting pace
 }) {
   const [visibleWords, setVisibleWords] = useState([])
   const records = useRef([])
@@ -152,8 +156,12 @@ function WordSpawner({
   const renderedProgress = useRef(new Map())
   const flashOverlay = useRef(null)
   const flashStrength = useRef(0)
+  const flashColor = useRef('#ff4b55')
   const popping = useRef([]) // finished words that are still playing their pop animation: { word, start }
   const elapsed = useRef(0)
+  const pacer = useRef(createPacer()) // adaptive speed and spawn gap (skyTypewriterPacing.js), one per run
+  const lastSecond = useRef(0)
+  const lastScenery = useRef(1)
   const nextId = useRef(0)
   const wordIndex = useRef(0)
   const difficulty = getSkyTypewriterDifficulty(score)
@@ -180,10 +188,14 @@ function WordSpawner({
     renderedProgress.current.clear()
     popping.current = []
     elapsed.current = 0
+    pacer.current = createPacer()
+    lastSecond.current = 0
+    lastScenery.current = 1
+    onPace?.(1)
     nextId.current = 0
     wordIndex.current = 0
     if (wordsRef) wordsRef.current = []
-  }, [runId, wordsRef])
+  }, [runId, wordsRef, onPace])
 
   useEffect(() => {
     return () => {
@@ -198,19 +210,43 @@ function WordSpawner({
 
   useFrame(({ clock }, delta) => {
     flashStrength.current = Math.max(0, flashStrength.current - delta * 2.8)
-    if (flashOverlay.current) flashOverlay.current.style.opacity = String(flashStrength.current * 0.5)
+    if (flashOverlay.current) {
+      flashOverlay.current.style.opacity = String(flashStrength.current * 0.5)
+      flashOverlay.current.style.background = flashColor.current
+    }
     // Paused, game over, victory or start screen: words hold still, nothing spawns, nothing is missed.
     if (!active || !Array.isArray(words) || words.length === 0) return
 
-    elapsed.current += delta
+    const pace = pacer.current
+    const step = Math.min(delta, 0.1) // a long frame (tab switch) must not jump the sky
+    elapsed.current += step
     let changed = false
+
+    // Adaptive pacing: speed and spawn gap follow how the player is typing (see skyTypewriterPacing.js).
+    pace.tick(step, {
+      crowd: records.current.filter((word) => !word.completed).length,
+      hasWord: records.current.some((word) => !word.completed),
+      accuracyPercent: accuracy,
+    })
+    const wordSpeed = pace.speed
+    // report whole seconds (the warm-up countdown) and the scenery speed (in 5% steps) only when they change
+    const wholeSeconds = Math.floor(pace.clock)
+    if (wholeSeconds !== lastSecond.current) {
+      lastSecond.current = wholeSeconds
+      onClock?.(wholeSeconds)
+    }
+    const scenery = Math.round(pace.sceneryFactor * 20) / 20
+    if (scenery !== lastScenery.current) {
+      lastScenery.current = scenery
+      onPace?.(scenery)
+    }
 
     for (const word of records.current) {
       if (word.completed) {
         changed = true
         continue
       }
-      const z = advanceWord(word, speed * difficulty.speedMultiplier * delta)
+      const z = advanceWord(word, wordSpeed * step)
       const group = groups.current.get(word.id)
       if (group) {
         group.position.z = z
@@ -218,21 +254,38 @@ function WordSpawner({
       }
       if (renderedProgress.current.get(word.id) !== word.progressIndex) {
         renderedProgress.current.set(word.id, word.progressIndex)
+        pace.noteActivity() // a key was typed: the player is not idle
         changed = true
       }
     }
 
     const missed = records.current.filter((word) => !word.completed && word.position.z <= despawnZ)
     if (missed.length) {
-      flashStrength.current = 1
       const bird = scene.getObjectByName('PlayerAircraft3D')
-      if (bird) bird.userData.hurt = clock.elapsedTime // the bird gives a little wobble
-      missed.forEach((word) => onMiss?.(word))
+      let costly = false
+      missed.forEach((word) => {
+        // after a lost feather there is a short recovery window in which further misses are free
+        const shielded = pace.takeMiss({ warmUp })
+        if (!warmUp && !shielded) costly = true
+        if (warmUp && effectsRef) {
+          // warm-up: a soft puff where the word melts away, no red flash
+          effectsRef.current.push({ kind: 'puff', position: { x: word.position.x, y: word.position.y, z: 1.5 } })
+        }
+        onMiss?.(word, { shielded })
+      })
+      flashColor.current = costly ? '#ff4b55' : '#ffffff' // red for a lost feather, soft white otherwise
+      if (costly) {
+        flashStrength.current = 1 // red flash and a wobble: a feather was lost
+        if (bird) bird.userData.hurt = clock.elapsedTime
+      } else {
+        flashStrength.current = Math.max(flashStrength.current, warmUp ? 0.35 : 0.5) // a gentler flash, no wobble
+      }
     }
 
     // a finished word leaves the live list at once (it can no longer be typed), but its pill stays on screen to play a short pop
     const finished = records.current.filter((word) => word.completed)
     finished.forEach((word) => {
+      pace.recordWord({ length: word.target.length, spawnedAt: word.spawnedAt }) // a typing-speed sample for the rolling WPM
       popping.current.push({ word: { ...word, progressIndex: word.target.length, position: { ...word.position } }, start: clock.elapsedTime })
     })
     const removed = records.current.filter((word) => word.completed || word.position.z <= despawnZ)
@@ -252,7 +305,7 @@ function WordSpawner({
       popping.current = popping.current.filter((entry) => {
         const progress = (clock.elapsedTime - entry.start) / POP_DURATION
         if (progress >= 1) return false
-        entry.word.position.z -= speed * difficulty.speedMultiplier * delta
+        entry.word.position.z -= wordSpeed * step
         const group = groups.current.get(entry.word.id)
         if (group) {
           group.position.z = entry.word.position.z
@@ -263,11 +316,13 @@ function WordSpawner({
       changed = true // keeps the list in step so the pill unmounts when its pop ends
     }
 
-    const interval = Math.max(0.1, spawnInterval * difficulty.spawnIntervalMultiplier)
+    const interval = pace.spawnInterval
     if (elapsed.current >= interval && records.current.length < maxWords) {
       elapsed.current %= interval
+      // longer words come with the score, but a slow pace keeps them short for longer (pacer.maxMinWordLength)
+      const minLength = pace.maxMinWordLength(difficulty.minWordLength)
       const eligibleWords = words.filter((word) => (
-        String(word).length >= difficulty.minWordLength
+        String(word).length >= minLength
       ))
       const wordPool = eligibleWords.length ? eligibleWords : words
       const target = wordPool[wordIndex.current % wordPool.length]
@@ -276,6 +331,7 @@ function WordSpawner({
         id: nextId.current++,
         target: String(target),
         progressIndex: 0,
+        spawnedAt: pace.clock,
         position: pickSpawnPosition(records.current, spawnXRange.current, yRange, spawnZ),
       }
       records.current.push(word)

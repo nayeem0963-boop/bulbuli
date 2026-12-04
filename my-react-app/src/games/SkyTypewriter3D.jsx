@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MathUtils, Vector3 } from 'three'
 import { MAX_DT, flightSignal } from './flightModel.js'
 import SkyBackdrop from './SkyBackdrop.jsx'
-import SkyTypewriterHUD from './SkyTypewriterHUD.jsx'
 import WordHitEffects from './WordHitEffects.jsx'
 
 // Where the camera sits and looks when the aircraft is at its cruising spot (the aircraft flies at [0, -1, 0]).
@@ -79,12 +78,6 @@ export default function SkyTypewriter3D({
   className,
   style,
   effectsRef,
-  score = 0,
-  lives = 3,
-  combo = 0,
-  paused = false,
-  onTogglePause,
-  status = 'PLAYING',
 }) {
   return (
     <Canvas
@@ -113,14 +106,6 @@ export default function SkyTypewriter3D({
       />
       <CameraRig />
       <WordHitEffects effectsRef={effectsRef} />
-      <SkyTypewriterHUD
-        score={score}
-        lives={lives}
-        combo={combo}
-        paused={paused}
-        onTogglePause={onTogglePause}
-        status={status}
-      />
       {children}
     </Canvas>
   )

@@ -1,6 +1,9 @@
 .sky-typewriter-hud-root {
-  width: 100%;
-  height: 100%;
+  /* a plain overlay on the stage (not drei's <Html fullscreen>, whose position depended on the page layout at mount
+     and could end up shifted above the canvas and cut off) */
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -59,6 +62,51 @@
 .sky-typewriter-hud__lives .is-alive {
   color: var(--berry, #d42a37);
   text-shadow: 0 1px 0 var(--ink, #1b2a49);
+}
+
+.sky-typewriter-hud__warmup {
+  background: #e4f6ea;
+  color: #14603a;
+}
+
+.sky-typewriter-hud__toast {
+  position: absolute;
+  top: 4.6rem;
+  left: 50%;
+  translate: -50% 0;
+  border: 3px solid var(--ink, #1b2a49);
+  border-radius: 999px;
+  padding: 0.4rem 1.1rem;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--ink, #1b2a49);
+  font-size: 1.05rem;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  animation: sky-typewriter-toast 1.8s ease-out both;
+}
+
+.sky-typewriter-hud__toast.is-warmup-safe,
+.sky-typewriter-hud__toast.is-feather-restored {
+  background: #e4f6ea;
+  color: #14603a;
+}
+
+.sky-typewriter-hud__toast.is-feather-lost {
+  background: #ffe3e3;
+  color: #a1202c;
+}
+
+@keyframes sky-typewriter-toast {
+  0% { opacity: 0; transform: translateY(-0.6rem) scale(0.9); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-0.3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-typewriter-hud__toast { animation-duration: 1.8s; animation-name: sky-typewriter-toast-still; }
+  @keyframes sky-typewriter-toast-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
 
 .sky-typewriter-hud__combo.is-active {

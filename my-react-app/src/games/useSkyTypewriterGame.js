@@ -3,10 +3,12 @@ import { getSkyTypewriterDifficulty } from './skyTypewriterDifficulty.js'
 import { calculateSkyTypewriterXp } from './skyTypewriterRewards.js'
 import {
   DEFAULT_TARGET_SCORE,
+  warmUpLeft,
   SKY_TYPEWRITER_STATUS,
   applyKeystroke,
   applyMiss,
   applyPause,
+  applyTick,
   applyWord,
   createInitialState,
   finishRun,
@@ -21,7 +23,7 @@ export { SKY_TYPEWRITER_STATUS } from './skyTypewriterState.js'
  * All of a SkyTypewriter flight's state. The rules live in skyTypewriterState.js.
  *
  *   const game = useSkyTypewriterGame({ targetScore: 500 })
- *   game.playAgain()   // fresh PLAYING run: 3 hearts, score 0, new runId → spawner clears its words
+ *   game.playAgain()   // fresh PLAYING run: 3 hearts, warm-up on, score 0, new runId → spawner clears its words
  */
 export default function useSkyTypewriterGame({ targetScore = DEFAULT_TARGET_SCORE } = {}) {
   const [state, setState] = useState(() => createInitialState())
@@ -39,7 +41,9 @@ export default function useSkyTypewriterGame({ targetScore = DEFAULT_TARGET_SCOR
     setState((current) => applyWord(current, { basePoints, targetScore }))
   }, [targetScore])
 
-  const loseLife = useCallback(() => setState(applyMiss), [])
+  /** `shielded`: the recovery window after a lost feather is open, so this miss is free. */
+  const loseLife = useCallback((options) => setState((current) => applyMiss(current, options)), [])
+  const tickRun = useCallback((seconds) => setState((current) => applyTick(current, seconds)), [])
 
   const setPaused = useCallback((paused) => setState((current) => applyPause(current, paused)), [])
   const togglePause = useCallback(() => setState((current) => applyPause(current, !current.paused)), [])
@@ -59,6 +63,7 @@ export default function useSkyTypewriterGame({ targetScore = DEFAULT_TARGET_SCOR
     active: playing && !state.paused,
     finished: isFinished(state.status),
     victory,
+    warmUpLeft: warmUpLeft(state),
     xpReward: calculateSkyTypewriterXp({ ...state, won: victory }),
     startGame,
     playAgain,
@@ -66,6 +71,7 @@ export default function useSkyTypewriterGame({ targetScore = DEFAULT_TARGET_SCOR
     recordKeystroke,
     recordWord,
     loseLife,
+    tickRun,
     setPaused,
     togglePause,
     endGame,

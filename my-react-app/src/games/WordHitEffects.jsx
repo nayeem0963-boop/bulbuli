@@ -64,6 +64,17 @@ function WordHitEffects({ effectsRef, playerName = 'PlayerAircraft3D' }) {
       player.localToWorld(nose) // the nose's position in the world, wherever the aircraft is and however it leans
       for (const event of events.splice(0)) {
         const target = new Vector3(event.position.x, event.position.y, event.position.z)
+        if (event.kind === 'puff') {
+          // a word melted away safely (warm-up): a soft cloud puff there, with no tracer and no aiming
+          for (let i = 0; i < 8; i += 1) {
+            const puff = take('puffs')
+            const angle = (i / 8) * Math.PI * 2 + Math.random() * 0.5
+            puff.position.copy(target)
+            puff.velocity.set(Math.cos(angle) * 1.2, Math.random() * 0.8, Math.sin(angle) * 0.8)
+            puff.size = 0.25 + Math.random() * 0.2
+          }
+          continue
+        }
         // tell the flight model where to look and when: it banks, turns and pitches the aircraft towards this word
         player.userData.aim = { x: target.x, y: target.y }
         player.userData.typedAt = now
