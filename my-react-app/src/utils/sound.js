@@ -5,6 +5,8 @@ const SOUND_SOURCES = Object.freeze({
   complete: '/sounds/complete.mp3',
 })
 
+let volume = 0.7
+
 const SOUND_EFFECTS = Object.freeze({
   correct: 'correct',
   wrong: 'wrong',
@@ -15,16 +17,32 @@ const SOUND_EFFECTS = Object.freeze({
   complete: 'complete',
 })
 
-const audioCache = typeof Audio === 'undefined'
-  ? {}
-  : Object.fromEntries(
-    Object.entries(SOUND_SOURCES).map(([name, source]) => {
-      const audio = new Audio(source)
-      audio.preload = 'auto'
-      audio.volume = 0.7
-      return [name, audio]
-    }),
-  )
+// The four effects (~140 kB) are not fetched when the page loads: the Audio elements are created
+// on the first sound or the first tap/key press, whichever comes first, so a visit that never
+// makes a sound never downloads them and the first paint isn't competing with them.
+const audioCache = {}
+let audioReady = false
+
+function ensureAudio() {
+  if (audioReady || typeof Audio === 'undefined') return
+  audioReady = true
+  Object.entries(SOUND_SOURCES).forEach(([name, source]) => {
+    const audio = new Audio(source)
+    audio.preload = 'auto'
+    audio.volume = volume
+    audioCache[name] = audio
+  })
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  const warm = () => {
+    window.removeEventListener('pointerdown', warm)
+    window.removeEventListener('keydown', warm)
+    ensureAudio()
+  }
+  window.addEventListener('pointerdown', warm, { passive: true })
+  window.addEventListener('keydown', warm)
+}
 
 function readStoredMuteState() {
   try {
@@ -36,7 +54,6 @@ function readStoredMuteState() {
 }
 
 let muted = readStoredMuteState()
-let volume = 0.7
 
 export function playSound(name) {
   if (!Object.hasOwn(SOUND_EFFECTS, name)) {
@@ -44,6 +61,7 @@ export function playSound(name) {
   }
   if (muted || typeof Audio === 'undefined') return Promise.resolve(false)
 
+  ensureAudio()
   const audio = audioCache[SOUND_EFFECTS[name]]
   if (!audio) return Promise.resolve(false)
 
