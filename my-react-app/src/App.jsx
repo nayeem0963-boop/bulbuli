@@ -22,6 +22,8 @@ import { ARCADE_TEXT } from './arcade/text.js'
 import { VoxelCraftStudioLazy as VoxelCraftStudio } from './features/voxelcraft/lazy.js'
 import { getGame, getGameByPath } from './games/registry.js'
 import Login from './routes/Login.jsx'
+import AdminFeedback from './pages/AdminFeedback.jsx'
+import { FeedbackLauncher } from './components/FeedbackModal.jsx'
 import QuizRedirect from './routes/QuizRedirect.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { GUEST_PLAYER_ID } from './hooks/useGameProgress.js'
@@ -73,6 +75,9 @@ function RouteTitle() {
     } else if (pathname.startsWith('/certificate/')) {
       title = 'Certificate Verification | Bulbuli'
       description = 'Check that a Bulbuli Certificate of Achievement is genuine.'
+    } else if (pathname === '/admin') {
+      title = 'Feedback admin | Bulbuli'
+      description = 'Feedback sent by Bulbuli players.'
     } else if (pathname === '/game') {
       title = 'VoxelCraft: 3D Game Studio | Bulbuli'
       description = 'Build your own 3D voxel levels, play levels made by other players and vote for the best.'
@@ -204,6 +209,8 @@ function App() {
             <AchievementCelebrations />
             {/* Optional sign-in, opened from the Play banner or the header. Never required to play. */}
             <AuthModal />
+            {/* Floating "Feedback" button (bottom right) on the pages where it fits. */}
+            <FeedbackLauncher />
             <Routes>
               <Route path="/" element={
                 <ArcadeHome key={playerId} playerId={playerId} theme={theme} onToggleTheme={toggleTheme} />
@@ -229,6 +236,8 @@ function App() {
               )} />
               <Route path="/drive" element={<Suspense fallback={null}><VehicleGame /></Suspense>} />
               <Route path="/game" element={<GameStudioRoute />} />
+              {/* Feedback dashboard, behind the VITE_ADMIN_PASSWORD prompt (src/pages/AdminFeedback.jsx). */}
+              <Route path="/admin" element={<AdminFeedback />} />
               {/* The HTML quiz is its own page (quiz/index.html); this only catches the app loading at /quiz. */}
               <Route path="/quiz" element={<QuizRedirect />} />
               {/* Public certificate verification (the QR code on every certificate opens this). */}

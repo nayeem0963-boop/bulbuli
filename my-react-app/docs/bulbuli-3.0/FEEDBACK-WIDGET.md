@@ -17,8 +17,8 @@ on conflict (key) do update set value = excluded.value;
 
 A `VITE_` variable is shipped to every browser, so this password is a light lock, not strong security. For real admin security use Supabase Auth.
 
-## 2. Wiring into `src/App.jsx` (needs approval)
-`src/App.jsx` is a protected file (`docs/qa/phase-3-1-untouched.sha256`), so this change is NOT applied yet. Applying it means these edits and updating the `src/App.jsx` line of that manifest:
+## 2. Wiring into `src/App.jsx` (applied)
+`src/App.jsx` is a protected file (`docs/qa/phase-3-1-untouched.sha256`); this wiring was approved by the owner and its manifest line updated. The edits:
 
 ```jsx
 import AdminFeedback from './pages/AdminFeedback.jsx'
