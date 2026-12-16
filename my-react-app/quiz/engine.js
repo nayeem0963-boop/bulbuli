@@ -15,6 +15,12 @@ const BRAND = 'Pro Coder'
 const course = getCourse(new URLSearchParams(window.location.search).get('course'))
 const ALL_QUESTIONS = course.questions
 const LEVELS = new Map(course.levels.map((level) => [level.number, level]))
+const courseRoadmapGroups = course.roadmapGroups ?? [{
+  firstLevel: course.levels[0].number,
+  lastLevel: course.levels[course.levels.length - 1].number,
+  title: 'Course levels',
+  summary: 'Choose a level to begin or continue learning.',
+}]
 
 /* =========================================================
    CONFIG
@@ -38,6 +44,7 @@ const state = {
   index: 0,
   score: 0,
   answerState: 'intro',     // "intro" | "idle" | "correct" | "finished"
+  timed: false,
   drawerOpen: false,
   history: [],              // one entry per completed question
   q: null,                  // per-question state, see newQuestionState()
@@ -61,6 +68,8 @@ const els = {
   courseName: $('course-name'),
   introView: $('intro-view'), introTitle: $('intro-title'), introTagline: $('intro-tagline'),
   introText: $('intro-text'), introStats: $('intro-stats'), introLevels: $('intro-levels'), startBtn: $('start-btn'),
+  practiceLaunchpad: $('practice-launchpad'), practiceLoadStatus: $('practice-load-status'),
+  practiceView: $('practice-view'),
   quizChrome: $('quiz-chrome'),
   currentNum: $('current-num'), totalNum: $('total-num'), score: $('score'),
   timer: $('timer'), timerIcon: $('timer-icon'), timerValue: $('timer-value'),
@@ -79,6 +88,7 @@ const els = {
   shareBtn: $('share-btn'), shareStatus: $('share-status'),
   themeBtn: $('theme-btn'), themeSun: $('theme-icon-sun'), themeMoon: $('theme-icon-moon'), themeLabel: $('theme-label'),
 }
+let practiceController = null
 
 /* =========================================================
    CLOCK
@@ -121,11 +131,19 @@ const Clock = {
   },
   tick() {
     if (state.answerState !== 'idle') return // results show the total time instead
-    if (state.q && !state.q.timedOut && this.msLeft() === 0) onTimeUp()
+    if (state.timed && state.q && !state.q.timedOut && this.msLeft() === 0) onTimeUp()
     this.render()
   },
   render() {
     if (state.answerState === 'finished' || state.answerState === 'intro') return
+    if (!state.timed) {
+      els.timerValue.textContent = 'Untimed'
+      els.timer.title = 'Learning mode — no countdown'
+      els.timer.classList.remove('low', 'expired', 'done')
+      els.timer.classList.add('paused')
+      els.timerIcon.textContent = '📖'
+      return
+    }
     const secs = Math.ceil(this.msLeft() / 1000)
     els.timerValue.textContent = formatClock(secs)
     const cls = els.timer.classList
@@ -227,6 +245,10 @@ const Fullscreen = {
    ========================================================= */
 function renderIntro() {
   document.title = `${BRAND}: ${course.title} | Bulbuli`
+  document.querySelector('meta[name="description"]')?.setAttribute(
+    'content',
+    `${course.title}: ${ALL_QUESTIONS.length} questions in ${course.levels.length} levels. ${course.tagline ?? ''}`,
+  )
   els.courseName.textContent = course.title
   els.introTitle.textContent = course.title
   els.introTagline.textContent = course.tagline ?? ''
@@ -234,30 +256,44 @@ function renderIntro() {
   els.introStats.innerHTML = [
     `${ALL_QUESTIONS.length} questions`,
     `${course.levels.length} levels`,
-    `${CONFIG.secondsPerQuestion}s per question`,
+    'Untimed learning · optional timed challenge',
     'Hint + mini-lesson for every question',
   ].map((s) => `<li>${escapeHTML(s)}</li>`).join('')
 
   els.introLevels.innerHTML = ''
-  course.levels.forEach((level) => {
-    const count = ALL_QUESTIONS.filter((q) => q.level === level.number).length
-    const li = document.createElement('li')
-    li.className = 'intro-level'
-    li.style.setProperty('--lvl-color', level.color)
-    li.innerHTML = `
-      <span class="intro-level-icon" aria-hidden="true">${level.icon}</span>
-      <span class="intro-level-text">
-        <span class="intro-level-name">Level ${level.number}: ${escapeHTML(level.name)}</span>
-        <span class="intro-level-meta">${escapeHTML(level.difficulty ?? '')} · ${count} questions</span>
-      </span>`
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.className = 'btn btn-secondary btn-small'
-    btn.textContent = level.number === course.levels[0].number ? 'Start' : 'Start here'
-    btn.setAttribute('aria-label', `Start at Level ${level.number}: ${level.name}`)
-    btn.addEventListener('click', () => startCourse(level.number))
-    li.appendChild(btn)
-    els.introLevels.appendChild(li)
+  courseRoadmapGroups.forEach((group) => {
+    const groupLevels = course.levels.filter((level) => level.number >= group.firstLevel && level.number <= group.lastLevel)
+    if (!groupLevels.length) return
+
+    const groupItem = document.createElement('li')
+    groupItem.className = 'roadmap-group'
+    groupItem.innerHTML = `
+      <h3 class="roadmap-group-title">${escapeHTML(group.title)}</h3>
+      <p class="roadmap-group-summary">${escapeHTML(group.summary)}</p>`
+    const levelList = document.createElement('ol')
+    levelList.className = 'roadmap-levels'
+    groupLevels.forEach((level) => {
+      const count = ALL_QUESTIONS.filter((q) => q.level === level.number).length
+      const li = document.createElement('li')
+      li.className = 'intro-level'
+      li.style.setProperty('--lvl-color', level.color)
+      li.innerHTML = `
+        <span class="intro-level-icon" aria-hidden="true">${level.icon}</span>
+        <span class="intro-level-text">
+          <span class="intro-level-name">Level ${level.number}: ${escapeHTML(level.name)}</span>
+          <span class="intro-level-meta">${escapeHTML(level.difficulty ?? '')} · ${count} questions</span>
+        </span>`
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'btn btn-secondary btn-small'
+      btn.textContent = level.number === course.levels[0].number ? 'Start' : 'Start here'
+      btn.setAttribute('aria-label', `Start at Level ${level.number}: ${level.name}`)
+      btn.addEventListener('click', () => startCourse(level.number))
+      li.appendChild(btn)
+      levelList.appendChild(li)
+    })
+    groupItem.appendChild(levelList)
+    els.introLevels.appendChild(groupItem)
   })
 }
 
@@ -270,6 +306,7 @@ function showIntro() {
   els.resultsView.hidden = true
   els.quizChrome.hidden = true
   els.introView.hidden = false
+  els.practiceView.hidden = true
   els.startBtn.focus()
   window.scrollTo({ top: 0 })
 }
@@ -277,16 +314,41 @@ function showIntro() {
 /** Starts a run at the first question of `fromLevel` (default: the first level). */
 function startCourse(fromLevel = course.levels[0].number) {
   const offset = Math.max(0, ALL_QUESTIONS.findIndex((q) => q.level === fromLevel))
+  state.timed = document.querySelector('input[name="quiz-mode"]:checked')?.value === 'challenge'
   state.startOffset = offset
   state.questions = ALL_QUESTIONS.slice(offset)
   state.index = 0
   state.score = 0
   state.history = []
   els.introView.hidden = true
+  els.practiceView.hidden = true
   els.resultsView.hidden = true
   els.quizChrome.hidden = false
   els.quizView.hidden = false
   renderQuestion()
+  window.scrollTo({ top: 0 })
+}
+
+async function openPractice(mode) {
+  if (!practiceController) {
+    try {
+      const { mountPracticeView } = await import('./practice.js')
+      practiceController = mountPracticeView(els.practiceView, showIntro)
+    } catch (error) {
+      console.error('Could not load Pro Coder practice tools:', error)
+      els.practiceLoadStatus.textContent = 'Practice tools could not load. Reload the course and try again.'
+      return
+    }
+  }
+  closeDrawer({ resume: false })
+  state.answerState = 'intro'
+  state.q = null
+  els.quizView.hidden = true
+  els.resultsView.hidden = true
+  els.quizChrome.hidden = true
+  els.introView.hidden = true
+  els.practiceView.hidden = false
+  practiceController.open(mode)
   window.scrollTo({ top: 0 })
 }
 
@@ -339,7 +401,7 @@ function renderQuestion() {
 
   setFeedback('')
   els.hintBtn.disabled = false
-  els.timer.title = 'Time left'
+  els.timer.title = state.timed ? 'Time left' : 'Learning mode — no countdown'
   els.nextBtn.disabled = true
   els.nextBtn.textContent = state.index === state.questions.length - 1 ? 'See Results 🏁' : 'Next Question ➔'
 
@@ -596,6 +658,13 @@ function playTone(correct) {
    EVENTS
    ========================================================= */
 els.startBtn.addEventListener('click', () => startCourse())
+if (course.id === 'git') {
+  els.practiceLaunchpad.hidden = false
+  els.practiceLaunchpad.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-practice-mode]')
+    if (button) openPractice(button.dataset.practiceMode)
+  })
+}
 els.hintBtn.addEventListener('click', openDrawer)
 els.drawerClose.addEventListener('click', () => closeDrawer())
 els.backBtn.addEventListener('click', () => closeDrawer())
@@ -650,13 +719,21 @@ document.addEventListener('visibilitychange', () => {
 
 // Keyboard: A–D / 1–4 answer · H lesson · F fullscreen · Esc close · Enter start/next/restart
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return closeDrawer()
+  if (e.key === 'Escape') {
+    if (!els.practiceView.hidden) {
+      practiceController?.back()
+      return
+    }
+    return closeDrawer()
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return
-  if ((e.key === 'f' || e.key === 'F') && Fullscreen.supported && !e.repeat) return Fullscreen.toggle()
+  const isTextEntry = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+  if (!isTextEntry && (e.key === 'f' || e.key === 'F') && Fullscreen.supported && !e.repeat) return Fullscreen.toggle()
+  if (!els.practiceView.hidden) return
   if (state.drawerOpen) return
-  const onButton = document.activeElement?.tagName === 'BUTTON' || document.activeElement?.tagName === 'A'
+  const onButton = ['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
   if (state.answerState === 'intro') {
-    if (e.key === 'Enter' && !onButton) startCourse()
+    if (!els.introView.hidden && e.key === 'Enter' && !onButton) startCourse()
     return
   }
   if (state.answerState === 'finished') {
