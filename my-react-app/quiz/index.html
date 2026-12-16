@@ -292,6 +292,27 @@
     .practice-feedback.is-wrong { color: var(--danger); }
     .practice-details { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--surface-2); }
     .practice-details p + p { margin-top: 8px; }
+    .practice-details ul { margin: 4px 0 0 1.25rem; }
+    .practice-details li + li { margin-top: 4px; }
+    .decision-options { display: grid; gap: 8px; margin-top: 12px; }
+    .decision-option {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--surface-2);
+      font: inherit;
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .decision-option:hover { border-color: var(--accent); }
+    .decision-option:disabled { cursor: default; opacity: 0.8; }
+    .decision-catalog { margin-top: 12px; }
     .practice-timer { color: var(--warning); font: 700 1rem var(--mono); }
     .simulated-label {
       display: inline-flex;
@@ -876,7 +897,7 @@
         </fieldset>
         <section class="practice-launchpad" id="practice-launchpad" aria-labelledby="practice-modes-title" hidden>
           <h2 id="practice-modes-title">Practice modes</h2>
-          <p>Choose a mode. Practice runs are simulated and do not change XP or your projects.</p>
+          <p>Practice never runs your entered commands, changes a real project, or changes XP. Terminal and mission states are fictional simulations.</p>
           <div class="practice-mode-grid">
             <button class="practice-mode-card" type="button" data-practice-mode="command">
               <strong>⌨️ Command Practice</strong>
@@ -886,18 +907,18 @@
               <strong>🧪 Terminal Simulator</strong>
               <span>Try Git commands in a resettable fictional repository.</span>
             </button>
-            <div class="practice-mode-card" aria-disabled="true">
+            <button class="practice-mode-card" type="button" data-practice-mode="repair">
               <strong>🛠️ Error Repair</strong>
-              <span>Planned for the troubleshooting milestone.</span>
-            </div>
-            <div class="practice-mode-card" aria-disabled="true">
+              <span>Diagnose everyday Git, npm, server, and AI-tool problems safely.</span>
+            </button>
+            <button class="practice-mode-card" type="button" data-practice-mode="workflow">
               <strong>🧭 Workflow Challenge</strong>
-              <span>Planned for the workflow milestone.</span>
-            </div>
-            <div class="practice-mode-card" aria-disabled="true">
+              <span>Practice safe, ordered steps from preview testing to release.</span>
+            </button>
+            <button class="practice-mode-card" type="button" data-practice-mode="mission">
               <strong>🚀 Developer Missions</strong>
-              <span>Planned after the simulator review.</span>
-            </div>
+              <span>Complete resettable missions in fictional developer projects.</span>
+            </button>
           </div>
           <p class="practice-load-status" id="practice-load-status" role="status" aria-live="polite"></p>
         </section>

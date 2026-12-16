@@ -64,7 +64,8 @@ or real repository is touched.
 
 ## Phase 3–4 checkpoint: practice modes and terminal simulator
 
-The owner passed the expanded-course visual review before this work continued.
+The owner passed both the expanded-course and terminal-simulator visual reviews
+before this work continued.
 This checkpoint adds functional Knowledge Quiz timing, Command Practice, and the
 simulated Git Terminal. Error Repair, Workflow Challenge, Developer Missions, and
 personalized saved mastery remain for later milestones.
@@ -97,6 +98,48 @@ personalized saved mastery remain for later milestones.
   compared with the Phase 1–2 quiz entry. Practice code is deferred to a separate
   38.26 KB / 11.52 KB gzip chunk and loads only when a practice mode is opened.
 
-Pause here for human visual review of the usable simulator. Troubleshooting,
+The terminal-simulator checkpoint was approved. At that checkpoint, troubleshooting,
 workflow challenges, missions, personalized mastery, and full-release validation
-remain unimplemented.
+were still unimplemented.
+
+## Phase 5–6 checkpoint: troubleshooting, workflows, and missions
+
+This checkpoint completes the three remaining interactive practice modes. Every
+exercise is fictional, browser-local, resettable, and independent of real commands,
+projects, XP, authentication, and Supabase.
+
+- **Error Repair:** 13 cases cover shell PATH mismatch, remote branches, missing npm
+  dependencies, Windows EPERM, EADDRINUSE, existing Vite processes, unresolved
+  conflicts, leftover markers, ahead branches, large-file history, wrong deployment
+  branches, dirty branch switches, and unverified AI-agent publication. Each case
+  presents confirmed facts separately from possible causes, then requires a diagnosis
+  checkpoint before its corrective-action checkpoint.
+- **Workflow Challenge:** six ordered, four-checkpoint workflows cover preview-branch
+  testing, AI code review, merge resolution, release preparation, local server
+  recovery, and history-preserving migration.
+- **Developer Missions:** eight fictional repositories cover all requested missions,
+  with initial branch/worktree/remote/file state, objective, resettable checkpoints,
+  per-checkpoint hints and state transitions, success criteria, and a completion
+  summary.
+- Learning Mode remains untimed by default. Optional Challenge Mode allows 60 seconds
+  per checkpoint; its timer pauses while the page is hidden. Leaving a timed exercise
+  clears its timer. Correct and incorrect answers receive explanatory feedback.
+- Troubleshooting/workflow/mission data loads only when its mode is selected. The
+  production-inventory baseline includes these three intentional deferred chunks.
+- `npm.cmd test`: 829 passed, 0 failed, and 1 pre-existing TODO in the unrelated
+  XP-rules proposal test. The production-inventory test passes.
+- `npm.cmd run lint` and `npm.cmd run build` pass. Full-project lint continues to
+  report existing warnings in unrelated VoxelCraft files; no warnings are reported
+  for the changed practice modules.
+- Browser checks verified all 13/6/8 catalog counts; diagnosis-first retry behavior;
+  timed-answer locking; workflow and mission checkpoint progression; mission reset;
+  lazy loading; zero page errors; and no horizontal overflow at a 375 CSS-pixel
+  viewport.
+- The quiz entry is 329.50 KB raw / 97.98 KB gzip, an increase of 0.16 KB raw /
+  0.11 KB gzip from the prior checkpoint. The general practice chunk is 48.55 KB /
+  14.02 KB gzip; selected-mode data remains deferred: troubleshooting 31.53 KB /
+  9.81 KB, workflows 21.22 KB / 6.77 KB, and missions 28.19 KB / 8.78 KB.
+
+Pause here for human visual review of Error Repair, Workflow Challenge, and Developer
+Missions. Personalized mastery, the command handbook/search dashboard, full-release
+validation, and the final release review remain.

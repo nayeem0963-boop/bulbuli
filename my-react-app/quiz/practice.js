@@ -5,6 +5,27 @@ import {
 } from '../src/courses/git/practice/terminal.js'
 
 const CHALLENGE_SECONDS = 45
+const DECISION_SECONDS = 60
+const DECISION_MODES = {
+  repair: {
+    title: 'Error Repair',
+    description: 'Diagnose realistic development problems before choosing a correction. Facts and possible causes are kept separate.',
+    itemLabel: 'troubleshooting cases',
+    loadItems: async () => (await import('../src/courses/git/practice/troubleshooting.js')).TROUBLESHOOTING_CASES,
+  },
+  workflow: {
+    title: 'Workflow Challenge',
+    description: 'Practice safe, ordered steps for common independent-developer workflows.',
+    itemLabel: 'workflow challenges',
+    loadItems: async () => (await import('../src/courses/git/practice/workflows.js')).WORKFLOW_CHALLENGES,
+  },
+  mission: {
+    title: 'Developer Missions',
+    description: 'Work through resettable fictional project scenarios. Every choice and repository state is simulated.',
+    itemLabel: 'developer missions',
+    loadItems: async () => (await import('../src/courses/git/practice/missions.js')).DEVELOPER_MISSIONS,
+  },
+}
 
 export function mountPracticeView(root, onBack) {
   const title = root.querySelector('#practice-title')
@@ -15,10 +36,31 @@ export function mountPracticeView(root, onBack) {
   let simulator = null
   let scenario = 'starter'
   let commandRun = null
+  let decisionRun = null
+  let decisionTimer = null
+  let decisionMode = null
+  let decisionTimed = false
+  let decisionLoadId = 0
+  const decisionItemSets = Object.create(null)
 
   function stopCommandTimer() {
     clearInterval(commandTimer)
     commandTimer = null
+  }
+
+  function stopDecisionTimer() {
+    clearInterval(decisionTimer)
+    decisionTimer = null
+  }
+
+  function escapeText(text) {
+    return String(text).replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[character])
   }
 
   function writeTerminalLine(text, kind = 'output', classification = 'Read-only inspection') {
@@ -205,8 +247,258 @@ export function mountPracticeView(root, onBack) {
     content.querySelector('#terminal-input').focus()
   }
 
-  function open(mode) {
+  function appendTextBlock(container, label, text) {
+    const paragraph = document.createElement('p')
+    const strong = document.createElement('strong')
+    strong.textContent = `${label}: `
+    paragraph.append(strong, document.createTextNode(text))
+    container.appendChild(paragraph)
+  }
+
+  function appendBulletList(container, label, entries) {
+    const heading = document.createElement('p')
+    const strong = document.createElement('strong')
+    strong.textContent = label
+    heading.appendChild(strong)
+    container.appendChild(heading)
+    const list = document.createElement('ul')
+    for (const entry of entries) {
+      const item = document.createElement('li')
+      item.textContent = entry
+      list.appendChild(item)
+    }
+    container.appendChild(list)
+  }
+
+  function renderDecisionCatalog(mode) {
+    stopDecisionTimer()
+    decisionRun = null
+    decisionMode = mode
+    const config = DECISION_MODES[mode]
+    const items = decisionItemSets[mode] ?? []
+    content.innerHTML = `
+      <section class="practice-card" aria-labelledby="decision-catalog-heading">
+        <div class="practice-toolbar">
+          <span class="practice-muted">Practice timing</span>
+          <button class="btn btn-small ${decisionTimed ? 'btn-secondary' : 'btn-primary'}" type="button" data-decision-mode="learning" aria-pressed="${!decisionTimed}">Learning · untimed</button>
+          <button class="btn btn-small ${decisionTimed ? 'btn-primary' : 'btn-secondary'}" type="button" data-decision-mode="challenge" aria-pressed="${decisionTimed}">Challenge · timed</button>
+        </div>
+        <h2 id="decision-catalog-heading" class="practice-spaced" tabindex="-1">${escapeText(config.title)} scenarios</h2>
+        <p class="practice-muted">${escapeText(items.length)} ${escapeText(config.itemLabel)}. Choose one to begin; each run can be reset.</p>
+        <div class="practice-mode-grid decision-catalog" id="decision-catalog"></div>
+      </section>`
+    const catalog = content.querySelector('#decision-catalog')
+    for (const item of items) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'practice-mode-card'
+      button.dataset.decisionItem = item.id
+      const titleText = document.createElement('strong')
+      titleText.textContent = item.title
+      const summaryText = document.createElement('span')
+      summaryText.textContent = mode === 'repair'
+        ? item.symptom
+        : mode === 'mission'
+          ? `${item.repository} · ${item.objective}`
+          : item.objective
+      button.append(titleText, summaryText)
+      catalog.appendChild(button)
+    }
+    content.querySelector('#decision-catalog-heading').focus()
+  }
+
+  function renderDecisionBackground(item, run) {
+    const background = content.querySelector('#decision-background')
+    if (run.mode === 'repair') {
+      appendTextBlock(background, 'Symptom', item.symptom)
+      appendBulletList(background, 'Confirmed facts', item.facts)
+      appendBulletList(background, 'Possible causes to verify', item.possibleCauses)
+      return
+    }
+    if (run.mode === 'workflow') {
+      appendTextBlock(background, 'Starting state', item.startingState)
+      appendTextBlock(background, 'Objective', item.objective)
+      appendTextBlock(background, 'Success criteria', item.successCriteria)
+      return
+    }
+    const state = item.initialState
+    appendTextBlock(background, 'Fictional repository', item.repository)
+    appendTextBlock(background, 'Starting branch', state.branch)
+    appendTextBlock(background, 'Starting worktree', state.workingTree)
+    appendTextBlock(background, 'Remote state', state.remote)
+    appendBulletList(background, 'Relevant files', state.files)
+    appendTextBlock(background, 'Objective', item.objective)
+    appendTextBlock(background, 'Current simulated checkpoint', run.stateDescription)
+    appendTextBlock(background, 'Success criteria', item.successCriteria)
+  }
+
+  function updateDecisionTimer() {
+    const timer = content.querySelector('#decision-timer')
+    if (timer && decisionRun?.timed) timer.textContent = `${decisionRun.secondsLeft}s left`
+  }
+
+  function revealBestDecision(step) {
+    const explanation = content.querySelector('#decision-explanation')
+    explanation.hidden = false
+    explanation.textContent = `Best response: ${step.options.find((option) => option.correct).text}`
+  }
+
+  function lockDecisionStep(message, correct) {
+    if (!decisionRun || decisionRun.locked) return
+    decisionRun.locked = true
+    stopDecisionTimer()
+    const feedback = content.querySelector('#decision-feedback')
+    feedback.className = `practice-feedback ${correct ? 'is-correct' : 'is-wrong'}`
+    feedback.textContent = message
+    revealBestDecision(decisionRun.item.checkpoints[decisionRun.stepIndex])
+    const next = content.querySelector('#decision-next')
+    next.hidden = false
+    next.textContent = decisionRun.stepIndex === decisionRun.item.checkpoints.length - 1
+      ? 'View completion summary'
+      : 'Next checkpoint'
+    for (const button of content.querySelectorAll('[data-decision-option]')) button.disabled = true
+  }
+
+  function startDecisionTimer() {
+    stopDecisionTimer()
+    if (!decisionRun?.timed) return
+    decisionRun.secondsLeft = DECISION_SECONDS
+    updateDecisionTimer()
+    decisionTimer = setInterval(() => {
+      if (document.hidden) return
+      decisionRun.secondsLeft -= 1
+      updateDecisionTimer()
+      if (decisionRun.secondsLeft <= 0) {
+        lockDecisionStep('Time is up. Review the safe response before continuing.', false)
+      }
+    }, 1000)
+  }
+
+  function renderDecisionCompletion() {
+    stopDecisionTimer()
+    const { item, mode, score } = decisionRun
+    const passed = score === item.checkpoints.length
+    const heading = mode === 'mission'
+      ? passed ? 'Mission complete' : 'Mission challenge complete'
+      : mode === 'workflow'
+        ? 'Workflow challenge complete'
+        : 'Troubleshooting case complete'
+    content.innerHTML = `
+      <section class="practice-card practice-completion" aria-live="polite">
+        <span class="simulated-label">SIMULATED PRACTICE</span>
+        <h2 class="practice-spaced" tabindex="-1">${escapeText(heading)}</h2>
+        <p>You selected the safest response on ${score} of ${item.checkpoints.length} checkpoints.</p>
+        <p class="practice-spaced-small">${escapeText(mode === 'mission' || mode === 'workflow' ? item.successCriteria : 'Use the confirmed facts to guide diagnosis before making a correction.')}</p>
+        <p class="practice-muted practice-spaced-small">${escapeText(item.summary)}</p>
+        <div class="practice-toolbar practice-spaced">
+          <button class="btn btn-primary" type="button" data-decision-action="reset">Reset and try again</button>
+          <button class="btn btn-secondary" type="button" data-decision-action="catalog">Choose another</button>
+          <button class="btn btn-secondary" type="button" data-practice-action="back">Course roadmap</button>
+        </div>
+      </section>`
+    content.querySelector('h2').focus()
+  }
+
+  function renderDecisionStep() {
+    const { item, stepIndex, timed } = decisionRun
+    const step = item.checkpoints[stepIndex]
+    if (!step) {
+      renderDecisionCompletion()
+      return
+    }
+    content.innerHTML = `
+      <section class="practice-card" aria-labelledby="decision-heading">
+        <div class="practice-toolbar">
+          <span class="practice-muted" id="decision-progress"></span>
+          <button class="btn btn-small ${timed ? 'btn-secondary' : 'btn-primary'}" type="button" data-decision-mode="learning" aria-pressed="${!timed}">Learning · untimed</button>
+          <button class="btn btn-small ${timed ? 'btn-primary' : 'btn-secondary'}" type="button" data-decision-mode="challenge" aria-pressed="${timed}">Challenge · ${DECISION_SECONDS}s per checkpoint</button>
+          <span class="practice-timer" id="decision-timer" aria-live="off"></span>
+        </div>
+        <h2 class="practice-spaced" id="decision-heading" tabindex="-1"></h2>
+        <div class="practice-details" id="decision-background"></div>
+        <p class="practice-spaced" id="decision-question"></p>
+        <div class="decision-options" id="decision-options" role="group" aria-label="Choose the safest next action"></div>
+        <div class="practice-toolbar practice-spaced-small">
+          <button class="btn btn-small btn-secondary" type="button" data-decision-action="hint">Show hint</button>
+          <button class="btn btn-small btn-secondary" type="button" data-decision-action="reset">Reset this exercise</button>
+          <button class="btn btn-small btn-secondary" type="button" data-decision-action="catalog">Choose another</button>
+        </div>
+        <p class="practice-muted practice-spaced-small" id="decision-hint" hidden></p>
+        <p class="practice-feedback" id="decision-feedback" role="status" aria-live="polite"></p>
+        <div class="practice-details" id="decision-explanation" hidden></div>
+        <div class="practice-toolbar practice-spaced">
+          <button class="btn btn-primary" type="button" id="decision-next" data-decision-action="next" hidden></button>
+        </div>
+      </section>`
+    content.querySelector('#decision-progress').textContent =
+      `${item.title} · Checkpoint ${stepIndex + 1} of ${item.checkpoints.length}`
+    content.querySelector('#decision-heading').textContent = step.title ?? `Checkpoint ${stepIndex + 1}`
+    content.querySelector('#decision-question').textContent = step.question
+    content.querySelector('#decision-hint').textContent = `Hint: ${step.hint}`
+    renderDecisionBackground(item, decisionRun)
+    const options = content.querySelector('#decision-options')
+    for (const [index, option] of step.options.entries()) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'decision-option'
+      button.dataset.decisionOption = String(index)
+      const text = document.createElement('span')
+      text.textContent = option.text
+      button.appendChild(text)
+      options.appendChild(button)
+    }
+    content.querySelector('#decision-heading').focus()
+    startDecisionTimer()
+  }
+
+  function startDecisionRun(mode, itemId, timed = decisionTimed) {
+    stopDecisionTimer()
+    const item = decisionItemSets[mode]?.find((entry) => entry.id === itemId)
+    if (!item) throw new Error(`Unknown ${mode} exercise: ${itemId}`)
+    decisionTimed = timed
+    decisionRun = {
+      mode,
+      item,
+      stepIndex: 0,
+      score: 0,
+      timed,
+      secondsLeft: DECISION_SECONDS,
+      locked: false,
+      stateDescription: mode === 'mission'
+        ? `Starting state: ${item.initialState.branch}; ${item.initialState.workingTree}`
+        : '',
+    }
+    renderDecisionStep()
+  }
+
+  async function openDecisionMode(mode, loadId) {
     stopCommandTimer()
+    decisionMode = mode
+    decisionTimed = false
+    const config = DECISION_MODES[mode]
+    title.textContent = config.title
+    description.textContent = config.description
+    content.innerHTML = '<p class="practice-muted" role="status">Loading practice scenarios…</p>'
+    try {
+      decisionItemSets[mode] = await config.loadItems()
+      if (loadId !== decisionLoadId || decisionMode !== mode) return
+      renderDecisionCatalog(mode)
+    } catch (error) {
+      if (loadId !== decisionLoadId || decisionMode !== mode) return
+      console.error(`Could not load ${config.title} scenarios:`, error)
+      content.innerHTML = '<p class="practice-load-status" role="alert">These scenarios could not load. Return to the course roadmap and try again.</p>'
+    }
+  }
+
+  function open(mode) {
+    decisionLoadId += 1
+    stopCommandTimer()
+    stopDecisionTimer()
+    decisionRun = null
+    if (DECISION_MODES[mode]) {
+      openDecisionMode(mode, decisionLoadId)
+      return
+    }
     if (mode === 'command') {
       title.textContent = 'Command Practice'
       description.textContent = 'Recall Git commands from memory. Learning mode is untimed; Challenge mode adds a short timer.'
@@ -220,9 +512,67 @@ export function mountPracticeView(root, onBack) {
     }
   }
 
+  function leavePractice() {
+    decisionLoadId += 1
+    stopCommandTimer()
+    stopDecisionTimer()
+    onBack()
+  }
+
   content.addEventListener('click', (event) => {
     const target = event.target.closest('button')
     if (!target) return
+    if (target.dataset.decisionMode) {
+      if (decisionRun) {
+        startDecisionRun(decisionMode, decisionRun.item.id, target.dataset.decisionMode === 'challenge')
+      } else {
+        decisionTimed = target.dataset.decisionMode === 'challenge'
+        renderDecisionCatalog(decisionMode)
+      }
+      return
+    }
+    if (target.dataset.decisionItem) {
+      startDecisionRun(decisionMode, target.dataset.decisionItem)
+      return
+    }
+    if (target.dataset.decisionOption !== undefined) {
+      if (!decisionRun || decisionRun.locked) return
+      const step = decisionRun.item.checkpoints[decisionRun.stepIndex]
+      const option = step.options[Number(target.dataset.decisionOption)]
+      if (!option) return
+      if (option.correct) {
+        decisionRun.score += 1
+        if (decisionRun.mode === 'mission') decisionRun.stateDescription = step.after
+        lockDecisionStep(option.feedback, true)
+      } else if (decisionRun.timed) {
+        lockDecisionStep(option.feedback, false)
+      } else {
+        const feedback = content.querySelector('#decision-feedback')
+        feedback.className = 'practice-feedback is-wrong'
+        feedback.textContent = `${option.feedback} Try another response or open the hint.`
+      }
+      return
+    }
+    if (target.dataset.decisionAction === 'hint') {
+      const hint = content.querySelector('#decision-hint')
+      hint.hidden = !hint.hidden
+      target.textContent = hint.hidden ? 'Show hint' : 'Hide hint'
+      return
+    }
+    if (target.dataset.decisionAction === 'reset') {
+      startDecisionRun(decisionMode, decisionRun.item.id, decisionTimed)
+      return
+    }
+    if (target.dataset.decisionAction === 'catalog') {
+      renderDecisionCatalog(decisionMode)
+      return
+    }
+    if (target.dataset.decisionAction === 'next') {
+      decisionRun.stepIndex += 1
+      decisionRun.locked = false
+      renderDecisionStep()
+      return
+    }
     if (target.dataset.commandMode) {
       resetCommandRun(target.dataset.commandMode === 'challenge')
       return
@@ -248,16 +598,13 @@ export function mountPracticeView(root, onBack) {
       resetCommandRun(commandRun.timed)
       return
     }
-    if (target.dataset.practiceAction === 'back') onBack()
+    if (target.dataset.practiceAction === 'back') leavePractice()
   })
 
-  backButton.addEventListener('click', onBack)
+  backButton.addEventListener('click', leavePractice)
 
   return {
     open,
-    back() {
-      stopCommandTimer()
-      onBack()
-    },
+    back: leavePractice,
   }
 }
