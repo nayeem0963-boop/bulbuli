@@ -24,8 +24,13 @@ The coding card on the home page and the Coding page is still one card, **Pro Co
 The Git course overview now presents its 24-level roadmap in four practical groups.
 The course remains on the existing `/quiz/?course=git` page and keeps its original
 question engine, timer, hint drawer, theme, fullscreen, and results flow. This
-checkpoint expands the Git question bank and overview only; command practice, terminal
-simulation, missions, and saved skill mastery remain future implementation phases.
+upgrade preserves the original 36 questions and adds the 243-question expansion,
+six practice modes, the safe terminal simulator, diagnosis-first repair, workflow
+challenges, resettable developer missions, and a personalized local-learning dashboard.
+Saved mastery, review priorities, command practice progress, and the searchable command
+handbook stay in browser storage; they do not change XP, authentication, or Supabase.
+See the [implementation audit](../pro-coder-2.0/PHASE-1-AUDIT.md) for phase details,
+validation, browser checks, and bundle measurements.
 
 `src/catalog/learningCatalog.js` is a protected shared file (its hash is checked by `untouched.test.js`), so it is not edited. `src/courses/courseModes.js` instead builds the picker's modes from `COURSE_CATALOG` (`src/courses/catalog.js`), which `CatalogTile.jsx` and the picker's route in `ArcadeHome.jsx` apply to course cards. Adding a course to `catalog.js` adds its button.
 

@@ -27,7 +27,10 @@ const DECISION_MODES = {
   },
 }
 
-export function mountPracticeView(root, onBack) {
+export function mountPracticeView(root, onBack, {
+  onCommandAttempt = () => {},
+  getCommandOrder = () => [],
+} = {}) {
   const title = root.querySelector('#practice-title')
   const description = root.querySelector('#practice-description')
   const content = root.querySelector('#practice-content')
@@ -36,6 +39,7 @@ export function mountPracticeView(root, onBack) {
   let simulator = null
   let scenario = 'starter'
   let commandRun = null
+  let handbookLoadId = 0
   let decisionRun = null
   let decisionTimer = null
   let decisionMode = null
@@ -105,6 +109,7 @@ export function mountPracticeView(root, onBack) {
     commandRun.correct = correct
     commandRun.completed += 1
     if (correct) commandRun.score += 1
+    onCommandAttempt(commandRun.items[commandRun.index], correct)
     stopCommandTimer()
     const feedback = content.querySelector('#command-feedback')
     feedback.className = `practice-feedback ${correct ? 'is-correct' : 'is-wrong'}`
@@ -126,7 +131,7 @@ export function mountPracticeView(root, onBack) {
   }
 
   function renderCommandQuestion() {
-    const prompt = COMMAND_PRACTICE[commandRun.index]
+    const prompt = commandRun.items[commandRun.index]
     if (!prompt) {
       content.innerHTML = `
         <section class="practice-card practice-completion" aria-live="polite">
@@ -142,7 +147,7 @@ export function mountPracticeView(root, onBack) {
     content.innerHTML = `
       <section class="practice-card" aria-labelledby="command-prompt">
         <div class="practice-toolbar">
-          <span class="practice-muted">Command ${commandRun.index + 1} of ${COMMAND_PRACTICE.length} · ${prompt.skill}</span>
+          <span class="practice-muted">Command ${commandRun.index + 1} of ${commandRun.items.length} · ${prompt.skill}</span>
           <button class="btn btn-small ${commandRun.timed ? 'btn-secondary' : 'btn-primary'}" type="button" data-command-mode="learning" aria-pressed="${!commandRun.timed}">Learning · untimed</button>
           <button class="btn btn-small ${commandRun.timed ? 'btn-primary' : 'btn-secondary'}" type="button" data-command-mode="challenge" aria-pressed="${commandRun.timed}">Challenge · timed</button>
           <span id="command-timer" class="practice-timer" aria-live="off"></span>
@@ -181,6 +186,7 @@ export function mountPracticeView(root, onBack) {
         finishCommandQuestion(false, 'Not accepted. Compare your command with the exact supported form.')
         return
       }
+      onCommandAttempt(prompt, false)
       feedback.className = 'practice-feedback is-wrong'
       feedback.textContent = 'Not quite. Use the hint, check the command name and path, then try again.'
       content.querySelector('#command-hint').textContent = `Hint: ${prompt.hint}`
@@ -190,10 +196,123 @@ export function mountPracticeView(root, onBack) {
     content.querySelector('#command-input').focus()
   }
 
-  function resetCommandRun(timed = false) {
+  function resetCommandRun(timed = false, orderedIds = null) {
     stopCommandTimer()
-    commandRun = { index: 0, timed, secondsLeft: CHALLENGE_SECONDS, score: 0, completed: 0, locked: false, correct: false }
+    const order = orderedIds ?? COMMAND_PRACTICE.map((prompt) => prompt.id)
+    const promptsById = new Map(COMMAND_PRACTICE.map((prompt) => [prompt.id, prompt]))
+    const items = [...new Set(order)].map((id) => promptsById.get(id)).filter(Boolean)
+    for (const prompt of COMMAND_PRACTICE) {
+      if (!items.includes(prompt)) items.push(prompt)
+    }
+    commandRun = {
+      items,
+      orderedIds: items.map((prompt) => prompt.id),
+      index: 0,
+      timed,
+      secondsLeft: CHALLENGE_SECONDS,
+      score: 0,
+      completed: 0,
+      locked: false,
+      correct: false,
+    }
     renderCommandQuestion()
+  }
+
+  function renderHandbook(items) {
+    content.innerHTML = `
+      <section class="practice-card" aria-labelledby="handbook-heading">
+        <h2 id="handbook-heading">Searchable Command Handbook</h2>
+        <p class="practice-muted">Commands are reference examples, not executed here. Confirm your shell, repository, branch, and working tree before changing anything.</p>
+        <div class="handbook-filters">
+          <label for="handbook-search">Search commands</label>
+          <input id="handbook-search" type="search" autocomplete="off" placeholder="Try “PowerShell”, “push”, or “staged”" />
+          <label for="handbook-classification">Safety category</label>
+          <select id="handbook-classification">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <p class="practice-muted" id="handbook-count" role="status" aria-live="polite"></p>
+        <div class="handbook-list" id="handbook-results"></div>
+      </section>`
+
+    const search = content.querySelector('#handbook-search')
+    const classification = content.querySelector('#handbook-classification')
+    const results = content.querySelector('#handbook-results')
+    const count = content.querySelector('#handbook-count')
+    const categories = [...new Set(items.map((item) => item.classification))]
+    categories.forEach((category) => {
+      const option = document.createElement('option')
+      option.value = category
+      option.textContent = category
+      classification.appendChild(option)
+    })
+
+    function updateResults() {
+      const query = search.value.trim().toLocaleLowerCase()
+      const category = classification.value
+      const filtered = items.filter((item) => {
+        const searchable = [
+          item.command, item.platform, item.classification, item.explanation,
+          item.prerequisites, item.consequence, item.safety,
+        ].join(' ').toLocaleLowerCase()
+        return (!query || searchable.includes(query))
+          && (!category || item.classification === category)
+      })
+      count.textContent = `${filtered.length} of ${items.length} commands`
+      results.replaceChildren()
+      filtered.forEach((item) => {
+        const card = document.createElement('article')
+        card.className = 'handbook-entry'
+        const heading = document.createElement('h3')
+        heading.textContent = item.command
+        const platform = document.createElement('p')
+        platform.className = 'practice-muted'
+        platform.textContent = item.platform
+        const safetyLabel = document.createElement('p')
+        safetyLabel.className = 'handbook-classification'
+        safetyLabel.textContent = item.classification
+        card.append(heading, platform, safetyLabel)
+        for (const [label, value] of [
+          ['Why it works', item.explanation],
+          ['Prerequisites', item.prerequisites],
+          ['Consequence', item.consequence],
+          ['Safety note', item.safety],
+        ]) {
+          const detail = document.createElement('p')
+          const strong = document.createElement('strong')
+          strong.textContent = `${label}: `
+          detail.append(strong, document.createTextNode(value))
+          card.appendChild(detail)
+        }
+        results.appendChild(card)
+      })
+      if (!filtered.length) {
+        const empty = document.createElement('p')
+        empty.className = 'practice-muted'
+        empty.textContent = 'No commands match. Try a different word or safety category.'
+        results.appendChild(empty)
+      }
+    }
+    search.addEventListener('input', updateResults)
+    classification.addEventListener('change', updateResults)
+    updateResults()
+    search.focus()
+  }
+
+  async function openHandbook() {
+    const loadId = ++handbookLoadId
+    title.textContent = 'Command Handbook'
+    description.textContent = 'Search practical Git and terminal commands, with shell differences and safety guidance.'
+    content.innerHTML = '<p class="practice-muted" role="status">Loading the command handbook…</p>'
+    try {
+      const { COMMAND_HANDBOOK } = await import('../src/courses/git/practice/handbook.js')
+      if (loadId !== handbookLoadId) return
+      renderHandbook(COMMAND_HANDBOOK)
+    } catch (error) {
+      if (loadId !== handbookLoadId) return
+      console.error('Could not load the Pro Coder command handbook:', error)
+      content.innerHTML = '<p class="practice-load-status" role="alert">The command handbook could not load. Return to the course roadmap and try again.</p>'
+    }
   }
 
   function renderTerminal() {
@@ -490,8 +609,9 @@ export function mountPracticeView(root, onBack) {
     }
   }
 
-  function open(mode) {
+  function open(mode, options = {}) {
     decisionLoadId += 1
+    handbookLoadId += 1
     stopCommandTimer()
     stopDecisionTimer()
     decisionRun = null
@@ -502,18 +622,21 @@ export function mountPracticeView(root, onBack) {
     if (mode === 'command') {
       title.textContent = 'Command Practice'
       description.textContent = 'Recall Git commands from memory. Learning mode is untimed; Challenge mode adds a short timer.'
-      resetCommandRun(false)
+      resetCommandRun(false, options.prioritize ? getCommandOrder() : null)
       return
     }
     if (mode === 'terminal') {
       title.textContent = 'Terminal Simulator'
       description.textContent = 'Practice against deterministic fictional repository state. All output is labeled simulated.'
       renderTerminal()
+      return
     }
+    if (mode === 'handbook') openHandbook()
   }
 
   function leavePractice() {
     decisionLoadId += 1
+    handbookLoadId += 1
     stopCommandTimer()
     stopDecisionTimer()
     onBack()
@@ -574,7 +697,7 @@ export function mountPracticeView(root, onBack) {
       return
     }
     if (target.dataset.commandMode) {
-      resetCommandRun(target.dataset.commandMode === 'challenge')
+      resetCommandRun(target.dataset.commandMode === 'challenge', commandRun.orderedIds)
       return
     }
     if (target.dataset.scenario) {
@@ -595,7 +718,7 @@ export function mountPracticeView(root, onBack) {
       return
     }
     if (target.dataset.practiceAction === 'restart-commands') {
-      resetCommandRun(commandRun.timed)
+      resetCommandRun(commandRun.timed, commandRun.orderedIds)
       return
     }
     if (target.dataset.practiceAction === 'back') leavePractice()

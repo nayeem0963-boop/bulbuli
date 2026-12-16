@@ -102,6 +102,52 @@ The terminal-simulator checkpoint was approved. At that checkpoint, troubleshoot
 workflow challenges, missions, personalized mastery, and full-release validation
 were still unimplemented.
 
+## Phase 7 checkpoint: personalized learning and command handbook
+
+The Git course now includes a personalized dashboard and browser-local mastery store.
+No account, private project, XP, authentication, Supabase, or database data is read or
+changed by this feature.
+
+- Mastery uses a versioned `localStorage` record. It tracks individual question and
+  topic attempts, hint use, resume position, daily-practice date, and command and
+  command-skill attempts. Invalid or unsupported saved records are left unchanged;
+  storage errors are surfaced to the learner.
+- **Continue Learning** resumes at the saved course question. **Daily Practice**
+  selects five questions, prioritizing missed questions and weak topics before
+  continuing from the saved course position. **My Mistakes** reviews up to ten
+  previously missed questions. Selection keeps the original whole-course numbering,
+  even when a run contains a non-contiguous subset.
+- The dashboard shows practiced-question count, weakest quiz topics, per-command
+  accuracy, and direct links to Command Mastery, Terminal Lab, Developer Missions,
+  the handbook, and the course roadmap. Command Mastery orders exact-match prompts
+  from weakest to strongest.
+- The searchable handbook has 36 entries. Each explains the command, shell/platform,
+  classification, prerequisites, consequence, and safety note. Git Bash, PowerShell,
+  and platform-independent Git forms are identified separately. Potentially
+  destructive examples are clearly marked with backup guidance and safer alternatives.
+  Handbook data loads as a separate deferred chunk.
+- Focused mastery, handbook, and practice-data tests pass. Full sequential `node --test
+  --test-concurrency=1 "src/**/*.test.js"`: 835 passed, 0 failed, 1 pre-existing TODO
+  in the unrelated XP-rules proposal test. The default parallel test run exhausted
+  available memory while the production build and lint were running concurrently;
+  serial execution completed successfully.
+- `npm.cmd run lint` passes with the repository's existing warnings in unrelated
+  VoxelCraft and HTML Architect files; linting all changed JavaScript files directly
+  is clean. `npm.cmd run build` passes.
+- The production inventory test passes with the new
+  `./assets/handbook-[hash].js` entry in `docs/qa/dist-baseline.txt`.
+- Browser checks verified local persistence across reload, resuming at question 2,
+  question and command accuracy updates, mistake review, daily review numbering,
+  weakest-command ordering, handbook search and destructive-category filtering,
+  theme switching, and no horizontal overflow at a 360 CSS-pixel viewport.
+- The Git quiz entry is 344.35 KB raw / 102.40 KB gzip, an increase of 14.85 KB raw /
+  4.42 KB gzip from the Phase 5–6 checkpoint. The deferred handbook chunk is
+  16.58 KB raw / 4.59 KB gzip. Existing troubleshooting, workflow, and mission chunks
+  remain deferred.
+
+The Pro Coder 2.0 implementation is ready for final owner visual acceptance. No
+production merge or deployment was performed.
+
 ## Phase 5–6 checkpoint: troubleshooting, workflows, and missions
 
 This checkpoint completes the three remaining interactive practice modes. Every

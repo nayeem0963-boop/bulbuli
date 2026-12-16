@@ -149,6 +149,7 @@
 ./assets/troubleshooting-[hash].js
 ./assets/workflows-[hash].js
 ./assets/missions-[hash].js
+./assets/handbook-[hash].js
 ./assets/placeValueText-W7UG3aLb.js
 ./assets/JoinTakeAwayLesson-CH4OFRFN.js
 ./assets/JoinTakeAwayLesson-uvOdruHl.css

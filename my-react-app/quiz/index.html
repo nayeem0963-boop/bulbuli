@@ -246,6 +246,33 @@
     .practice-mode-card span { color: var(--muted); font-size: 0.78rem; }
     .practice-mode-card:disabled { opacity: 0.7; cursor: not-allowed; }
     .practice-load-status { color: var(--danger); font-size: 0.85rem; }
+    .learning-dashboard {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .learning-dashboard > p { color: var(--muted); font-size: 0.85rem; }
+    .learning-dashboard h2 { margin-bottom: 4px; }
+    .dashboard-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .dashboard-card { min-height: 66px; }
+    .dashboard-status { min-height: 1.4em; margin-top: 8px; }
+    .dashboard-mastery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .dashboard-mastery h3 { margin-bottom: 4px; font-size: 0.86rem; }
+    .dashboard-mastery ul { color: var(--muted); font-size: 0.78rem; list-style: none; }
+    .dashboard-mastery li { padding: 3px 0; overflow-wrap: anywhere; }
+    .mastery-storage-status { margin-top: 8px; color: var(--warning); font-size: 0.78rem; }
     .practice-view { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; min-width: 0; }
     .practice-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .practice-header h1 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; }
@@ -346,6 +373,41 @@
     .terminal-command-form { display: flex; gap: 8px; }
     .terminal-command-form input { flex-basis: 0; }
     .practice-completion { padding: 16px; border-radius: 10px; background: var(--success-tint); }
+    .handbook-filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.6fr);
+      gap: 6px 12px;
+      margin-top: 14px;
+    }
+    .handbook-filters label { align-self: end; font-size: 0.82rem; font-weight: 700; }
+    .handbook-filters input,
+    .handbook-filters select {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--code-bg);
+      font: inherit;
+    }
+    .handbook-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .handbook-entry {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow-wrap: anywhere;
+    }
+    .handbook-entry h3 { margin-bottom: 5px; font: 0.9rem/1.5 var(--mono); }
+    .handbook-entry p { margin-top: 7px; font-size: 0.84rem; }
+    .handbook-entry .handbook-classification { color: var(--heading-ink); font-weight: 700; }
 
     /* ===== Header Bar ===== */
     .header-bar {
@@ -745,6 +807,7 @@
     }
     @media (max-width: 560px) {
       .app .options-grid { grid-template-columns: 1fr; }
+      .handbook-filters { grid-template-columns: 1fr; }
     }
 
     /* ===== Results Screen ===== */
@@ -921,6 +984,42 @@
             </button>
           </div>
           <p class="practice-load-status" id="practice-load-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="learning-dashboard" id="personalized-dashboard" aria-labelledby="dashboard-title" hidden>
+          <h2 id="dashboard-title">Your learning dashboard</h2>
+          <p id="mastery-progress">0 of 279 questions practiced</p>
+          <div class="dashboard-actions">
+            <button class="practice-mode-card dashboard-card" id="continue-learning" type="button" data-dashboard-action="continue">
+              <strong>Continue Learning</strong><span>Resume at your saved question.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" id="daily-practice" type="button" data-dashboard-action="daily">
+              <strong>Daily Practice</strong><span>Review five questions matched to your progress.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" id="command-mastery" type="button" data-dashboard-action="command-mastery">
+              <strong>Command Mastery</strong><span>Practice commands from weakest to strongest.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" id="review-mistakes" type="button" data-dashboard-action="mistakes">
+              <strong>My Mistakes</strong><span>Revisit questions you previously missed.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="terminal">
+              <strong>Terminal Lab</strong><span>Open the safe, simulated Git terminal.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="mission">
+              <strong>Developer Missions</strong><span>Practice with fictional project scenarios.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="handbook">
+              <strong>Command Handbook</strong><span>Search commands, platforms, and safety notes.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="roadmap">
+              <strong>Course Roadmap</strong><span>Choose a level to start or revisit.</span>
+            </button>
+          </div>
+          <p class="practice-muted dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
+          <div class="dashboard-mastery">
+            <div><h3>Skills to strengthen</h3><ul id="skill-mastery-list"></ul></div>
+            <div><h3>Command progress</h3><ul id="command-mastery-list"></ul></div>
+          </div>
+          <p class="mastery-storage-status" id="mastery-storage-status" role="status" aria-live="polite"></p>
         </section>
         </div>
         <div class="intro-levels-wrap">

@@ -10,6 +10,21 @@ import { fullInvitation, shareMessage, shareTitle } from '../src/buddies/shareMe
 import { SHARE_PATHS, shareUrl } from '../src/buddies/shareLinks.js'
 import { canNativeShare, copyText, nativeShare } from '../src/buddies/shareActions.js'
 import { BUDDIES_TEXT } from '../src/buddies/text.js'
+import {
+  createEmptyMastery,
+  getCommandMastery,
+  getMistakeQuestions,
+  getSkillMastery,
+  loadMastery,
+  recordCommandAttempt,
+  recordDailyPracticeStart,
+  recordHintUse,
+  recordQuestionAttempt,
+  saveMastery,
+  selectReviewQuestions,
+  setResumeQuestion,
+} from '../src/courses/git/practice/mastery.js'
+import { COMMAND_PRACTICE } from '../src/courses/git/practice/commands.js'
 
 const BRAND = 'Pro Coder'
 const course = getCourse(new URLSearchParams(window.location.search).get('course'))
@@ -39,8 +54,10 @@ const CONFIG = {
    STATE
    ========================================================= */
 const state = {
-  questions: ALL_QUESTIONS, // this run: the whole course, or from a chosen level to the end
-  startOffset: 0,           // position of questions[0] in the whole course
+  questions: ALL_QUESTIONS, // questions in the active course or review run
+  courseIndices: ALL_QUESTIONS.map((_, index) => index),
+  runLabel: null,
+  trackResume: true,
   index: 0,
   score: 0,
   answerState: 'intro',     // "intro" | "idle" | "correct" | "finished"
@@ -48,6 +65,23 @@ const state = {
   drawerOpen: false,
   history: [],              // one entry per completed question
   q: null,                  // per-question state, see newQuestionState()
+}
+
+let masteryStorage = null
+let mastery = createEmptyMastery()
+let masteryStorageMessage = ''
+let masteryCanWrite = false
+if (course.id === 'git') {
+  try {
+    masteryStorage = window.localStorage
+    const loaded = loadMastery(masteryStorage)
+    mastery = loaded.mastery
+    masteryStorageMessage = loaded.message
+    masteryCanWrite = loaded.canWrite
+  } catch (error) {
+    console.error('Could not access Pro Coder mastery storage:', error)
+    masteryStorageMessage = 'Browser storage could not be accessed; mastery will only last for this visit.'
+  }
 }
 
 function newQuestionState() {
@@ -68,6 +102,10 @@ const els = {
   courseName: $('course-name'),
   introView: $('intro-view'), introTitle: $('intro-title'), introTagline: $('intro-tagline'),
   introText: $('intro-text'), introStats: $('intro-stats'), introLevels: $('intro-levels'), startBtn: $('start-btn'),
+  personalizedDashboard: $('personalized-dashboard'), masteryStorageStatus: $('mastery-storage-status'),
+  continueBtn: $('continue-learning'), mistakesBtn: $('review-mistakes'),
+  masteryProgress: $('mastery-progress'), skillMasteryList: $('skill-mastery-list'),
+  commandMasteryList: $('command-mastery-list'), dashboardStatus: $('dashboard-status'),
   practiceLaunchpad: $('practice-launchpad'), practiceLoadStatus: $('practice-load-status'),
   practiceView: $('practice-view'),
   quizChrome: $('quiz-chrome'),
@@ -295,6 +333,58 @@ function renderIntro() {
     groupItem.appendChild(levelList)
     els.introLevels.appendChild(groupItem)
   })
+  if (course.id === 'git') renderMasteryDashboard()
+}
+
+function persistMastery() {
+  if (!masteryCanWrite) return false
+  const result = saveMastery(masteryStorage, mastery)
+  if (!result.ok) {
+    console.error('Could not save Pro Coder mastery:', result.error)
+    masteryCanWrite = false
+    masteryStorageMessage = 'Mastery could not be saved to this browser; it will only last for this visit.'
+    renderMasteryDashboard()
+    return false
+  }
+  renderMasteryDashboard()
+  return true
+}
+
+function renderMasteryDashboard() {
+  if (!els.personalizedDashboard) return
+  els.personalizedDashboard.hidden = false
+  els.masteryStorageStatus.textContent = masteryStorageMessage
+  const attempted = Object.keys(mastery.questions).filter((id) => ALL_QUESTIONS.some((question) => question.id === id)).length
+  els.masteryProgress.textContent = `${attempted} of ${ALL_QUESTIONS.length} questions practiced`
+  const resumeIndex = ALL_QUESTIONS.findIndex((question) => question.id === mastery.resumeQuestionId)
+  els.continueBtn.textContent = resumeIndex >= 0 ? 'Continue Learning' : 'Start Learning'
+  const mistakeCount = getMistakeQuestions(ALL_QUESTIONS, mastery).length
+  els.mistakesBtn.disabled = mistakeCount === 0
+  els.dashboardStatus.textContent = els.mistakesBtn.disabled
+    ? 'No missed questions yet. Your first quiz will build a personalized review list.'
+    : `${mistakeCount} ${mistakeCount === 1 ? 'question is' : 'questions are'} ready for review.`
+
+  const skillRows = getSkillMastery(mastery, 4)
+  els.skillMasteryList.replaceChildren()
+  if (!skillRows.length) {
+    const item = document.createElement('li')
+    item.textContent = 'Answer a few quiz questions to see your strongest skills.'
+    els.skillMasteryList.appendChild(item)
+  } else {
+    skillRows.forEach((record) => {
+      const item = document.createElement('li')
+      item.textContent = `${record.skill} · ${record.accuracy}% (${record.attempts} attempts)`
+      els.skillMasteryList.appendChild(item)
+    })
+  }
+
+  const commandRows = getCommandMastery(COMMAND_PRACTICE, mastery, 4)
+  els.commandMasteryList.replaceChildren()
+  commandRows.forEach(({ command, accuracy }) => {
+    const item = document.createElement('li')
+    item.textContent = `${command.accepted[0]} · ${accuracy === null ? 'Not tried' : `${accuracy}% accuracy`}`
+    els.commandMasteryList.appendChild(item)
+  })
 }
 
 function showIntro() {
@@ -314,9 +404,28 @@ function showIntro() {
 /** Starts a run at the first question of `fromLevel` (default: the first level). */
 function startCourse(fromLevel = course.levels[0].number) {
   const offset = Math.max(0, ALL_QUESTIONS.findIndex((q) => q.level === fromLevel))
+  startQuestionSet(ALL_QUESTIONS.slice(offset), {
+    label: null,
+    trackResume: true,
+  })
+}
+
+function startQuestionSet(questions, { label, trackResume = false } = {}) {
+  if (!questions.length) {
+    els.dashboardStatus.textContent = 'There are no questions available for this review.'
+    return
+  }
+  const courseIndices = questions.map((question) => ALL_QUESTIONS.indexOf(question))
+  if (courseIndices.some((index) => index < 0)) {
+    console.error('A Pro Coder review included a question outside the current course.')
+    els.dashboardStatus.textContent = 'This review could not be started. Return to the course roadmap and try again.'
+    return
+  }
   state.timed = document.querySelector('input[name="quiz-mode"]:checked')?.value === 'challenge'
-  state.startOffset = offset
-  state.questions = ALL_QUESTIONS.slice(offset)
+  state.courseIndices = courseIndices
+  state.runLabel = label ?? null
+  state.trackResume = trackResume
+  state.questions = questions
   state.index = 0
   state.score = 0
   state.history = []
@@ -329,11 +438,40 @@ function startCourse(fromLevel = course.levels[0].number) {
   window.scrollTo({ top: 0 })
 }
 
-async function openPractice(mode) {
+function startDailyPractice() {
+  const questions = selectReviewQuestions(ALL_QUESTIONS, mastery, 5, mastery.resumeQuestionId)
+  const today = new Date()
+  const dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  recordDailyPracticeStart(mastery, dateKey)
+  persistMastery()
+  startQuestionSet(questions, { label: 'Daily Practice' })
+}
+
+function startMistakeReview() {
+  const questions = getMistakeQuestions(ALL_QUESTIONS, mastery, 10).map((record) => record.question)
+  startQuestionSet(questions, { label: 'My Mistakes' })
+}
+
+function continueLearning() {
+  const resumeIndex = ALL_QUESTIONS.findIndex((question) => question.id === mastery.resumeQuestionId)
+  if (resumeIndex < 0) {
+    startCourse()
+    return
+  }
+  startQuestionSet(ALL_QUESTIONS.slice(resumeIndex), { label: 'Continue Learning', trackResume: true })
+}
+
+async function openPractice(mode, options = {}) {
   if (!practiceController) {
     try {
       const { mountPracticeView } = await import('./practice.js')
-      practiceController = mountPracticeView(els.practiceView, showIntro)
+      practiceController = mountPracticeView(els.practiceView, showIntro, {
+        onCommandAttempt: (command, correct) => {
+          recordCommandAttempt(mastery, command, correct)
+          persistMastery()
+        },
+        getCommandOrder: () => getCommandMastery(COMMAND_PRACTICE, mastery).map(({ command }) => command.id),
+      })
     } catch (error) {
       console.error('Could not load Pro Coder practice tools:', error)
       els.practiceLoadStatus.textContent = 'Practice tools could not load. Reload the course and try again.'
@@ -348,7 +486,7 @@ async function openPractice(mode) {
   els.quizChrome.hidden = true
   els.introView.hidden = true
   els.practiceView.hidden = false
-  practiceController.open(mode)
+  practiceController.open(mode, options)
   window.scrollTo({ top: 0 })
 }
 
@@ -359,10 +497,14 @@ function renderQuestion() {
   const q = state.questions[state.index]
   const lvl = LEVELS.get(q.level)
   const prev = state.questions[state.index - 1]
-  const courseIndex = state.startOffset + state.index // position in the whole course
+  const courseIndex = state.courseIndices[state.index]
 
   state.answerState = 'idle'
   state.q = newQuestionState()
+  if (course.id === 'git' && state.trackResume) {
+    setResumeQuestion(mastery, q.id)
+    persistMastery()
+  }
 
   // Header: numbers always refer to the whole course
   els.currentNum.textContent = courseIndex + 1
@@ -433,6 +575,10 @@ function checkAnswer(optionIndex) {
 
     const points = pointsForCurrent()
     addScore(points)
+    if (course.id === 'git') {
+      recordQuestionAttempt(mastery, q, true)
+      persistMastery()
+    }
     playTone(true)
 
     const perfect = state.q.wrongAttempts === 0 && !state.q.timedOut
@@ -445,12 +591,16 @@ function checkAnswer(optionIndex) {
       hintOpened: state.q.hintOpened,
       activeMs: state.q.activeMs,
     })
-    setProgress((state.startOffset + state.index + 1) / ALL_QUESTIONS.length)
+    setProgress((state.courseIndices[state.index] + 1) / ALL_QUESTIONS.length)
 
     els.nextBtn.disabled = false
     els.nextBtn.focus()
   } else {
     state.q.wrongAttempts++
+    if (course.id === 'git') {
+      recordQuestionAttempt(mastery, q, false)
+      persistMastery()
+    }
     btn.classList.add('wrong')
     btn.disabled = true
     playTone(false)
@@ -476,7 +626,11 @@ function nextQuestion() {
 function openDrawer() {
   if (state.drawerOpen || state.answerState === 'finished' || state.answerState === 'intro') return
   state.drawerOpen = true
-  if (state.answerState === 'idle') state.q.hintOpened = true
+  if (course.id === 'git' && state.answerState === 'idle' && !state.q.hintOpened) {
+    state.q.hintOpened = true
+    recordHintUse(mastery, state.questions[state.index].id)
+    persistMastery()
+  }
   Clock.pause()                                  // ⏸ PAUSE RULE
   els.drawer.classList.add('open')
   els.drawer.setAttribute('aria-hidden', 'false')
@@ -501,10 +655,11 @@ function closeDrawer({ resume = true } = {}) {
    ========================================================= */
 function showResults() {
   state.answerState = 'finished'
-  setProgress(1)
+  setProgress((state.courseIndices[state.courseIndices.length - 1] + 1) / ALL_QUESTIONS.length)
 
   const total = state.questions.length
-  const wholeCourse = state.startOffset === 0
+  const wholeCourse = state.courseIndices.length === ALL_QUESTIONS.length
+    && state.courseIndices.every((courseIndex, index) => courseIndex === index)
   const maxScore = total * CONFIG.basePoints
   const wrongTotal = state.history.reduce((s, h) => s + h.wrongAttempts, 0)
   const firstTry = state.history.filter((h) => h.wrongAttempts === 0 && !h.timedOut).length
@@ -525,7 +680,10 @@ function showResults() {
   els.timer.title = 'Total active time'
 
   // Headline
-  if (wholeCourse) {
+  if (state.runLabel) {
+    els.resultsTitle.textContent = `${state.runLabel} Complete!`
+    els.resultsSub.textContent = `You completed ${total} ${total === 1 ? 'question' : 'questions'} in ${state.runLabel}. Your mastery is saved only in this browser.`
+  } else if (wholeCourse) {
     els.resultsTitle.textContent = `🎉 ${course.title} Complete!`
     els.resultsSub.textContent =
       `You've finished the ${BRAND} ${course.title}: all ${total} questions across ${course.levels.length} levels. ` +
@@ -580,19 +738,23 @@ function showResults() {
         h.timedOut ? '⏰' : '',
       ].filter(Boolean).join(' ')
       return `<li>
-        <span>${state.startOffset + i + 1}. ${escapeHTML(h.topic)}</span>
+        <span>${state.courseIndices[i] + 1}. ${escapeHTML(h.topic)}</span>
         <span class="meta">${marks ? marks + ' · ' : ''}${formatDuration(h.activeMs)} · ${h.points} pts</span>
       </li>`
     })
     .join('')
 
   els.restartBtn.focus()
+  if (course.id === 'git' && state.trackResume) {
+    setResumeQuestion(mastery, null)
+    persistMastery()
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function restartQuiz() {
   closeDrawer({ resume: false })
-  startCourse(LEVELS.get(state.questions[0].level).number)
+  startQuestionSet([...state.questions], { label: state.runLabel, trackResume: state.trackResume })
 }
 
 /* =========================================================
@@ -660,9 +822,23 @@ function playTone(correct) {
 els.startBtn.addEventListener('click', () => startCourse())
 if (course.id === 'git') {
   els.practiceLaunchpad.hidden = false
+  els.personalizedDashboard.hidden = false
   els.practiceLaunchpad.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-practice-mode]')
     if (button) openPractice(button.dataset.practiceMode)
+  })
+  els.personalizedDashboard.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-dashboard-action]')
+    if (!button) return
+    const action = button.dataset.dashboardAction
+    if (action === 'continue') continueLearning()
+    else if (action === 'daily') startDailyPractice()
+    else if (action === 'mistakes') startMistakeReview()
+    else if (action === 'command-mastery') openPractice('command', { prioritize: true })
+    else if (action === 'terminal') openPractice('terminal')
+    else if (action === 'mission') openPractice('mission')
+    else if (action === 'handbook') openPractice('handbook')
+    else if (action === 'roadmap') els.introLevels.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
 }
 els.hintBtn.addEventListener('click', openDrawer)
