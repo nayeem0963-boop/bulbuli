@@ -36,6 +36,12 @@ Phases S0 to S6 worked by specialists A to E; F (independent review) gates publi
   account deletion UI is off (`VITE_ACCOUNT_DELETION`) until its SQL is tested on staging.
 - S5, S6: see the inventory, quality, growth and commercial reports in this folder.
 
+## Blocker resolution round (2026-12-25)
+
+Open items live in `BLOCKER_REGISTER.md`. Owner documents: `OWNER_INPUTS.md`, `STAGING_SETUP.md`,
+`ACCOUNT_LIFECYCLE_AND_RESTORATION.md`. The staging test runner is in the private archive.
+Only named variables now reach a build (`CLIENT_ENV_PREFIXES`); add new `VITE_` names there.
+
 ## Missing input
 
 The programme's "master prompt" (phase definitions, acceptance criteria and the six specialist

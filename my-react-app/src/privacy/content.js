@@ -17,7 +17,7 @@ const en = {
     enabled
       ? 'Signed in: open your progress page (My Progress), choose "Delete my account" and type DELETE.'
       : 'There is no delete button in this version. A parent or the account holder can ask: [[contact]].',
-    'Account deletion is meant to remove the account, profile, XP, favorites, leaderboard scores and certificates. Game activity records already stored may remain without the account link.',
+    'Account deletion is meant to remove the account, profile, XP, favorites, leaderboard scores and certificates. Game activity records and "How was it?" answers already stored may remain without the account link.',
     'Messages sent through the feedback form are not linked to an account and have to be found by hand.',
     'Downloaded or shared certificates are copies that cannot be recalled.',
     'Without an account, progress is only in your browser: clear this site’s data in the browser settings. Records already sent without an account cannot be matched to you.',
@@ -107,7 +107,7 @@ const bn = {
     enabled
       ? 'সাইন ইন করা থাকলে: অগ্রগতির পাতা (My Progress) খুলে "Delete my account" বেছে নিন এবং DELETE লিখুন।'
       : 'এই সংস্করণে মুছে ফেলার কোনো বোতাম নেই। অভিভাবক বা অ্যাকাউন্টধারী অনুরোধ করতে পারেন: [[যোগাযোগ]]।',
-    'অ্যাকাউন্ট মুছলে অ্যাকাউন্ট, প্রোফাইল, XP, প্রিয় গেম, লিডারবোর্ডের স্কোর ও সার্টিফিকেট মুছে যাওয়ার কথা। আগে জমা হওয়া গেমের ঘটনা অ্যাকাউন্টের সংযোগ ছাড়া থেকে যেতে পারে।',
+    'অ্যাকাউন্ট মুছলে অ্যাকাউন্ট, প্রোফাইল, XP, প্রিয় গেম, লিডারবোর্ডের স্কোর ও সার্টিফিকেট মুছে যাওয়ার কথা। আগে জমা হওয়া গেমের ঘটনা এবং "কেমন লাগল?" উত্তর অ্যাকাউন্টের সংযোগ ছাড়া থেকে যেতে পারে।',
     'ফিডব্যাক ফর্মে পাঠানো বার্তা কোনো অ্যাকাউন্টের সঙ্গে যুক্ত নয়, তাই সেগুলো হাতে খুঁজে বের করতে হয়।',
     'ডাউনলোড বা শেয়ার করা সার্টিফিকেটের কপি ফিরিয়ে নেওয়া যায় না।',
     'অ্যাকাউন্ট ছাড়া খেললে অগ্রগতি শুধু ব্রাউজারে থাকে: ব্রাউজারের সেটিংস থেকে এই সাইটের ডেটা মুছে ফেলুন। অ্যাকাউন্ট ছাড়া আগে পাঠানো তথ্য কার, তা আর মেলানো যায় না।',

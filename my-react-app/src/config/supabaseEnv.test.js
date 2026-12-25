@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assertSafeConfig, resolveSupabaseEnv } from '../../scripts/supabase-env.js'
+import { readFileSync } from 'node:fs'
+import { assertSafeConfig, CLIENT_ENV_PREFIXES, committedSupabaseUrl, resolveSupabaseEnv } from '../../scripts/supabase-env.js'
 
 const PROD = 'https://prod.example.co'
 const off = { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' }
@@ -31,4 +32,21 @@ test('secret keys and an unconfigured production build stop the build', () => {
   assert.throws(() => assertSafeConfig('production', PROD, ''))
   assert.doesNotThrow(() => assertSafeConfig('production', PROD, jwt('anon')))
   assert.doesNotThrow(() => assertSafeConfig('none', '', ''))
+})
+
+test('only named variables can reach the browser bundle', () => {
+  for (const name of ['VITE_ADMIN_PASSWORD', 'VITE_STAGING_SUPABASE_ANON_KEY', 'VITE_ANYTHING']) {
+    assert.ok(!CLIENT_ENV_PREFIXES.some((prefix) => name.startsWith(prefix)), name)
+  }
+  const config = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8')
+  assert.match(config, /envPrefix: CLIENT_ENV_PREFIXES/)
+})
+
+test('production is identified from the committed file, and look-alike addresses are refused', () => {
+  assert.equal(committedSupabaseUrl('# x\r\nVITE_SUPABASE_URL="https://prod.example.co"\r\n'), PROD)
+  const use = (url, production = PROD) => resolveSupabaseEnv({ VITE_STAGING_SUPABASE_URL: url, VITE_STAGING_SUPABASE_ANON_KEY: 'k' }, production).target
+  assert.equal(use('https://prod.example.co.'), 'none')
+  assert.equal(use('https://PROD.example.co:443/x'), 'none')
+  assert.equal(use('https://staging.example.co'), 'staging')
+  assert.equal(resolveSupabaseEnv({ VITE_STAGING_SUPABASE_URL: PROD, VITE_STAGING_SUPABASE_ANON_KEY: 'k' }, undefined).target, 'none')
 })

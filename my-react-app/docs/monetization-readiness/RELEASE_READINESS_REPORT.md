@@ -1,5 +1,7 @@
 # Release readiness report (2026-12-25)
 
+**Updated:** see `BLOCKER_REGISTER.md` for current status and evidence. The refs and counts below are from the earlier round.
+
 **Verdict: published to preview for review. Not ready for production release as a monetized product.**
 Nothing was merged to `main`, deployed to production or applied to any database.
 
@@ -18,7 +20,7 @@ Nothing was merged to `main`, deployed to production or applied to any database.
 | Domain | Status | Why |
 |---|---|---|
 | A. Technical | CONDITIONAL PASS | Local checks pass; hosted preview and Netlify settings not checked. |
-| B. Security and privacy | FAIL for release | Server-side integrity and abuse limits are proposed and tested only on a local stand-in; no staging project; policies are drafts without operator details. No admin password exposure was found. |
+| B. Security and privacy | FAIL for release | Server-side integrity and abuse limits are proposed and tested only on a local stand-in; no staging project; policies are drafts without operator details. No admin password in the current live build; older builds could not be inspected. |
 | C. Educational | CONDITIONAL PASS | Two content errors fixed; needs a fluent Bangla and subject review. See the audit. |
 | D. Commercial | NOT VERIFIED | Proposals only; operator, country and payment feasibility unknown. |
 | E. Market demand | NOT VERIFIED | No evidence. Current events cannot measure retention. |

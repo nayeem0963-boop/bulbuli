@@ -7,6 +7,7 @@ import AchievementMedal from './AchievementMedal.jsx'
 import { verifyCertificate } from './certificateStore.js'
 import { SITE_LABEL } from './links.js'
 import './achievements.css'
+import { isSupabaseConfigured } from '../supabaseClient.js'
 
 /**
  * /certificate/:token: the public "is this certificate real?" page (the QR code and the link on
@@ -137,7 +138,9 @@ export default function CertificateVerifyPage({ theme }) {
         {status === 'unavailable' && (
           <section className="vfy-card vfy-card-neutral" aria-labelledby="vfy-status">
             <p id="vfy-status" className="vfy-banner vfy-banner-neutral">Verification is unavailable right now</p>
-            <p className="vfy-text">We couldn’t reach the Bulbuli certificate service. Please check your connection and try again in a little while.</p>
+            <p className="vfy-text">{isSupabaseConfigured
+              ? 'We couldn’t reach the Bulbuli certificate service. Please check your connection and try again in a little while.'
+              : 'This copy of Bulbuli has no account service, so certificates cannot be checked here.'}</p>
             <button type="button" className="ach-btn ach-btn-primary" onClick={() => window.location.reload()}>Try again</button>
           </section>
         )}

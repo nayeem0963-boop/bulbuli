@@ -1,3 +1,12 @@
+// The only environment variables that may reach the browser. Vite bundles EVERY variable matching its
+// prefix whether or not the code reads it, so the prefix list is the full names, never "VITE_".
+export const CLIENT_ENV_PREFIXES = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_ANALYTICS', 'VITE_ACCOUNT_DELETION']
+
+/** VITE_SUPABASE_URL exactly as written in the committed .env, ignoring the process environment. */
+export function committedSupabaseUrl(envFileText) {
+  return /^VITE_SUPABASE_URL=[ \t]*["']?([^"'\s#]+)/m.exec(envFileText)?.[1]
+}
+
 // Decides which Supabase project a build may talk to. Only Netlify's production build may use the
 // production project committed in .env. Previews, branch deploys, local builds and dev servers use
 // the staging project if one is configured, and otherwise run with accounts switched off.
@@ -23,10 +32,12 @@ export function resolveSupabaseEnv(env, productionUrl) {
   const production = (env.NETLIFY === 'true' && env.CONTEXT === 'production') || env.ALLOW_PRODUCTION_SUPABASE === '1'
   if (production) return { target: 'production', override: null }
 
-  const host = (url) => { try { return new URL(url).host } catch { return '' } }
+  // a trailing dot names the same server
+  const host = (url) => { try { return new URL(url).hostname.replace(/\.+$/, '') } catch { return '' } }
   const url = env.VITE_STAGING_SUPABASE_URL ?? ''
   const key = env.VITE_STAGING_SUPABASE_ANON_KEY ?? ''
-  const usable = host(url) !== '' && key !== '' && host(url) !== host(productionUrl ?? '')
+  // without a known production address nothing can be proven to differ from it
+  const usable = host(url) !== '' && key !== '' && host(productionUrl ?? '') !== '' && host(url) !== host(productionUrl)
   return {
     target: usable ? 'staging' : 'none',
     override: { VITE_SUPABASE_URL: usable ? url : '', VITE_SUPABASE_ANON_KEY: usable ? key : '' },

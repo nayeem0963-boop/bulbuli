@@ -1,8 +1,9 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
-import { assertSafeConfig, resolveSupabaseEnv } from './scripts/supabase-env.js'
+import { assertSafeConfig, CLIENT_ENV_PREFIXES, committedSupabaseUrl, resolveSupabaseEnv } from './scripts/supabase-env.js'
 
 // ES modules have no __dirname, so build it from this file's URL.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -73,7 +74,8 @@ function preloadArcadePlugin() {
 // Values already in process.env win over .env files, so overriding them here is enough.
 const supabaseEnv = resolveSupabaseEnv(
   { ...loadEnv('production', __dirname, 'VITE_STAGING_'), ...process.env },
-  loadEnv('production', __dirname, 'VITE_SUPABASE_').VITE_SUPABASE_URL,
+  // read from the file itself: a variable set in the host's settings must not redefine "production"
+  existsSync(path.join(__dirname, '.env')) ? committedSupabaseUrl(readFileSync(path.join(__dirname, '.env'), 'utf8')) : undefined,
 )
 if (supabaseEnv.override) Object.assign(process.env, supabaseEnv.override)
 const effective = { ...loadEnv('production', __dirname, 'VITE_SUPABASE_'), ...supabaseEnv.override }
@@ -82,6 +84,7 @@ console.log(`[supabase] this build targets: ${supabaseEnv.target}`)
 
 // https://vite.dev/config/
 export default defineConfig({
+  envPrefix: CLIENT_ENV_PREFIXES,
   plugins: [react(), quizPagePlugin(), preloadArcadePlugin()],
   // The 3D stack is only reached through lazy import()s (registry.js → a game → its scene).
   // Pre-bundling it up front means the first time a 3D game is opened in `vite` dev, Vite doesn't

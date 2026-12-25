@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthContext.jsx'
 import { takeReturnPath } from './returnPath.js'
+import { isSupabaseConfigured } from '../supabaseClient.js'
 
 /**
  * Landing page for Google sign-in, email confirmation and password-reset links
@@ -31,11 +32,13 @@ export default function AuthCallback() {
     return () => clearTimeout(timer)
   }, [session, passwordRecovery, isRecovery, error, navigate])
 
-  if (error || waitedTooLong) {
+  if (!isSupabaseConfigured || error || waitedTooLong) {
     return (
       <main className="page auth-callback">
         <h1>Sign-in didn’t finish</h1>
-        <p className="notice" role="alert">{error || 'The sign-in link may have expired. Please try again.'}</p>
+        <p className="notice" role="alert">{isSupabaseConfigured
+          ? error || 'The sign-in link may have expired. Please try again.'
+          : 'Accounts are off in this copy of Bulbuli.'}</p>
         <p>Games still work without an account.</p>
         <Link className="button" to="/">Back to the games</Link>
       </main>
