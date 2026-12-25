@@ -592,6 +592,7 @@
     .feedback { min-height: 1.5em; margin: 14px 4px; font-weight: 500; }
     .feedback.success { color: var(--success); }
     .feedback.error { color: var(--danger); }
+    html:not([data-theme="light"]) .feedback.error, html:not([data-theme="light"]) .practice-feedback.is-wrong { color: #f87171; }
 
     /* ===== Action Bar ===== */
     .action-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -1071,7 +1072,7 @@
           <span class="tag level-tag" id="level-tag">Level 1</span>
           <span class="tag topic-tag" id="topic">Topic</span>
         </div>
-        <div class="question-text" id="question-text">Loading question…</div>
+        <div class="question-text" id="question-text" role="heading" aria-level="1" tabindex="-1">Loading question…</div>
       </section>
 
       <section class="options-grid" id="options-grid" aria-label="Answers"></section>

@@ -476,6 +476,7 @@ export function mountPracticeView(root, onBack, {
       ? 'View completion summary'
       : 'Next checkpoint'
     for (const button of content.querySelectorAll('[data-decision-option]')) button.disabled = true
+    next.focus()
   }
 
   function startDecisionTimer() {

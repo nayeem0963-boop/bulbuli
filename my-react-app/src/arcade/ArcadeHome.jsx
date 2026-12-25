@@ -143,6 +143,27 @@ function PlayZone({ language, text, playerId, category, mode }) {
   const sayTimer = useRef(0)
   useEffect(() => () => { clearTimeout(sayTimer.current); globalThis.window?.speechSynthesis?.cancel() }, [])
   const [warmupOpen, setWarmupOpen] = useState(false)
+  const warmupTrigger = useRef(null)
+  const warmupDialog = useRef(null)
+  useEffect(() => {
+    if (!warmupOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setWarmupOpen(false)
+      if (event.key !== 'Tab' || !warmupDialog.current) return
+      const items = warmupDialog.current.querySelectorAll('button, input')
+      const first = items[0]
+      const last = items[items.length - 1]
+      const inside = warmupDialog.current.contains(document.activeElement)
+      if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus() }
+    }
+    const trigger = warmupTrigger.current
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      trigger?.focus({ preventScroll: true })
+    }
+  }, [warmupOpen])
   const [warmupInput, setWarmupInput] = useState('')
   const [warmupMessage, setWarmupMessage] = useState('')
   // Signed in: the account's XP (every device). Guest: the XP kept on this device.
@@ -199,7 +220,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
           <div className="landing-hero-note">
             <p className="arcade-xp" aria-label={text.xpLabel(xp)}><span aria-hidden="true">★</span> {text.xp(xp)}</p>
             <span>{text.heroNote}</span>
-            <button type="button" className="v3-warmup-trigger" onClick={() => { setWarmupOpen(true); setWarmupInput(''); setWarmupMessage('') }}>
+            <button type="button" className="v3-warmup-trigger" onClick={(event) => { warmupTrigger.current = event.currentTarget; setWarmupOpen(true); setWarmupInput(''); setWarmupMessage('') }}>
               {language === 'bn' ? '⌨ দ্রুত টাইপ চ্যালেঞ্জ' : '⌨ Quick typing warm-up'}
             </button>
           </div>
@@ -251,7 +272,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
       <BuddyInviteCard language={language} />
 
       {warmupOpen && mode === 'play-learn' && <div className="v3-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setWarmupOpen(false) }}>
-        <section className="v3-warmup-dialog" role="dialog" aria-modal="true" aria-labelledby="v3-warmup-title" lang={language}>
+        <section ref={warmupDialog} className="v3-warmup-dialog" role="dialog" aria-modal="true" aria-labelledby="v3-warmup-title" lang={language}>
           <button type="button" className="v3-modal-close" onClick={() => setWarmupOpen(false)} aria-label={language === 'bn' ? 'বন্ধ করো' : 'Close'}>×</button>
           <p className="landing-eyebrow">{language === 'bn' ? 'দ্রুত অনুশীলন' : 'QUICK PRACTICE'}</p>
           <h2 id="v3-warmup-title">{language === 'bn' ? 'মোচিকে হ্যালো বলো!' : 'Say hello to Mochi!'}</h2>

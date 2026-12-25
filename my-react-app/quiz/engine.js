@@ -552,6 +552,7 @@ function renderQuestion() {
   els.drawerBody.innerHTML = q.lesson
   els.drawerBody.scrollTop = 0
 
+  els.questionText.focus({ preventScroll: true })
   Clock.resume()
 }
 
@@ -604,6 +605,7 @@ function checkAnswer(optionIndex) {
     }
     btn.classList.add('wrong')
     btn.disabled = true
+    els.optionsGrid.querySelector('.option-btn:not([disabled])')?.focus()
     playTone(false)
     setFeedback('❌ Not quite. Try again or read the hint!', 'error')
   }
@@ -636,12 +638,28 @@ function openDrawer() {
   els.drawer.classList.add('open')
   els.drawer.setAttribute('aria-hidden', 'false')
   els.overlay.hidden = false
+  // On narrow screens the lesson covers the quiz, so keep focus inside it. Beside the quiz it stays open.
+  setDrawerModal(getComputedStyle(els.overlay).display !== 'none')
   els.backBtn.focus()
+}
+
+function setDrawerModal(modal) {
+  for (const part of els.drawer.parentElement.children) {
+    if (part !== els.drawer && part !== els.overlay) part.inert = modal
+  }
+  if (modal) {
+    els.drawer.setAttribute('role', 'dialog')
+    els.drawer.setAttribute('aria-modal', 'true')
+  } else {
+    els.drawer.removeAttribute('role')
+    els.drawer.removeAttribute('aria-modal')
+  }
 }
 
 function closeDrawer({ resume = true } = {}) {
   if (!state.drawerOpen) return
   state.drawerOpen = false
+  setDrawerModal(false)
   els.drawer.classList.remove('open')
   els.drawer.setAttribute('aria-hidden', 'true')
   els.overlay.hidden = true
@@ -898,6 +916,8 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!els.practiceView.hidden) {
+      // Escape in a field (for example the handbook search) must not throw away the practice session.
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return
       practiceController?.back()
       return
     }

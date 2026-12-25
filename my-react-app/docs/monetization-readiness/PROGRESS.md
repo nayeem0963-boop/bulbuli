@@ -35,6 +35,24 @@ child safety, security and backend, performance, accessibility, product and SEO,
   The bundle inventory changes by one renamed chunk and one new runtime file.
 - Protected-file pins updated for `index.html`, `public/sitemap.xml`, `src/App.jsx`.
 
+## Batch 2: accessibility
+
+- Quiz: the lesson drawer holds focus when it covers the page; focus follows the question, a wrong
+  answer and a practice decision; Escape in a text field no longer leaves practice.
+- Home typing warm-up: Escape closes it, Tab stays inside, focus returns to its button.
+- HTML Architect: Escape then Tab leaves the code editor.
+- Contrast raised on the home page, dark pills, math family faint text, HTML Architect, VoxelCraft
+  panels and the dark quiz error text. VoxelCraft header wraps at 320px.
+
+## Still open (safe, not yet done)
+
+- `/game`: blocks cannot be placed with the keyboard (WCAG 2.1.1, from code reading); no headings.
+- Math Hero age pill contrast. Screen readers and the signed-in dashboard are untested.
+- Preload `arcade-entry`; split Dashboard, Login, share and certificate routes; lazy-load Robo Studio
+  and Web Bot Builder; smaller in-game Math Hero image.
+- Not-found page (unknown addresses redirect home), parents/about page, per-route share metadata.
+- Long-cache `/assets/*` with a 404 rule (deployment configuration: needs approval).
+
 ## Owner decisions
 
 1. **Analytics.** Google Analytics still loads for children with no consent. Remove it (recommended;
