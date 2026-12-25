@@ -56,3 +56,11 @@ test('look-alike names stop the build, and the opt-in cannot unlock a Netlify pr
   assert.doesNotThrow(() => assertOnlyListedNames([...CLIENT_ENV_PREFIXES]))
   assert.equal(resolveSupabaseEnv({ NETLIFY: 'true', CONTEXT: 'deploy-preview', ALLOW_PRODUCTION_SUPABASE: '1' }, PROD).target, 'none')
 })
+
+test('sharing the project needs the explicit staging schema, and production never gets one', () => {
+  const same = { VITE_STAGING_SUPABASE_URL: PROD, VITE_STAGING_SUPABASE_ANON_KEY: 'k' }
+  assert.equal(resolveSupabaseEnv(same, PROD).target, 'none')
+  assert.equal(resolveSupabaseEnv({ ...same, VITE_STAGING_SCHEMA: 'public' }, PROD).target, 'none')
+  assert.equal(resolveSupabaseEnv({ ...same, VITE_STAGING_SCHEMA: 'staging' }, PROD).schema, 'staging')
+  assert.equal(resolveSupabaseEnv({ NETLIFY: 'true', CONTEXT: 'production', VITE_STAGING_SCHEMA: 'staging' }, PROD).schema, undefined)
+})

@@ -79,8 +79,12 @@ const supabaseEnv = resolveSupabaseEnv(
 )
 if (supabaseEnv.override) Object.assign(process.env, supabaseEnv.override)
 const effective = { ...loadEnv('production', __dirname, 'VITE_SUPABASE_'), ...supabaseEnv.override }
+// only the check above may choose a schema, whatever the host's settings say
+process.env.VITE_SUPABASE_SCHEMA = supabaseEnv.schema ?? ''
+// account deletion and event analytics would act on the shared project outside the staging schema
+if (supabaseEnv.schema) Object.assign(process.env, { VITE_ACCOUNT_DELETION: '', VITE_ANALYTICS: '' })
 assertSafeConfig(supabaseEnv.target, effective.VITE_SUPABASE_URL, effective.VITE_SUPABASE_ANON_KEY)
-console.log(`[supabase] this build targets: ${supabaseEnv.target}`)
+console.log(`[supabase] this build targets: ${supabaseEnv.target}${supabaseEnv.schema ? ` (shared project, schema ${supabaseEnv.schema})` : ''}`)
 
 /** Whatever the mode or .env file, only the listed variables may be in the bundle. */
 const listedEnvOnly = {

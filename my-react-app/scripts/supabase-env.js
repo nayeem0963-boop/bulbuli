@@ -1,6 +1,6 @@
 // The only environment variables that may reach the browser. Vite bundles EVERY variable matching its
 // prefix whether or not the code reads it, so the prefix list is the full names, never "VITE_".
-export const CLIENT_ENV_PREFIXES = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_ANALYTICS', 'VITE_ACCOUNT_DELETION']
+export const CLIENT_ENV_PREFIXES = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_ANALYTICS', 'VITE_ACCOUNT_DELETION', 'VITE_SUPABASE_SCHEMA']
 
 /** Vite matches by prefix, so a look-alike such as VITE_SUPABASE_ANON_KEY_OLD would ship too: refuse it. */
 export function assertOnlyListedNames(names) {
@@ -32,7 +32,9 @@ export function assertSafeConfig(target, url, key = '') {
 /**
  * @param {Record<string, string|undefined>} env        process environment
  * @param {string|undefined} productionUrl               VITE_SUPABASE_URL from the committed .env
- * @returns {{ target: 'production'|'staging'|'none', override: Record<string,string>|null }}
+ * @returns {{ target: 'production'|'staging'|'none', override: Record<string,string>|null, schema?: 'staging' }}
+ * VITE_STAGING_SCHEMA=staging is the one way a test build may use the production project: its tables then
+ * come from the separate `staging` schema. Accounts (auth) are still the project's real ones.
  */
 export function resolveSupabaseEnv(env, productionUrl) {
   // on Netlify only the production context counts: the manual opt-in is for builds made elsewhere
@@ -44,8 +46,10 @@ export function resolveSupabaseEnv(env, productionUrl) {
   const url = env.VITE_STAGING_SUPABASE_URL ?? ''
   const key = env.VITE_STAGING_SUPABASE_ANON_KEY ?? ''
   // without a known production address nothing can be proven to differ from it
-  const usable = host(url) !== '' && key !== '' && host(productionUrl ?? '') !== '' && host(url) !== host(productionUrl)
+  const shared = env.VITE_STAGING_SCHEMA === 'staging'
+  const usable = host(url) !== '' && key !== '' && host(productionUrl ?? '') !== '' && (shared || host(url) !== host(productionUrl))
   return {
+    ...(usable && shared && { schema: 'staging' }),
     target: usable ? 'staging' : 'none',
     override: { VITE_SUPABASE_URL: usable ? url : '', VITE_SUPABASE_ANON_KEY: usable ? key : '' },
   }
