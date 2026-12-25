@@ -1,19 +1,17 @@
 /**
  * /admin: the feedback dashboard.
  *
- * Locked behind a password: the one in VITE_ADMIN_PASSWORD. Unlocked, it reads the feedback through the
- * `get_feedback` function in Supabase, which checks the same password again on the server (see
- * supabase/manual/user-feedback.sql), so the table itself is never readable through the public API.
+ * The password is checked only on the server, by the `get_feedback` function in Supabase (see
+ * supabase/manual/user-feedback.sql), so the table is never readable through the public API and no password
+ * is built into the website. It is kept in memory while the dashboard is open.
  *
- * Note: a VITE_ variable is part of the website's code that every browser downloads. Treat this password as a
- * light lock against casual visitors, not as strong security (use Supabase Auth for that).
+ * Note: the server does not limit attempts, so use a long password (Supabase Auth with an admin role would be
+ * stronger).
  */
 import { useCallback, useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../supabaseClient.js'
 import { feedbackStats } from '../feedback/feedbackForm.js'
 import './AdminFeedback.css'
-
-const ADMIN_PASSWORD = import.meta.env?.VITE_ADMIN_PASSWORD
 
 const Stars = ({ rating }) => (
   <span className="adm-stars" role="img" aria-label={`${rating} out of 5 stars`}>
@@ -111,7 +109,6 @@ function Dashboard({ password, onLock }) {
 export default function AdminFeedback() {
   const [typed, setTyped] = useState('')
   const [password, setPassword] = useState('') // set once unlocked; kept in memory only
-  const [wrong, setWrong] = useState(false)
 
   // keep this page out of search results
   useEffect(() => {
@@ -124,8 +121,8 @@ export default function AdminFeedback() {
 
   const unlock = (event) => {
     event.preventDefault()
-    if (typed === ADMIN_PASSWORD) { setPassword(typed); setTyped(''); setWrong(false) }
-    else setWrong(true)
+    setPassword(typed)
+    setTyped('')
   }
 
   if (password) return <Dashboard password={password} onLock={() => setPassword('')} />
@@ -134,16 +131,13 @@ export default function AdminFeedback() {
     <main className="adm adm-lock">
       <form className="adm-lock-card" onSubmit={unlock}>
         <h1>Admin</h1>
-        {!ADMIN_PASSWORD || !isSupabaseConfigured ? (
-          <p className="adm-error" role="alert">
-            {!ADMIN_PASSWORD ? 'The admin password is not set (VITE_ADMIN_PASSWORD), so this page stays locked.' : 'Supabase is not configured.'}
-          </p>
+        {!isSupabaseConfigured ? (
+          <p className="adm-error" role="alert">Supabase is not configured.</p>
         ) : (
           <>
             <label>Password
-              <input type="password" autoComplete="current-password" value={typed} onChange={(event) => { setTyped(event.target.value); setWrong(false) }} autoFocus />
+              <input type="password" autoComplete="current-password" value={typed} onChange={(event) => setTyped(event.target.value)} autoFocus />
             </label>
-            {wrong && <p className="adm-error" role="alert">That password is not right.</p>}
             <button type="submit" className="adm-btn is-primary" disabled={!typed}>Unlock</button>
           </>
         )}

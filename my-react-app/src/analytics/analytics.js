@@ -1,5 +1,6 @@
 /**
- * Pro Coder's own, first-party analytics. No ad IDs, no third-party trackers.
+ * Pro Coder's own, first-party analytics. This module sends no ad IDs and uses no third-party tracker.
+ * (The HTML pages separately load Google Analytics; see index.html.)
  *
  *   trackEvent('game_started', { game_id: 'memory-match' })
  *

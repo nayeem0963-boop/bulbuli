@@ -17,12 +17,21 @@ function readProfile() {
   }
 }
 
+const bnDigits = (value) => String(value).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[digit])
+
+/** Two numbers whose product a young child is unlikely to work out. */
+function newSum() {
+  const pick = () => 6 + Math.floor(Math.random() * 7) // 6 to 12
+  return [pick(), pick()]
+}
+
 /** A friendly adult-check before opening the existing account sign-in flow. */
 export default function GrownUpGateButton({ language = 'en', reason = 'header', className, children }) {
   const { openAuthModal } = useAuth()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState('math')
   const [answer, setAnswer] = useState('')
+  const [[first, second], setSum] = useState(newSum)
   const [error, setError] = useState('')
   const [profile, setProfile] = useState(readProfile)
   const titleId = useId()
@@ -39,7 +48,9 @@ export default function GrownUpGateButton({ language = 'en', reason = 'header', 
 
   const submitMath = (event) => {
     event.preventDefault()
-    if (Number(answer) !== 23) {
+    if (Number(answer) !== first * second) {
+      setSum(newSum())
+      setAnswer('')
       setError(bn ? 'উত্তরটি আবার চেষ্টা করো।' : 'Try that answer once more.')
       return
     }
@@ -57,7 +68,7 @@ export default function GrownUpGateButton({ language = 'en', reason = 'header', 
 
   return (
     <>
-      <button type="button" className={className} onClick={() => { setOpen(true); setProfile(readProfile()) }}>
+      <button type="button" className={className} onClick={() => { setOpen(true); setSum(newSum()); setAnswer(''); setError(''); setProfile(readProfile()) }}>
         {children}
       </button>
       {open && (
@@ -68,7 +79,7 @@ export default function GrownUpGateButton({ language = 'en', reason = 'header', 
             <h2 id={titleId}>{step === 'math' ? (bn ? 'একটি ছোট্ট হিসাব' : 'A quick grown-up check') : (bn ? 'এক্সপ্লোরার সাজাও' : 'Set up your explorer')}</h2>
             {step === 'math' ? (
               <form onSubmit={submitMath}>
-                <label htmlFor={`${titleId}-answer`}>{bn ? '১৪ + ৯ কত?' : 'What is 14 + 9?'}</label>
+                <label htmlFor={`${titleId}-answer`}>{bn ? `${bnDigits(first)} × ${bnDigits(second)} কত?` : `What is ${first} × ${second}?`}</label>
                 <input id={`${titleId}-answer`} autoFocus inputMode="numeric" value={answer} onChange={(event) => setAnswer(event.target.value)} aria-describedby={`${titleId}-error`} />
                 {error && <p className="grown-up-gate-error" id={`${titleId}-error`} role="alert">{error}</p>}
                 <button className="grown-up-gate-primary" type="submit">{bn ? 'পরের ধাপ' : 'Continue'}</button>

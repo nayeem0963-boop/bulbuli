@@ -18,7 +18,7 @@
 ./assets/BuddyShareDialog-DL6zb6jT.js
 ./assets/buzzy-Cfkfw5X4.webp
 ./assets/categories-DofnFgO0.js
-./assets/chunk-OB3PAWPO-CeLPXvWD.js
+./assets/chunk-RDDDY3DX-CeLPXvWD.js
 ./assets/CommunityPlayer-B0MmYqH8.js
 ./assets/createLucideIcon-CGDJWtKO.js
 ./assets/css-jF_h7cH5.js
@@ -79,6 +79,7 @@
 ./assets/quiz-jzxE8ROz.js
 ./assets/react-DB-4Zxce.js
 ./assets/react-dom-6cEjSHVw.js
+./assets/rolldown-runtime-[hash].js
 ./assets/react-three-fiber.esm-CtD5EXDe.js
 ./assets/rng-DJLhbngb.js
 ./assets/roary-B0eMczL5.webp
