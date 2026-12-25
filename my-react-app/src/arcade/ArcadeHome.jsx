@@ -15,7 +15,6 @@ import CatalogTile from '../catalog/CatalogTile.jsx'
 import ArcadeHeader from './ArcadeHeader.jsx'
 import CategoryPills from './CategoryPills.jsx'
 import SubjectExplorer from './SubjectExplorer.jsx'
-import RoboStudioHub from './RoboStudioHub.jsx'
 import { playToySound } from '../utils/toyAudio.js'
 import { homeModePreference, useHomeMode, useLanguage, useMuted } from './preferences.js'
 import { MOCHI_LINES, speakAsMochi } from './mochiVoice.js'
@@ -37,6 +36,9 @@ const MochiBulbulScene = lazy(() => import('../components/scenes/MochiBulbulScen
 
 // The mode picker for a catalogue card with several modes ('?learn=<entry>', src/catalog/ModePicker.jsx).
 const ModePicker = lazy(() => import('../catalog/ModePicker.jsx'))
+// Only the Build & Create view needs the robot studio and the web bot builder.
+const RoboStudioHubChunk = lazy(() => import('./RoboStudioHub.jsx'))
+const RoboStudioHub = (props) => <Suspense fallback={null}><RoboStudioHubChunk {...props} /></Suspense>
 
 /** The launcher dialog for '?play=<id>', when that game opens in one. */
 function Launcher({ language, text, playerId, category }) {

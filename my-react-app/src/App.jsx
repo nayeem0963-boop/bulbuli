@@ -25,6 +25,7 @@ import Login from './routes/Login.jsx'
 import AdminFeedback from './pages/AdminFeedback.jsx'
 import { FeedbackLauncher } from './components/FeedbackModal.jsx'
 import QuizRedirect from './routes/QuizRedirect.jsx'
+import NotFound from './routes/NotFound.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { GUEST_PLAYER_ID } from './hooks/useGameProgress.js'
 import { subjectRouteElements } from './catalog/subjectRouteElements.js'
@@ -242,7 +243,7 @@ function App() {
               <Route path="/quiz" element={<QuizRedirect />} />
               {/* Public certificate verification (the QR code on every certificate opens this). */}
               <Route path="/certificate/:token" element={<CertificateVerifyPage theme={theme} />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
         )}

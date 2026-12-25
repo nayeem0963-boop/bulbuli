@@ -27,6 +27,8 @@ const PLAY_CONTROLS = [
 const CONTROLS = [
   ['P', 'play test your level'],
   ['Click', 'place block'],
+  ['Tab · arrows · PgUp/Dn', 'keyboard cursor'],
+  ['Enter · Delete', 'place · delete at cursor'],
   ['Shift+click / right-click', 'delete block'],
   ['Drag', 'rotate view'],
   ['Right-drag', 'pan'],
@@ -85,6 +87,7 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
   return (
     <aside className="flex shrink-0 flex-col gap-4 lg:w-72 lg:overflow-y-auto">
       <div className="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
+        <h2 className="sr-only">Level details</h2>
         <label htmlFor="level-title" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           Level title
         </label>
@@ -115,7 +118,7 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
       </div>
 
       <div className="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ready to publish?</p>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ready to publish?</h2>
         {errors.length ? (
           <ul className="mt-2 space-y-1.5">
             {errors.map((err) => (
@@ -167,7 +170,7 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
       </div>
 
       <div className="hidden rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800 sm:block">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{playing ? 'Play controls' : 'Controls'}</p>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{playing ? 'Play controls' : 'Controls'}</h2>
         <dl className="mt-2 space-y-1 text-xs">
           {(playing ? PLAY_CONTROLS : CONTROLS).map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3">

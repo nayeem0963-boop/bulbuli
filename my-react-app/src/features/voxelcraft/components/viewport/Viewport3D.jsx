@@ -1,7 +1,7 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Crosshair, RotateCcw } from 'lucide-react'
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import * as THREE from 'three'
 import { useLevel } from '../../level/levelEditorContext.js'
 import { effectiveLook } from '../../profile/cosmetics.js'
@@ -14,6 +14,7 @@ import PlacementController from './PlacementController.jsx'
 import ResponsiveRenderer from './ResponsiveRenderer.jsx'
 import SceneLighting from './SceneLighting.jsx'
 import SnapshotBridge from './SnapshotBridge.jsx'
+import useKeyboardCursor from './useKeyboardCursor.js'
 import { CAMERA, COLORS, CONTROLS } from './sceneConfig.js'
 
 function WebGLUnavailable() {
@@ -77,6 +78,11 @@ export default function Viewport3D({ mode = 'build', playStore = null, onModeCha
   const look = useMemo(() => effectiveLook(game), [game.player, game.cosmetics]) // eslint-disable-line react-hooks/exhaustive-deps
   const { levelBeaten } = useGameActions()
   const playing = mode === 'play' && playStore
+  const keyboard = useKeyboardCursor({
+    enabled: !playing && !framing,
+    getAzimuth: () => controls.current?.getAzimuthalAngle() ?? 0,
+  })
+  const helpId = useId()
 
   // Back to the default Studio camera. One undamped update() first flushes any damping momentum
   // left from a recent drag, which would otherwise keep the camera drifting after the reset.
@@ -93,51 +99,69 @@ export default function Viewport3D({ mode = 'build', playStore = null, onModeCha
 
   return (
     <div className="voxel-canvas relative h-full w-full overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-slate-800">
-      <Canvas
-        // PCF filtering + shadow.radius gives soft edges (PCFSoftShadowMap is deprecated in recent three).
-        shadows="percentage"
-        dpr={[1, 2]}
-        camera={CAMERA}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-        // Zero-debounce ResizeObserver: the canvas tracks layout changes immediately (no stretch).
-        resize={{ debounce: 0, scroll: false }}
-        fallback={<WebGLUnavailable />}
-        aria-label={playing ? '3D play test. Use WASD or arrow keys to move, Space to jump.' : '3D build viewport. Click to place blocks.'}
+      {/* Focusable in Build mode: the keyboard route to placing and deleting blocks. */}
+      <div
+        className="h-full w-full"
+        {...(playing || framing
+          ? {}
+          : { tabIndex: 0, role: 'application', 'aria-label': '3D build viewport', 'aria-describedby': helpId, ...keyboard.handlers })}
       >
-        <color attach="background" args={[COLORS.background]} />
-        <fog attach="fog" args={[COLORS.background, 35, 80]} />
-        <SceneLighting />
+        <Canvas
+          // PCF filtering + shadow.radius gives soft edges (PCFSoftShadowMap is deprecated in recent three).
+          shadows="percentage"
+          dpr={[1, 2]}
+          camera={CAMERA}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          // Zero-debounce ResizeObserver: the canvas tracks layout changes immediately (no stretch).
+          resize={{ debounce: 0, scroll: false }}
+          fallback={<WebGLUnavailable />}
+          aria-label={playing ? '3D play test. Use WASD or arrow keys to move, Space to jump.' : undefined}
+        >
+          <color attach="background" args={[COLORS.background]} />
+          <fog attach="fog" args={[COLORS.background, 35, 80]} />
+          <SceneLighting />
 
-        {playing ? (
-          <PlaySession
-            key={playStore.id}
-            level={level}
-            store={playStore}
-            look={look}
-            onWin={(ms) => levelBeaten(level.id, level.title, ms)}
-          />
-        ) : (
-          <>
-            <PlacementController hoverStore={hoverStore} readOnly={framing} />
-            <SnapshotBridge captureRef={captureRef} />
-            <OrbitControls
-              ref={controls}
-              makeDefault
-              target={[0, 0, 0]}
-              enableDamping
-              dampingFactor={CONTROLS.dampingFactor}
-              minDistance={CONTROLS.minDistance}
-              maxDistance={CONTROLS.maxDistance}
-              maxPolarAngle={CONTROLS.maxPolarAngle}
-              zoomToCursor
-              // left = rotate, wheel/middle = zoom, right = pan; touch: 1 finger rotate, 2 zoom+pan.
-              mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
-              touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+          {playing ? (
+            <PlaySession
+              key={playStore.id}
+              level={level}
+              store={playStore}
+              look={look}
+              onWin={(ms) => levelBeaten(level.id, level.title, ms)}
             />
-          </>
-        )}
-        <ResponsiveRenderer />
-      </Canvas>
+          ) : (
+            <>
+              <PlacementController hoverStore={hoverStore} readOnly={framing} keyboardCell={keyboard.cell} />
+              <SnapshotBridge captureRef={captureRef} />
+              <OrbitControls
+                ref={controls}
+                makeDefault
+                target={[0, 0, 0]}
+                enableDamping
+                dampingFactor={CONTROLS.dampingFactor}
+                minDistance={CONTROLS.minDistance}
+                maxDistance={CONTROLS.maxDistance}
+                maxPolarAngle={CONTROLS.maxPolarAngle}
+                zoomToCursor
+                // left = rotate, wheel/middle = zoom, right = pan; touch: 1 finger rotate, 2 zoom+pan.
+                mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
+                touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+              />
+            </>
+          )}
+          <ResponsiveRenderer />
+        </Canvas>
+      </div>
+      <p id={helpId} className="sr-only">
+        Arrow keys move the block cursor. Page Up and Page Down, or R and F, change its height. Enter places the
+        selected block, or deletes with the Erase tool. Delete or Backspace deletes. Number keys 1 to 5 choose a block.
+        Tab leaves the viewport.
+      </p>
+      <div className="sr-only" role="status" aria-live="polite">{keyboard.message}</div>
+      {/* focus ring, inset because the viewport clips outlines */}
+      {keyboard.cell && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl" style={{ boxShadow: 'inset 0 0 0 3px #818cf8' }} />
+      )}
 
       <div className={framing ? 'hidden' : playing ? 'hidden md:block' : undefined}>
         <ModeToggle mode={playing ? 'play' : 'build'} canPlay={Boolean(level.spawnPoint)} onChange={onModeChange} />

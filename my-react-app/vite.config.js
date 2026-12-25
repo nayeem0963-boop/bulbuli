@@ -46,9 +46,31 @@ function quizPagePlugin() {
   }
 }
 
+/**
+ * main.jsx loads the arcade with a dynamic import(), so the browser only learns about it after main has run.
+ * Naming its files in the HTML lets them download at the same time.
+ */
+function preloadArcadePlugin() {
+  return {
+    name: 'bulbuli-preload-arcade',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const arcade = Object.values(bundle ?? {}).find((file) => file.type === 'chunk' && file.name === 'arcade-entry')
+        if (!arcade || !html.includes('<div id="root">')) return html
+        const tags = [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${arcade.fileName}` }, injectTo: 'head' }]
+        for (const css of arcade.viteMetadata?.importedCss ?? []) {
+          tags.push({ tag: 'link', attrs: { rel: 'preload', as: 'style', crossorigin: true, href: `/${css}` }, injectTo: 'head' })
+        }
+        return tags
+      },
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), quizPagePlugin()],
+  plugins: [react(), quizPagePlugin(), preloadArcadePlugin()],
   // The 3D stack is only reached through lazy import()s (registry.js → a game → its scene).
   // Pre-bundling it up front means the first time a 3D game is opened in `vite` dev, Vite doesn't
   // discover "new" dependencies, re-optimize and force a full page reload, which would wipe

@@ -44,13 +44,20 @@ child safety, security and backend, performance, accessibility, product and SEO,
 - Contrast raised on the home page, dark pills, math family faint text, HTML Architect, VoxelCraft
   panels and the dark quiz error text. VoxelCraft header wraps at 320px.
 
-## Still open (safe, not yet done)
+## Batch 3
 
-- `/game`: blocks cannot be placed with the keyboard (WCAG 2.1.1, from code reading); no headings.
-- Math Hero age pill contrast. Screen readers and the signed-in dashboard are untested.
-- Preload `arcade-entry`; split Dashboard, Login, share and certificate routes; lazy-load Robo Studio
-  and Web Bot Builder; smaller in-game Math Hero image.
-- Not-found page (unknown addresses redirect home), parents/about page, per-route share metadata.
+- `/game`: keyboard block building, announced position and results, headings.
+- Unknown addresses show a bilingual not-found page (noindex); removed games still redirect home.
+- Arcade files are preloaded; the robot studio loads only in Build & Create. Math Hero age pill contrast.
+- Drafts for owner decisions: `DATA-INVENTORY.md`, `PRIVACY-AND-TERMS-DRAFT.md` (unpublished),
+  `XP-AND-DATA-HARDENING-PROPOSAL.md` (SQL not applied, not tested).
+
+## Still open
+
+- Screen readers, the signed-in dashboard, and keyboard building on mobile are untested.
+- Not done: splitting Dashboard, Login, share and certificate routes (small gain, needs chunk-error
+  handling); smaller in-game Math Hero image; per-route share metadata.
+- Parents/about page: waits for the analytics and privacy decisions.
 - Long-cache `/assets/*` with a 404 rule (deployment configuration: needs approval).
 
 ## Owner decisions
