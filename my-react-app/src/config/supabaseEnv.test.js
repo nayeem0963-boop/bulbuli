@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveSupabaseEnv } from '../../scripts/supabase-env.js'
+import { assertSafeConfig, resolveSupabaseEnv } from '../../scripts/supabase-env.js'
 
 const PROD = 'https://prod.example.co'
 const off = { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' }
@@ -22,4 +22,13 @@ test('a separate staging project is used; one pointing at production is refused'
   const staging = { VITE_STAGING_SUPABASE_URL: 'https://staging.example.co', VITE_STAGING_SUPABASE_ANON_KEY: 'k' }
   assert.equal(resolveSupabaseEnv(staging, PROD).target, 'staging')
   assert.equal(resolveSupabaseEnv({ ...staging, VITE_STAGING_SUPABASE_URL: `${PROD}/x` }, PROD).target, 'none')
+})
+
+test('secret keys and an unconfigured production build stop the build', () => {
+  const jwt = (role) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`
+  assert.throws(() => assertSafeConfig('staging', PROD, 'sb_secret_example'))
+  assert.throws(() => assertSafeConfig('none', '', jwt('service_role')))
+  assert.throws(() => assertSafeConfig('production', PROD, ''))
+  assert.doesNotThrow(() => assertSafeConfig('production', PROD, jwt('anon')))
+  assert.doesNotThrow(() => assertSafeConfig('none', '', ''))
 })

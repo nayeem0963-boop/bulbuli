@@ -17,7 +17,7 @@ const en = {
     enabled
       ? 'Signed in: open your progress page (My Progress), choose "Delete my account" and type DELETE.'
       : 'There is no delete button in this version. A parent or the account holder can ask: [[contact]].',
-    'Account deletion is meant to remove the account, profile, XP, favorites, leaderboard scores and certificates. Game events and "How was it?" answers already stored may remain without the account link.',
+    'Account deletion is meant to remove the account, profile, XP, favorites, leaderboard scores and certificates. Game activity records already stored may remain without the account link.',
     'Messages sent through the feedback form are not linked to an account and have to be found by hand.',
     'Downloaded or shared certificates are copies that cannot be recalled.',
     'Without an account, progress is only in your browser: clear this site’s data in the browser settings. Records already sent without an account cannot be matched to you.',
@@ -32,7 +32,7 @@ const en = {
         ['Playing without an account', [
           'Saved in your browser: progress, XP, stars, badges, favorites, settings, names you type into games, and the code, drawings, beats and builds you make.',
           'Sent to our database: which games are started, finished or left, how long they lasted, scores and similar game details, favorite actions, and "How was it?" answers. No account id is attached.',
-          'The game activity records are not sent if your browser asks not to be tracked (Global Privacy Control or Do Not Track).',
+          'The game activity records are not sent if your browser asks not to be tracked (Global Privacy Control or Do Not Track). A "How was it?" answer you choose to send is still stored.',
           'Feedback form: the name you type (optional), a rating, a category, your message and your browser description.',
         ]],
         ['If you sign in', [
@@ -107,7 +107,7 @@ const bn = {
     enabled
       ? 'সাইন ইন করা থাকলে: অগ্রগতির পাতা (My Progress) খুলে "Delete my account" বেছে নিন এবং DELETE লিখুন।'
       : 'এই সংস্করণে মুছে ফেলার কোনো বোতাম নেই। অভিভাবক বা অ্যাকাউন্টধারী অনুরোধ করতে পারেন: [[যোগাযোগ]]।',
-    'অ্যাকাউন্ট মুছলে অ্যাকাউন্ট, প্রোফাইল, XP, প্রিয় গেম, লিডারবোর্ডের স্কোর ও সার্টিফিকেট মুছে যাওয়ার কথা। আগে জমা হওয়া গেমের ঘটনা এবং "কেমন লাগল?" উত্তর অ্যাকাউন্টের সংযোগ ছাড়া থেকে যেতে পারে।',
+    'অ্যাকাউন্ট মুছলে অ্যাকাউন্ট, প্রোফাইল, XP, প্রিয় গেম, লিডারবোর্ডের স্কোর ও সার্টিফিকেট মুছে যাওয়ার কথা। আগে জমা হওয়া গেমের ঘটনা অ্যাকাউন্টের সংযোগ ছাড়া থেকে যেতে পারে।',
     'ফিডব্যাক ফর্মে পাঠানো বার্তা কোনো অ্যাকাউন্টের সঙ্গে যুক্ত নয়, তাই সেগুলো হাতে খুঁজে বের করতে হয়।',
     'ডাউনলোড বা শেয়ার করা সার্টিফিকেটের কপি ফিরিয়ে নেওয়া যায় না।',
     'অ্যাকাউন্ট ছাড়া খেললে অগ্রগতি শুধু ব্রাউজারে থাকে: ব্রাউজারের সেটিংস থেকে এই সাইটের ডেটা মুছে ফেলুন। অ্যাকাউন্ট ছাড়া আগে পাঠানো তথ্য কার, তা আর মেলানো যায় না।',
@@ -122,7 +122,7 @@ const bn = {
         ['অ্যাকাউন্ট ছাড়া খেললে', [
           'তোমার ব্রাউজারে থাকে: অগ্রগতি, XP, তারা, ব্যাজ, প্রিয় গেম, সেটিংস, গেমে লেখা নাম, এবং তোমার বানানো কোড, ছবি, বিট ও বিল্ড।',
           'আমাদের ডেটাবেসে যায়: কোন গেম শুরু, শেষ বা বন্ধ হলো, কতক্ষণ চলল, স্কোর ও এ ধরনের গেমের তথ্য, প্রিয় হিসেবে বাছাই, এবং "কেমন লাগল?" উত্তর। কোনো অ্যাকাউন্ট আইডি যুক্ত থাকে না।',
-          'ব্রাউজার অনুসরণ না করতে বললে (Global Privacy Control বা Do Not Track) গেমের কার্যকলাপের তথ্য পাঠানো হয় না।',
+          'ব্রাউজার অনুসরণ না করতে বললে (Global Privacy Control বা Do Not Track) গেমের কার্যকলাপের তথ্য পাঠানো হয় না। নিজে থেকে পাঠানো "কেমন লাগল?" উত্তর তবুও জমা থাকে।',
           'ফিডব্যাক ফর্ম: তোমার লেখা নাম (না দিলেও চলে), রেটিং, বিভাগ, বার্তা এবং ব্রাউজারের বিবরণ।',
         ]],
         ['সাইন ইন করলে', [

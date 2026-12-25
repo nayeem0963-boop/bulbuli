@@ -2,6 +2,18 @@
 // production project committed in .env. Previews, branch deploys, local builds and dev servers use
 // the staging project if one is configured, and otherwise run with accounts switched off.
 
+/** Stops a build that would ship an admin key to browsers, or a production site with no database. */
+export function assertSafeConfig(target, url, key = '') {
+  let role = ''
+  try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role } catch { /* not a JWT */ }
+  if (key.startsWith('sb_secret_') || role === 'service_role') {
+    throw new Error('Refusing to build: the Supabase key is a secret/service-role key. Use the publishable key.')
+  }
+  if (target === 'production' && (!url || !key)) {
+    throw new Error('Refusing to build production without VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.')
+  }
+}
+
 /**
  * @param {Record<string, string|undefined>} env        process environment
  * @param {string|undefined} productionUrl               VITE_SUPABASE_URL from the committed .env

@@ -25,7 +25,7 @@ Owner and backend follow-up: retention and server-side limits for stored events 
 
 ## 3. Draft information pages
 `/privacy`, `/terms`, `/parents` in English and Bangla (`src/privacy/`), labelled drafts, with highlighted "Owner to provide" gaps (operator, contact, countries, minimum age, retention, hosting, storage location, moderation, payments, ownership, liability, rights). Linked from the home footer, `/login` and the dashboard.
-- **Gap:** the sign-in dialog (`src/auth/AuthModal.jsx`) has no links; that file was outside my ownership. Fix: render `<LegalLinks />` inside `.auth-modal-body` (mind the dialog staying open on navigation: close it on link click).
+- Sign-in dialog links: added during integration (`src/auth/AuthModal.jsx`).
 - The Bangla text needs review by a fluent human, and both languages by a lawyer.
 - The pages describe current source. Re-check them if other workstreams change certificate, leaderboard, naming or XP data handling. They say the deletion function removes account data "is meant to": confirm against specialist A's SQL once final, and after it is applied.
 

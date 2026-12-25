@@ -1,3 +1,6 @@
+> Owner's brief, kept word for word. Where it says the admin password was exposed, see
+> `SECURITY_INCIDENT_ASSESSMENT.md`: the review found no exposure in the current production build.
+
 # Master prompt (owner's brief, received 2026-12-25, verbatim)
 
 Resume from `PROGRESS.md`, which records state against this brief.

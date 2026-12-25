@@ -2,7 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { resolveSupabaseEnv } from './scripts/supabase-env.js'
+import { assertSafeConfig, resolveSupabaseEnv } from './scripts/supabase-env.js'
 
 // ES modules have no __dirname, so build it from this file's URL.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -76,6 +76,8 @@ const supabaseEnv = resolveSupabaseEnv(
   loadEnv('production', __dirname, 'VITE_SUPABASE_').VITE_SUPABASE_URL,
 )
 if (supabaseEnv.override) Object.assign(process.env, supabaseEnv.override)
+const effective = { ...loadEnv('production', __dirname, 'VITE_SUPABASE_'), ...supabaseEnv.override }
+assertSafeConfig(supabaseEnv.target, effective.VITE_SUPABASE_URL, effective.VITE_SUPABASE_ANON_KEY)
 console.log(`[supabase] this build targets: ${supabaseEnv.target}`)
 
 // https://vite.dev/config/
