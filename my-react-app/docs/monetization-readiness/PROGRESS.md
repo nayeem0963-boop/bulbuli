@@ -3,10 +3,27 @@
 Resume from this file. Work branch `claude/quirky-hypatia-l9ztw5`, preview branch
 `bulbuli-3-foundation`, draft PR 6 into `main` (not to be merged without owner approval).
 
+## Status (2026-12-25)
+
+**Preview visual review: PASS** from the owner, on the preview of `fc11621`. This is not approval to
+release to production.
+
+**Readiness verdict: not ready to monetize.** The code changes are ready to be considered for release;
+charging money or showing ads waits on:
+
+1. A published privacy policy, terms and contact, and legal review.
+2. A decision on Google Analytics for children, and consent for accounts.
+3. Account and data deletion.
+4. Server-side limits on XP and certificates, and the other database changes in the hardening proposal.
+5. A decision on what stays free. No payment or subscription system exists or was built.
+
+**Before or with a release:** remove `VITE_ADMIN_PASSWORD` from Netlify and set a new admin password
+in Supabase. A release to `main` also triggers the GitHub Pages deployment.
+
 ## Missing input
 
 The programme's "master prompt" (phase definitions, acceptance criteria and the six specialist
-roles) was not in the start message or the repository. Phase 0 used these roles instead: privacy and
+roles) was not in the start message or the repository. The owner then chose to continue with these roles instead: privacy and
 child safety, security and backend, performance, accessibility, product and SEO, and independent QA.
 
 ## Hosting evidence (2026-12-25)
