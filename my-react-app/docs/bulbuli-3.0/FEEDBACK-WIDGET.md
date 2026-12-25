@@ -1,5 +1,9 @@
 # Feedback widget and /admin dashboard
 
+> **2026-12-25:** `/admin` on this branch no longer uses a shared password. It signs in a named Supabase
+> account with an authenticator code; see `docs/monetization-readiness/RELEASE_SEQUENCE.md`. The password
+> steps below describe `main` until that is released.
+
 Files: `src/components/FeedbackModal.jsx` (+ `.css`), `src/feedback/feedbackForm.js` (+ test), `src/feedback/sendFeedback.js`,
 `src/pages/AdminFeedback.jsx` (+ `.css`), `supabase/manual/user-feedback.sql`.
 

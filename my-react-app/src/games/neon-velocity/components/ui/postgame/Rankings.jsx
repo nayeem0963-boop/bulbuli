@@ -18,6 +18,8 @@ export function Rankings({ boardId, label }) {
   const board = useLeaderboardStore((s) => s.boards[`${scope}:${boardId}`])
   const fetchBoard = useLeaderboardStore((s) => s.fetchBoard)
   const submission = useLeaderboardStore((s) => s.submission)
+  const shareGlobal = useLeaderboardStore((s) => s.shareGlobal)
+  const setShareGlobal = useLeaderboardStore((s) => s.setShareGlobal)
   const needsName = hasGlobal && submission?.status === 'needs-name'
 
   useEffect(() => { fetchBoard(boardId, scope) }, [boardId, scope, fetchBoard])
@@ -48,6 +50,13 @@ export function Rankings({ boardId, label }) {
           </div>
         )}
       </div>
+
+      {hasGlobal && (
+        <label className="nv-rankings__board">
+          <input type="checkbox" checked={shareGlobal} onChange={(e) => setShareGlobal(e.target.checked)} />
+          {' '}Post my runs to the global board (signed-in players)
+        </label>
+      )}
 
       {needsName && <NameEntry />}
 

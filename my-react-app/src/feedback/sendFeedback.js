@@ -3,7 +3,7 @@ import { buildFeedbackRecord } from './feedbackForm.js'
 
 /** Adds one row to the feedback table. Resolves to `{ ok: true }` or `{ ok: false, error }`; never throws. */
 export async function sendFeedback(form) {
-  const built = buildFeedbackRecord({ ...form, userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent })
+  const built = buildFeedbackRecord(form) // no browser description is collected
   if (!built.ok) return built
   if (!isSupabaseConfigured) return { ok: false, error: 'send' }
   try {

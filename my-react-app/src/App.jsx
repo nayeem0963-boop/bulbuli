@@ -261,7 +261,7 @@ function App() {
               )} />
               <Route path="/drive" element={<Suspense fallback={null}><VehicleGame /></Suspense>} />
               <Route path="/game" element={<GameStudioRoute />} />
-              {/* Feedback dashboard, behind a password the server checks (src/pages/AdminFeedbackPage.jsx). */}
+              {/* Feedback dashboard: named administrator with MFA, checked by the server (src/pages/AdminFeedbackPage.jsx). */}
               <Route path="/admin" element={<AdminFeedback />} />
               {/* The HTML quiz is its own page (quiz/index.html); this only catches the app loading at /quiz. */}
               <Route path="/quiz" element={<QuizRedirect />} />

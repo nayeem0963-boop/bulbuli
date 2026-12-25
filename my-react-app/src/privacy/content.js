@@ -33,7 +33,8 @@ const en = {
           'Saved in your browser: progress, XP, stars, badges, favorites, settings, names you type into games, and the code, drawings, beats and builds you make.',
           'Sent to our database: which games are started, finished or left, how long they lasted, scores and similar game details, favorite actions, and "How was it?" answers. No account id is attached.',
           'The game activity records are not sent if your browser asks not to be tracked (Global Privacy Control or Do Not Track). A "How was it?" answer you choose to send is still stored.',
-          'Feedback form: the name you type (optional), a rating, a category, your message and your browser description.',
+          'Feedback form: the name you type (optional), a rating, a category and your message.',
+          'To limit spam, a scrambled form of your network address is counted with feedback, game reactions and game activity records and deleted soon afterwards.',
         ]],
         ['If you sign in', [
           'Email address and password, or Google sign-in details, which can include your name and picture.',
@@ -43,7 +44,7 @@ const en = {
           'Your first username may come from your Google name or the first part of your email address. You can change it on your progress page.',
         ]],
         ['What other people can see', [
-          'Neon Velocity leaderboards: a signed-in player’s saved score, chosen name, run details, replay and an internal account id can be read by anyone. Use a made-up nickname.',
+          'Neon Velocity leaderboards: nothing is posted unless you turn posting on. A posted score, name, run details, replay and an internal account id can then be read by anyone. Use a made-up nickname.',
           'Certificates are created automatically when a signed-in player qualifies. Each link is public unless you turn it off, and by default shows the first word of the name, the badge, XP, date and code.',
         ]],
         ['Other companies', [
@@ -123,7 +124,8 @@ const bn = {
           'তোমার ব্রাউজারে থাকে: অগ্রগতি, XP, তারা, ব্যাজ, প্রিয় গেম, সেটিংস, গেমে লেখা নাম, এবং তোমার বানানো কোড, ছবি, বিট ও বিল্ড।',
           'আমাদের ডেটাবেসে যায়: কোন গেম শুরু, শেষ বা বন্ধ হলো, কতক্ষণ চলল, স্কোর ও এ ধরনের গেমের তথ্য, প্রিয় হিসেবে বাছাই, এবং "কেমন লাগল?" উত্তর। কোনো অ্যাকাউন্ট আইডি যুক্ত থাকে না।',
           'ব্রাউজার অনুসরণ না করতে বললে (Global Privacy Control বা Do Not Track) গেমের কার্যকলাপের তথ্য পাঠানো হয় না। নিজে থেকে পাঠানো "কেমন লাগল?" উত্তর তবুও জমা থাকে।',
-          'ফিডব্যাক ফর্ম: তোমার লেখা নাম (না দিলেও চলে), রেটিং, বিভাগ, বার্তা এবং ব্রাউজারের বিবরণ।',
+          'ফিডব্যাক ফর্ম: তোমার লেখা নাম (না দিলেও চলে), রেটিং, বিভাগ এবং বার্তা।',
+          'স্প্যাম ঠেকাতে মতামত, গেমের প্রতিক্রিয়া ও খেলার কার্যকলাপের রেকর্ডের সঙ্গে তোমার নেটওয়ার্ক ঠিকানার একটি গোপন করা রূপ গোনা হয় এবং কিছু পরেই মুছে ফেলা হয়।',
         ]],
         ['সাইন ইন করলে', [
           'ইমেইল ঠিকানা ও পাসওয়ার্ড, অথবা গুগল সাইন-ইনের তথ্য, যাতে নাম ও ছবি থাকতে পারে।',
@@ -133,7 +135,7 @@ const bn = {
           'প্রথম ইউজারনেম গুগলের নাম বা ইমেইলের প্রথম অংশ থেকে আসতে পারে। অগ্রগতির পাতায় তা বদলানো যায়।',
         ]],
         ['অন্যরা যা দেখতে পারে', [
-          'Neon Velocity লিডারবোর্ড: সাইন ইন করা খেলোয়াড়ের জমা দেওয়া স্কোর, বেছে নেওয়া নাম, খেলার বিবরণ, রিপ্লে এবং একটি অভ্যন্তরীণ অ্যাকাউন্ট আইডি যে কেউ পড়তে পারে। বানানো ডাকনাম ব্যবহার করো।',
+          'Neon Velocity লিডারবোর্ড: তুমি চালু না করলে কিছুই পোস্ট হয় না। পোস্ট করা স্কোর, নাম, খেলার বিবরণ, রিপ্লে এবং একটি অভ্যন্তরীণ অ্যাকাউন্ট আইডি যে কেউ পড়তে পারে। বানানো ডাকনাম ব্যবহার করো।',
           'সাইন ইন করা খেলোয়াড় যোগ্য হলে সার্টিফিকেট নিজে থেকেই তৈরি হয়। বন্ধ না করলে প্রতিটি লিংক সবার জন্য খোলা, এবং সাধারণভাবে নামের প্রথম শব্দ, ব্যাজ, XP, তারিখ ও কোড দেখায়।',
         ]],
         ['অন্যান্য প্রতিষ্ঠান', [

@@ -1,5 +1,10 @@
 # Proposal: XP and data hardening (NOT APPLIED)
 
+**Superseded 2026-12-25** by the proposals in the private archive. What changed: no daily XP ceiling without
+usage data; a per-game limit on a single award, taken from the largest reward the game code can produce, and
+a delay for bursts. A retried award counts once, but the server cannot tell an invented new award from a real
+one: XP and certificates show activity reported by the browser, **not verified attainment**.
+
 None of this SQL has been run, not even on a test database, and none of it is in `supabase/migrations`. It is written from the repository's SQL. The live schema may differ: run the read-only checks in `DATA-INVENTORY.md` section 7 first, and save the current function definitions for rollback. All numeric limits are placeholders for the owner.
 
 ## What the current SQL allows

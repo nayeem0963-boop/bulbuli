@@ -17,6 +17,10 @@ import { useProfileStore } from './useProfileStore'
  */
 
 const CACHE_MS = 30_000
+
+// Posting to the public board is opt-in, remembered on this device.
+const SHARE_KEY = 'bulbuli.nv.share-global'
+const readShare = () => { try { return globalThis.localStorage?.getItem(SHARE_KEY) === 'yes' } catch { return false } }
 const key = (scope, boardId) => `${scope}:${boardId}`
 
 export const useLeaderboardStore = create((set, get) => ({
@@ -24,6 +28,17 @@ export const useLeaderboardStore = create((set, get) => ({
   boards: {},
   submission: null,     // { boardId, status: 'pending'|'saving'|'done'|'error', local, global, error }
   ghosts: {},           // boardId → { source: 'pb'|'top', name, score, data: decoded }
+  shareGlobal: readShare(),
+
+  setShareGlobal(on) {
+    try { globalThis.localStorage?.setItem(SHARE_KEY, on ? 'yes' : 'no') } catch { /* this visit only */ }
+    set({ shareGlobal: on })
+    const sub = get().submission
+    if (!on && sub?.status === 'needs-name') set({ submission: { ...sub, status: 'done' } })
+    if (!on || !sub?.run || sub.global) return
+    if (useProfileStore.getState().name) get().submitPendingGlobal()
+    else set({ submission: { ...sub, status: 'needs-name' } })
+  },
 
   backendFor(scope) {
     return scope === 'global' ? getGlobalLeaderboard() ?? localLeaderboard : localLeaderboard
@@ -59,7 +74,8 @@ export const useLeaderboardStore = create((set, get) => ({
     let global = null
     let error = null
     const remote = getGlobalLeaderboard()
-    if (remote && profile.name) {
+    const share = get().shareGlobal
+    if (remote && share && profile.name) {
       try {
         global = await remote.submit(boardId, entry, ghost)
       } catch (e) {
@@ -68,7 +84,7 @@ export const useLeaderboardStore = create((set, get) => ({
     }
     set({
       submission: {
-        boardId, status: error ? 'error' : remote && !profile.name ? 'needs-name' : 'done',
+        boardId, status: error ? 'error' : remote && share && !profile.name ? 'needs-name' : 'done',
         score: entry.score, local, global, error, run, ghost,
       },
     })
@@ -82,7 +98,7 @@ export const useLeaderboardStore = create((set, get) => ({
   async submitPendingGlobal() {
     const sub = get().submission
     const remote = getGlobalLeaderboard()
-    if (!sub?.run || !remote) return
+    if (!sub?.run || !remote || !get().shareGlobal) return
     set({ submission: { ...sub, status: 'saving' } })
     try {
       const entry = buildEntry(sub.run, useProfileStore.getState())

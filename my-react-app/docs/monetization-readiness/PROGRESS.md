@@ -42,6 +42,14 @@ Open items live in `BLOCKER_REGISTER.md`. Owner documents: `OWNER_INPUTS.md`, `S
 `ACCOUNT_LIFECYCLE_AND_RESTORATION.md`. The staging test runner is in the private archive.
 Only named variables now reach a build (`CLIENT_ENV_PREFIXES`); add new `VITE_` names there.
 
+## Security hardening and staging gate (2026-12-25)
+
+- Owner visual review: **all ten checklist items passed**. This is not production approval.
+- Admin is a named account with MFA; leaderboard posting is opt-in; certificates default to no name in the app;
+  the feedback form no longer records the browser description.
+- Staging (`STAGING_SETUP.md`) is the gate: nothing has been verified against a real Supabase project.
+- Release order: `RELEASE_SEQUENCE.md`. Owner checks: `CREDENTIAL_CHECKS.md`.
+
 ## Missing input
 
 The programme's "master prompt" (phase definitions, acceptance criteria and the six specialist

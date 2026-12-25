@@ -2,6 +2,12 @@
 // prefix whether or not the code reads it, so the prefix list is the full names, never "VITE_".
 export const CLIENT_ENV_PREFIXES = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_ANALYTICS', 'VITE_ACCOUNT_DELETION']
 
+/** Vite matches by prefix, so a look-alike such as VITE_SUPABASE_ANON_KEY_OLD would ship too: refuse it. */
+export function assertOnlyListedNames(names) {
+  const extra = names.filter((name) => !CLIENT_ENV_PREFIXES.includes(name))
+  if (extra.length) throw new Error(`Refusing to build: ${extra.join(', ')} would be bundled into the website. Rename or remove it.`)
+}
+
 /** VITE_SUPABASE_URL exactly as written in the committed .env, ignoring the process environment. */
 export function committedSupabaseUrl(envFileText) {
   return /^VITE_SUPABASE_URL=[ \t]*["']?([^"'\s#]+)/m.exec(envFileText)?.[1]
@@ -29,7 +35,8 @@ export function assertSafeConfig(target, url, key = '') {
  * @returns {{ target: 'production'|'staging'|'none', override: Record<string,string>|null }}
  */
 export function resolveSupabaseEnv(env, productionUrl) {
-  const production = (env.NETLIFY === 'true' && env.CONTEXT === 'production') || env.ALLOW_PRODUCTION_SUPABASE === '1'
+  // on Netlify only the production context counts: the manual opt-in is for builds made elsewhere
+  const production = env.NETLIFY === 'true' ? env.CONTEXT === 'production' : env.ALLOW_PRODUCTION_SUPABASE === '1'
   if (production) return { target: 'production', override: null }
 
   // a trailing dot names the same server

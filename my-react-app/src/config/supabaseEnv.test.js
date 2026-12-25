@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { assertSafeConfig, CLIENT_ENV_PREFIXES, committedSupabaseUrl, resolveSupabaseEnv } from '../../scripts/supabase-env.js'
+import { assertOnlyListedNames, assertSafeConfig, CLIENT_ENV_PREFIXES, committedSupabaseUrl, resolveSupabaseEnv } from '../../scripts/supabase-env.js'
 
 const PROD = 'https://prod.example.co'
 const off = { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' }
@@ -49,4 +49,10 @@ test('production is identified from the committed file, and look-alike addresses
   assert.equal(use('https://PROD.example.co:443/x'), 'none')
   assert.equal(use('https://staging.example.co'), 'staging')
   assert.equal(resolveSupabaseEnv({ VITE_STAGING_SUPABASE_URL: PROD, VITE_STAGING_SUPABASE_ANON_KEY: 'k' }, undefined).target, 'none')
+})
+
+test('look-alike names stop the build, and the opt-in cannot unlock a Netlify preview', () => {
+  assert.throws(() => assertOnlyListedNames(['VITE_SUPABASE_ANON_KEY_OLD']))
+  assert.doesNotThrow(() => assertOnlyListedNames([...CLIENT_ENV_PREFIXES]))
+  assert.equal(resolveSupabaseEnv({ NETLIFY: 'true', CONTEXT: 'deploy-preview', ALLOW_PRODUCTION_SUPABASE: '1' }, PROD).target, 'none')
 })

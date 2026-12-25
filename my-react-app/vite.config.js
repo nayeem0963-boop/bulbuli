@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
-import { assertSafeConfig, CLIENT_ENV_PREFIXES, committedSupabaseUrl, resolveSupabaseEnv } from './scripts/supabase-env.js'
+import { assertOnlyListedNames, assertSafeConfig, CLIENT_ENV_PREFIXES, committedSupabaseUrl, resolveSupabaseEnv } from './scripts/supabase-env.js'
 
 // ES modules have no __dirname, so build it from this file's URL.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -82,10 +82,16 @@ const effective = { ...loadEnv('production', __dirname, 'VITE_SUPABASE_'), ...su
 assertSafeConfig(supabaseEnv.target, effective.VITE_SUPABASE_URL, effective.VITE_SUPABASE_ANON_KEY)
 console.log(`[supabase] this build targets: ${supabaseEnv.target}`)
 
+/** Whatever the mode or .env file, only the listed variables may be in the bundle. */
+const listedEnvOnly = {
+  name: 'bulbuli-listed-env-only',
+  configResolved: (config) => assertOnlyListedNames(Object.keys(config.env).filter((name) => name.startsWith('VITE_'))),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   envPrefix: CLIENT_ENV_PREFIXES,
-  plugins: [react(), quizPagePlugin(), preloadArcadePlugin()],
+  plugins: [listedEnvOnly, react(), quizPagePlugin(), preloadArcadePlugin()],
   // The 3D stack is only reached through lazy import()s (registry.js → a game → its scene).
   // Pre-bundling it up front means the first time a 3D game is opened in `vite` dev, Vite doesn't
   // discover "new" dependencies, re-optimize and force a full page reload, which would wipe

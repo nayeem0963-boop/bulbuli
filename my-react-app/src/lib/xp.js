@@ -35,6 +35,7 @@ const RETRY_BASE_MS = 2000
 const RETRY_MAX_MS = 60000
 const GAME_ID_RE = /^[a-z0-9-]{1,40}$/
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const LIMITED_CODE = '54000' // the server says: not yet, send it again later
 const MISSING_FUNCTION_CODES = new Set(['PGRST202', '42883'])
 const INVALID_INPUT_CODE = '22023'
 
@@ -201,9 +202,11 @@ export async function flushXp() {
     const userId = session?.user?.id
     if (!userId) return // kept for when this player signs in again
 
+    // Key Quest rounds and other awards are limited separately; a refused kind waits, the other still goes
+    const waiting = new Set()
     for (;;) {
       // re-read every time: awards made mid-flush join this same loop
-      const item = readQueue().find((queued) => queued.userId === userId)
+      const item = readQueue().find((queued) => queued.userId === userId && !waiting.has(queued.kind === 'key-quest-round'))
       if (!item) break
 
       const isKeyQuestRound = item.kind === 'key-quest-round'
@@ -222,6 +225,10 @@ export async function flushXp() {
         })
 
       if (error) {
+        if (error.code === LIMITED_CODE) {
+          waiting.add(isKeyQuestRound)
+          continue
+        }
         if (error.code === INVALID_INPUT_CODE) {
           console.warn('[xp] award rejected by the server, dropping it', item, error.message)
           if (isKeyQuestRound) window.dispatchEvent(new CustomEvent(KEY_QUEST_ROUND_AWARDED_EVENT, { detail: { userId, eventId: item.id, rejected: true } }))
@@ -267,7 +274,8 @@ export async function flushXp() {
         }))
       }
     }
-    retryDelay = RETRY_BASE_MS
+    if (waiting.size) scheduleRetry()
+    else retryDelay = RETRY_BASE_MS
   } catch (error) {
     console.warn('[xp] could not save XP yet, will retry', error)
     scheduleRetry()

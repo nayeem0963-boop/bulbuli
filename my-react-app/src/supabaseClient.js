@@ -160,6 +160,17 @@ export const supabase = new Proxy({}, {
   },
 })
 
+/**
+ * A separate client that keeps its sign-in in memory only (used by /admin): leaving or reloading the page
+ * ends it, and it never touches the player's session or progress.
+ */
+export async function createIsolatedClient() {
+  const { createClient } = await import('@supabase/supabase-js')
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bulbuli-admin' },
+  })
+}
+
 /** Where Supabase sends players back after Google sign-in or an email link. */
 export function authCallbackUrl() {
   return `${window.location.origin}/auth/callback`

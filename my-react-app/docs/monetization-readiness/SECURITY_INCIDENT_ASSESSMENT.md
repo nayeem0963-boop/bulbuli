@@ -27,6 +27,6 @@ password and one without; it told them apart. No credential was printed.
 
 1. In Netlify, check whether `VITE_ADMIN_PASSWORD` is, or ever was, set in any context.
 2. If it was, or you cannot tell: change the admin password in Supabase (it does not affect the public site,
-   only `/admin`), remove the variable, and delete the old deploys listed above.
+   only `/admin`), remove the variable, and delete old deploys made while it was set (the private copy lists the candidates).
 3. If that password was used anywhere else, change it there too.
 4. If it was set, review Supabase logs for calls to the feedback function and take advice on any notice duty.

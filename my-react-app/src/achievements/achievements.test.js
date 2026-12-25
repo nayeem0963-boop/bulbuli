@@ -41,7 +41,8 @@ test('privacy: public name modes and avatar rules', () => {
   assert.equal(publicName('Nayeem Hasan', 'first_name'), 'Nayeem')
   assert.equal(publicName('Nayeem Hasan', 'initials'), 'N. H.')
   assert.equal(publicName('Nayeem Hasan', 'hidden'), '')
-  assert.equal(publicName('Nayeem Hasan', 'bogus'), 'Nayeem') // unknown → safe default
+  assert.equal(publicName('Nayeem Hasan', 'bogus'), '') // unknown → safe default: no name
+  assert.equal(publicName('Nayeem Hasan'), '')
   assert.equal(publicName('', 'full'), '')
   assert.equal(mayShareAvatar({ kind: 'image' }, 'first_name'), true)
   assert.equal(mayShareAvatar({ kind: 'photo' }, 'first_name'), false)

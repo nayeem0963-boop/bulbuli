@@ -22,13 +22,12 @@ feedback table to inserts. Neither was done.
 - Certificate checks and online leaderboards show as unavailable.
 
 ## Restoration or release sequence
-1. Staging passes `base`, then `hardened` (`STAGING_SETUP.md`), and the app works against staging by hand.
-2. Privacy notice and terms completed with owner inputs and reviewed.
-3. Owner authorises a production backup, then the production database changes; apply 001 to 006 and repeat
-   read-only checks. Rollback files are in the private archive.
-4. Release the front end; confirm the deploy log says `this build targets: production`.
-5. Check sign-in with a test account before announcing anything.
-6. Turn account deletion on last, after it is proven with a test account.
+See `RELEASE_SEQUENCE.md`. Where registration or feedback was turned off meanwhile, turn it back on only after
+its step 4.
 
-Each step needs the one before it. Do not switch registration or feedback back on, where it was turned off,
-before step 3.
+## Account deletion: what is permanent
+Account, profile, XP, favorites, leaderboard entries, certificates (their links stop working) and game
+reactions linked to the account are removed and cannot be restored by the app. Kept: feedback-form messages
+(no account link; delete on request), game activity rows already without an account, provider logs and
+backups, and anything downloaded or shared. A signed-in token stays formally valid until it expires but can no
+longer create data.
