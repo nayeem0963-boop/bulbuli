@@ -30,7 +30,7 @@ const slotActive = 'bg-indigo-500/20 text-white ring-1 ring-indigo-400/70 shadow
 
 function KeyCap({ children }) {
   return (
-    <kbd className="absolute right-1 top-0.5 font-sans text-[9px] font-bold text-slate-500">{children}</kbd>
+    <kbd className="absolute right-1 top-0.5 font-sans text-[9px] font-bold text-slate-400">{children}</kbd>
   )
 }
 
@@ -59,7 +59,7 @@ function PaintPanel({ id, color, onChange }) {
 
   return (
     <div id={id} className="pointer-events-auto w-56 rounded-xl bg-slate-900 p-3 shadow-2xl ring-1 ring-slate-700">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Platform colour</p>
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Platform colour</p>
       <div className="grid grid-cols-6 gap-1.5">
         {PAINT_PRESETS.map((c) => (
           <button

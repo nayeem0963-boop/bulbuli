@@ -20,6 +20,10 @@ if (!isSupabaseConfigured) {
   )
 }
 
+// set only for test builds that share a project (scripts/supabase-env.js); otherwise the default schema
+const schema = import.meta.env?.VITE_SUPABASE_SCHEMA
+const dbOptions = schema ? { db: { schema } } : {}
+
 const authOptions = {
   persistSession: true, // keep players signed in across visits
   autoRefreshToken: true,
@@ -54,7 +58,7 @@ function loadClient() {
       realClient = createClient(
         supabaseUrl || 'http://localhost:54321',
         supabaseAnonKey || 'public-anon-key-missing',
-        { auth: authOptions },
+        { auth: authOptions, ...dbOptions },
       )
       pendingSubscriptions.splice(0).forEach(attachSubscription)
       return realClient
@@ -159,6 +163,18 @@ export const supabase = new Proxy({}, {
     return deferred([{ get: name }])
   },
 })
+
+/**
+ * A separate client that keeps its sign-in in memory only (used by /admin): leaving or reloading the page
+ * ends it, and it never touches the player's session or progress.
+ */
+export async function createIsolatedClient() {
+  const { createClient } = await import('@supabase/supabase-js')
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    ...dbOptions,
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'bulbuli-admin' },
+  })
+}
 
 /** Where Supabase sends players back after Google sign-in or an email link. */
 export function authCallbackUrl() {

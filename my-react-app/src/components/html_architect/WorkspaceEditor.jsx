@@ -307,9 +307,15 @@ export default function WorkspaceEditor({
     replaceRange(pos, pos, text, [pos + text.length, pos + text.length]);
   };
 
+  // Tab indents, so Escape lets the next Tab move on to the rest of the page.
+  const leaveOnTab = useRef(false);
+
   const onKeyDown = (e) => {
     const ta = e.currentTarget;
+    const leaving = leaveOnTab.current;
+    leaveOnTab.current = e.key === 'Escape';
     if (e.key === 'Tab' && !e.shiftKey) {
+      if (leaving) return;
       e.preventDefault();
       const s = ta.selectionStart;
       // Caret right before a closing tag (e.g. just after inserting <h1></h1>)? Tab jumps past it.
@@ -514,7 +520,11 @@ export default function WorkspaceEditor({
             autoCorrect="off"
             wrap="off"
             aria-label="HTML code editor"
+            aria-describedby="ha-editor-keys"
           />
+          <span id="ha-editor-keys" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
+            Tab indents. Press Escape, then Tab, to leave the editor.
+          </span>
         </div>
       </div>
 

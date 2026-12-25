@@ -465,6 +465,11 @@
 
 .db .db-footer .db-muted { font-weight: 500; }
 
+/* ---------- account deletion ---------- */
+.db .db-delete { margin-top: 1.5rem; border: 1px solid var(--db-line-strong); border-radius: 1rem; padding: 0.75rem 1rem; }
+.db .db-delete summary { cursor: pointer; font-weight: 700; }
+.db .db-btn-danger { color: #fff; background: #b91c1c; }
+
 /* ---------- small screens ---------- */
 @media (max-width: 640px) {
   .db-page { padding: 0.75rem 0.5rem 2rem; }

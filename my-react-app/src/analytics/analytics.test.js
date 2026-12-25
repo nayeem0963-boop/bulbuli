@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sanitizeParams } from './analytics.js'
+import { readFileSync } from 'node:fs'
+import { eventsRequest, optedOut, sanitizeParams } from './analytics.js'
 import { EARLY_EXIT_MS, EVENT_NAMES, EVENTS } from './events.js'
 
 test('event names are the agreed ones', () => {
@@ -24,4 +25,25 @@ test('sanitizeParams keeps small flat values and drops the rest', () => {
     empty: null,
   })
   assert.deepEqual(out, { game_id: 'memory-match', xp: 12, ok: true, tags: ['too_hard', 'boring'] })
+})
+
+test('events are sent with the public key only, so no account id can be attached', () => {
+  const [url, init] = eventsRequest([{ event: 'game_started' }], 'https://x.example/', 'public-key')
+  assert.equal(url, 'https://x.example/rest/v1/game_events')
+  assert.equal(init.headers.Authorization, 'Bearer public-key')
+  assert.equal(init.credentials, 'omit')
+  assert.doesNotMatch(init.body, /user_id/)
+})
+
+test('browser opt-out signals are honoured', () => {
+  assert.equal(optedOut({ globalPrivacyControl: true }), true)
+  assert.equal(optedOut({ doNotTrack: '1' }), true)
+  assert.equal(optedOut({}), false)
+})
+
+test('no page loads Google Analytics', () => {
+  for (const page of ['index.html', 'share/math-hero/index.html', 'quiz/index.html']) {
+    const html = readFileSync(new URL(`../../${page}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(html, /googletagmanager|google-analytics|gtag|dataLayer|G-BWCEHNBE2P/i, page)
+  }
 })

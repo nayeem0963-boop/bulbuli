@@ -11,11 +11,32 @@ import { fullInvitation, shareMessage, shareTitle } from '../src/buddies/shareMe
 import { SHARE_PATHS, shareUrl } from '../src/buddies/shareLinks.js'
 import { canNativeShare, copyText, nativeShare } from '../src/buddies/shareActions.js'
 import { BUDDIES_TEXT } from '../src/buddies/text.js'
+import {
+  createEmptyMastery,
+  getCommandMastery,
+  getMistakeQuestions,
+  getSkillMastery,
+  loadMastery,
+  recordCommandAttempt,
+  recordDailyPracticeStart,
+  recordHintUse,
+  recordQuestionAttempt,
+  saveMastery,
+  selectReviewQuestions,
+  setResumeQuestion,
+} from '../src/courses/git/practice/mastery.js'
+import { COMMAND_PRACTICE } from '../src/courses/git/practice/commands.js'
 
 const BRAND = 'Pro Coder'
 const course = current.course
 const ALL_QUESTIONS = course.questions
 const LEVELS = new Map(course.levels.map((level) => [level.number, level]))
+const courseRoadmapGroups = course.roadmapGroups ?? [{
+  firstLevel: course.levels[0].number,
+  lastLevel: course.levels[course.levels.length - 1].number,
+  title: 'Course levels',
+  summary: 'Choose a level to begin or continue learning.',
+}]
 
 /* =========================================================
    CONFIG
@@ -34,14 +55,34 @@ const CONFIG = {
    STATE
    ========================================================= */
 const state = {
-  questions: ALL_QUESTIONS, // this run: the whole course, or from a chosen level to the end
-  startOffset: 0,           // position of questions[0] in the whole course
+  questions: ALL_QUESTIONS, // questions in the active course or review run
+  courseIndices: ALL_QUESTIONS.map((_, index) => index),
+  runLabel: null,
+  trackResume: true,
   index: 0,
   score: 0,
   answerState: 'intro',     // "intro" | "idle" | "correct" | "finished"
+  timed: false,
   drawerOpen: false,
   history: [],              // one entry per completed question
   q: null,                  // per-question state, see newQuestionState()
+}
+
+let masteryStorage = null
+let mastery = createEmptyMastery()
+let masteryStorageMessage = ''
+let masteryCanWrite = false
+if (course.id === 'git') {
+  try {
+    masteryStorage = window.localStorage
+    const loaded = loadMastery(masteryStorage)
+    mastery = loaded.mastery
+    masteryStorageMessage = loaded.message
+    masteryCanWrite = loaded.canWrite
+  } catch (error) {
+    console.error('Could not access Pro Coder mastery storage:', error)
+    masteryStorageMessage = 'Browser storage could not be accessed; mastery will only last for this visit.'
+  }
 }
 
 function newQuestionState() {
@@ -62,6 +103,12 @@ const els = {
   courseName: $('course-name'),
   introView: $('intro-view'), introTitle: $('intro-title'), introTagline: $('intro-tagline'),
   introText: $('intro-text'), introStats: $('intro-stats'), introLevels: $('intro-levels'), startBtn: $('start-btn'),
+  personalizedDashboard: $('personalized-dashboard'), masteryStorageStatus: $('mastery-storage-status'),
+  continueBtn: $('continue-learning'), mistakesBtn: $('review-mistakes'),
+  masteryProgress: $('mastery-progress'), skillMasteryList: $('skill-mastery-list'),
+  commandMasteryList: $('command-mastery-list'), dashboardStatus: $('dashboard-status'),
+  practiceLaunchpad: $('practice-launchpad'), practiceLoadStatus: $('practice-load-status'),
+  practiceView: $('practice-view'),
   quizChrome: $('quiz-chrome'),
   currentNum: $('current-num'), totalNum: $('total-num'), score: $('score'),
   timer: $('timer'), timerIcon: $('timer-icon'), timerValue: $('timer-value'),
@@ -80,6 +127,7 @@ const els = {
   shareBtn: $('share-btn'), shareStatus: $('share-status'),
   themeBtn: $('theme-btn'), themeSun: $('theme-icon-sun'), themeMoon: $('theme-icon-moon'), themeLabel: $('theme-label'),
 }
+let practiceController = null
 
 /* =========================================================
    CLOCK
@@ -122,11 +170,19 @@ const Clock = {
   },
   tick() {
     if (state.answerState !== 'idle') return // results show the total time instead
-    if (state.q && !state.q.timedOut && this.msLeft() === 0) onTimeUp()
+    if (state.timed && state.q && !state.q.timedOut && this.msLeft() === 0) onTimeUp()
     this.render()
   },
   render() {
     if (state.answerState === 'finished' || state.answerState === 'intro') return
+    if (!state.timed) {
+      els.timerValue.textContent = 'Untimed'
+      els.timer.title = 'Learning mode — no countdown'
+      els.timer.classList.remove('low', 'expired', 'done')
+      els.timer.classList.add('paused')
+      els.timerIcon.textContent = '📖'
+      return
+    }
     const secs = Math.ceil(this.msLeft() / 1000)
     els.timerValue.textContent = formatClock(secs)
     const cls = els.timer.classList
@@ -228,6 +284,10 @@ const Fullscreen = {
    ========================================================= */
 function renderIntro() {
   document.title = `${BRAND}: ${course.title} | Bulbuli`
+  document.querySelector('meta[name="description"]')?.setAttribute(
+    'content',
+    `${course.title}: ${ALL_QUESTIONS.length} questions in ${course.levels.length} levels. ${course.tagline ?? ''}`,
+  )
   els.courseName.textContent = course.title
   els.introTitle.textContent = course.title
   els.introTagline.textContent = course.tagline ?? ''
@@ -235,30 +295,96 @@ function renderIntro() {
   els.introStats.innerHTML = [
     `${ALL_QUESTIONS.length} questions`,
     `${course.levels.length} levels`,
-    `${CONFIG.secondsPerQuestion}s per question`,
+    'Untimed learning · optional timed challenge',
     'Hint + mini-lesson for every question',
   ].map((s) => `<li>${escapeHTML(s)}</li>`).join('')
 
   els.introLevels.innerHTML = ''
-  course.levels.forEach((level) => {
-    const count = ALL_QUESTIONS.filter((q) => q.level === level.number).length
-    const li = document.createElement('li')
-    li.className = 'intro-level'
-    li.style.setProperty('--lvl-color', level.color)
-    li.innerHTML = `
-      <span class="intro-level-icon" aria-hidden="true">${level.icon}</span>
-      <span class="intro-level-text">
-        <span class="intro-level-name">Level ${level.number}: ${escapeHTML(level.name)}</span>
-        <span class="intro-level-meta">${escapeHTML(level.difficulty ?? '')} · ${count} questions</span>
-      </span>`
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.className = 'btn btn-secondary btn-small'
-    btn.textContent = level.number === course.levels[0].number ? 'Start' : 'Start here'
-    btn.setAttribute('aria-label', `Start at Level ${level.number}: ${level.name}`)
-    btn.addEventListener('click', () => startCourse(level.number))
-    li.appendChild(btn)
-    els.introLevels.appendChild(li)
+  courseRoadmapGroups.forEach((group) => {
+    const groupLevels = course.levels.filter((level) => level.number >= group.firstLevel && level.number <= group.lastLevel)
+    if (!groupLevels.length) return
+
+    const groupItem = document.createElement('li')
+    groupItem.className = 'roadmap-group'
+    groupItem.innerHTML = `
+      <h3 class="roadmap-group-title">${escapeHTML(group.title)}</h3>
+      <p class="roadmap-group-summary">${escapeHTML(group.summary)}</p>`
+    const levelList = document.createElement('ol')
+    levelList.className = 'roadmap-levels'
+    groupLevels.forEach((level) => {
+      const count = ALL_QUESTIONS.filter((q) => q.level === level.number).length
+      const li = document.createElement('li')
+      li.className = 'intro-level'
+      li.style.setProperty('--lvl-color', level.color)
+      li.innerHTML = `
+        <span class="intro-level-icon" aria-hidden="true">${level.icon}</span>
+        <span class="intro-level-text">
+          <span class="intro-level-name">Level ${level.number}: ${escapeHTML(level.name)}</span>
+          <span class="intro-level-meta">${escapeHTML(level.difficulty ?? '')} · ${count} questions</span>
+        </span>`
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'btn btn-secondary btn-small'
+      btn.textContent = level.number === course.levels[0].number ? 'Start' : 'Start here'
+      btn.setAttribute('aria-label', `Start at Level ${level.number}: ${level.name}`)
+      btn.addEventListener('click', () => startCourse(level.number))
+      li.appendChild(btn)
+      levelList.appendChild(li)
+    })
+    groupItem.appendChild(levelList)
+    els.introLevels.appendChild(groupItem)
+  })
+  if (course.id === 'git') renderMasteryDashboard()
+}
+
+function persistMastery() {
+  if (!masteryCanWrite) return false
+  const result = saveMastery(masteryStorage, mastery)
+  if (!result.ok) {
+    console.error('Could not save Pro Coder mastery:', result.error)
+    masteryCanWrite = false
+    masteryStorageMessage = 'Mastery could not be saved to this browser; it will only last for this visit.'
+    renderMasteryDashboard()
+    return false
+  }
+  renderMasteryDashboard()
+  return true
+}
+
+function renderMasteryDashboard() {
+  if (!els.personalizedDashboard) return
+  els.personalizedDashboard.hidden = false
+  els.masteryStorageStatus.textContent = masteryStorageMessage
+  const attempted = Object.keys(mastery.questions).filter((id) => ALL_QUESTIONS.some((question) => question.id === id)).length
+  els.masteryProgress.textContent = `${attempted} of ${ALL_QUESTIONS.length} questions practiced`
+  const resumeIndex = ALL_QUESTIONS.findIndex((question) => question.id === mastery.resumeQuestionId)
+  els.continueBtn.textContent = resumeIndex >= 0 ? 'Continue Learning' : 'Start Learning'
+  const mistakeCount = getMistakeQuestions(ALL_QUESTIONS, mastery).length
+  els.mistakesBtn.disabled = mistakeCount === 0
+  els.dashboardStatus.textContent = els.mistakesBtn.disabled
+    ? 'No missed questions yet. Your first quiz will build a personalized review list.'
+    : `${mistakeCount} ${mistakeCount === 1 ? 'question is' : 'questions are'} ready for review.`
+
+  const skillRows = getSkillMastery(mastery, 4)
+  els.skillMasteryList.replaceChildren()
+  if (!skillRows.length) {
+    const item = document.createElement('li')
+    item.textContent = 'Answer a few quiz questions to see your strongest skills.'
+    els.skillMasteryList.appendChild(item)
+  } else {
+    skillRows.forEach((record) => {
+      const item = document.createElement('li')
+      item.textContent = `${record.skill} · ${record.accuracy}% (${record.attempts} attempts)`
+      els.skillMasteryList.appendChild(item)
+    })
+  }
+
+  const commandRows = getCommandMastery(COMMAND_PRACTICE, mastery, 4)
+  els.commandMasteryList.replaceChildren()
+  commandRows.forEach(({ command, accuracy }) => {
+    const item = document.createElement('li')
+    item.textContent = `${command.accepted[0]} · ${accuracy === null ? 'Not tried' : `${accuracy}% accuracy`}`
+    els.commandMasteryList.appendChild(item)
   })
 }
 
@@ -271,6 +397,7 @@ function showIntro() {
   els.resultsView.hidden = true
   els.quizChrome.hidden = true
   els.introView.hidden = false
+  els.practiceView.hidden = true
   els.startBtn.focus()
   window.scrollTo({ top: 0 })
 }
@@ -278,16 +405,89 @@ function showIntro() {
 /** Starts a run at the first question of `fromLevel` (default: the first level). */
 function startCourse(fromLevel = course.levels[0].number) {
   const offset = Math.max(0, ALL_QUESTIONS.findIndex((q) => q.level === fromLevel))
-  state.startOffset = offset
-  state.questions = ALL_QUESTIONS.slice(offset)
+  startQuestionSet(ALL_QUESTIONS.slice(offset), {
+    label: null,
+    trackResume: true,
+  })
+}
+
+function startQuestionSet(questions, { label, trackResume = false } = {}) {
+  if (!questions.length) {
+    els.dashboardStatus.textContent = 'There are no questions available for this review.'
+    return
+  }
+  const courseIndices = questions.map((question) => ALL_QUESTIONS.indexOf(question))
+  if (courseIndices.some((index) => index < 0)) {
+    console.error('A Pro Coder review included a question outside the current course.')
+    els.dashboardStatus.textContent = 'This review could not be started. Return to the course roadmap and try again.'
+    return
+  }
+  state.timed = document.querySelector('input[name="quiz-mode"]:checked')?.value === 'challenge'
+  state.courseIndices = courseIndices
+  state.runLabel = label ?? null
+  state.trackResume = trackResume
+  state.questions = questions
   state.index = 0
   state.score = 0
   state.history = []
   els.introView.hidden = true
+  els.practiceView.hidden = true
   els.resultsView.hidden = true
   els.quizChrome.hidden = false
   els.quizView.hidden = false
   renderQuestion()
+  window.scrollTo({ top: 0 })
+}
+
+function startDailyPractice() {
+  const questions = selectReviewQuestions(ALL_QUESTIONS, mastery, 5, mastery.resumeQuestionId)
+  const today = new Date()
+  const dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  recordDailyPracticeStart(mastery, dateKey)
+  persistMastery()
+  startQuestionSet(questions, { label: 'Daily Practice' })
+}
+
+function startMistakeReview() {
+  const questions = getMistakeQuestions(ALL_QUESTIONS, mastery, 10).map((record) => record.question)
+  startQuestionSet(questions, { label: 'My Mistakes' })
+}
+
+function continueLearning() {
+  const resumeIndex = ALL_QUESTIONS.findIndex((question) => question.id === mastery.resumeQuestionId)
+  if (resumeIndex < 0) {
+    startCourse()
+    return
+  }
+  startQuestionSet(ALL_QUESTIONS.slice(resumeIndex), { label: 'Continue Learning', trackResume: true })
+}
+
+async function openPractice(mode, options = {}) {
+  if (!practiceController) {
+    try {
+      const { mountPracticeView } = await import('./practice.js')
+      practiceController = mountPracticeView(els.practiceView, showIntro, {
+        onCommandAttempt: (command, correct) => {
+          recordCommandAttempt(mastery, command, correct)
+          persistMastery()
+        },
+        getCommandOrder: () => getCommandMastery(COMMAND_PRACTICE, mastery).map(({ command }) => command.id),
+      })
+    } catch (error) {
+      console.error('Could not load Pro Coder practice tools:', error)
+      els.practiceLoadStatus.textContent = 'Practice tools could not load. Reload the course and try again.'
+      return
+    }
+  }
+  closeDrawer({ resume: false })
+  state.answerState = 'intro'
+  state.q = null
+  els.quizView.hidden = true
+  els.resultsView.hidden = true
+  els.quizChrome.hidden = true
+  els.introView.hidden = true
+  els.practiceView.hidden = false
+  practiceController.open(mode, options)
   window.scrollTo({ top: 0 })
 }
 
@@ -298,10 +498,14 @@ function renderQuestion() {
   const q = state.questions[state.index]
   const lvl = LEVELS.get(q.level)
   const prev = state.questions[state.index - 1]
-  const courseIndex = state.startOffset + state.index // position in the whole course
+  const courseIndex = state.courseIndices[state.index]
 
   state.answerState = 'idle'
   state.q = newQuestionState()
+  if (course.id === 'git' && state.trackResume) {
+    setResumeQuestion(mastery, q.id)
+    persistMastery()
+  }
 
   // Header: numbers always refer to the whole course
   els.currentNum.textContent = courseIndex + 1
@@ -340,7 +544,7 @@ function renderQuestion() {
 
   setFeedback('')
   els.hintBtn.disabled = false
-  els.timer.title = 'Time left'
+  els.timer.title = state.timed ? 'Time left' : 'Learning mode — no countdown'
   els.nextBtn.disabled = true
   els.nextBtn.textContent = state.index === state.questions.length - 1 ? 'See Results 🏁' : 'Next Question ➔'
 
@@ -348,6 +552,7 @@ function renderQuestion() {
   els.drawerBody.innerHTML = q.lesson
   els.drawerBody.scrollTop = 0
 
+  els.questionText.focus({ preventScroll: true })
   Clock.resume()
 }
 
@@ -372,6 +577,10 @@ function checkAnswer(optionIndex) {
 
     const points = pointsForCurrent()
     addScore(points)
+    if (course.id === 'git') {
+      recordQuestionAttempt(mastery, q, true)
+      persistMastery()
+    }
     playTone(true)
 
     const perfect = state.q.wrongAttempts === 0 && !state.q.timedOut
@@ -384,14 +593,19 @@ function checkAnswer(optionIndex) {
       hintOpened: state.q.hintOpened,
       activeMs: state.q.activeMs,
     })
-    setProgress((state.startOffset + state.index + 1) / ALL_QUESTIONS.length)
+    setProgress((state.courseIndices[state.index] + 1) / ALL_QUESTIONS.length)
 
     els.nextBtn.disabled = false
     els.nextBtn.focus()
   } else {
     state.q.wrongAttempts++
+    if (course.id === 'git') {
+      recordQuestionAttempt(mastery, q, false)
+      persistMastery()
+    }
     btn.classList.add('wrong')
     btn.disabled = true
+    els.optionsGrid.querySelector('.option-btn:not([disabled])')?.focus()
     playTone(false)
     setFeedback('❌ Not quite. Try again or read the hint!', 'error')
   }
@@ -415,17 +629,37 @@ function nextQuestion() {
 function openDrawer() {
   if (state.drawerOpen || state.answerState === 'finished' || state.answerState === 'intro') return
   state.drawerOpen = true
-  if (state.answerState === 'idle') state.q.hintOpened = true
+  if (course.id === 'git' && state.answerState === 'idle' && !state.q.hintOpened) {
+    state.q.hintOpened = true
+    recordHintUse(mastery, state.questions[state.index].id)
+    persistMastery()
+  }
   Clock.pause()                                  // ⏸ PAUSE RULE
   els.drawer.classList.add('open')
   els.drawer.setAttribute('aria-hidden', 'false')
   els.overlay.hidden = false
+  // On narrow screens the lesson covers the quiz, so keep focus inside it. Beside the quiz it stays open.
+  setDrawerModal(getComputedStyle(els.overlay).display !== 'none')
   els.backBtn.focus()
+}
+
+function setDrawerModal(modal) {
+  for (const part of els.drawer.parentElement.children) {
+    if (part !== els.drawer && part !== els.overlay) part.inert = modal
+  }
+  if (modal) {
+    els.drawer.setAttribute('role', 'dialog')
+    els.drawer.setAttribute('aria-modal', 'true')
+  } else {
+    els.drawer.removeAttribute('role')
+    els.drawer.removeAttribute('aria-modal')
+  }
 }
 
 function closeDrawer({ resume = true } = {}) {
   if (!state.drawerOpen) return
   state.drawerOpen = false
+  setDrawerModal(false)
   els.drawer.classList.remove('open')
   els.drawer.setAttribute('aria-hidden', 'true')
   els.overlay.hidden = true
@@ -440,10 +674,11 @@ function closeDrawer({ resume = true } = {}) {
    ========================================================= */
 function showResults() {
   state.answerState = 'finished'
-  setProgress(1)
+  setProgress((state.courseIndices[state.courseIndices.length - 1] + 1) / ALL_QUESTIONS.length)
 
   const total = state.questions.length
-  const wholeCourse = state.startOffset === 0
+  const wholeCourse = state.courseIndices.length === ALL_QUESTIONS.length
+    && state.courseIndices.every((courseIndex, index) => courseIndex === index)
   const maxScore = total * CONFIG.basePoints
   const wrongTotal = state.history.reduce((s, h) => s + h.wrongAttempts, 0)
   const firstTry = state.history.filter((h) => h.wrongAttempts === 0 && !h.timedOut).length
@@ -464,7 +699,10 @@ function showResults() {
   els.timer.title = 'Total active time'
 
   // Headline
-  if (wholeCourse) {
+  if (state.runLabel) {
+    els.resultsTitle.textContent = `${state.runLabel} Complete!`
+    els.resultsSub.textContent = `You completed ${total} ${total === 1 ? 'question' : 'questions'} in ${state.runLabel}. Your mastery is saved only in this browser.`
+  } else if (wholeCourse) {
     els.resultsTitle.textContent = `🎉 ${course.title} Complete!`
     els.resultsSub.textContent =
       `You've finished the ${BRAND} ${course.title}: all ${total} questions across ${course.levels.length} levels. ` +
@@ -519,19 +757,23 @@ function showResults() {
         h.timedOut ? '⏰' : '',
       ].filter(Boolean).join(' ')
       return `<li>
-        <span>${state.startOffset + i + 1}. ${escapeHTML(h.topic)}</span>
+        <span>${state.courseIndices[i] + 1}. ${escapeHTML(h.topic)}</span>
         <span class="meta">${marks ? marks + ' · ' : ''}${formatDuration(h.activeMs)} · ${h.points} pts</span>
       </li>`
     })
     .join('')
 
   els.restartBtn.focus()
+  if (course.id === 'git' && state.trackResume) {
+    setResumeQuestion(mastery, null)
+    persistMastery()
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function restartQuiz() {
   closeDrawer({ resume: false })
-  startCourse(LEVELS.get(state.questions[0].level).number)
+  startQuestionSet([...state.questions], { label: state.runLabel, trackResume: state.trackResume })
 }
 
 /* =========================================================
@@ -597,8 +839,38 @@ function playTone(correct) {
    EVENTS
    ========================================================= */
 els.startBtn.addEventListener('click', () => startCourse())
+if (course.id === 'git') {
+  els.practiceLaunchpad.hidden = false
+  els.personalizedDashboard.hidden = false
+  els.practiceLaunchpad.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-practice-mode]')
+    if (button) openPractice(button.dataset.practiceMode)
+  })
+  els.personalizedDashboard.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-dashboard-action]')
+    if (!button) return
+    const action = button.dataset.dashboardAction
+    if (action === 'continue') continueLearning()
+    else if (action === 'daily') startDailyPractice()
+    else if (action === 'mistakes') startMistakeReview()
+    else if (action === 'command-mastery') openPractice('command', { prioritize: true })
+    else if (action === 'terminal') openPractice('terminal')
+    else if (action === 'mission') openPractice('mission')
+    else if (action === 'handbook') openPractice('handbook')
+    else if (action === 'roadmap') els.introLevels.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
 els.hintBtn.addEventListener('click', openDrawer)
 els.drawerClose.addEventListener('click', () => closeDrawer())
+for (const el of [els.optionsGrid, els.nextBtn]) {
+  el.addEventListener('keydown', (e) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault()
+  })
+}
+// rotating or resizing can move the open lesson between covering the quiz and sitting beside it
+window.addEventListener('resize', () => {
+  if (state.drawerOpen) setDrawerModal(getComputedStyle(els.overlay).display !== 'none')
+})
 els.backBtn.addEventListener('click', () => closeDrawer())
 els.overlay.addEventListener('click', () => closeDrawer())
 els.nextBtn.addEventListener('click', nextQuestion)
@@ -651,13 +923,23 @@ document.addEventListener('visibilitychange', () => {
 
 // Keyboard: A–D / 1–4 answer · H lesson · F fullscreen · Esc close · Enter start/next/restart
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return closeDrawer()
+  if (e.key === 'Escape') {
+    if (!els.practiceView.hidden) {
+      // Escape in a field (for example the handbook search) must not throw away the practice session.
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return
+      practiceController?.back()
+      return
+    }
+    return closeDrawer()
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return
-  if ((e.key === 'f' || e.key === 'F') && Fullscreen.supported && !e.repeat) return Fullscreen.toggle()
+  const isTextEntry = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+  if (!isTextEntry && (e.key === 'f' || e.key === 'F') && Fullscreen.supported && !e.repeat) return Fullscreen.toggle()
+  if (!els.practiceView.hidden) return
   if (state.drawerOpen) return
-  const onButton = document.activeElement?.tagName === 'BUTTON' || document.activeElement?.tagName === 'A'
+  const onButton = ['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
   if (state.answerState === 'intro') {
-    if (e.key === 'Enter' && !onButton) startCourse()
+    if (!els.introView.hidden && e.key === 'Enter' && !onButton) startCourse()
     return
   }
   if (state.answerState === 'finished') {

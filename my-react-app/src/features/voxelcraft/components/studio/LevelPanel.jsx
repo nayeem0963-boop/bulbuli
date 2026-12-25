@@ -27,6 +27,8 @@ const PLAY_CONTROLS = [
 const CONTROLS = [
   ['P', 'play test your level'],
   ['Click', 'place block'],
+  ['Tab · arrows · PgUp/Dn', 'keyboard cursor'],
+  ['Enter · Delete', 'place · delete at cursor'],
   ['Shift+click / right-click', 'delete block'],
   ['Drag', 'rotate view'],
   ['Right-drag', 'pan'],
@@ -85,7 +87,8 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
   return (
     <aside className="flex shrink-0 flex-col gap-4 lg:w-72 lg:overflow-y-auto">
       <div className="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
-        <label htmlFor="level-title" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <h2 className="sr-only">Level details</h2>
+        <label htmlFor="level-title" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           Level title
         </label>
         <input
@@ -96,7 +99,7 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
           className="mt-1 w-full rounded-lg bg-slate-800/70 px-2.5 py-1.5 font-display text-lg font-bold text-white ring-1 ring-slate-700 focus:outline-none focus:ring-indigo-400"
         />
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <p className="text-xs text-slate-500">by {level.author}</p>
+          <p className="text-xs text-slate-400">by {level.author}</p>
           <NewLevelButton disabled={playing} published={published} />
         </div>
 
@@ -109,13 +112,13 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 border-t border-slate-800 pt-2 text-xs tabular-nums text-slate-500">
+        <p className="mt-3 border-t border-slate-800 pt-2 text-xs tabular-nums text-slate-400">
           {level.blocks.length} / {MAX_BLOCKS} blocks
         </p>
       </div>
 
       <div className="rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Ready to publish?</p>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ready to publish?</h2>
         {errors.length ? (
           <ul className="mt-2 space-y-1.5">
             {errors.map((err) => (
@@ -155,7 +158,7 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
             </span>
           )}
         </button>
-        <p className="mt-1.5 text-center text-[11px] text-slate-500">Publishing shares it in Play &amp; Vote.</p>
+        <p className="mt-1.5 text-center text-[11px] text-slate-400">Publishing shares it in Play &amp; Vote.</p>
         <button
           type="button"
           onClick={copyJson}
@@ -167,7 +170,7 @@ export default function LevelPanel({ playing = false, onPlay, onPublish }) {
       </div>
 
       <div className="hidden rounded-2xl bg-slate-900 p-4 ring-1 ring-slate-800 sm:block">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{playing ? 'Play controls' : 'Controls'}</p>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{playing ? 'Play controls' : 'Controls'}</h2>
         <dl className="mt-2 space-y-1 text-xs">
           {(playing ? PLAY_CONTROLS : CONTROLS).map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3">

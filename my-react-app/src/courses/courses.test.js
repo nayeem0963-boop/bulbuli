@@ -97,7 +97,16 @@ const EXTRA = [
   { id: 'css', prefix: 'css', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
   { id: 'javascript', prefix: 'js', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
   { id: 'python', prefix: 'py', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
-  { id: 'git', prefix: 'git', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
+  {
+    id: 'git',
+    prefix: 'git',
+    sizes: {
+      1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6,
+      7: 12, 8: 12, 9: 12, 10: 12, 11: 12, 12: 12,
+      13: 15, 14: 15, 15: 12, 16: 12, 17: 12, 18: 15,
+      19: 15, 20: 15, 21: 12, 22: 15, 23: 15, 24: 18,
+    },
+  },
   { id: 'web', prefix: 'web', sizes: { 1: 6, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6 } },
 ]
 
@@ -125,6 +134,20 @@ for (const { id, prefix, sizes } of EXTRA) {
     assert.equal(course.badges.at(-1).min, 0)
   })
 }
+
+test('the expanded Git curriculum preserves its original questions and totals 279', () => {
+  const gitCourse = COURSES.git
+  assert.equal(gitCourse.questions.length, 279)
+  assert.deepEqual(gitCourse.levels.slice(0, 6).map((level) => level.number), [1, 2, 3, 4, 5, 6])
+  assert.equal(gitCourse.questions.filter((question) => question.level <= 6).length, 36)
+  assert.deepEqual(gitCourse.levels.slice(6).map((level) => level.number), Array.from({ length: 18 }, (_, index) => index + 7))
+  assert.deepEqual(
+    gitCourse.roadmapGroups.flatMap((group) => gitCourse.levels
+      .filter((level) => level.number >= group.firstLevel && level.number <= group.lastLevel)
+      .map((level) => level.number)),
+    gitCourse.levels.map((level) => level.number),
+  )
+})
 
 test('the Pro Coder card offers one mode per course, in catalogue order', () => {
   const entry = withCourseModes(getCatalogEntry('pro-coder'))

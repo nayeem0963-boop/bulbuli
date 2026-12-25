@@ -11,13 +11,13 @@ const noRaycast = () => null
  * Driven imperatively through `ref` (show / hide) straight from pointer events: moving the
  * mouse mutates one mesh and never triggers a React render.
  */
-export default function GhostCursor({ ref }) {
+export default function GhostCursor({ ref, xray = false }) {
   const group = useRef(null)
   const fill = useMemo(
-    () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }),
-    [],
+    () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false, depthTest: !xray, toneMapped: false }),
+    [xray],
   )
-  const line = useMemo(() => new THREE.LineBasicMaterial({ toneMapped: false }), [])
+  const line = useMemo(() => new THREE.LineBasicMaterial({ depthTest: !xray, transparent: xray, toneMapped: false }), [xray])
   const box = useMemo(() => new THREE.BoxGeometry(1.02, 1.02, 1.02), [])
   const edges = useMemo(() => new THREE.EdgesGeometry(box), [box])
   useEffect(() => () => [fill, line, box, edges].forEach((o) => o.dispose()), [fill, line, box, edges])

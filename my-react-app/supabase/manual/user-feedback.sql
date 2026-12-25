@@ -58,7 +58,7 @@ $$;
 revoke all on function public.get_feedback(text) from public;
 grant execute on function public.get_feedback(text) to anon, authenticated;
 
--- AFTER running this file, set the admin password once (use the same value as VITE_ADMIN_PASSWORD):
+-- AFTER running this file, set the admin password once (choose a long one; attempts are not limited):
 --
 --   insert into public.admin_config (key, value)
 --   values ('feedback_admin_password_sha256', encode(sha256(convert_to('YOUR-PASSWORD-HERE', 'utf8')), 'hex'))

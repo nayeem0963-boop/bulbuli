@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { authCallbackUrl, supabase } from '../supabaseClient.js'
+import { authCallbackUrl, isSupabaseConfigured, supabase } from '../supabaseClient.js'
 import { rememberReturnPath } from '../auth/returnPath.js'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getAuthRedirectPath } from '../utils/authRedirect.js'
@@ -143,6 +143,19 @@ export default function Login() {
       })
       setLoading(false)
     }
+  }
+
+  if (!isSupabaseConfigured) {
+    return (
+      <main className="page login-page auth-page">
+        <section className="card login-card auth-card">
+          <p className="eyebrow">Accounts are off here</p>
+          <h1>Signing in isn’t available</h1>
+          <p>This copy of Bulbuli has no account service. Every game still works without an account.</p>
+          <Link to="/">Back to Bulbuli</Link>
+        </section>
+      </main>
+    )
   }
 
   return (

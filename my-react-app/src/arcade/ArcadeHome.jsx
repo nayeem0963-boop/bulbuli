@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getGame, ZONE_ICONS } from '../games/registry.js'
 import { useGameProgress } from '../hooks/useGameProgress.js'
@@ -15,7 +15,6 @@ import CatalogTile from '../catalog/CatalogTile.jsx'
 import ArcadeHeader from './ArcadeHeader.jsx'
 import CategoryPills from './CategoryPills.jsx'
 import SubjectExplorer from './SubjectExplorer.jsx'
-import RoboStudioHub from './RoboStudioHub.jsx'
 import { playToySound } from '../utils/toyAudio.js'
 import { homeModePreference, useHomeMode, useLanguage, useMuted } from './preferences.js'
 import { MOCHI_LINES, speakAsMochi } from './mochiVoice.js'
@@ -30,6 +29,7 @@ import {
 import './arcade.css'
 import './landing.css'
 import './v3-interactions.css'
+import LegalLinks from '../privacy/LegalLinks.jsx'
 
 // The game launcher (and the game inside it) load only when a launcher tile is opened.
 const GameModal = lazy(() => import('./GameModal.jsx'))
@@ -37,6 +37,35 @@ const MochiBulbulScene = lazy(() => import('../components/scenes/MochiBulbulScen
 
 // The mode picker for a catalogue card with several modes ('?learn=<entry>', src/catalog/ModePicker.jsx).
 const ModePicker = lazy(() => import('../catalog/ModePicker.jsx'))
+// Only the Build & Create view needs the robot studio and the web bot builder.
+const RoboStudioHubChunk = lazy(() => import('./RoboStudioHub.jsx'))
+// If its files cannot be downloaded (offline, or replaced by a new release) only this section is replaced.
+class RoboStudioBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    const bn = this.props.language === 'bn'
+    return (
+      <div className="game-message" role="alert">
+        <p>{bn ? 'এই অংশটি লোড করা যায়নি।' : 'This part could not load.'}</p>
+        <button type="button" className="arcade-cta" onClick={() => window.location.reload()}>
+          {bn ? 'পাতাটি আবার লোড করো' : 'Reload the page'}
+        </button>
+      </div>
+    )
+  }
+}
+
+const RoboStudioHub = (props) => (
+  <RoboStudioBoundary language={props.language}>
+    <Suspense fallback={null}><RoboStudioHubChunk {...props} /></Suspense>
+  </RoboStudioBoundary>
+)
 
 /** The launcher dialog for '?play=<id>', when that game opens in one. */
 function Launcher({ language, text, playerId, category }) {
@@ -143,6 +172,27 @@ function PlayZone({ language, text, playerId, category, mode }) {
   const sayTimer = useRef(0)
   useEffect(() => () => { clearTimeout(sayTimer.current); globalThis.window?.speechSynthesis?.cancel() }, [])
   const [warmupOpen, setWarmupOpen] = useState(false)
+  const warmupTrigger = useRef(null)
+  const warmupDialog = useRef(null)
+  useEffect(() => {
+    if (!warmupOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setWarmupOpen(false)
+      if (event.key !== 'Tab' || !warmupDialog.current) return
+      const items = warmupDialog.current.querySelectorAll('button, input')
+      const first = items[0]
+      const last = items[items.length - 1]
+      const inside = warmupDialog.current.contains(document.activeElement)
+      if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus() }
+    }
+    const trigger = warmupTrigger.current
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      trigger?.focus({ preventScroll: true })
+    }
+  }, [warmupOpen])
   const [warmupInput, setWarmupInput] = useState('')
   const [warmupMessage, setWarmupMessage] = useState('')
   // Signed in: the account's XP (every device). Guest: the XP kept on this device.
@@ -199,7 +249,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
           <div className="landing-hero-note">
             <p className="arcade-xp" aria-label={text.xpLabel(xp)}><span aria-hidden="true">★</span> {text.xp(xp)}</p>
             <span>{text.heroNote}</span>
-            <button type="button" className="v3-warmup-trigger" onClick={() => { setWarmupOpen(true); setWarmupInput(''); setWarmupMessage('') }}>
+            <button type="button" className="v3-warmup-trigger" onClick={(event) => { warmupTrigger.current = event.currentTarget; setWarmupOpen(true); setWarmupInput(''); setWarmupMessage('') }}>
               {language === 'bn' ? '⌨ দ্রুত টাইপ চ্যালেঞ্জ' : '⌨ Quick typing warm-up'}
             </button>
           </div>
@@ -251,7 +301,7 @@ function PlayZone({ language, text, playerId, category, mode }) {
       <BuddyInviteCard language={language} />
 
       {warmupOpen && mode === 'play-learn' && <div className="v3-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setWarmupOpen(false) }}>
-        <section className="v3-warmup-dialog" role="dialog" aria-modal="true" aria-labelledby="v3-warmup-title" lang={language}>
+        <section ref={warmupDialog} className="v3-warmup-dialog" role="dialog" aria-modal="true" aria-labelledby="v3-warmup-title" lang={language}>
           <button type="button" className="v3-modal-close" onClick={() => setWarmupOpen(false)} aria-label={language === 'bn' ? 'বন্ধ করো' : 'Close'}>×</button>
           <p className="landing-eyebrow">{language === 'bn' ? 'দ্রুত অনুশীলন' : 'QUICK PRACTICE'}</p>
           <h2 id="v3-warmup-title">{language === 'bn' ? 'মোচিকে হ্যালো বলো!' : 'Say hello to Mochi!'}</h2>
@@ -336,6 +386,7 @@ export default function ArcadeHome({ playerId, theme, onToggleTheme }) {
 
       <footer className="arcade-footer">
         <p>{text.footer}</p>
+        <LegalLinks />
       </footer>
 
       {/* "📲 Install Bulbuli App": phones/tablets only, never over an open game */}

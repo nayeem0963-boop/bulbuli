@@ -143,8 +143,9 @@ export function useScoreSync({ userId, useRpc = true }) {
     if (!loaded.current && !rpcMode.current) return
 
     // Take a snapshot; taps during the request go into the next batch.
-    const delta = pending.current
-    pending.current = 0
+    // increment_score() takes at most 200 a call, so a backlog goes out in parts.
+    const delta = Math.min(pending.current, 200)
+    pending.current -= delta
     inFlight.current = true
     setStatus('saving')
 

@@ -727,7 +727,7 @@
   color: #fff;
   background: var(--zone-accent);
 }
-.app-shell[data-theme='dark'] .game-zone-ages { color: #10141f; }
+.app-shell[data-theme='dark'] .game-zone-ages { color: #fff; }
 .game-zone-count {
   border: 2px solid color-mix(in srgb, var(--zone-accent) 45%, transparent);
   color: var(--text);
@@ -1181,7 +1181,7 @@
   background: var(--pill-accent);
   box-shadow: 0 3px 0 var(--ink);
 }
-.app-shell[data-theme='dark'] .arcade .category-pill.is-active { color: #10141f; }
+.app-shell[data-theme='dark'] .arcade .category-pill.is-active { color: #fff; }
 
 .category-pill-icon { font-size: 1.3rem; line-height: 1; }
 .category-pill-text { display: flex; flex-direction: column; line-height: 1.05; }

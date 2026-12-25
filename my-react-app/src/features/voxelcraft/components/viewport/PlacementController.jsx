@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { BLOCK_TYPES } from '../../level/blockTypes.js'
+import { cursorTarget } from '../../level/keyboardCursor.js'
 import { useEditorActions, useEditorTool, useLevel } from '../../level/levelEditorContext.js'
 import { axisNormal, resolveTarget } from '../../level/placement.js'
 import BlockLayer from './blocks/BlockLayer.jsx'
@@ -30,13 +31,18 @@ function hitNormal(e) {
  * Hover only moves the ghost cursor and writes to hoverStore, both outside React rendering,
  * so the scene doesn't re-render while the mouse moves.
  */
-/** readOnly: hover/clicks do nothing (used while framing a thumbnail). */
-export default function PlacementController({ hoverStore, readOnly = false }) {
+/**
+ * readOnly: hover/clicks do nothing (used while framing a thumbnail).
+ * keyboardCell: where the keyboard cursor is, or null when it is not in use.
+ */
+export default function PlacementController({ hoverStore, readOnly = false, keyboardCell = null }) {
   const { level } = useLevel()
   const tool = useEditorTool()
   const actions = useEditorActions()
   const ghost = useRef(null)
   const lastHit = useRef(null)
+  const keyboardGhost = useRef(null)
+  const keyboardShown = useRef(false)
 
   const levelRef = useRef(level)
   const toolRef = useRef(tool)
@@ -71,6 +77,24 @@ export default function PlacementController({ hoverStore, readOnly = false }) {
     toolRef.current = tool
     if (lastHit.current) show(lastHit.current)
   }, [level, tool, show])
+
+  // Keyboard cursor: drawn through other blocks so it can't get lost. Runs after the effect
+  // above, so the readout follows the keyboard while it is in use.
+  useLayoutEffect(() => {
+    if (!keyboardCell) {
+      keyboardGhost.current?.hide()
+      if (keyboardShown.current) hoverStore.set(null)
+      keyboardShown.current = false
+      return
+    }
+    keyboardShown.current = true
+    lastHit.current = null
+    ghost.current?.hide()
+    const target = cursorTarget(level, keyboardCell, tool)
+    const red = !target.valid || target.action === 'erase'
+    keyboardGhost.current?.show(keyboardCell, red ? 'invalid' : 'place', '#67e8f9')
+    hoverStore.set(target)
+  }, [keyboardCell, level, tool, hoverStore])
 
   // Holding Shift flips the preview to erase without needing a mouse move.
   useEffect(() => {
@@ -137,6 +161,7 @@ export default function PlacementController({ hoverStore, readOnly = false }) {
       <CheckerFloor handlers={handlers} />
       <BlockLayer blocks={level.blocks} handlers={handlers} />
       <GhostCursor ref={ghost} />
+      <GhostCursor ref={keyboardGhost} xray />
     </>
   )
 }

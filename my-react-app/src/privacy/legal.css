@@ -1,0 +1,10 @@
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; padding: 0.5rem; }
+.legal-links a { color: inherit; font-weight: 600; text-decoration: underline; padding: 0.35rem 0; }
+
+.legal { box-sizing: border-box; max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 6rem; line-height: 1.65; color: #14213d; overflow-wrap: anywhere; }
+.app-shell[data-theme='dark'] .legal { color: #e8eefc; }
+.legal a { color: inherit; }
+.legal-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.legal-top button { font: inherit; font-weight: 700; color: inherit; background: transparent; border: 2px solid currentColor; border-radius: 999px; padding: 0.35rem 1rem; min-height: 44px; cursor: pointer; }
+.legal-draft { border: 2px solid #b45309; border-radius: 0.75rem; padding: 0.75rem 1rem; background: #fef3c7; color: #5f370e; font-weight: 700; }
+.legal mark { background: #fde68a; color: #5f370e; border-radius: 0.25rem; padding: 0 0.25rem; font-weight: 700; }

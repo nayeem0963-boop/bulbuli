@@ -18,7 +18,7 @@
 ./assets/BuddyShareDialog-DL6zb6jT.js
 ./assets/buzzy-Cfkfw5X4.webp
 ./assets/categories-DofnFgO0.js
-./assets/chunk-OB3PAWPO-CeLPXvWD.js
+./assets/chunk-RDDDY3DX-CeLPXvWD.js
 ./assets/CommunityPlayer-B0MmYqH8.js
 ./assets/createLucideIcon-CGDJWtKO.js
 ./assets/css-jF_h7cH5.js
@@ -79,6 +79,9 @@
 ./assets/quiz-jzxE8ROz.js
 ./assets/react-DB-4Zxce.js
 ./assets/react-dom-6cEjSHVw.js
+./assets/RoboStudioHub-[hash].css
+./assets/RoboStudioHub-[hash].js
+./assets/rolldown-runtime-[hash].js
 ./assets/react-three-fiber.esm-CtD5EXDe.js
 ./assets/rng-DJLhbngb.js
 ./assets/roary-B0eMczL5.webp
@@ -89,7 +92,6 @@
 ./assets/RoundedBoxGeometry-r7D8j9C5.js
 ./assets/Scene-DOOma8bz.js
 ./assets/SceneReady-CrKTKUHL.js
-./assets/roundEvents-CzkKutq8.js
 ./assets/scheduler-pDGbHDo7.js
 ./assets/shape-explorer-CdwwYg4T.js
 ./assets/shape-explorer-D50vW0Y5.css
@@ -164,6 +166,11 @@
 ./assets/numberLinesText-Cc4gdvPI.js
 ./assets/numberLinesText-CfuS8dvq.css
 ./assets/placeValueText-BS-3xtaS.css
+./assets/practice-[hash].js
+./assets/troubleshooting-[hash].js
+./assets/workflows-[hash].js
+./assets/missions-[hash].js
+./assets/handbook-[hash].js
 ./assets/placeValueText-W7UG3aLb.js
 ./assets/JoinTakeAwayLesson-CH4OFRFN.js
 ./assets/JoinTakeAwayLesson-uvOdruHl.css
@@ -222,3 +229,5 @@
 ./assets/ProbabilityLesson-BuKvT5Ce.css
 ./assets/ProbabilityLesson-5w4sFVTa.js
 ./assets/LessonWorkspace-BbZuU_n8.js
+./assets/LegalPage-CAAAAAAA.js
+./assets/preferences-CAAAAAAA.js

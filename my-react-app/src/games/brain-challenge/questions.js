@@ -173,7 +173,7 @@ function buildOdd(random, level, id) {
 const T = (en, bn) => ({ en, bn })
 const VERBAL = {
   1: [
-    { prompt: T('A bird lives in the sky. A fish lives in the ...', 'পাখি থাকে আকাশে। মাছ থাকে ...'), right: T('water', 'পানিতে'), wrong: [T('tree', 'গাছে'), T('road', 'রাস্তায়'), T('cloud', 'মেঘে')], explain: T('A fish lives in water.', 'মাছ পানিতে থাকে।') },
+    { prompt: T('A bird flies in the sky. A fish swims in the ...', 'পাখি ওড়ে আকাশে। মাছ সাঁতার কাটে ...'), right: T('water', 'পানিতে'), wrong: [T('tree', 'গাছে'), T('road', 'রাস্তায়'), T('cloud', 'মেঘে')], explain: T('A fish lives in water.', 'মাছ পানিতে থাকে।') },
     { prompt: T('A cat says meow. A dog says ...', 'বিড়াল বলে মিউ। কুকুর বলে ...'), right: T('woof', 'ঘেউ ঘেউ'), wrong: [T('moo', 'হাম্বা'), T('quack', 'প্যাক প্যাক'), T('caw', 'কা কা')], explain: T('A dog says woof.', 'কুকুর বলে ঘেউ ঘেউ।') },
     { prompt: T('Which animal is the biggest?', 'কোন প্রাণীটি সবচেয়ে বড়?'), right: T('elephant', 'হাতি'), wrong: [T('mouse', 'ইঁদুর'), T('cat', 'বিড়াল'), T('dog', 'কুকুর')], explain: T('An elephant is much bigger than the others.', 'হাতি বাকিগুলোর চেয়ে অনেক বড়।') },
     { prompt: T('Hot is to cold as day is to ...', 'গরম যেমন ঠান্ডার উল্টো, দিন তেমন ...-এর উল্টো'), right: T('night', 'রাত'), wrong: [T('sun', 'সূর্য'), T('light', 'আলো'), T('morning', 'সকাল')], explain: T('Day and night are opposites, like hot and cold.', 'গরম-ঠান্ডার মতো দিন-রাতও উল্টো।') },

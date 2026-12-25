@@ -34,7 +34,7 @@ export default function Header({ exit = null }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1600px] items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-6">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-6">
         {exit && <ExitLink exit={exit} />}
         {/* Brand */}
         {/* A button, not a link: a full page load would throw away the level being built. */}

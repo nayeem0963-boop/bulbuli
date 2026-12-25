@@ -3,9 +3,9 @@
  * verify_certificate() in supabase/migrations/20261030000000_certificates.sql.
  *
  *   'full'        Nayeem Hasan
- *   'first_name'  Nayeem            (the default)
+ *   'first_name'  Nayeem
  *   'initials'    N. H.
- *   'hidden'      (no name)
+ *   'hidden'      (no name)        (the default)
  *
  * The printed certificate is the child's own copy and always shows their full name. This
  * setting decides what the public verification page and the share image show.
@@ -17,7 +17,7 @@ export const NAME_DISPLAY_OPTIONS = [
   { id: 'hidden', label: 'No name', example: () => 'A Bulbuli learner' },
 ]
 
-export const DEFAULT_NAME_DISPLAY = 'first_name'
+export const DEFAULT_NAME_DISPLAY = 'hidden'
 
 export const isNameDisplay = (value) => NAME_DISPLAY_OPTIONS.some((option) => option.id === value)
 
@@ -29,7 +29,8 @@ export function publicName(name, mode = DEFAULT_NAME_DISPLAY) {
     case 'full': return words.join(' ')
     case 'initials': return words.map((word) => `${[...word][0].toUpperCase()}.`).join(' ')
     case 'hidden': return ''
-    default: return words[0]
+    case 'first_name': return words[0]
+    default: return ''
   }
 }
 

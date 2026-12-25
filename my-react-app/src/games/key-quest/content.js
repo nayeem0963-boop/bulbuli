@@ -5,7 +5,7 @@ export const LEVELS = {
     { id: 'jkl', kind: 'letters', pool: 'jkl;', introduced: 'asdfjkl;' },
     { id: 'home', kind: 'letters', pool: 'asdfjkl;', introduced: 'asdfjkl;' },
     { id: 'combos', kind: 'pairs', pool: 'asdfjkl;', introduced: 'asdfjkl;' },
-    { id: 'words', kind: 'words', pool: ['ask', 'dad', 'sad', 'fall', 'flask', 'salad', 'glad', 'lads', 'half', 'shall', 'flash', 'hall', 'dash', 'lass'], introduced: 'asdfjkl;' },
+    { id: 'words', kind: 'words', pool: ['ask', 'dad', 'sad', 'fall', 'flask', 'salad', 'all', 'lads', 'add', 'lad', 'alas', 'asks', 'fad', 'lass'], introduced: 'asdfjkl;' },
     { id: 'upper-row', kind: 'letters', pool: 'qweruiop', introduced: 'qweruiopasdfjkl;' },
     { id: 'upper-pairs', kind: 'pairs', pool: 'qweruiopasdfghjkl;', introduced: 'qweruiopasdfghjkl;' },
     { id: 'upper-words', kind: 'words', pool: ['read', 'dear', 'paper', 'joke', 'pool', 'flour', 'raise', 'pride', 'peel', 'sail', 'power', 'fair', 'high'], introduced: 'qweruiopasdfghjkl;' },

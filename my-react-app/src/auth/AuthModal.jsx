@@ -3,6 +3,7 @@ import { useLanguage } from '../arcade/preferences.js'
 import { useAuth } from './AuthContext.jsx'
 import { AUTH_TEXT } from './text.js'
 import './auth.css'
+import LegalLinks from '../privacy/LegalLinks.jsx'
 
 function GoogleMark() {
   return (
@@ -170,6 +171,7 @@ export default function AuthModal() {
           <button type="submit" className="auth-modal-submit" disabled={busy}>{submitLabel}</button>
         </form>
 
+        <LegalLinks onNavigate={closeAuthModal} />
         <div className="auth-modal-links">
           {mode === 'signin' && (
             <>

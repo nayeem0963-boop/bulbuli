@@ -1,19 +1,14 @@
 /**
  * /admin: the feedback dashboard.
  *
- * Locked behind a password: the one in VITE_ADMIN_PASSWORD. Unlocked, it reads the feedback through the
- * `get_feedback` function in Supabase, which checks the same password again on the server (see
- * supabase/manual/user-feedback.sql), so the table itself is never readable through the public API.
- *
- * Note: a VITE_ variable is part of the website's code that every browser downloads. Treat this password as a
- * light lock against casual visitors, not as strong security (use Supabase Auth for that).
+ * Sign-in is a named Supabase account plus an authenticator code (MFA). The server function
+ * `get_feedback_admin` returns rows only to an account listed as an administrator whose session passed
+ * the second step; this page decides nothing by itself. No shared password exists here.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { isSupabaseConfigured, supabase } from '../supabaseClient.js'
+import { createIsolatedClient, isSupabaseConfigured } from '../supabaseClient.js'
 import { feedbackStats } from '../feedback/feedbackForm.js'
 import './AdminFeedback.css'
-
-const ADMIN_PASSWORD = import.meta.env?.VITE_ADMIN_PASSWORD
 
 const Stars = ({ rating }) => (
   <span className="adm-stars" role="img" aria-label={`${rating} out of 5 stars`}>
@@ -28,7 +23,7 @@ const formatDate = (value) => {
 
 const badgeClass = (type) => (type === 'Bug Report' ? 'is-bug' : type === 'Feature Suggestion' ? 'is-feature' : 'is-general')
 
-function Dashboard({ password, onLock }) {
+function Dashboard({ client, onLock, onReject }) {
   const [rows, setRows] = useState(null) // null while loading
   const [error, setError] = useState('')
 
@@ -36,16 +31,17 @@ function Dashboard({ password, onLock }) {
     setError('')
     setRows(null)
     try {
-      const { data, error: failure } = await supabase.rpc('get_feedback', { admin_password: password })
+      const { data, error: failure } = await client.rpc('get_feedback_admin')
       if (failure) throw failure
       setRows(Array.isArray(data) ? data : [])
     } catch (failure) {
+      if (failure?.code === '42501') { onReject(); return }
       setRows([])
-      setError(failure?.code === '42501'
-        ? 'The server did not accept this password. Check that it was saved in Supabase (admin_config).'
-        : 'Could not load the feedback. Check your connection and that the SQL setup has been run, then try again.')
+      setError(failure?.code === 'PGRST202'
+        ? 'Administrator access is not set up in the database yet. Read feedback in the Supabase dashboard.'
+        : 'Could not load the feedback. Check your connection, then try again.')
     }
-  }, [password])
+  }, [client, onReject])
 
   useEffect(() => {
     // fetch once the dashboard opens; `load` sets its own loading and error state
@@ -108,10 +104,88 @@ function Dashboard({ password, onLock }) {
   )
 }
 
+/** Email and password, then an authenticator code. Enrols the authenticator the first time. */
+function SignIn({ rejected, onUnlock }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [factor, setFactor] = useState(null) // { id, qr, secret } once the password was accepted
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+
+  const run = async (event, step) => {
+    event.preventDefault()
+    setBusy(true)
+    setProblem('')
+    try { await step() } catch (failure) { setProblem(failure?.message || 'Sign-in failed.') }
+    setBusy(false)
+  }
+  const must = ({ data, error }) => { if (error) throw error; return data }
+
+  const signIn = async () => {
+    const client = await createIsolatedClient()
+    must(await client.auth.signInWithPassword({ email, password }))
+    setPassword('')
+    const factors = must(await client.auth.mfa.listFactors())
+    const verified = factors.totp.find((item) => item.status === 'verified')
+    if (verified) { setFactor({ client, id: verified.id }); return }
+    for (const stale of factors.all.filter((item) => item.status !== 'verified')) {
+      must(await client.auth.mfa.unenroll({ factorId: stale.id }))
+    }
+    const enrolled = must(await client.auth.mfa.enroll({ factorType: 'totp' }))
+    setFactor({ client, id: enrolled.id, qr: enrolled.totp.qr_code, secret: enrolled.totp.secret })
+  }
+  const verify = async () => {
+    must(await factor.client.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.trim() }))
+    onUnlock(factor.client)
+  }
+
+  return (
+    <main className="adm adm-lock">
+      <form className="adm-lock-card" onSubmit={(event) => run(event, factor ? verify : signIn)}>
+        <h1>Admin</h1>
+        {!isSupabaseConfigured ? (
+          <p className="adm-error" role="alert">Supabase is not configured.</p>
+        ) : factor ? (
+          <>
+            {factor.qr && (
+              <>
+                <p>Scan this with an authenticator app, then enter the code.</p>
+                <img src={factor.qr} alt="Authenticator setup QR code" width="180" height="180" />
+                <p><code>{factor.secret}</code></p>
+              </>
+            )}
+            <label>6-digit code
+              <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)} autoFocus />
+            </label>
+            {problem && <p className="adm-error" role="alert">{problem}</p>}
+            <button type="submit" className="adm-btn is-primary" disabled={busy || code.trim().length !== 6}>Unlock</button>
+          </>
+        ) : (
+          <>
+            <label>Email
+              <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} autoFocus />
+            </label>
+            <label>Password
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            {rejected && <p className="adm-error" role="alert">That account is not an administrator.</p>}
+            {problem && <p className="adm-error" role="alert">{problem}</p>}
+            <button type="submit" className="adm-btn is-primary" disabled={busy || !email || !password}>Continue</button>
+          </>
+        )}
+      </form>
+    </main>
+  )
+}
+
 export default function AdminFeedback() {
-  const [typed, setTyped] = useState('')
-  const [password, setPassword] = useState('') // set once unlocked; kept in memory only
-  const [wrong, setWrong] = useState(false)
+  const [client, setClient] = useState(null) // signed in with the second factor
+  const [rejected, setRejected] = useState(false)
+  const lock = useCallback(() => setClient(null), [])
+  // ending the session on the server too, when locked or when the page is left
+  useEffect(() => () => { client?.auth.signOut({ scope: 'local' }) }, [client])
+  const reject = useCallback(() => { setRejected(true); lock() }, [lock])
 
   // keep this page out of search results
   useEffect(() => {
@@ -122,32 +196,6 @@ export default function AdminFeedback() {
     return () => meta.remove()
   }, [])
 
-  const unlock = (event) => {
-    event.preventDefault()
-    if (typed === ADMIN_PASSWORD) { setPassword(typed); setTyped(''); setWrong(false) }
-    else setWrong(true)
-  }
-
-  if (password) return <Dashboard password={password} onLock={() => setPassword('')} />
-
-  return (
-    <main className="adm adm-lock">
-      <form className="adm-lock-card" onSubmit={unlock}>
-        <h1>Admin</h1>
-        {!ADMIN_PASSWORD || !isSupabaseConfigured ? (
-          <p className="adm-error" role="alert">
-            {!ADMIN_PASSWORD ? 'The admin password is not set (VITE_ADMIN_PASSWORD), so this page stays locked.' : 'Supabase is not configured.'}
-          </p>
-        ) : (
-          <>
-            <label>Password
-              <input type="password" autoComplete="current-password" value={typed} onChange={(event) => { setTyped(event.target.value); setWrong(false) }} autoFocus />
-            </label>
-            {wrong && <p className="adm-error" role="alert">That password is not right.</p>}
-            <button type="submit" className="adm-btn is-primary" disabled={!typed}>Unlock</button>
-          </>
-        )}
-      </form>
-    </main>
-  )
+  if (client) return <Dashboard client={client} onLock={lock} onReject={reject} />
+  return <SignIn rejected={rejected} onUnlock={(next) => { setRejected(false); setClient(() => next) }} />
 }

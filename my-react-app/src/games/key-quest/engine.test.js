@@ -311,3 +311,11 @@ test('one-minute Speed rewards retain the existing character, accuracy, star, an
   assert.equal(stats.stars, 3)
   assert.equal(stats.xp, 20)
 })
+
+test('home-row lessons only use keys the learner has already met', () => {
+  for (const lesson of LEVELS.home) {
+    for (const entry of [...lesson.pool]) {
+      for (const key of entry) assert.ok(lesson.introduced.includes(key), `${lesson.id}: "${entry}" uses "${key}"`)
+    }
+  }
+})

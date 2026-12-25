@@ -59,6 +59,7 @@ export default function BuildStudioView() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-4 lg:flex-row">
+      <h1 className="sr-only">Build Studio</h1>
       {/* Central viewport: grows to fill; min height keeps it usable on phones. */}
       <section className="relative min-h-[480px] min-w-0 flex-1 lg:min-h-0" aria-label={playing ? '3D play test' : '3D build viewport'}>
         <ErrorBoundary title="The 3D viewport stopped">

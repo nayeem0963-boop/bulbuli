@@ -68,6 +68,8 @@ export default defineConfig(({ command }) => ({
   // Read env files ONLY from review/ (which has none), never the project's .env: the review build
   // must not contain the main site's Supabase URL or key, even unused (test R2 checks the output).
   envDir: path.resolve(__dirname, 'review'),
+  // and nothing inherited from the host's settings reaches the bundle either
+  envPrefix: ['VITE_BULBULI_REVIEW_BUILD'],
   plugins: [react(), reviewSiteFiles()],
   define: {
     'import.meta.env.VITE_BULBULI_REVIEW_BUILD': JSON.stringify('true'),

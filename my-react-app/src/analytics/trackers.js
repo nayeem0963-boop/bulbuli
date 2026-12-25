@@ -23,11 +23,6 @@ export const trackGameExited = ({ gameId, durationMs, roundsCompleted, how }) =>
 export const trackFavoriteToggled = ({ gameId, isFavorite, source }) =>
   trackEvent(isFavorite ? EVENTS.GAME_FAVORITED : EVENTS.GAME_UNFAVORITED, { game_id: gameId, source })
 
-export const trackFeedbackSubmitted = ({ gameId, reaction, tags, trigger }) =>
-  trackEvent(EVENTS.GAME_FEEDBACK_SUBMITTED, {
-    game_id: gameId,
-    reaction, // 'fun' | 'okay' | 'dislike'
-    tags, // e.g. ['too_hard', 'boring']
-    tag_count: tags.length,
-    trigger, // 'completed' | 'exit'
-  })
+// The answer itself (reaction, tags, trigger) is already stored in game_feedback; it is not copied here.
+export const trackFeedbackSubmitted = ({ gameId }) =>
+  trackEvent(EVENTS.GAME_FEEDBACK_SUBMITTED, { game_id: gameId })

@@ -65,7 +65,7 @@
 .ha-dot:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.6); }
 .ha-dot:disabled { cursor: not-allowed; opacity: 0.5; font-size: 12px; }
 .ha-dot--done { background: rgba(47, 168, 107, 0.35); border-color: var(--ha-good); }
-.ha-dot--active { background: var(--ha-accent); border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 62, 165, 0.35); }
+.ha-dot--active { background: var(--ha-accent-dark); border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 62, 165, 0.35); }
 
 .ha-header-actions { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; justify-content: flex-end; }
 .ha-total-stars {
@@ -309,7 +309,7 @@
 .ha-problems li .ha-link { flex: none; color: #b4223a; }
 .ha-problem-tag { flex: none; font: 700 12px var(--ha-mono); }
 .ha-problems-more { color: var(--ha-muted) !important; }
-.ha-problems-ok { margin: 0; color: var(--ha-good); font-weight: 700; }
+.ha-problems-ok { margin: 0; color: #1b7a4b; font-weight: 700; }
 .ha-problems-actions { flex: none; display: flex; gap: 10px; align-items: baseline; color: var(--ha-muted); }
 .ha-problems-actions .ha-link { color: var(--ha-muted); }
 
