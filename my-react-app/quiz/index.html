@@ -528,6 +528,8 @@
     }
     .topic-tag { color: var(--muted); background: var(--surface-2); }
     .question-text { font-size: 1.2rem; font-weight: 500; }
+    /* focus moves here for screen readers and keyboards; no ring after a mouse click */
+    #question-text:focus:not(:focus-visible) { outline: none; }
 
     /* Shared code styles */
     pre {

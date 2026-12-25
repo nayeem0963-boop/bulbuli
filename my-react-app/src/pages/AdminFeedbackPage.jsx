@@ -26,7 +26,7 @@ const formatDate = (value) => {
 
 const badgeClass = (type) => (type === 'Bug Report' ? 'is-bug' : type === 'Feature Suggestion' ? 'is-feature' : 'is-general')
 
-function Dashboard({ password, onLock }) {
+function Dashboard({ password, onLock, onReject }) {
   const [rows, setRows] = useState(null) // null while loading
   const [error, setError] = useState('')
 
@@ -38,12 +38,11 @@ function Dashboard({ password, onLock }) {
       if (failure) throw failure
       setRows(Array.isArray(data) ? data : [])
     } catch (failure) {
+      if (failure?.code === '42501') { onReject(); return }
       setRows([])
-      setError(failure?.code === '42501'
-        ? 'The server did not accept this password. Check that it was saved in Supabase (admin_config).'
-        : 'Could not load the feedback. Check your connection and that the SQL setup has been run, then try again.')
+      setError('Could not load the feedback. Check your connection and that the SQL setup has been run, then try again.')
     }
-  }, [password])
+  }, [password, onReject])
 
   useEffect(() => {
     // fetch once the dashboard opens; `load` sets its own loading and error state
@@ -109,6 +108,8 @@ function Dashboard({ password, onLock }) {
 export default function AdminFeedback() {
   const [typed, setTyped] = useState('')
   const [password, setPassword] = useState('') // set once unlocked; kept in memory only
+  const [rejected, setRejected] = useState(false)
+  const reject = useCallback(() => { setPassword(''); setRejected(true) }, [])
 
   // keep this page out of search results
   useEffect(() => {
@@ -121,11 +122,12 @@ export default function AdminFeedback() {
 
   const unlock = (event) => {
     event.preventDefault()
+    setRejected(false)
     setPassword(typed)
     setTyped('')
   }
 
-  if (password) return <Dashboard password={password} onLock={() => setPassword('')} />
+  if (password) return <Dashboard password={password} onLock={() => setPassword('')} onReject={reject} />
 
   return (
     <main className="adm adm-lock">
@@ -138,6 +140,7 @@ export default function AdminFeedback() {
             <label>Password
               <input type="password" autoComplete="current-password" value={typed} onChange={(event) => setTyped(event.target.value)} autoFocus />
             </label>
+            {rejected && <p className="adm-error" role="alert">That password was not accepted.</p>}
             <button type="submit" className="adm-btn is-primary" disabled={!typed}>Unlock</button>
           </>
         )}

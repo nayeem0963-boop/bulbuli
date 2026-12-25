@@ -862,6 +862,15 @@ if (course.id === 'git') {
 }
 els.hintBtn.addEventListener('click', openDrawer)
 els.drawerClose.addEventListener('click', () => closeDrawer())
+for (const el of [els.optionsGrid, els.nextBtn]) {
+  el.addEventListener('keydown', (e) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault()
+  })
+}
+// rotating or resizing can move the open lesson between covering the quiz and sitting beside it
+window.addEventListener('resize', () => {
+  if (state.drawerOpen) setDrawerModal(getComputedStyle(els.overlay).display !== 'none')
+})
 els.backBtn.addEventListener('click', () => closeDrawer())
 els.overlay.addEventListener('click', () => closeDrawer())
 els.nextBtn.addEventListener('click', nextQuestion)

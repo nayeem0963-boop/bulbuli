@@ -48,7 +48,7 @@ export default function GrownUpGateButton({ language = 'en', reason = 'header', 
 
   const submitMath = (event) => {
     event.preventDefault()
-    if (Number(answer) !== first * second) {
+    if (Number(answer.replace(/[০-৯]/g, (digit) => '০১২৩৪৫৬৭৮৯'.indexOf(digit))) !== first * second) {
       setSum(newSum())
       setAnswer('')
       setError(bn ? 'উত্তরটি আবার চেষ্টা করো।' : 'Try that answer once more.')
