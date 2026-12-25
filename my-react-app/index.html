@@ -85,27 +85,6 @@
         }
       }
     </script>
-<!-- Google tag (gtag.js). Not loaded on pages whose address is private: certificate links carry a
-     secret token and the sign-in callback carries one-time codes. -->
-<script>
-  if (!/^\/(certificate|auth)\//i.test(window.location.pathname)) {
-    var tag = document.createElement('script');
-    tag.async = true;
-    tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-BWCEHNBE2P';
-    document.head.appendChild(tag);
-
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-
-    // A site for children: no Google signals and no ad personalisation.
-    window.gtag('config', 'G-BWCEHNBE2P', {
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-    });
-  }
-</script>
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

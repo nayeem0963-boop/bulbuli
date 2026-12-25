@@ -13,7 +13,7 @@ values ('feedback_admin_password_sha256', encode(sha256(convert_to('YOUR-PASSWOR
 on conflict (key) do update set value = excluded.value;
 ```
 
-The password is checked only by `get_feedback` in Supabase. `VITE_ADMIN_PASSWORD` is no longer read: remove it from Netlify and `.env`, and change the password, because builds made with it contain the old value.
+The password is checked only by `get_feedback` in Supabase. `VITE_ADMIN_PASSWORD` is no longer read: remove it from Netlify and `.env` if present. Any build made while it was set contains the old value, so change the password in that case.
 
 ## 2. Wiring into `src/App.jsx` (applied)
 `src/App.jsx` is a protected file (`docs/qa/phase-3-1-untouched.sha256`); this wiring was approved by the owner and its manifest line updated. The edits:

@@ -17,8 +17,24 @@ charging money or showing ads waits on:
 4. Server-side limits on XP and certificates, and the other database changes in the hardening proposal.
 5. A decision on what stays free. No payment or subscription system exists or was built.
 
-**Before or with a release:** remove `VITE_ADMIN_PASSWORD` from Netlify and set a new admin password
-in Supabase. A release to `main` also triggers the GitHub Pages deployment.
+**Before or with a release:** confirm `VITE_ADMIN_PASSWORD` is not set in Netlify. A release to `main`
+also triggers the GitHub Pages deployment (source files only; the live site is served by Netlify).
+
+## Continuation programme (see `MASTER-PROMPT.md`)
+
+Phases S0 to S6 worked by specialists A to E; F (independent review) gates publication.
+
+- S0: `main` `98f30fc`; approved `fc11621` is an ancestor of the preview branch and recoverable.
+- S1: no password in the current production build (`SECURITY_INCIDENT_ASSESSMENT.md`).
+- S2: Netlify serves `bulbuli.org`. Builds other than Netlify production no longer use the production
+  Supabase project (`scripts/supabase-env.js`). Previews have accounts and feedback switched off until
+  `VITE_STAGING_SUPABASE_URL` and `VITE_STAGING_SUPABASE_ANON_KEY` are set for preview contexts.
+  **Release check:** the production deploy log must say `this build targets: production`.
+- S3: proposed migrations, rollbacks and a local PostgreSQL test harness exist but are **not committed**
+  (public repository). The owner holds them as an archive. Nothing was applied.
+- S4: Google Analytics removed; game events carry no account; draft `/privacy`, `/terms`, `/parents`;
+  account deletion UI is off (`VITE_ACCOUNT_DELETION`) until its SQL is tested on staging.
+- S5, S6: see the inventory, quality, growth and commercial reports in this folder.
 
 ## Missing input
 
@@ -85,8 +101,9 @@ child safety, security and backend, performance, accessibility, product and SEO,
    minimum age and countries served, then legal review.
 3. **Accounts for children.** `/login` has no age screen or parental consent. No account or data
    deletion exists.
-4. **Admin password.** After release, remove `VITE_ADMIN_PASSWORD` from Netlify and change the password:
-   earlier builds contain it. Until then treat stored feedback as readable by anyone.
+4. **Admin password.** Checked on 2026-12-25: the live `bulbuli.org` build contains **no** admin password
+   (the variable was not set when it was built), so the earlier warning here was wrong for production.
+   Old deploy previews were not checked.
 5. **Database changes (need approval).** XP can be awarded without limit by a signed-in client
    (`award_xp`); `total_score` is directly writable; leaderboard names and account IDs are public;
    certificates can show an email-derived name and are public by default; anonymous inserts are not

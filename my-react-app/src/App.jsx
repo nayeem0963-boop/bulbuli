@@ -28,11 +28,15 @@ import QuizRedirect from './routes/QuizRedirect.jsx'
 import NotFound from './routes/NotFound.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { GUEST_PLAYER_ID } from './hooks/useGameProgress.js'
+import LegalLinks from './privacy/LegalLinks.jsx'
+import { LEGAL_PATHS } from './privacy/links.js'
 import { subjectRouteElements } from './catalog/subjectRouteElements.js'
 import { DISCIPLINE_DESCRIPTIONS, DISCIPLINE_LABELS } from './catalog/learningCatalog.js'
 
 // The 3D driving game pulls in three.js, so it loads only when /drive is visited.
 const VehicleGame = lazy(() => import('./components/3d_procedural_driving_game.jsx'))
+
+const LegalPage = lazy(() => import('./privacy/LegalPage.jsx'))
 
 const SITE_TITLE = 'Bulbuli — Learn. Build. Create.'
 const SITE_DESCRIPTION = 'Explore Math, Coding, Typing and Creative Design through playful activities. Start anywhere and learn at your own pace.'
@@ -43,7 +47,8 @@ const isArcadePath = (pathname) => pathname === '/' || isSubjectPath(pathname) |
 
 
 function RouteTitle() {
-  const { pathname } = useLocation()
+  const { pathname: rawPath } = useLocation()
+  const pathname = rawPath.replace(/(.)\/+$/, '$1') // "/privacy/" is the same page as "/privacy"
   const [language] = useLanguage()
 
   useEffect(() => {
@@ -76,6 +81,12 @@ function RouteTitle() {
     } else if (pathname.startsWith('/certificate/')) {
       title = 'Certificate Verification | Bulbuli'
       description = 'Check that a Bulbuli Certificate of Achievement is genuine.'
+    } else if (LEGAL_PATHS.includes(pathname)) {
+      title = `${{ '/privacy': 'Privacy notice', '/terms': 'Terms of use', '/parents': 'For parents' }[pathname]} (draft) | Bulbuli`
+      description = 'Draft information about privacy, terms and data deletion on Bulbuli.'
+    } else if (pathname === '/drive') {
+      title = 'Drive: 3D Driving Game | Bulbuli'
+      description = 'Drive around a 3D world on Bulbuli.'
     } else if (pathname === '/admin') {
       title = 'Feedback admin | Bulbuli'
       description = 'Feedback sent by Bulbuli players.'
@@ -85,6 +96,15 @@ function RouteTitle() {
     }
 
     document.title = title
+
+    // Account pages and unpublished drafts stay out of search results.
+    let robots = null
+    if (['/login', '/dashboard', ...LEGAL_PATHS].includes(pathname)) {
+      robots = document.createElement('meta')
+      robots.name = 'robots'
+      robots.content = 'noindex'
+      document.head.appendChild(robots)
+    }
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://bulbuli.org${canonicalPath}`)
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', `https://bulbuli.org${canonicalPath}`)
@@ -93,7 +113,8 @@ function RouteTitle() {
     document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title)
     document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:locale"]')?.setAttribute('content', language === 'bn' ? 'bn_BD' : 'en_US')
-    document.documentElement.lang = isArcadePath(pathname) ? language : 'en'
+    document.documentElement.lang = isArcadePath(pathname) || LEGAL_PATHS.includes(pathname) ? language : 'en'
+    return () => robots?.remove()
   }, [pathname, language])
 
   return null
@@ -121,7 +142,7 @@ function LoginRoute({ session }) {
 
   return session
     ? <Navigate to={getAuthRedirectPath(location.state?.from)} replace />
-    : <Login />
+    : <><Login /><LegalLinks /></>
 }
 
 function AppThemeToggle({ theme, onToggleTheme }) {
@@ -129,7 +150,7 @@ function AppThemeToggle({ theme, onToggleTheme }) {
   // The arcade has its own day/night button in its header; the dashboard has one in its sidebar.
   // The 3D Game Studio is always dark and has its own header.
   // The certificate verification page is a clean public page without app controls.
-  if (pathname === '/dashboard' || pathname === '/game' || pathname.startsWith('/certificate/') || isArcadePath(pathname)) return null
+  if (pathname === '/dashboard' || pathname === '/game' || pathname.startsWith('/certificate/') || LEGAL_PATHS.includes(pathname) || isArcadePath(pathname)) return null
 
   return <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} className="theme-toggle app-theme-toggle" />
 }
@@ -231,6 +252,9 @@ function App() {
               <Route path="/games/pattern-quest" element={<Navigate to="/" replace />} />
               <Route path="/games/bulbuli-3d" element={<Navigate to="/" replace />} />
               <Route path="/login" element={<LoginRoute session={session} />} />
+              {LEGAL_PATHS.map((path) => (
+                <Route key={path} path={path} element={<Suspense fallback={null}><LegalPage name={path.slice(1)} /></Suspense>} />
+              ))}
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/dashboard" element={member(
                 <Dashboard session={session} theme={theme} onToggleTheme={toggleTheme} />,

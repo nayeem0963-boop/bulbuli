@@ -10,6 +10,9 @@ import '../avatars/avatars.css'
 import { activityRows, describeSource, formatDate, formatNumber, timeAgo } from '../dashboard/format.js'
 import { getGame } from '../games/registry.js'
 import { levelProgress } from '../lib/levels.js'
+import { isDeletionEnabled } from '../privacy/accountDeletion.js'
+import DeleteAccount from '../privacy/DeleteAccount.jsx'
+import LegalLinks from '../privacy/LegalLinks.jsx'
 import './Dashboard.css'
 
 /*
@@ -434,6 +437,9 @@ export default function Dashboard({ session, theme, onToggleTheme }) {
             </p>
             <Link className="db-btn db-btn-primary" to="/">🎮 Play now</Link>
           </div>
+
+          {isDeletionEnabled(import.meta.env) && <DeleteAccount />}
+          <LegalLinks />
         </main>
       </div>
     </div>

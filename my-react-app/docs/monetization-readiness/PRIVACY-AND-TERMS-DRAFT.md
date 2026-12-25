@@ -23,7 +23,6 @@ Bulbuli does not currently check a user's age or collect verified parental conse
 - **On your device:** game progress, XP, stars, badges, favorites, settings, names you type into games, code, drawings, beats and builds you make. This is kept in your browser's storage.
 - **Sent to our database:** which games are started, finished or left, how long they lasted, scores and similar game details, favorite actions, and any "How was it?" answer (a reaction, optional tags and the language). No account id is attached for guests.
 - **Feedback form:** the name you enter (optional), a star rating, category, your message, and your browser's description (user agent). Please do not include personal details.
-- **Google Analytics:** see below.
 
 ### What is collected if you sign in
 - Email address and password, or your Google sign-in details (which can include your name and picture).
@@ -41,7 +40,6 @@ Bulbuli does not currently check a user's age or collect verified parental conse
 | Company | Why | What it receives |
 |---|---|---|
 | Supabase | sign-in and database | the account and game data above |
-| Google Analytics | visitor statistics | information about visits and device, using Google's cookies or identifiers. Loaded without asking first. We switch off Google signals and ad personalisation |
 | Google Fonts | lettering | your IP address and browser details when fonts load |
 | Google (sign-in, profile picture) | only if you use Google | sign-in and picture requests |
 | Netlify [OWNER: confirm host] | website hosting | technical request information |
@@ -55,7 +53,7 @@ The app can read text aloud using your device's or browser's own voice; some voi
 - Account data: [OWNER: retention period]
 - Game activity events: [OWNER: retention period, and enable a deletion job that enforces it]
 - Feedback messages and ratings: [OWNER: retention period]
-- Google Analytics: [OWNER: retention setting]
+- [OWNER: decide what to do with data Google Analytics already collected, and its retention setting]
 - Data in your browser stays until you clear your browser's site data. Signing out does not remove it.
 
 ### Your choices and rights
@@ -82,7 +80,7 @@ The app can read text aloud using your device's or browser's own voice; some voi
 10. **Contact.** [OWNER: contact]
 
 ## Before publishing (owner checklist, not part of the notice)
-- Decide whether Google Analytics and externally hosted fonts are acceptable for a children's service, or remove them or add consent; then update this text.
+- Decide whether externally hosted fonts are acceptable for a children's service. Google Analytics is removed in the preview; this text assumes that release.
 - Fix the name and public-certificate defaults (`XP-AND-DATA-HARDENING-PROPOSAL.md`), or keep the disclosures above.
 - Confirm the manual feedback SQL is installed and who holds the admin password.
 - Verify the unknowns in section 7 of the inventory.

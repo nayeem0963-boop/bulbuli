@@ -29,6 +29,7 @@ import {
 import './arcade.css'
 import './landing.css'
 import './v3-interactions.css'
+import LegalLinks from '../privacy/LegalLinks.jsx'
 
 // The game launcher (and the game inside it) load only when a launcher tile is opened.
 const GameModal = lazy(() => import('./GameModal.jsx'))
@@ -385,6 +386,7 @@ export default function ArcadeHome({ playerId, theme, onToggleTheme }) {
 
       <footer className="arcade-footer">
         <p>{text.footer}</p>
+        <LegalLinks />
       </footer>
 
       {/* "📲 Install Bulbuli App": phones/tablets only, never over an open game */}

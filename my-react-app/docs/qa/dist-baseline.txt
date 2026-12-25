@@ -229,3 +229,5 @@
 ./assets/ProbabilityLesson-BuKvT5Ce.css
 ./assets/ProbabilityLesson-5w4sFVTa.js
 ./assets/LessonWorkspace-BbZuU_n8.js
+./assets/LegalPage-CAAAAAAA.js
+./assets/preferences-CAAAAAAA.js

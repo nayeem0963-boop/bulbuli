@@ -15,8 +15,13 @@
   <url><loc>https://bulbuli.org/games/roboforge-3d</loc></url>
   <url><loc>https://bulbuli.org/play/html-architect</loc></url>
   <url><loc>https://bulbuli.org/games/math-master</loc></url>
+  <url><loc>https://bulbuli.org/play/brain-challenge</loc></url>
   <url><loc>https://bulbuli.org/quiz/?course=html</loc></url>
+  <url><loc>https://bulbuli.org/quiz/?course=css</loc></url>
+  <url><loc>https://bulbuli.org/quiz/?course=javascript</loc></url>
+  <url><loc>https://bulbuli.org/quiz/?course=python</loc></url>
+  <url><loc>https://bulbuli.org/quiz/?course=git</loc></url>
+  <url><loc>https://bulbuli.org/quiz/?course=web</loc></url>
   <url><loc>https://bulbuli.org/game</loc></url>
-  <url><loc>https://bulbuli.org/drive</loc></url>
   <url><loc>https://bulbuli.org/share/math-hero</loc></url>
 </urlset>

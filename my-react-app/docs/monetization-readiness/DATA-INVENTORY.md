@@ -71,7 +71,7 @@ All of this stays on the device unless noted. It is not cleared by sign-out as f
 | Service | What happens | Evidence |
 |---|---|---|
 | Supabase | Auth and database above. Server logs, IP addresses and region are not visible in code | `src/supabaseClient.js` |
-| Google Analytics 4 (`G-BWCEHNBE2P`) | Loaded **for every visitor, with no consent prompt**, except when the first page loaded is `/certificate/…` or `/auth/…`. Google signals and ad personalisation are disabled in code. Cookies, identifiers, IP handling and retention are set by GA and the property settings | `index.html:88-107` |
+| Google Analytics | **Removed from the preview build** (2026-12-25). Production `main` still loads it until released. `game_events` rows are now sent without the account session. | |
 | GA on share page | Loaded unconditionally | `share/math-hero/index.html:43-54` |
 | Google Fonts | Browser requests `fonts.googleapis.com` / `fonts.gstatic.com` (Google receives IP and browser details) | `index.html:109-113`; `share/math-hero/index.html:57-61`; `src/games/neon-velocity/index.jsx:26`; `src/features/voxelcraft/VoxelCraftStudio.jsx:24` |
 | Google-hosted profile photo | Loaded from the URL in the account when shown | `src/avatars/usePlayerAvatar.js:28` |

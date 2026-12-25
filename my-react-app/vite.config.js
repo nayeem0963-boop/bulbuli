@@ -1,7 +1,8 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+import { resolveSupabaseEnv } from './scripts/supabase-env.js'
 
 // ES modules have no __dirname, so build it from this file's URL.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -67,6 +68,15 @@ function preloadArcadePlugin() {
     },
   }
 }
+
+// Previews, local builds and dev servers must never talk to the production database.
+// Values already in process.env win over .env files, so overriding them here is enough.
+const supabaseEnv = resolveSupabaseEnv(
+  { ...loadEnv('production', __dirname, 'VITE_STAGING_'), ...process.env },
+  loadEnv('production', __dirname, 'VITE_SUPABASE_').VITE_SUPABASE_URL,
+)
+if (supabaseEnv.override) Object.assign(process.env, supabaseEnv.override)
+console.log(`[supabase] this build targets: ${supabaseEnv.target}`)
 
 // https://vite.dev/config/
 export default defineConfig({
