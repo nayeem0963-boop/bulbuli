@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pro Coder: HTML Course | Bulbuli</title>
-  <meta name="description" content="Pro Coder's free HTML course: 70 questions in 10 levels, from your first tag to forms, semantic HTML and accessibility. Every question comes with a hint and a mini-lesson." />
+  <title>Pro Coder | Bulbuli</title>
+  <meta name="description" content="Explore Pro Coder courses with practical questions, hints and mini-lessons." />
   <meta name="application-name" content="Bulbuli" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -178,22 +178,236 @@
     .intro-levels {
       list-style: none;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .roadmap-group {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .roadmap-group-title { font-size: 0.95rem; margin-bottom: 2px; }
+    .roadmap-group-summary { color: var(--muted); font-size: 0.78rem; margin-bottom: 10px; }
+    .roadmap-levels {
+      list-style: none;
+      display: grid;
+      gap: 8px;
     }
     .intro-level {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
       border-left: 3px solid var(--lvl-color);
     }
-    .intro-level-icon { font-size: 1.3rem; width: 1.6rem; text-align: center; flex-shrink: 0; }
+    .intro-level-icon { font-size: 1.1rem; width: 1.4rem; text-align: center; flex-shrink: 0; }
     .intro-level-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .intro-level-name { font-weight: 600; font-size: 0.95rem; }
+    .intro-level-name { font-weight: 600; font-size: 0.84rem; }
     .intro-level-meta { color: var(--muted); font-size: 0.8rem; }
+    .quiz-mode-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font: inherit;
+    }
+    .quiz-mode-selector legend { padding: 0 5px; font-size: 0.8rem; font-weight: 700; }
+    .quiz-mode-selector label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .quiz-mode-selector input { accent-color: var(--accent); }
+    .practice-launchpad { margin-top: 20px; }
+    .practice-launchpad h2 { font-size: 1rem; margin-bottom: 8px; }
+    .practice-launchpad > p { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+    .practice-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+    .practice-mode-card {
+      display: flex;
+      min-height: 76px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--surface-2);
+      font: inherit;
+      text-align: left;
+    }
+    button.practice-mode-card { cursor: pointer; }
+    button.practice-mode-card:hover { border-color: var(--accent); }
+    .practice-mode-card strong { font-size: 0.88rem; }
+    .practice-mode-card span { color: var(--muted); font-size: 0.78rem; }
+    .practice-mode-card:disabled { opacity: 0.7; cursor: not-allowed; }
+    .practice-load-status { color: var(--danger); font-size: 0.85rem; }
+    .learning-dashboard {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .learning-dashboard > p { color: var(--muted); font-size: 0.85rem; }
+    .learning-dashboard h2 { margin-bottom: 4px; }
+    .dashboard-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .dashboard-card { min-height: 66px; }
+    .dashboard-status { min-height: 1.4em; margin-top: 8px; }
+    .dashboard-mastery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .dashboard-mastery h3 { margin-bottom: 4px; font-size: 0.86rem; }
+    .dashboard-mastery ul { color: var(--muted); font-size: 0.78rem; list-style: none; }
+    .dashboard-mastery li { padding: 3px 0; overflow-wrap: anywhere; }
+    .mastery-storage-status { margin-top: 8px; color: var(--warning); font-size: 0.78rem; }
+    .practice-view { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; min-width: 0; }
+    .practice-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .practice-header h1 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; }
+    .practice-header p { color: var(--muted); max-width: 76ch; margin-top: 4px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .practice-spaced { margin-top: 12px; }
+    .practice-spaced-small { margin-top: 8px; }
+    .practice-card {
+      min-width: 0;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .practice-card h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .practice-muted { color: var(--muted); }
+    .practice-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .practice-toolbar .btn { min-height: 2.5rem; }
+    .practice-command-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .practice-command-form input {
+      flex: 1 1 18rem;
+      min-width: 0;
+      min-height: 2.8rem;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--code-bg);
+      font: 0.95rem var(--mono);
+    }
+    .practice-command-form input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .practice-feedback { min-height: 1.5em; margin-top: 10px; font-weight: 700; }
+    .practice-feedback.is-correct { color: var(--success); }
+    .practice-feedback.is-wrong { color: var(--danger); }
+    .practice-details { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--surface-2); }
+    .practice-details p + p { margin-top: 8px; }
+    .practice-details ul { margin: 4px 0 0 1.25rem; }
+    .practice-details li + li { margin-top: 4px; }
+    .decision-options { display: grid; gap: 8px; margin-top: 12px; }
+    .decision-option {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--surface-2);
+      font: inherit;
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .decision-option:hover { border-color: var(--accent); }
+    .decision-option:disabled { cursor: default; opacity: 0.8; }
+    .decision-catalog { margin-top: 12px; }
+    .practice-timer { color: var(--warning); font: 700 1rem var(--mono); }
+    .simulated-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--warning);
+      border-radius: 99px;
+      color: var(--warning);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .terminal-output {
+      min-height: 220px;
+      max-height: min(52vh, 500px);
+      overflow: auto;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--code-bg);
+      font: 0.88rem/1.55 var(--mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .terminal-line-command { color: var(--code-ink); }
+    .terminal-line-output { color: var(--text); }
+    .terminal-line-error { color: var(--danger); }
+    .terminal-scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .terminal-command-form { display: flex; gap: 8px; }
+    .terminal-command-form input { flex-basis: 0; }
+    .practice-completion { padding: 16px; border-radius: 10px; background: var(--success-tint); }
+    .handbook-filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.6fr);
+      gap: 6px 12px;
+      margin-top: 14px;
+    }
+    .handbook-filters label { align-self: end; font-size: 0.82rem; font-weight: 700; }
+    .handbook-filters input,
+    .handbook-filters select {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--code-bg);
+      font: inherit;
+    }
+    .handbook-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .handbook-entry {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow-wrap: anywhere;
+    }
+    .handbook-entry h3 { margin-bottom: 5px; font: 0.9rem/1.5 var(--mono); }
+    .handbook-entry p { margin-top: 7px; font-size: 0.84rem; }
+    .handbook-entry .handbook-classification { color: var(--heading-ink); font-weight: 700; }
 
     /* ===== Header Bar ===== */
     .header-bar {
@@ -459,7 +673,7 @@
        The course fills the window as one composed view, and the same layout carries into full
        screen: engine.js puts .app (the course itself, lesson drawer included) in full screen and
        adds .is-fullscreen, which only pins the height to the screen and scrolls inside .app.
-         - overview: course copy beside the ten levels; level rows take their height from the
+         - overview: course copy beside a grouped course roadmap;
            screen (within limits), and the pair is centred, so there is no empty band below;
          - quiz: the question beside the four answers, both filling the height under the
            progress bar; the lesson drawer opens as a side panel that moves the quiz over
@@ -500,13 +714,13 @@
     .app .intro-actions { margin-bottom: 0; }
     .app .intro-levels-wrap h2 { font-size: 1.15rem; margin-bottom: clamp(10px, 1.6vh, 16px); }
     .app .intro-levels {
-      /* px, not rem: this page's rem grows with the screen, which would cost a column on big screens */
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-      grid-auto-rows: minmax(clamp(4rem, 9.5vh, 7rem), auto);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+      align-content: start;
       gap: clamp(10px, 1.5vh, 16px);
     }
-    .app .intro-level { padding: 12px 16px; }
-    .app .intro-level-icon { font-size: 1.55rem; width: 2rem; }
+    .app .roadmap-group { padding: clamp(10px, 1vw, 16px); }
+    .app .intro-level { padding: 9px 10px; }
+    .app .intro-level-icon { font-size: 1.25rem; width: 1.65rem; }
     .app .intro-level-name { font-size: clamp(0.95rem, 0.8rem + 0.35vw, 1.12rem); }
 
     /* quiz */
@@ -554,13 +768,13 @@
       padding: clamp(1.5rem, 3vh, 2.75rem) clamp(1.5rem, 3vw, 3rem);
     }
 
-    /* laptop-sized screens: the course copy on top, the ten levels in a wide grid below it */
+    /* laptop-sized screens: the course copy on top, the roadmap in a wide grid below it */
     @media (max-width: 1500px) {
       .app .intro-card { grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 3vh, 32px); }
       .app .intro-copy { max-width: 62rem; }
       .app .intro-text { max-width: 80ch; margin-bottom: 12px; }
       .app .intro-stats { margin-bottom: 14px; }
-      .app .intro-levels { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+      .app .intro-levels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); }
     }
 
     /* with the lesson open on a smaller screen, the quiz beside it goes to one column */
@@ -593,6 +807,7 @@
     }
     @media (max-width: 560px) {
       .app .options-grid { grid-template-columns: 1fr; }
+      .handbook-filters { grid-template-columns: 1fr; }
     }
 
     /* ===== Results Screen ===== */
@@ -729,7 +944,7 @@
     <main id="intro-view">
       <section class="intro-card" aria-labelledby="intro-title">
         <div class="intro-copy">
-        <p class="intro-eyebrow">Pro Coder course</p>
+        <p class="intro-eyebrow">Pro Coder · Developer learning path</p>
         <h1 id="intro-title">HTML Course</h1>
         <p class="intro-tagline" id="intro-tagline"></p>
         <p class="intro-text" id="intro-text"></p>
@@ -738,12 +953,94 @@
           <button class="btn btn-primary" id="start-btn" type="button">▶ Start the course</button>
           <span class="intro-keys">Keys: A–D or 1–4 to answer · H for the lesson · Enter for next · F for full screen</span>
         </div>
+        <fieldset class="quiz-mode-selector">
+          <legend>Quiz timing</legend>
+          <label><input type="radio" name="quiz-mode" value="learning" checked /> Learning · untimed</label>
+          <label><input type="radio" name="quiz-mode" value="challenge" /> Challenge · 30 seconds per question</label>
+        </fieldset>
+        <section class="practice-launchpad" id="practice-launchpad" aria-labelledby="practice-modes-title" hidden>
+          <h2 id="practice-modes-title">Practice modes</h2>
+          <p>Practice never runs your entered commands, changes a real project, or changes XP. Terminal and mission states are fictional simulations.</p>
+          <div class="practice-mode-grid">
+            <button class="practice-mode-card" type="button" data-practice-mode="command">
+              <strong>⌨️ Command Practice</strong>
+              <span>Type a command from memory; learn its prerequisites and effects.</span>
+            </button>
+            <button class="practice-mode-card" type="button" data-practice-mode="terminal">
+              <strong>🧪 Terminal Simulator</strong>
+              <span>Try Git commands in a resettable fictional repository.</span>
+            </button>
+            <button class="practice-mode-card" type="button" data-practice-mode="repair">
+              <strong>🛠️ Error Repair</strong>
+              <span>Diagnose everyday Git, npm, server, and AI-tool problems safely.</span>
+            </button>
+            <button class="practice-mode-card" type="button" data-practice-mode="workflow">
+              <strong>🧭 Workflow Challenge</strong>
+              <span>Practice safe, ordered steps from preview testing to release.</span>
+            </button>
+            <button class="practice-mode-card" type="button" data-practice-mode="mission">
+              <strong>🚀 Developer Missions</strong>
+              <span>Complete resettable missions in fictional developer projects.</span>
+            </button>
+          </div>
+          <p class="practice-load-status" id="practice-load-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="learning-dashboard" id="personalized-dashboard" aria-labelledby="dashboard-title" hidden>
+          <h2 id="dashboard-title">Your learning dashboard</h2>
+          <p id="mastery-progress">0 of 279 questions practiced</p>
+          <div class="dashboard-actions">
+            <button class="practice-mode-card dashboard-card" id="continue-learning" type="button" data-dashboard-action="continue">
+              <strong>Continue Learning</strong><span>Resume at your saved question.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" id="daily-practice" type="button" data-dashboard-action="daily">
+              <strong>Daily Practice</strong><span>Review five questions matched to your progress.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" id="command-mastery" type="button" data-dashboard-action="command-mastery">
+              <strong>Command Mastery</strong><span>Practice commands from weakest to strongest.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" id="review-mistakes" type="button" data-dashboard-action="mistakes">
+              <strong>My Mistakes</strong><span>Revisit questions you previously missed.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="terminal">
+              <strong>Terminal Lab</strong><span>Open the safe, simulated Git terminal.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="mission">
+              <strong>Developer Missions</strong><span>Practice with fictional project scenarios.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="handbook">
+              <strong>Command Handbook</strong><span>Search commands, platforms, and safety notes.</span>
+            </button>
+            <button class="practice-mode-card dashboard-card" type="button" data-dashboard-action="roadmap">
+              <strong>Course Roadmap</strong><span>Choose a level to start or revisit.</span>
+            </button>
+          </div>
+          <p class="practice-muted dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
+          <div class="dashboard-mastery">
+            <div><h3>Skills to strengthen</h3><ul id="skill-mastery-list"></ul></div>
+            <div><h3>Command progress</h3><ul id="command-mastery-list"></ul></div>
+          </div>
+          <p class="mastery-storage-status" id="mastery-storage-status" role="status" aria-live="polite"></p>
+        </section>
         </div>
         <div class="intro-levels-wrap">
-        <h2>Course levels</h2>
+        <h2>Course roadmap</h2>
+        <p class="intro-text">Choose any level to begin. Each lesson builds practical skills you can use in your own projects.</p>
         <ol class="intro-levels" id="intro-levels"></ol>
         </div>
       </section>
+    </main>
+
+    <!-- ===== Command Practice and the isolated Git simulator ===== -->
+    <main id="practice-view" class="practice-view" aria-labelledby="practice-title" hidden>
+      <header class="practice-header">
+        <div>
+          <span class="simulated-label">SIMULATED PRACTICE</span>
+          <h1 id="practice-title">Practice</h1>
+          <p id="practice-description"></p>
+        </div>
+        <button class="btn btn-secondary" id="practice-back" type="button">← Course roadmap</button>
+      </header>
+      <div id="practice-content"></div>
     </main>
 
     <!-- ===== Header Bar ===== -->
