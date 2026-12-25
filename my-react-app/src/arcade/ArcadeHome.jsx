@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getGame, ZONE_ICONS } from '../games/registry.js'
 import { useGameProgress } from '../hooks/useGameProgress.js'
@@ -38,7 +38,33 @@ const MochiBulbulScene = lazy(() => import('../components/scenes/MochiBulbulScen
 const ModePicker = lazy(() => import('../catalog/ModePicker.jsx'))
 // Only the Build & Create view needs the robot studio and the web bot builder.
 const RoboStudioHubChunk = lazy(() => import('./RoboStudioHub.jsx'))
-const RoboStudioHub = (props) => <Suspense fallback={null}><RoboStudioHubChunk {...props} /></Suspense>
+// If its files cannot be downloaded (offline, or replaced by a new release) only this section is replaced.
+class RoboStudioBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    const bn = this.props.language === 'bn'
+    return (
+      <div className="game-message" role="alert">
+        <p>{bn ? 'এই অংশটি লোড করা যায়নি।' : 'This part could not load.'}</p>
+        <button type="button" className="arcade-cta" onClick={() => window.location.reload()}>
+          {bn ? 'পাতাটি আবার লোড করো' : 'Reload the page'}
+        </button>
+      </div>
+    )
+  }
+}
+
+const RoboStudioHub = (props) => (
+  <RoboStudioBoundary language={props.language}>
+    <Suspense fallback={null}><RoboStudioHubChunk {...props} /></Suspense>
+  </RoboStudioBoundary>
+)
 
 /** The launcher dialog for '?play=<id>', when that game opens in one. */
 function Launcher({ language, text, playerId, category }) {

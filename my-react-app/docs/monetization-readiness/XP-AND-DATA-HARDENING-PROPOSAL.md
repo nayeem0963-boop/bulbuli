@@ -260,7 +260,7 @@ update public.certificates set is_public = false;
 update public.profiles set certificate_name_display = 'hidden';
 ```
 
-- **Effect:** the first two statements of the main block affect new rows only. The cleanup breaks already-shared links (they show "private") until re-enabled, overrides choices families made (the data cannot tell a chosen value from a default), and also clears matching names a user chose. Google names already stored are not detected by these queries. Printed or downloaded copies are unaffected.
+- **Effect:** the first two statements of the main block affect new rows only. New profiles also stop copying the sign-in provider's picture (`avatar_url`/`picture`). The cleanup breaks already-shared links (they show "private") until re-enabled, overrides choices families made (the data cannot tell a chosen value from a default), and also clears matching names a user chose. Google names already stored are not detected by these queries. Printed or downloaded copies are unaffected.
 - **Rollback:** restore the two defaults (`'first_name'`, `true`), re-run `handle_new_user` from `20261025…` and `issue_certificate` from `20261030…`, and update rows back from the backup tables. Drop the backups after a set period: they hold personal data.
 
 ## E. Insert rate limits

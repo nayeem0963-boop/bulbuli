@@ -47,6 +47,10 @@ export default function useKeyboardCursor({ enabled, getAzimuth }) {
   }
 
   const handlers = {
+    // the mouse has taken over: hide the keyboard cursor so only one target is shown
+    onPointerMove() {
+      if (active) setActive(false)
+    },
     onFocus(e) {
       if (e.target !== e.currentTarget) return
       focused.current = true

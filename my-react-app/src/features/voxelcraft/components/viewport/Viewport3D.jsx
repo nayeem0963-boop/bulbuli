@@ -104,7 +104,7 @@ export default function Viewport3D({ mode = 'build', playStore = null, onModeCha
         className="h-full w-full"
         {...(playing || framing
           ? {}
-          : { tabIndex: 0, role: 'application', 'aria-label': '3D build viewport', 'aria-describedby': helpId, ...keyboard.handlers })}
+          : { tabIndex: 0, role: 'application', 'aria-label': '3D build grid', 'aria-describedby': helpId, ...keyboard.handlers })}
       >
         <Canvas
           // PCF filtering + shadow.radius gives soft edges (PCFSoftShadowMap is deprecated in recent three).
